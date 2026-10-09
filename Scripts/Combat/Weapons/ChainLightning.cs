@@ -22,7 +22,13 @@ public partial class ChainLightning : AutoWeapon
     public override void _Ready()
     {
         _mesh = new ImmediateMesh();
-        _bolt = new MeshInstance3D { Mesh = _mesh };
+        // Вершины меша строятся в МИРОВЫХ координатах (Muzzle() и позиции
+        // врагов), а нода оружия — ребёнок игрока с его трансформом. Без
+        // TopLevel к мировым координатам вершин прибавлялся трансформ игрока:
+        // молния рисовалась со смещением на позицию героя — отсюда «бьёт из
+        // рандомного места в рандомное». TopLevel = лента живёт в мировом
+        // пространстве; она всё равно перерисовывается каждым выстрелом.
+        _bolt = new MeshInstance3D { Mesh = _mesh, TopLevel = true };
         var material = new StandardMaterial3D
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
