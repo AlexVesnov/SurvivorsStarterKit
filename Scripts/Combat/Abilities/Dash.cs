@@ -3,16 +3,19 @@ using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 
-/// Пробел — «Рывок»: скольжение в направлении движения (1,5–2 клетки)
-/// с ударом по пути. Удар вешает Stunned — рывок становится входом в
-/// комбо «оглушённый → казнь»: проскользнул сквозь группу, оглушил,
-/// добил способностью. Направление — текущий ввод движения; если
-/// герой стоит — к ближайшему врагу (кнопка не «тупит» на месте).
-/// Нет направления вообще — каст отменяется, кулдаун не тратится.
+/// Пробел — «Рывок»: скольжение К КУРСОРУ МЫШИ (решение владельца после
+/// плейтеста: герой всегда спиной к орде, разворачиваться под комбо
+/// неудобно). Вне комбо — это чисто перемещение: неуязвимость на время
+/// скольжения (проходит сквозь врагов без урона), без вреда по пути.
 ///
-/// Движение идёт через Player.ExternalVelocity: пока рывок активен,
-/// способность задаёт скорость герою каждый физический тик, обычный
-/// ввод движения игнорируется. Урон по врагу — один раз за рывок.
+/// Удар при прохождении срабатывает только ПО ВРАГАМ СО СТАТУСОМ — это
+/// и есть «в комбо»: поджёг группу (Q) или оглушил (следствие комбо) —
+/// рывок сквозь них бьёт и вешает Stunned, открывая «Казнь» следующей
+/// способностью. Чистые враги рывок не трогает.
+///
+/// Движение — через Player.ExternalVelocity: пока рывок активен,
+/// способность задаёт скорость герою каждый физический тик, ввод
+/// движения и входящий урон игнорируются. Урон по врагу — раз за рывок.
 public partial class Dash : Ability
 {
     private const float HitRadius = 1.4f;      // радиус удара вдоль пути, м
@@ -36,18 +39,21 @@ public partial class Dash : Ability
         if (_ticksLeft <= 0)
         {
             if (Owner.ExternalVelocity != Vector3.Zero) Owner.ExternalVelocity = Vector3.Zero;
+            if (Owner.Invulnerable) Owner.Invulnerable = false;
             return;
         }
 
         _ticksLeft--;
         Owner.ExternalVelocity = _direction * DashSpeed();
+        Owner.Invulnerable = true; // неуязвимость — весь смысл рывка вне комбо
 
-        // Удар по пути: враг в радиусе HitRadius, не битый этим рывком.
+        // Удар только по врагам со статусом (в комбо). Чистых не трогаем.
         float hitSq = HitRadius * HitRadius;
         foreach (var enemy in GameManager.Instance.Enemies)
         {
             if (!GodotObject.IsInstanceValid(enemy) || _hitThisDash.Contains(enemy)) continue;
             if (enemy.GlobalPosition.DistanceSquaredTo(Owner.GlobalPosition) > hitSq) continue;
+            if (!enemy.HasStatus(StatusType.Burning) && !enemy.HasStatus(StatusType.Stunned)) continue;
             _hitThisDash.Add(enemy);
             DealDamage(enemy, Config.Damage);
         }
@@ -67,6 +73,7 @@ public partial class Dash : Ability
         if (_ticksLeft == 0)
         {
             Owner.ExternalVelocity = Vector3.Zero;
+            Owner.Invulnerable = false;
             if (_trail.Count >= 2)
                 FxRibbon.Stroke(GetParent(), _trail, TrailWidth, TrailColor, TrailLifeSec);
             _trail.Clear();
@@ -75,7 +82,7 @@ public partial class Dash : Ability
 
     protected override bool OnCast()
     {
-        _direction = ResolveDirection();
+        _direction = DirectionToCursor();
         if (_direction == Vector3.Zero) return false;
 
         int ticks = Mathf.Max(1, ComboMath.WindowTicks(Config.DurationSec));
@@ -91,19 +98,24 @@ public partial class Dash : Ability
     private float DashSpeed()
         => Config.Distance / Mathf.Max(Config.DurationSec, 0.05f);
 
-    private Vector3 ResolveDirection()
+    /// Направление из позиции героя к точке под курсором мыши: луч из
+    /// камеры через курсор пересекаем с горизонтальной плоскостью героя.
+    private Vector3 DirectionToCursor()
     {
-        Vector2 inputDir = Input.GetVector("left", "right", "up", "down");
-        Vector3 direction = new(inputDir.X, 0, inputDir.Y);
-        if (direction.LengthSquared() < 0.01f)
-        {
-            var nearest = GameManager.Instance.NearestEnemy(Owner.GlobalPosition);
-            if (nearest != null && GodotObject.IsInstanceValid(nearest))
-            {
-                direction = nearest.GlobalPosition - Owner.GlobalPosition;
-                direction.Y = 0;
-            }
-        }
-        return direction.LengthSquared() < 0.01f ? Vector3.Zero : direction.Normalized();
+        var camera = Owner.GetNodeOrNull<Camera3D>("Camera3D");
+        if (camera == null) return Vector3.Zero;
+
+        Vector2 mouse = GetViewport().GetMousePosition();
+        Vector3 origin = camera.ProjectRayOrigin(mouse);
+        Vector3 normal = camera.ProjectRayNormal(mouse);
+
+        float planeY = Owner.GlobalPosition.Y;
+        if (Mathf.Abs(normal.Y) < 1e-5f) return Vector3.Zero; // луч параллелен земле
+        float t = (planeY - origin.Y) / normal.Y;
+        if (t <= 0f) return Vector3.Zero; // земля позади камеры
+
+        Vector3 direction = (origin + normal * t) - Owner.GlobalPosition;
+        direction.Y = 0;
+        return direction.LengthSquared() < 0.04f ? Vector3.Zero : direction.Normalized();
     }
 }

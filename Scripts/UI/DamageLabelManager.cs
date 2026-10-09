@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 
 /// Корень HUD + пул вылетающих цифр урона.
@@ -79,6 +80,10 @@ public partial class DamageLabelManager : Control
     private void OnEnemyDamaged(Enemy enemy, DamageInfo info)
     {
         if (!GodotObject.IsInstanceValid(enemy)) return;
+        // Служебные источники не рисуют цифр: казнь (миллионное число
+        // мешает читать бой) и тики горения (спам «1» на каждом дот-тике
+        // каждого врага — засоряет экран и съедает пул лейблов).
+        if (info.SourceId == ComboSystem.ExecuteSourceId || info.SourceId == "burning") return;
 
         var label = GetLabel();
         label.Text = Mathf.RoundToInt(info.Amount).ToString();
