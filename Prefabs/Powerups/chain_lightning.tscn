@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://ar5w74kiufsrt"]
+
+[ext_resource type="Script" uid="uid://zpxceyttownou" path="res://Scripts/Combat/Weapons/ChainLightning.cs" id="1"]
+[ext_resource type="Resource" uid="uid://o22xrv8c29ysh" path="res://Resources/Weapons/chain_lightning.tres" id="2"]
+
+[node name="ChainLightning" type="Node3D"]
+script = ExtResource("1")
+Config = ExtResource("2")

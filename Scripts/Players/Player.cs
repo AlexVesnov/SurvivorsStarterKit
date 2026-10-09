@@ -27,6 +27,8 @@ public partial class Player : CharacterBody3D
         Stats.SetBase(StatType.Armor, 0f);
         Stats.SetBase(StatType.MoveSpeed, Speed);
         Stats.SetBase(StatType.Damage, 1f);
+        Stats.SetBase(StatType.MeleeDamage, 1f);
+        Stats.SetBase(StatType.RangedDamage, 1f);
         Stats.SetBase(StatType.AttackSpeed, 1f);
         Stats.SetBase(StatType.CritChance, 0.05f);
         Stats.SetBase(StatType.CritMultiplier, 2f);

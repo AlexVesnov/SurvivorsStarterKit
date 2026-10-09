@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3 uid="uid://cxsvig1irj1y5"]
+[gd_scene load_steps=11 format=3 uid="uid://cxsvig1irj1y5"]
 
-[ext_resource type="Script" uid="uid://cyd146e33xh87" path="res://Scripts/Players/LifestealAttack.cs" id="1_ohiqa"]
+[ext_resource type="Script" uid="uid://cyd146e33xh87" path="res://Scripts/Combat/Weapons/LifestealAttack.cs" id="1_ohiqa"]
 [ext_resource type="Material" uid="uid://c3477xk1avb8x" path="res://Objects/Materials/lifesteal_aoe.tres" id="2_q25fk"]
+[ext_resource type="Resource" uid="uid://9utmglh9ca4qr" path="res://Resources/Weapons/lifesteal.tres" id="3_cfg"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_8ea1f"]
 
@@ -44,7 +45,7 @@ radius = 0.479072
 [node name="Lifesteal" type="Node3D"]
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, 0, 0)
 script = ExtResource("1_ohiqa")
-Cooldown = 1.0
+Config = ExtResource("3_cfg")
 
 [node name="CSGMesh3D" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.08165e-12, 0.01, 2.08165e-12)
@@ -56,10 +57,6 @@ amount = 100
 lifetime = 2.0
 process_material = SubResource("ParticleProcessMaterial_a2ro3")
 draw_pass_1 = SubResource("QuadMesh_4d10s")
-
-[node name="Timer" type="Timer" parent="."]
-one_shot = true
-autostart = true
 
 [node name="Area3D" type="Area3D" parent="."]
 collision_layer = 4

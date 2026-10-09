@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using SuperheroSurvivors.Core;
 
 public partial class GameManager : Node
@@ -99,6 +100,9 @@ public partial class GameManager : Node
     }
 
     public Enemy NearestEnemy(Vector3 from) => _enemyManager.Nearest(from);
+
+    /// Все живые враги — для таргетинга цепи/отскока (линейные проходы).
+    public IReadOnlyList<Enemy> Enemies => _enemyManager.Enemies;
 
     public Vector3 GetRandomPosAroundPlayer(float range) => GetRandomPosAroundPlayer(range, range);
 

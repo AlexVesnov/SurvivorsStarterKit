@@ -17,6 +17,7 @@ public static class GameEvents
     public static event Action<float, float> XpChanged;     // (текущий, нужно для уровня)
     public static event Action<int> LevelChanged;           // новый уровень
     public static event Action<int> GoldChanged;
+    public static event Action<string> WeaponEvolved;       // id конфига нового оружия
 
     public static void RaiseEnemyDamaged(Enemy enemy, DamageInfo info) => EnemyDamaged?.Invoke(enemy, info);
     public static void RaiseEnemyDied(Enemy enemy) => EnemyDied?.Invoke(enemy);
@@ -25,4 +26,5 @@ public static class GameEvents
     public static void RaiseXpChanged(float current, float needed) => XpChanged?.Invoke(current, needed);
     public static void RaiseLevelChanged(int level) => LevelChanged?.Invoke(level);
     public static void RaiseGoldChanged(int gold) => GoldChanged?.Invoke(gold);
+    public static void RaiseWeaponEvolved(string weaponId) => WeaponEvolved?.Invoke(weaponId);
 }

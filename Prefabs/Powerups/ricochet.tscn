@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3 uid="uid://1k92kf3evgymi"]
+
+[ext_resource type="Script" uid="uid://y89o5zhicx5lu" path="res://Scripts/Combat/Weapons/Ricochet.cs" id="1"]
+[ext_resource type="Resource" uid="uid://hevgavsrgnt6i" path="res://Resources/Weapons/ricochet.tres" id="2"]
+[ext_resource type="PackedScene" uid="uid://be0fj2ysqm1a4" path="res://Prefabs/Powerups/bullet.tscn" id="3"]
+
+[node name="Ricochet" type="Node3D"]
+script = ExtResource("1")
+Config = ExtResource("2")
+BulletPrefab = ExtResource("3")

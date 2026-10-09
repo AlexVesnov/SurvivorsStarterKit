@@ -1,63 +1,51 @@
 using Godot;
 using System.Collections.Generic;
-using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Combat;
 
-/// Авто-оружие: ядовитая зона, появляющаяся в случайной точке вокруг героя.
-/// Наносит урон всем врагам внутри раз в тик, исчезает через Duration.
+/// Авто-оружие: зона (кислота/яд), появляющаяся в случайной точке
+/// вокруг героя. Постановка — по кулдауну базы, урон тикает раз в
+/// TickInterval, зона живёт Lifetime секунд. Радиус зоны — AreaRadius
+/// конфига (базовый префаб — 3 м), дальность постановки — AttackRange.
 public partial class SpiritWater : AutoWeapon
 {
-    [Export]
-    public float Damages = 1f;
+    /// Базовый радиус зоны в префабе: шейп 1.0 × масштаб корня 3.
+    private const float BaseZoneRadius = 3f;
 
     [Export]
-    public float Duration = 4f;
-
-    /// Интервал между появлениями зон, в секундах.
-    [Export]
-    public float Cooldown = 5f;
-
-    [Export]
-    public float ProjectileRange = 2f;
-
-    [Export]
-    public PackedScene ProjectilePrefab;
-
-    public override string WeaponId => "spirit_water";
+    public PackedScene ZonePrefab;
 
     private readonly List<Enemy> _enemiesInZone = new();
-    private Timer _projectileCooldown;
     private Timer _damageCooldown;
+    private float _zoneScale = 1f;
 
     public override void _Ready()
     {
-        _projectileCooldown = GetNode<Timer>("ProjectileCooldown");
-        _projectileCooldown.WaitTime = Cooldown;
-        _projectileCooldown.Timeout += OnAttackReady;
-        _projectileCooldown.Start();
-
         _damageCooldown = GetNode<Timer>("DamageCooldown");
         _damageCooldown.Timeout += OnDamageTick;
         _damageCooldown.Start();
+        ApplyLevelParams();
     }
 
-    public void AddDamageBonus(int bonus) => Damages += bonus;
-
-    public void AddCooldownBonus(float bonus)
-    {
-        Cooldown = Mathf.Max(1f, Cooldown - bonus);
-        _projectileCooldown.WaitTime = Cooldown;
-    }
-
-    private void OnAttackReady()
+    protected override void OnAttackReady()
     {
         _enemiesInZone.Clear();
-        var zone = ProjectilePrefab.Instantiate<Area3D>();
+        var zone = ZonePrefab.Instantiate<Area3D>();
         zone.BodyEntered += OnBodyEntered;
         zone.BodyExited += OnBodyExited;
         GetTree().CurrentScene.AddChild(zone);
-        zone.GlobalPosition = GameManager.Instance.GetRandomPosAroundPlayer(ProjectileRange)
+        zone.GlobalPosition = GameManager.Instance.GetRandomPosAroundPlayer(Current.AttackRange)
                               + new Vector3(0, 0.1f, 0);
-        DespawnAfter(zone, Duration);
+        zone.Scale = Vector3.One * _zoneScale;
+        DespawnAfter(zone, Current.Lifetime);
+    }
+
+    protected override void OnLeveledUp() => ApplyLevelParams();
+
+    private void ApplyLevelParams()
+    {
+        _zoneScale = Mathf.Max(Current.AreaRadius * AreaScale(), 0.01f) / BaseZoneRadius;
+        if (_damageCooldown != null)
+            _damageCooldown.WaitTime = Mathf.Max(Current.TickInterval, 0.05f);
     }
 
     private void OnDamageTick()
@@ -69,7 +57,7 @@ public partial class SpiritWater : AutoWeapon
                 _enemiesInZone.RemoveAt(i);
                 continue;
             }
-            DealDamage(_enemiesInZone[i], Damages, DamageType.Fire);
+            DealDamage(_enemiesInZone[i], Current.Damage);
         }
     }
 

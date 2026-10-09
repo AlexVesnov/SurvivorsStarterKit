@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Tests;
@@ -27,9 +28,56 @@ internal static class Program
         Console.WriteLine("DamageInfo:");
         TestDamageInfo();
 
+        Console.WriteLine("DamageInfo + статусы:");
+        TestStatuses();
+
+        Console.WriteLine("TargetingMath:");
+        TestTargetingMath();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
+    }
+
+    private static void TestStatuses()
+    {
+        var burn = new StatusApplication(StatusType.Burning, durationSec: 3f, stacks: 2);
+        var info = DamageInfo.Auto("spirit_water", 5f, DamageType.Fire)
+            .WithStatuses(new List<StatusApplication> { burn });
+
+        Check("WithStatuses: заявка доехала", info.Statuses.Count == 1 && info.Statuses[0].Type == StatusType.Burning);
+        Check("WithStatuses: стаки и длительность", info.Statuses[0].Stacks == 2 && Eq(info.Statuses[0].DurationSec, 3f));
+        Check("WithStatuses: сумма/источник не тронуты", Eq(info.Amount, 5f) && info.SourceId == "spirit_water");
+
+        var auto = DamageInfo.Auto("x", 1f, DamageType.Kinetic);
+        Check("без статусов: пустой список, не null", auto.Statuses != null && auto.Statuses.Count == 0);
+
+        var crit = info.AsCrit();
+        Check("статусы переживают AsCrit", crit.Statuses.Count == 1 && crit.IsCrit);
+    }
+
+    private static void TestTargetingMath()
+    {
+        // Падение урона: 0.9 за прыжок, пол 0.5
+        Check("falloff: прыжок 0 = полный урон", Eq(TargetingMath.ChainMultiplier(0.9f, 0.5f, 0), 1f));
+        Check("falloff: прыжок 1 = 0.9", Eq(TargetingMath.ChainMultiplier(0.9f, 0.5f, 1), 0.9f));
+        Check("falloff: 7-й прыжок упёрся в пол", Eq(TargetingMath.ChainMultiplier(0.9f, 0.5f, 7), 0.5f));
+        Check("falloff = 1: урон фиксированный", Eq(TargetingMath.ChainMultiplier(1f, 0.5f, 5), 1f));
+
+        // Три врага: ближайший в радиусе выбирается, дальний за пределами — нет
+        var points = new List<(float X, float Z)>
+        {
+            (10f, 0f),   // 0: в 10 м — вне радиуса
+            (2f, 0f),    // 1: ближайший
+            (3f, 0f),    // 2: чуть дальше
+        };
+        Check("PickNext: ближайший в радиусе", TargetingMath.PickNext(0f, 0f, points, new HashSet<int>(), 5f) == 1);
+        Check("PickNext: исключённые пропускаются",
+            TargetingMath.PickNext(0f, 0f, points, new HashSet<int> { 1 }, 5f) == 2);
+        Check("PickNext: никого в радиусе = -1",
+            TargetingMath.PickNext(0f, 0f, points, new HashSet<int>(), 1f) == -1);
+        Check("PickNext: все исключены = -1",
+            TargetingMath.PickNext(0f, 0f, points, new HashSet<int> { 0, 1, 2 }, 5f) == -1);
     }
 
     private static void TestStatBlock()

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 6.0
+CooldownSec = 1.2
+AttackRange = 12.0
+Bounces = 0
+SeekRadius = 5.0
+DamageFalloff = 0.9
+FalloffFloor = 0.5
+Note = "Разряд бьёт одну цель."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 6.0
+CooldownSec = 1.2
+AttackRange = 12.0
+Bounces = 2
+SeekRadius = 5.0
+DamageFalloff = 0.9
+FalloffFloor = 0.5
+Note = "Молния перескакивает на 2 врагов."
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 6.0
+CooldownSec = 1.2
+AttackRange = 12.0
+Bounces = 4
+SeekRadius = 5.0
+DamageFalloff = 0.9
+FalloffFloor = 0.5
+Note = "Цепь длиннее: 4 перехода."
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 8.0
+CooldownSec = 1.2
+AttackRange = 12.0
+Bounces = 6
+SeekRadius = 5.0
+DamageFalloff = 0.9
+FalloffFloor = 0.5
+Note = "6 переходов и увеличенный урон. Мини-стан — с системой статусов в M2."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "chain_lightning"
+DisplayName = "Цепная молния"
+Description = "Разряд, перескакивающий между врагами. Сильна против орд."
+DamageType = 2
+Style = 1
+WeaponScenePath = "res://Prefabs/Powerups/chain_lightning.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])

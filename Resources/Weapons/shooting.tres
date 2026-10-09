@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 5.0
+CooldownSec = 1.0
+AttackRange = 40.0
+Amount = 1
+ProjectileSpeed = 5.0
+Lifetime = 3.0
+Note = "Пуля в ближайшего врага."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 5.0
+CooldownSec = 1.0
+AttackRange = 40.0
+Amount = 2
+ProjectileSpeed = 4.0
+Lifetime = 3.0
+Note = "Две пули за выстрел — в разные цели."
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 5.0
+CooldownSec = 1.0
+AttackRange = 40.0
+Amount = 3
+ProjectileSpeed = 4.0
+Lifetime = 3.0
+Note = "Три пули за выстрел."
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 5.0
+CooldownSec = 1.0
+AttackRange = 40.0
+Amount = 3
+ProjectileSpeed = 4.0
+Lifetime = 3.0
+Pierce = 1
+EvolvesTo = "shooting_reflected"
+Note = "Пробивание +1. Дальше — эволюция в «Отражающий выстрел»!"
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "shooting"
+DisplayName = "Выстрел"
+Description = "Самонаводящиеся пули в ближайших врагов."
+DamageType = 0
+Style = 1
+WeaponScenePath = "res://Prefabs/Powerups/shooting.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])

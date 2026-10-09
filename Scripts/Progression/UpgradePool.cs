@@ -5,8 +5,9 @@ using System.Linq;
 using SuperheroSurvivors.Core;
 
 /// Витрина левел-апа: 4 случайных различных варианта из пула.
-/// Пул 0.5 — заглушка на коде; в M1 переводим опции на данные (Resource-файлы).
-/// Важно: каждая опция должна иметь ПОТРЕБИТЕЛЯ — не предлагаем то, что ничего не делает.
+/// Апгрейды оружий — данные: для каждого оружия героя опция «уровень N+1»
+/// с текстом из конфига (Note уровня). Каждая опция имеет ПОТРЕБИТЕЛЯ —
+/// не предлагаем то, что ничего не делает.
 public static class UpgradePool
 {
     public static List<LevelUpOption> Roll(Player player, int count)
@@ -41,34 +42,23 @@ public static class UpgradePool
                 StatType.PickupRadius, multiplicative: 1.25f),
         };
 
-        // --- Апгрейды оружий (потребители: конкретные классы оружий) ---
-        var shooting = player.GetChildren().OfType<Shooting>().FirstOrDefault();
-        if (shooting != null)
-            options.Add(new LevelUpOption("Выстрел — урон +2",
-                "Пули выстрела наносят на 2 больше урона.",
-                _ => shooting.AddDamageBonus(2)));
-
-        var spheres = player.GetChildren().OfType<FloatingSphereAttack>().FirstOrDefault();
-        if (spheres != null)
-            options.Add(new LevelUpOption("Сферы — ещё одна",
-                "Добавляет одну вращающуюся сферу вокруг героя.",
-                _ => spheres.AddSphere()));
-
-        var lifesteal = player.GetChildren().OfType<LifestealAttack>().FirstOrDefault();
-        if (lifesteal != null)
-            options.Add(new LevelUpOption("Вампиризм — урон +1",
-                "Зона вампиризма наносит на 1 больше урона (и лечит на столько же).",
-                _ => lifesteal.AddDamageBonus(1)));
-
-        var poison = player.GetChildren().OfType<SpiritWater>().FirstOrDefault();
-        if (poison != null)
+        // --- Апгрейды оружий — из конфигов (потребитель: AutoWeapon.Upgrade) ---
+        foreach (var weapon in player.GetChildren().OfType<AutoWeapon>())
         {
-            options.Add(new LevelUpOption("Яд — урон +1",
-                "Ядовитая зона наносит на 1 больше урона за тик.",
-                _ => poison.AddDamageBonus(1)));
-            options.Add(new LevelUpOption("Яд — перезарядка −",
-                "Ядовитая зона появляется чаще.",
-                _ => poison.AddCooldownBonus(0.3f)));
+            if (weapon.Config == null || weapon.Level >= weapon.MaxLevel) continue;
+
+            var nextLevel = weapon.Config.Levels[weapon.Level]; // Level 1-based → индекс следующего
+            bool isEvolution = weapon.Level + 1 >= weapon.MaxLevel
+                               && !string.IsNullOrEmpty(nextLevel.EvolvesTo);
+            string title = isEvolution
+                ? $"{weapon.Config.DisplayName}: эволюция!"
+                : $"{weapon.Config.DisplayName} — уровень {weapon.Level + 1}";
+            string note = string.IsNullOrEmpty(nextLevel.Note)
+                ? weapon.Config.Description
+                : nextLevel.Note;
+
+            var w = weapon;
+            options.Add(new LevelUpOption(title, note, _ => w.Upgrade()));
         }
 
         return options;

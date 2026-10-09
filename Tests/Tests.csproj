@@ -19,6 +19,9 @@
     <Compile Include="..\Scripts\Core\StatType.cs" Link="Core\StatType.cs" />
     <Compile Include="..\Scripts\Core\StatModifier.cs" Link="Core\StatModifier.cs" />
     <Compile Include="..\Scripts\Core\StatBlock.cs" Link="Core\StatBlock.cs" />
+    <Compile Include="..\Scripts\Core\StatusType.cs" Link="Core\StatusType.cs" />
+    <Compile Include="..\Scripts\Core\StatusApplication.cs" Link="Core\StatusApplication.cs" />
+    <Compile Include="..\Scripts\Core\TargetingMath.cs" Link="Core\TargetingMath.cs" />
   </ItemGroup>
 
 </Project>
