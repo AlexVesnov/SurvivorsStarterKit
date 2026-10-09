@@ -73,17 +73,27 @@ internal class EnemyManager
         return enemy;
     }
 
-    /// Debug (F9): добить орду миньонами до targetCount — стресс-тест плотности
-    /// и лимита целей комбо. Уважает общий потолок MaxEnemies.
-    public int FillHorde(double gameTime, int targetCount)
+    /// Debug (F10): начать доливку орды миньонами до targetCount — стресс-тест
+    /// плотности и лимита целей комбо. Спавн растянут по физическим тикам:
+    /// 100 тяжёлых скелетов за один кадр подвешивали игру (замечание плейтеста).
+    /// Уважает общий потолок MaxEnemies. HP замораживаем на момент нажатия.
+    public void BeginFillHorde(double gameTime, int targetCount)
     {
-        int spawned = 0;
-        while (_enemies.Count < Mathf.Min(targetCount, MaxEnemies))
-        {
-            SpawnEnemy(EnemyClass.Minion, gameTime);
-            spawned++;
-        }
-        return spawned;
+        _fillTo = Mathf.Min(targetCount, MaxEnemies);
+        _fillGameTime = gameTime;
+    }
+
+    private int _fillTo;           // цель доливки, 0 = не доливаем
+    private double _fillGameTime;  // игровое время для HP множителя
+    private const int FillPerTick = 6;
+
+    /// Вызывать каждый физический тик: доливает до FillPerTick врагов.
+    public void TickFill()
+    {
+        if (_fillTo == 0) return;
+        for (int i = 0; i < FillPerTick && _enemies.Count < _fillTo; i++)
+            SpawnEnemy(EnemyClass.Minion, _fillGameTime);
+        if (_enemies.Count >= _fillTo) _fillTo = 0;
     }
 
     private Enemy SpawnEnemy(EnemyClass enemyClass, double gameTime)

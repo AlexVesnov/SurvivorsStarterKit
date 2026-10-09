@@ -29,7 +29,8 @@ public partial class Detonation : Ability
         var targets = EnemiesInRadius(center, radius);
         if (targets.Count == 0) return false;
 
-        // Приоритеты: лимит множителя съедают боссы/элиты первыми.
+        // Приоритеты: сортировка строит боссов первыми; боссы/мини-боссы
+        // дополнительно вне лимита MaxTargets (см. IsComboLimitExempt).
         SortComboTargets(targets, center);
 
         ComboDefinition comboDef = null;
@@ -37,7 +38,10 @@ public partial class Detonation : Ability
         foreach (var enemy in targets)
         {
             var mult = ComboSystem.MatchMultiplier(enemy, AbilityId);
-            if (mult == null || comboLeft == 0)
+            // Боссы/мини-боссы вне лимита: комбо бьёт по ним всегда,
+            // MaxTargets считает только орду (решение владельца).
+            bool limitExempt = enemy.IsComboLimitExempt;
+            if (mult == null || (comboLeft == 0 && !limitExempt))
             {
                 // Без статуса или лимит множителя исчерпан — базовый урон
                 DealDamage(enemy, Config.Damage);
@@ -51,7 +55,7 @@ public partial class Detonation : Ability
             }
             DealDamage(enemy, Config.Damage * mult.DamageMultiplier);
             if (mult.ConsumeStatus) enemy.ConsumeStatus(mult.RequiredStatus);
-            if (comboLeft > 0) comboLeft--;
+            if (!limitExempt && comboLeft > 0) comboLeft--;
         }
 
         if (comboDef != null)

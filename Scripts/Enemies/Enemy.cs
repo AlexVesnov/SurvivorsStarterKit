@@ -16,6 +16,14 @@ public partial class Enemy : AnimatableBody3D
     /// в M3 элиты/мини-боссы займут промежуточные значения.
     public int ComboPriority => (int)Class;
 
+    /// Вне лимита целей комбо, начиная с этого приоритета: мини-боссы/боссы
+    /// ВСЕГДА получают урон комбо, лимит MaxTargets считает только орду
+    /// (решение владельца, день 5). Диапазоны классов: 0–9 орда, 10–49 элита
+    /// (M3, лимит действует), 50+ мини-боссы и выше (лимит не действует).
+    public const int ComboLimitExemptPriority = 50;
+
+    public bool IsComboLimitExempt => ComboPriority >= ComboLimitExemptPriority;
+
     [Export]
     public int Lifepoints { get; set; } = 10;
 

@@ -79,11 +79,13 @@ public partial class GameManager : Node
         if (Input.IsActionJustPressed("SpawnBoss"))
             _enemyManager.SpawnBoss(GameTime);
 
-        // Debug: F8 — манекен босса (проверка приоритета комбо), F9 — добить орду до 100
+        // Debug: F9 — манекен босса (проверка приоритета комбо), F10 — доливка орды до 100.
+        // F8 не используем: в редакторе Godot она останавливает запущенную сцену.
         if (Input.IsActionJustPressed("DebugSpawnBoss"))
             _enemyManager.SpawnDebugBossMannequin();
         if (Input.IsActionJustPressed("DebugFillHorde"))
-            _enemyManager.FillHorde(GameTime, 100);
+            _enemyManager.BeginFillHorde(GameTime, 100);
+        _enemyManager.TickFill();
 
         GameTime += delta;
         _gameTimeLabel.Text = $"{Mathf.FloorToInt(GameTime / 60):00}:{Mathf.FloorToInt(GameTime % 60):00}";
