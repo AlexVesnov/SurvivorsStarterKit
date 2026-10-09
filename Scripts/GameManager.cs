@@ -79,6 +79,12 @@ public partial class GameManager : Node
         if (Input.IsActionJustPressed("SpawnBoss"))
             _enemyManager.SpawnBoss(GameTime);
 
+        // Debug: F8 — манекен босса (проверка приоритета комбо), F9 — добить орду до 100
+        if (Input.IsActionJustPressed("DebugSpawnBoss"))
+            _enemyManager.SpawnDebugBossMannequin();
+        if (Input.IsActionJustPressed("DebugFillHorde"))
+            _enemyManager.FillHorde(GameTime, 100);
+
         GameTime += delta;
         _gameTimeLabel.Text = $"{Mathf.FloorToInt(GameTime / 60):00}:{Mathf.FloorToInt(GameTime % 60):00}";
 

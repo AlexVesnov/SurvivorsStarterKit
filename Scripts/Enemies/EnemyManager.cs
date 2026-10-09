@@ -59,17 +59,54 @@ internal class EnemyManager
 
     public Enemy SpawnBoss(double gameTime) => SpawnEnemy(EnemyClass.Boss, gameTime);
 
+    /// Debug-манекен босса (F8): HP ×4 от базового, НЕ масштабируется игровым временем —
+    /// чтобы проверять приоритет комбо в любой момент забега. Ставится вплотную к герою
+    /// (в кольце минимального радиуса), чтобы не бегать за ним по полю.
+    public Enemy SpawnDebugBossMannequin()
+    {
+        var enemy = _enemyPrefabs[EnemyClass.Boss].Instantiate<Enemy>();
+        enemy.Name = "BossMannequin";
+        enemy.Class = EnemyClass.Boss; // приоритет для комбо (боссы/элиты первыми)
+        enemy.Lifepoints *= 4;
+        enemy.Position = _gameManager.GetRandomPosAroundPlayer(EnemySpawnMinRange, EnemySpawnMinRange);
+        Track(enemy);
+        return enemy;
+    }
+
+    /// Debug (F9): добить орду миньонами до targetCount — стресс-тест плотности
+    /// и лимита целей комбо. Уважает общий потолок MaxEnemies.
+    public int FillHorde(double gameTime, int targetCount)
+    {
+        int spawned = 0;
+        while (_enemies.Count < Mathf.Min(targetCount, MaxEnemies))
+        {
+            SpawnEnemy(EnemyClass.Minion, gameTime);
+            spawned++;
+        }
+        return spawned;
+    }
+
     private Enemy SpawnEnemy(EnemyClass enemyClass, double gameTime)
     {
         var enemy = _enemyPrefabs[enemyClass].Instantiate<Enemy>();
         enemy.Name = enemyClass.ToString();
         enemy.Class = enemyClass; // приоритет для комбо (боссы/элиты первыми)
         enemy.Lifepoints = enemy.Lifepoints * HpMultiplier(gameTime);
+        Place(enemy);
+        return enemy;
+    }
+
+    private void Place(Enemy enemy)
+    {
         enemy.Position = _gameManager.GetRandomPosAroundPlayer(EnemySpawnMinRange, EnemySpawnMaxRange);
+        Track(enemy);
+    }
+
+    private void Track(Enemy enemy)
+    {
         enemy.TreeExiting += () => _enemies.Remove(enemy);
         _gameManager.GetNode("/root/MainScene").AddChild(enemy);
         _enemies.Add(enemy);
-        return enemy;
     }
 
     public void TickSeparation()
