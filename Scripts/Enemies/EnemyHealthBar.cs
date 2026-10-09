@@ -14,6 +14,15 @@ public partial class EnemyHealthBar : Node3D
         _enemy = GetParentOrNull<Enemy>();
         if (_enemy == null) return;
 
+        // Текстуру назначаем ИЗ КОДА, а не в .tscn: ViewportTexture в сцене —
+        // ресурс, общий между инстансами, и при рантайм-спавне боссов ломается
+        // (полоска то есть, то нет — ловили на плейтесте). GetTexture() привязывает
+        // спрайт к вьюпорту КОНКРЕТНОГО экземпляра. UpdateMode.Always снимает
+        // зависимость от непредсказуемого WHEN_VISIBLE у вложенного SubViewport.
+        var viewport = GetNode<SubViewport>("SubViewport");
+        viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+        GetNode<Sprite3D>("Sprite3D").Texture = viewport.GetTexture();
+
         _bar = GetNode<ProgressBar>("SubViewport/ProgressBar");
         int maxHp = Mathf.Max(1, _enemy.Lifepoints); // к спавну HP уже домножен (время/манекен)
         _bar.MaxValue = maxHp;
