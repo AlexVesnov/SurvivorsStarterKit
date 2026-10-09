@@ -35,6 +35,7 @@ public partial class Ricochet : AutoWeapon
 
         var bullet = BulletPrefab.Instantiate<RigidBody3D>();
         var startPos = GlobalPosition + new Vector3(0, 0.5f, 0);
+        GetTree().CurrentScene.AddChild(bullet);
         bullet.GlobalPosition = startPos;
         bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
 
@@ -63,7 +64,6 @@ public partial class Ricochet : AutoWeapon
             bullet.QueueFree();
         };
 
-        GetTree().CurrentScene.AddChild(bullet);
         DespawnAfter(bullet, level.Lifetime);
     }
 

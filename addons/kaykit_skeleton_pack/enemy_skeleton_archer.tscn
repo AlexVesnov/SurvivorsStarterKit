@@ -579,7 +579,7 @@ bone_name = "Body"
 bone_idx = 0
 
 [node name="character_skeleton_archer_body" type="MeshInstance3D" parent="KayKit Animated Character/Skeleton3D/Body" index="0"]
-transform = Transform3D(0.01, -1.34359e-09, 5.96047e-09, 1.34359e-09, 0.01, -7.15256e-09, -5.96047e-09, 7.15256e-09, 0.01, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("ArrayMesh_yndml")
 skeleton = NodePath("")
 
@@ -589,7 +589,7 @@ bone_name = "Head"
 bone_idx = 1
 
 [node name="character_skeleton_archer_head" type="MeshInstance3D" parent="KayKit Animated Character/Skeleton3D/Head" index="0"]
-transform = Transform3D(0.01, -1.34359e-09, 5.96047e-09, 1.34359e-09, 0.01, -7.15256e-09, -5.96047e-09, 7.15256e-09, 0.01, -9.04989e-10, -7.06147e-05, 5.03115e-09)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("ArrayMesh_3s0dc")
 skeleton = NodePath("")
 blend_shapes/Angry = 0.0
@@ -619,7 +619,7 @@ bone_name = "armLeft"
 bone_idx = 2
 
 [node name="character_skeleton_archer_armLeft" type="MeshInstance3D" parent="KayKit Animated Character/Skeleton3D/ArmLeft" index="0"]
-transform = Transform3D(8.41405e-09, -6.68424e-09, -0.00999999, 0.00471935, -0.00881633, 9.68148e-09, -0.00881633, -0.00471935, -2.93039e-09, -3.23382e-09, 0.000813979, -0.00029075)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("ArrayMesh_2hlib")
 skeleton = NodePath("")
 
@@ -629,7 +629,7 @@ bone_name = "armRight"
 bone_idx = 4
 
 [node name="character_skeleton_archer_armRight" type="MeshInstance3D" parent="KayKit Animated Character/Skeleton3D/ArmRight" index="0"]
-transform = Transform3D(8.62503e-09, -7.22675e-09, -0.00999999, -0.00471936, -0.00881633, 2.36778e-09, -0.00881633, 0.00471936, -1.07325e-08, -5.91412e-09, 0.000813981, 0.000290751)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("ArrayMesh_yvci2")
 skeleton = NodePath("")
 
