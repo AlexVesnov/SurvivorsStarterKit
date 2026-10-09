@@ -23,17 +23,17 @@ script = ExtResource("1_hpbar")
 
 [node name="SubViewport" type="SubViewport" parent="."]
 transparent_bg = true
-size = Vector2i(80, 8)
+size = Vector2i(110, 10)
 
 [node name="ProgressBar" type="ProgressBar" parent="SubViewport"]
-offset_right = 80.0
-offset_bottom = 8.0
+offset_right = 110.0
+offset_bottom = 10.0
 theme_override_styles/background = SubResource("StyleBoxFlat_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
 value = 100.0
 show_percentage = false
 
 [node name="Sprite3D" type="Sprite3D" parent="."]
-pixel_size = 0.003
+pixel_size = 0.006
 billboard = 1
 no_depth_test = true
