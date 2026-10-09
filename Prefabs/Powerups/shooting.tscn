@@ -1,10 +1,10 @@
-[gd_scene load_steps=2 format=3 uid="uid://cjgoeugpyg7n1"]
+[gd_scene load_steps=4 format=3 uid="uid://cjgoeugpyg7n1"]
 
-[ext_resource type="Script" uid="uid://byic06iag5d7d" path="res://Scripts/Players/Shooting.cs" id="1_fngij"]
+[ext_resource type="Script" uid="uid://byic06iag5d7d" path="res://Scripts/Combat/Weapons/Shooting.cs" id="1_fngij"]
+[ext_resource type="PackedScene" uid="uid://be0fj2ysqm1a4" path="res://Prefabs/Powerups/bullet.tscn" id="2_bullet"]
+[ext_resource type="Resource" uid="uid://0cwj7e88r5g92" path="res://Resources/Weapons/shooting.tres" id="3_cfg"]
 
 [node name="Shooting" type="Node3D"]
 script = ExtResource("1_fngij")
-BulletSpeed = 4.0
-
-[node name="Timer" type="Timer" parent="."]
-autostart = true
+Config = ExtResource("3_cfg")
+BulletPrefab = ExtResource("2_bullet")

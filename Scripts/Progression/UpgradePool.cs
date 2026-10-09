@@ -1,0 +1,75 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using SuperheroSurvivors.Core;
+
+/// Витрина левел-апа: 4 случайных различных варианта из пула.
+/// Апгрейды оружий — данные: для каждого оружия героя опция «уровень N+1»
+/// с текстом из конфига (Note уровня). Каждая опция имеет ПОТРЕБИТЕЛЯ —
+/// не предлагаем то, что ничего не делает.
+public static class UpgradePool
+{
+    public static List<LevelUpOption> Roll(Player player, int count)
+    {
+        var pool = BuildPool(player);
+        var picked = new List<LevelUpOption>();
+        while (picked.Count < count && pool.Count > 0)
+        {
+            int i = GD.RandRange(0, pool.Count - 1);
+            picked.Add(pool[i]);
+            pool.RemoveAt(i);
+        }
+        return picked;
+    }
+
+    private static List<LevelUpOption> BuildPool(Player player)
+    {
+        var options = new List<LevelUpOption>
+        {
+            // --- Статовые опции (потребители: Player, AutoWeapon, XpGem) ---
+            StatOption(player, "Здоровье +25", "Максимальное здоровье +25 и мгновенное лечение на 25.",
+                StatType.MaxHealth, additive: 25f, healAfter: 25f),
+            StatOption(player, "Броня +2", "Герой получает на 2 меньше урона от каждого удара.",
+                StatType.Armor, additive: 2f),
+            StatOption(player, "Скорость +8%", "Герой двигается на 8% быстрее.",
+                StatType.MoveSpeed, multiplicative: 1.08f),
+            StatOption(player, "Урон +10%", "Всё оружие наносит на 10% больше урона.",
+                StatType.Damage, multiplicative: 1.10f),
+            StatOption(player, "Крит +5%", "Шанс критического удара +5%. Крит наносит двойной урон.",
+                StatType.CritChance, additive: 0.05f),
+            StatOption(player, "Радиус подбора +25%", "Гемы опыта притягиваются с большего расстояния.",
+                StatType.PickupRadius, multiplicative: 1.25f),
+        };
+
+        // --- Апгрейды оружий — из конфигов (потребитель: AutoWeapon.Upgrade) ---
+        foreach (var weapon in player.GetChildren().OfType<AutoWeapon>())
+        {
+            if (weapon.Config == null || weapon.Level >= weapon.MaxLevel) continue;
+
+            var nextLevel = weapon.Config.Levels[weapon.Level]; // Level 1-based → индекс следующего
+            bool isEvolution = weapon.Level + 1 >= weapon.MaxLevel
+                               && !string.IsNullOrEmpty(nextLevel.EvolvesTo);
+            string title = isEvolution
+                ? $"{weapon.Config.DisplayName}: эволюция!"
+                : $"{weapon.Config.DisplayName} — уровень {weapon.Level + 1}";
+            string note = string.IsNullOrEmpty(nextLevel.Note)
+                ? weapon.Config.Description
+                : nextLevel.Note;
+
+            var w = weapon;
+            options.Add(new LevelUpOption(title, note, _ => w.Upgrade()));
+        }
+
+        return options;
+    }
+
+    private static LevelUpOption StatOption(Player player, string title, string description,
+        StatType stat, float additive = 0f, float multiplicative = 1f, float healAfter = 0f)
+        => new(title, description, _ =>
+        {
+            player.Stats.AddModifier(stat, new StatModifier(Guid.NewGuid().ToString("N")[..8], additive, multiplicative));
+            if (healAfter > 0f) player.Heal(healAfter);
+            GameManager.Instance.UpdateLifeBar();
+        });
+}

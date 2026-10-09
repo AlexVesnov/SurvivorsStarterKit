@@ -1,14 +1,10 @@
 [gd_scene load_steps=3 format=3 uid="uid://cry7wgh8tlrqd"]
 
-[ext_resource type="Script" uid="uid://c5a7gthnet16o" path="res://Scripts/Players/FloatingSphereAttack.cs" id="1_syllj"]
+[ext_resource type="Script" uid="uid://c5a7gthnet16o" path="res://Scripts/Combat/Weapons/FloatingSphereAttack.cs" id="1_syllj"]
 [ext_resource type="PackedScene" uid="uid://b3rm7ghuxlu71" path="res://Prefabs/Powerups/floating_sphere_projectile.tscn" id="2_we4yo"]
+[ext_resource type="Resource" uid="uid://ka2qnyfyl4e8z" path="res://Resources/Weapons/floating_sphere.tres" id="3_cfg"]
 
 [node name="FloatingSphere" type="Node3D"]
 script = ExtResource("1_syllj")
-Damages = 2
-RotationSpeed = 5.0
-_spherePrefab = ExtResource("2_we4yo")
-
-[node name="Timer" type="Timer" parent="."]
-wait_time = 3.0
-autostart = true
+Config = ExtResource("3_cfg")
+SpherePrefab = ExtResource("2_we4yo")

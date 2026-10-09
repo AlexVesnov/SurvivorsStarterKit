@@ -1,0 +1,121 @@
+using Godot;
+using System.Collections.Generic;
+using SuperheroSurvivors.Combat;
+using SuperheroSurvivors.Core;
+
+/// Базовый класс авто-оружия. Цикл атаки — строго на _PhysicsProcess
+/// (тик 60 Гц, фундамент честных таймингов из дизайн-документа): база
+/// считает кулдаун из конфига текущего уровня и зовёт OnAttackReady().
+/// Урон проходит через StatBlock героя: глобальный урон, тег мили/рендж,
+/// крит (база героя + модификаторы оружия), вампиризм, отброс, статусы.
+/// Новые оружия — наследники; числа — в WeaponConfig (.tres), не в коде.
+public abstract partial class AutoWeapon : Node3D
+{
+    [Export]
+    public WeaponConfig Config { get; set; }
+
+    public int Level { get; private set; } = 1;
+    public int MaxLevel => Config.Levels.Count;
+    public WeaponLevelData Current => Config.Levels[Mathf.Clamp(Level, 1, MaxLevel) - 1];
+    public string WeaponId => Config != null ? Config.WeaponId : GetType().Name;
+    public bool CanEvolve => Level >= MaxLevel && !string.IsNullOrEmpty(Current.EvolvesTo);
+
+    protected new Player Owner => GameManager.Instance.Player;
+
+    private float _cooldownLeft;
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Owner == null || Config == null) return;
+
+        OnTick(delta);
+
+        _cooldownLeft -= (float)delta;
+        if (_cooldownLeft > 0f) return;
+        _cooldownLeft = CurrentCooldown();
+        OnAttackReady();
+    }
+
+    /// Свободный тик наследника (вращение сфер и т.п.).
+    protected virtual void OnTick(double delta) { }
+
+    /// Кулдаун истёк — оружие атакует. Цели ищутся в пределах AttackRange.
+    protected abstract void OnAttackReady();
+
+    protected float AreaScale() => Owner.Stats.Final(StatType.AreaScale);
+
+    /// Ближайший враг в пределах AttackRange текущего уровня.
+    protected Enemy FindTarget()
+    {
+        var enemy = GameManager.Instance.NearestEnemy(GlobalPosition);
+        if (enemy == null) return null;
+        float range = Mathf.Max(Current.AttackRange, 0.001f);
+        return enemy.GlobalPosition.DistanceSquaredTo(GlobalPosition) <= range * range ? enemy : null;
+    }
+
+    /// Полный путь урона: статы героя × модификаторы оружия, крит,
+    /// заявки на статусы, вампиризм, отталкивание. Вызывать только
+    /// из _PhysicsProcess (тайминги и RNG — игровые, не рендерные).
+    protected void DealDamage(Enemy enemy, float baseAmount)
+    {
+        if (enemy == null || !GodotObject.IsInstanceValid(enemy) || Owner == null) return;
+
+        var stats = Owner.Stats;
+        var level = Current;
+
+        float styleMult = stats.Final(Config.Style == AttackStyle.Melee ? StatType.MeleeDamage : StatType.RangedDamage);
+        float amount = baseAmount * stats.Final(StatType.Damage) * styleMult;
+        var info = DamageInfo.Auto(WeaponId, amount, Config.DamageType);
+
+        if (GD.Randf() < stats.Final(StatType.CritChance) + level.CritChanceBonus)
+        {
+            float critMult = stats.Final(StatType.CritMultiplier) * Mathf.Max(level.CritMultiplier, 0.01f);
+            info = info.WithAmount(amount * critMult).AsCrit();
+        }
+
+        if (level.StatusApplications.Count > 0)
+        {
+            var applied = new List<StatusApplication>();
+            foreach (var spec in level.StatusApplications)
+            {
+                if (GD.Randf() < spec.Chance)
+                    applied.Add(spec.ToCore());
+            }
+            if (applied.Count > 0) info = info.WithStatuses(applied);
+        }
+
+        enemy.TakeDamages(info);
+
+        if (level.LifestealPercent > 0f)
+            Owner.Heal(info.Amount * level.LifestealPercent);
+
+        if (level.Knockback > 0f)
+        {
+            var dir = enemy.GlobalPosition - GlobalPosition;
+            dir.Y = 0f;
+            if (dir.LengthSquared() > 0.0001f)
+                enemy.ApplyKnockback(dir.Normalized() * level.Knockback);
+        }
+    }
+
+    /// Поднять уровень (выбор в витрине левел-апа). На максимуме с
+    /// заполненным EvolvesTo — эволюция меняет оружие на новый конфиг.
+    public void Upgrade()
+    {
+        if (Level >= MaxLevel) return;
+        Level++;
+        OnLeveledUp();
+        if (CanEvolve) EvolutionSystem.Evolve(this);
+    }
+
+    internal void SetLevel(int level) => Level = Mathf.Clamp(level, 1, MaxLevel);
+
+    /// Хук наследника: перестроить сферы, пересчитать радиус зоны и т.п.
+    protected virtual void OnLeveledUp() { }
+
+    /// Итоговый кулдаун в секундах: база конфига, ускоряется AttackSpeed
+    /// героя. Нижний предел — один физический тик: без деления на ноль
+    /// и без нескольких атак внутри одного тика.
+    protected float CurrentCooldown()
+        => Mathf.Max(1f / 60f, Current.CooldownSec / Mathf.Max(0.05f, Owner.Stats.Final(StatType.AttackSpeed)));
+}

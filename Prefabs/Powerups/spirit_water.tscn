@@ -1,16 +1,13 @@
-[gd_scene load_steps=3 format=3 uid="uid://cr6nu73ixtmqt"]
+[gd_scene load_steps=4 format=3 uid="uid://cr6nu73ixtmqt"]
 
 [ext_resource type="PackedScene" uid="uid://88xru8fli1u" path="res://Prefabs/Powerups/spirit_water_projectile.tscn" id="1_kp6ue"]
-[ext_resource type="Script" uid="uid://8ju7rq6h1ob" path="res://Scripts/Players/SpiritWater.cs" id="1_wpm03"]
+[ext_resource type="Script" uid="uid://8ju7rq6h1ob" path="res://Scripts/Combat/Weapons/SpiritWater.cs" id="1_wpm03"]
+[ext_resource type="Resource" uid="uid://akh5yh5z1z2v9" path="res://Resources/Weapons/spirit_water.tres" id="3_cfg"]
 
 [node name="SpiritWater" type="Node3D"]
 script = ExtResource("1_wpm03")
-ProjectileRange = 6.0
-ProjectilePrefab = ExtResource("1_kp6ue")
-
-[node name="ProjectileCooldown" type="Timer" parent="."]
-wait_time = 5.0
-autostart = true
+Config = ExtResource("3_cfg")
+ZonePrefab = ExtResource("1_kp6ue")
 
 [node name="DamageCooldown" type="Timer" parent="."]
 wait_time = 0.2
