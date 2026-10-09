@@ -22,6 +22,7 @@
     <Compile Include="..\Scripts\Core\StatusType.cs" Link="Core\StatusType.cs" />
     <Compile Include="..\Scripts\Core\StatusApplication.cs" Link="Core\StatusApplication.cs" />
     <Compile Include="..\Scripts\Core\TargetingMath.cs" Link="Core\TargetingMath.cs" />
+    <Compile Include="..\Scripts\Core\ComboMath.cs" Link="Core\ComboMath.cs" />
   </ItemGroup>
 
 </Project>

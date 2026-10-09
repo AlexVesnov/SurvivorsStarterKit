@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 
 public partial class GameManager : Node
@@ -15,6 +16,7 @@ public partial class GameManager : Node
     private PackedScene _xpGemScene;
 
     private const string HudRootPath = "/root/MainScene/HUD";
+    private const string ComboCatalogPath = "res://Resources/Combos/combo_catalog.tres";
 
     private double _spawnTimer;
     private Label _gameTimeLabel;
@@ -30,6 +32,9 @@ public partial class GameManager : Node
 
         _enemyManager = new EnemyManager(this);
         _xpGemScene = GD.Load<PackedScene>("res://Prefabs/Progression/xp_gem.tscn");
+
+        var catalog = GD.Load<ComboCatalog>(ComboCatalogPath);
+        ComboSystem.Initialize(catalog != null ? catalog.Definitions : null);
 
         GameEvents.XpChanged += OnXpChanged;
         GameEvents.LevelChanged += OnLevelChanged;

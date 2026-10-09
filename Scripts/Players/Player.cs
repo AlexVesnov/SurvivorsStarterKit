@@ -18,6 +18,14 @@ public partial class Player : CharacterBody3D
 
     public float CurrentHealth => _lifepoints;
 
+    /// Внешняя скорость, которую способности (рывок) задают герою вручную.
+    /// Пока не Vector3.Zero — обычный ввод движения игнорируется.
+    /// Задаётся только с физического тика, рендером не трогается.
+    public Vector3 ExternalVelocity { get; set; } = Vector3.Zero;
+
+    /// Неуязвимость: рывок проходит сквозь врагов без получения урона.
+    public bool Invulnerable { get; set; }
+
     public override void _Ready()
     {
         _gameManager = GetNode<GameManager>("/root/GameManager");
@@ -51,7 +59,14 @@ public partial class Player : CharacterBody3D
         Vector2 inputDir = Input.GetVector("left", "right", "up", "down");
         Vector3 direction = (Transform.Basis * new Vector3(inputDir.X, 0, inputDir.Y)).Normalized();
         float speed = Stats.Final(StatType.MoveSpeed);
-        if (direction != Vector3.Zero)
+
+        if (ExternalVelocity != Vector3.Zero)
+        {
+            // Рывок: способность управляет движением, ввод игнорируется.
+            velocity.X = ExternalVelocity.X;
+            velocity.Z = ExternalVelocity.Z;
+        }
+        else if (direction != Vector3.Zero)
         {
             velocity.X = direction.X * speed;
             velocity.Z = direction.Z * speed;
@@ -74,6 +89,8 @@ public partial class Player : CharacterBody3D
 
     public void TakeDamages(DamageInfo info)
     {
+        if (Invulnerable) return; // рывок: супергерой проходит сквозь орду
+
         float damage = Math.Max(1f, info.Amount - Stats.Final(StatType.Armor));
         _lifepoints = Math.Clamp(_lifepoints - damage, 0, Stats.Final(StatType.MaxHealth));
         GameEvents.RaisePlayerDamaged(damage);

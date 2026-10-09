@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://cry7wgh8tlrqd" path="res://Prefabs/Powerups/floating_sphere.tscn" id="6_eygic"]
 [ext_resource type="PackedScene" uid="uid://ar5w74kiufsrt" path="res://Prefabs/Powerups/chain_lightning.tscn" id="7_chain"]
 [ext_resource type="PackedScene" uid="uid://1k92kf3evgymi" path="res://Prefabs/Powerups/ricochet.tscn" id="7_ric"]
+[ext_resource type="PackedScene" path="res://Prefabs/Abilities/fire_wave.tscn" id="8_ab_fw"]
+[ext_resource type="PackedScene" path="res://Prefabs/Abilities/detonation.tscn" id="8_ab_det"]
+[ext_resource type="PackedScene" path="res://Prefabs/Abilities/dash.tscn" id="8_ab_dash"]
 [ext_resource type="PackedScene" uid="uid://bjuqvgbfyhybk" path="res://addons/kaykit_characters/Mage.glb" id="8_fob2n"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fam3i"]
@@ -124,6 +127,12 @@ autostart = true
 [node name="ChainLightning" parent="." instance=ExtResource("7_chain")]
 
 [node name="Ricochet" parent="." instance=ExtResource("7_ric")]
+
+[node name="FireWave" parent="." instance=ExtResource("8_ab_fw")]
+
+[node name="Detonation" parent="." instance=ExtResource("8_ab_det")]
+
+[node name="Dash" parent="." instance=ExtResource("8_ab_dash")]
 
 [connection signal="timeout" from="AttackCooldown" to="." method="OnAttackTimeOut"]
 

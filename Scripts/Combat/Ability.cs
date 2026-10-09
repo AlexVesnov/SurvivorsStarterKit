@@ -1,0 +1,87 @@
+using Godot;
+using System.Collections.Generic;
+using SuperheroSurvivors.Core;
+
+namespace SuperheroSurvivors.Combat;
+
+/// Базовый класс активных способностей (M2). Как и авто-оружие, живёт
+/// на физическом тике 60 Гц: кулдаун считается здесь, ввод опрашивается
+/// здесь. Буферизация ввода — 5 тиков (дизайн-документ): нажатие чуть
+/// до готовности кулдауна не теряется. Если OnCast вернул false (нечего
+/// бить, рывку некуда), кулдаун не тратится — промах ничего не срывает.
+/// Новые способности — наследники; числа — в AbilityConfig (.tres).
+public abstract partial class Ability : Node3D
+{
+    [Export]
+    public AbilityConfig Config { get; set; }
+
+    /// Действие Input Map, на которое способность срабатывает.
+    [Export]
+    public string ActionName { get; set; } = "";
+
+    public string AbilityId => Config != null && Config.AbilityId.Length > 0 ? Config.AbilityId : GetType().Name;
+
+    protected new Player Owner => GameManager.Instance.Player;
+
+    private const int InputBufferTicks = 5; // 3–5 тиков по дизайн-документу
+    private float _cooldownLeft;
+    private int _bufferedTicks;
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Owner == null || Config == null || Config.CooldownSec <= 0f) return;
+
+        if (_cooldownLeft > 0f) _cooldownLeft -= (float)delta;
+
+        if (Input.IsActionJustPressed(ActionName)) _bufferedTicks = InputBufferTicks;
+        else if (_bufferedTicks > 0) _bufferedTicks--;
+
+        if (_bufferedTicks <= 0 || _cooldownLeft > 0f) return;
+
+        _bufferedTicks = 0;
+        if (OnCast()) _cooldownLeft = Config.CooldownSec;
+    }
+
+    /// Способность срабатывает. true — кулдаун потрачен, false — каст
+    /// не состоялся (нет целей/направления), кулдаун не тратим.
+    protected abstract bool OnCast();
+
+    /// Линейный проход O(n) по живым врагам в радиусе (сортировка кита
+    /// не повторяется). Мусор из списка GameManager пропускаем.
+    protected List<Enemy> EnemiesInRadius(Vector3 center, float radius)
+    {
+        var result = new List<Enemy>();
+        float radiusSq = radius * radius;
+        foreach (var enemy in GameManager.Instance.Enemies)
+        {
+            if (!GodotObject.IsInstanceValid(enemy)) continue;
+            if (enemy.GlobalPosition.DistanceSquaredTo(center) <= radiusSq)
+                result.Add(enemy);
+        }
+        return result;
+    }
+
+    /// Полный путь урона способности: база × урон героя. Крита у
+    /// способностей нет (криты — внутренняя механика авто-оружия и
+    /// будущего статуса Marked). Статусы — по шансу из конфига.
+    protected void DealDamage(Enemy enemy, float baseAmount)
+    {
+        if (enemy == null || !GodotObject.IsInstanceValid(enemy) || Owner == null) return;
+
+        float amount = baseAmount * Owner.Stats.Final(StatType.Damage);
+        var info = DamageInfo.Ability(AbilityId, amount, Config.DamageType);
+
+        if (Config.StatusApplications.Count > 0)
+        {
+            var applied = new List<StatusApplication>();
+            foreach (var spec in Config.StatusApplications)
+            {
+                if (GD.Randf() < spec.Chance)
+                    applied.Add(spec.ToCore());
+            }
+            if (applied.Count > 0) info = info.WithStatuses(applied);
+        }
+
+        enemy.TakeDamages(info);
+    }
+}

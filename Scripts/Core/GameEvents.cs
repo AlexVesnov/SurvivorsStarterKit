@@ -19,6 +19,9 @@ public static class GameEvents
     public static event Action<int> GoldChanged;
     public static event Action<string> WeaponEvolved;       // id конфига нового оружия
 
+    // Комбо (M2): сработало определение комбо — UI показывает имя всплывашкой
+    public static event Action<string, Vector3> ComboTriggered; // (имя комбо, позиция)
+
     public static void RaiseEnemyDamaged(Enemy enemy, DamageInfo info) => EnemyDamaged?.Invoke(enemy, info);
     public static void RaiseEnemyDied(Enemy enemy) => EnemyDied?.Invoke(enemy);
     public static void RaisePlayerDamaged(float amount) => PlayerDamaged?.Invoke(amount);
@@ -27,4 +30,5 @@ public static class GameEvents
     public static void RaiseLevelChanged(int level) => LevelChanged?.Invoke(level);
     public static void RaiseGoldChanged(int gold) => GoldChanged?.Invoke(gold);
     public static void RaiseWeaponEvolved(string weaponId) => WeaponEvolved?.Invoke(weaponId);
+    public static void RaiseComboTriggered(string comboName, Vector3 position) => ComboTriggered?.Invoke(comboName, position);
 }

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AbilityConfig" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/AbilityConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="2_status"]
+
+[sub_resource type="Resource" id="stun"]
+script = ExtResource("2_status")
+Type = 1
+Chance = 1.0
+DurationSec = 1.5
+Stacks = 1
+
+[resource]
+script = ExtResource("1_cfg")
+AbilityId = "dash"
+DisplayName = "Рывок"
+DamageType = 0
+CooldownSec = 3.5
+Damage = 8.0
+Radius = 0.0
+Distance = 7.0
+DurationSec = 0.2
+StatusApplications = Array[StatusApplicationSpec]([SubResource("stun")])
