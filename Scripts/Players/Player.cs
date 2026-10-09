@@ -33,6 +33,7 @@ public partial class Player : CharacterBody3D
         Stats.SetBase(StatType.PickupRadius, 2.5f);
         Stats.SetBase(StatType.AreaScale, 1f);
         _lifepoints = Stats.Final(StatType.MaxHealth);
+        _gameManager.UpdateLifeBar();
 
         _visual = GetNode<Node3D>("Visual");
         _animationTree = GetNode<AnimationTree>("AnimationTree");

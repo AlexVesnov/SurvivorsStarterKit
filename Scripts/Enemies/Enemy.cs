@@ -7,7 +7,7 @@ public partial class Enemy : AnimatableBody3D
     public int Lifepoints { get; set; } = 10;
 
     [Export]
-    public uint Damages { get; set; } = 5;
+    public uint Damages { get; set; } = 2;
 
     [Export]
     public float MovementSpeed = 4f;
@@ -34,6 +34,8 @@ public partial class Enemy : AnimatableBody3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (_gameManager.Player == null) return;
+
         Vector3 direction = (_gameManager.Player.GlobalPosition - GlobalPosition).LimitLength();
         Vector3 velocity = MovementSpeed * direction + SeparationPush;
         GlobalPosition += (float)delta * velocity;

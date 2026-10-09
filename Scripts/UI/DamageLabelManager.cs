@@ -23,6 +23,14 @@ public partial class DamageLabelManager : Control
             _queue.Enqueue(NewPooledLabel());
     }
 
+    public override void _ExitTree()
+    {
+        // Сцена перезагружается через ReloadCurrentScene, а событие статическое:
+        // без отписки мёртвый инстанс продолжает получать EnemyDamaged и трогает
+        // уже освобождённые Label — отсюда поток ObjectDisposedException.
+        GameEvents.EnemyDamaged -= OnEnemyDamaged;
+    }
+
     private static Label NewPooledLabel() => new() { ProcessMode = ProcessModeEnum.Always };
 
     public Label GetLabel()
