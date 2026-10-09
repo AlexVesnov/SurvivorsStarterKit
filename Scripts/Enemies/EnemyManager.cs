@@ -63,6 +63,7 @@ internal class EnemyManager
     {
         var enemy = _enemyPrefabs[enemyClass].Instantiate<Enemy>();
         enemy.Name = enemyClass.ToString();
+        enemy.Class = enemyClass; // приоритет для комбо (боссы/элиты первыми)
         enemy.Lifepoints = enemy.Lifepoints * HpMultiplier(gameTime);
         enemy.Position = _gameManager.GetRandomPosAroundPlayer(EnemySpawnMinRange, EnemySpawnMaxRange);
         enemy.TreeExiting += () => _enemies.Remove(enemy);

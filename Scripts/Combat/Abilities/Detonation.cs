@@ -29,20 +29,29 @@ public partial class Detonation : Ability
         var targets = EnemiesInRadius(center, radius);
         if (targets.Count == 0) return false;
 
+        // Приоритеты: лимит множителя съедают боссы/элиты первыми.
+        SortComboTargets(targets, center);
+
         ComboDefinition comboDef = null;
+        int comboLeft = -1; // -1 = лимит не задан, > 0 — остаток лимита
         foreach (var enemy in targets)
         {
             var mult = ComboSystem.MatchMultiplier(enemy, AbilityId);
-            if (mult != null)
+            if (mult == null || comboLeft == 0)
             {
-                comboDef = mult;
-                DealDamage(enemy, Config.Damage * mult.DamageMultiplier);
-                if (mult.ConsumeStatus) enemy.ConsumeStatus(mult.RequiredStatus);
-            }
-            else
-            {
+                // Без статуса или лимит множителя исчерпан — базовый урон
                 DealDamage(enemy, Config.Damage);
+                continue;
             }
+
+            if (comboDef == null)
+            {
+                comboDef = mult; // для имени всплывашки
+                comboLeft = mult.MaxTargets == 0 ? -1 : mult.MaxTargets;
+            }
+            DealDamage(enemy, Config.Damage * mult.DamageMultiplier);
+            if (mult.ConsumeStatus) enemy.ConsumeStatus(mult.RequiredStatus);
+            if (comboLeft > 0) comboLeft--;
         }
 
         if (comboDef != null)

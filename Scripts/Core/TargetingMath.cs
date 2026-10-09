@@ -34,4 +34,20 @@ public static class TargetingMath
         }
         return best;
     }
+
+    /// Порядок целей для комбо с лимитом (OrderComboTargets в Ability):
+    /// приоритет по убыванию (боссы/элиты первыми), внутри приоритета —
+    /// дистанция по возрастанию (ближние первыми). Возвращает перестановку
+    /// индексов входного списка. Чистая функция — тестируется.
+    public static int[] OrderComboTargets(IReadOnlyList<(int Priority, float DistSq)> targets)
+    {
+        var order = new int[targets.Count];
+        for (int i = 0; i < order.Length; i++) order[i] = i;
+        Array.Sort(order, (a, b) =>
+        {
+            int byPriority = targets[b].Priority.CompareTo(targets[a].Priority);
+            return byPriority != 0 ? byPriority : targets[a].DistSq.CompareTo(targets[b].DistSq);
+        });
+        return order;
+    }
 }

@@ -18,6 +18,7 @@ public partial class FireWave : Ability
         var targets = EnemiesInRadius(Owner.GlobalPosition, radius);
         if (targets.Count == 0) return false; // в пустоту не тратим кулдаун
 
+        SortComboTargets(targets, Owner.GlobalPosition);
         foreach (var enemy in targets)
             DealDamage(enemy, Config.Damage);
 

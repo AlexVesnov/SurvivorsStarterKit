@@ -21,6 +21,50 @@ public static class ComboSystem
     private static readonly List<ComboDefinition> Definitions = new();
     private static bool _initialized;
 
+    /// Остаток казнённых на каст: CastId → сколько ещё можно. Лимит
+    /// MaxTargets из определения работает на весь каст способности, а
+    /// не на каждое попадание. Просроченные ключи выметаем при росте.
+    private static readonly Dictionary<string, int> _executeBudget = new();
+    private static readonly Dictionary<string, double> _executeBudgetAt = new();
+    private const int ExecuteBudgetPruneCount = 128;
+    private const double ExecuteBudgetTtlSec = 10.0;
+
+    private static bool TrySpendExecuteBudget(ComboDefinition def, string castId)
+    {
+        if (def.MaxTargets <= 0 || castId.Length == 0) return true; // без лимита
+        PruneExecuteBudget();
+
+        if (!_executeBudget.TryGetValue(castId, out int left))
+        {
+            left = def.MaxTargets;
+            _executeBudgetAt[castId] = GameManager.Instance.GameTime;
+        }
+        if (left <= 0) return false;
+
+        left--;
+        if (left <= 0)
+        {
+            _executeBudget.Remove(castId);
+            _executeBudgetAt.Remove(castId);
+        }
+        else _executeBudget[castId] = left;
+        return true;
+    }
+
+    private static void PruneExecuteBudget()
+    {
+        if (_executeBudget.Count < ExecuteBudgetPruneCount) return;
+        double now = GameManager.Instance.GameTime;
+        var stale = new List<string>();
+        foreach (var pair in _executeBudgetAt)
+            if (now - pair.Value > ExecuteBudgetTtlSec) stale.Add(pair.Key);
+        foreach (var key in stale)
+        {
+            _executeBudget.Remove(key);
+            _executeBudgetAt.Remove(key);
+        }
+    }
+
     public static void Initialize(IEnumerable<ComboDefinition> definitions)
     {
         Definitions.Clear();
@@ -88,6 +132,7 @@ public static class ComboSystem
         {
             if (!def.ExecuteTarget || !def.Matches(info.SourceId)) continue;
             if (!enemy.HasStatus(def.RequiredStatus)) continue;
+            if (!TrySpendExecuteBudget(def, info.CastId)) continue; // лимит за каст исчерпан
 
             // Казнь: полное HP как урон. Против элиты/боссов в M3 заменим
             // на долю макс. HP — здесь пока только обычные враги.
