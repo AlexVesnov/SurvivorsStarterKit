@@ -13,6 +13,8 @@ public partial class ChainLightning : AutoWeapon
 {
     private const float BoltSec = 0.15f;   // как долго видна молния
     private const float BoltJag = 0.35f;   // амплитуда излома сегмента
+    private const float BoltWidth = 0.12f; // толщина ленты молнии, м
+    private const int BoltLinks = 4;       // звеньев зигзага на сегмент цепи
 
     private MeshInstance3D _bolt;
     private ImmediateMesh _mesh;
@@ -27,6 +29,7 @@ public partial class ChainLightning : AutoWeapon
             AlbedoColor = new Color(1f, 0.95f, 0.4f),
             EmissionEnabled = true,
             Emission = new Color(1f, 0.9f, 0.3f),
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled, // лента видна с любой стороны
         };
         _bolt.MaterialOverride = material;
         AddChild(_bolt);
@@ -68,41 +71,67 @@ public partial class ChainLightning : AutoWeapon
         _mesh.ClearSurfaces();
         if (points.Count < 2) return;
 
-        _mesh.SurfaceBegin(Mesh.PrimitiveType.Lines);
+        // PrimitiveType.Lines рисует ровно 1 px — сверху с расстояния молния
+        // невидима. Рисуем треугольной лентой заданной толщины: собираем
+        // зигзаг-полилинию по всем сегментам цепи, затем на каждом звене
+        // строим пару треугольников шириной BoltWidth в горизонтальной
+        // плоскости (камера смотрит сверху, лента видна всегда).
+        var line = new List<Vector3>();
         for (int i = 0; i < points.Count - 1; i++)
         {
-            // Каждый сегмент — 4 звена с поперечным изломом (зигзаг молнии).
             Vector3 a = points[i];
             Vector3 b = points[i + 1];
-            for (int k = 0; k < 4; k++)
+            if (line.Count == 0) line.Add(a);
+            for (int k = 0; k < BoltLinks; k++)
             {
-                Vector3 p0 = a.Lerp(b, k / 4f);
-                Vector3 p1 = a.Lerp(b, (k + 1) / 4f);
-                if (k > 0 || k < 3)
+                Vector3 p0 = a.Lerp(b, k / (float)BoltLinks);
+                Vector3 p1 = a.Lerp(b, (k + 1) / (float)BoltLinks);
+                // Прямые крайние звенья, изломанные средние (&&, не ||).
+                if (k > 0 && k < BoltLinks - 1)
                 {
                     Vector3 mid = (p0 + p1) * 0.5f;
                     Vector3 dir = (b - a).Normalized();
                     Vector3 side = new(-dir.Z, 0, dir.X);
-                    mid += side * (float)GD.RandRange(-BoltJag, BoltJag);
-                    _mesh.SurfaceAddVertex(p0);
-                    _mesh.SurfaceAddVertex(mid);
-                    _mesh.SurfaceAddVertex(mid);
-                    _mesh.SurfaceAddVertex(p1);
+                    line.Add(mid + side * (float)GD.RandRange(-BoltJag, BoltJag));
                 }
-                else
-                {
-                    _mesh.SurfaceAddVertex(p0);
-                    _mesh.SurfaceAddVertex(p1);
-                }
+                line.Add(p1);
             }
+        }
+
+        _mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+        float half = BoltWidth * 0.5f;
+        for (int i = 0; i < line.Count - 1; i++)
+        {
+            Vector3 a = line[i];
+            Vector3 b = line[i + 1];
+            Vector3 dir = (b - a);
+            dir.Y = 0;
+            if (dir.LengthSquared() < 1e-8f) continue; // вырожденное звено
+            dir = dir.Normalized();
+            Vector3 side = new(-dir.Z, 0, dir.X);
+            side *= half;
+            EmitQuad(a - side, a + side, b - side, b + side);
         }
         _mesh.SurfaceEnd();
         HideBoltAfter(BoltSec);
     }
 
+    private void EmitQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
+        // Два треугольника: a-b-c и a-c-d. Отключённый backface-culling
+        // у материала не обязателен, но порядок вершин держим стрелочным.
+        _mesh.SurfaceAddVertex(a);
+        _mesh.SurfaceAddVertex(b);
+        _mesh.SurfaceAddVertex(c);
+        _mesh.SurfaceAddVertex(a);
+        _mesh.SurfaceAddVertex(c);
+        _mesh.SurfaceAddVertex(d);
+    }
+
     private async void HideBoltAfter(float seconds)
     {
         await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+        if (!IsInstanceValid(_mesh)) return; // оружие могли освободить до таймаута
         _mesh.ClearSurfaces();
     }
 }
