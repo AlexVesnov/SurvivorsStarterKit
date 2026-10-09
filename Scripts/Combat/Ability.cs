@@ -26,6 +26,8 @@ public abstract partial class Ability : Node3D
     private const int InputBufferTicks = 5; // 3–5 тиков по дизайн-документу
     private float _cooldownLeft;
     private int _bufferedTicks;
+    private string _castId = "";
+    private static int _castCounter;
 
     public override void _PhysicsProcess(double delta)
     {
@@ -39,6 +41,9 @@ public abstract partial class Ability : Node3D
         if (_bufferedTicks <= 0 || _cooldownLeft > 0f) return;
 
         _bufferedTicks = 0;
+        // Один CastId на всё применение: попадания AoE по 20 врагам —
+        // один «каст», лимиты комбо считаются на него целиком.
+        _castId = $"{AbilityId}#{++_castCounter}";
         if (OnCast()) _cooldownLeft = Config.CooldownSec;
     }
 
@@ -61,6 +66,24 @@ public abstract partial class Ability : Node3D
         return result;
     }
 
+    /// Сортировка целей для комбо с лимитом: сначала высокоприоритетные
+    /// (боссы, в M3 элиты/мини-боссы), внутри приоритета — ближние.
+    /// Решение владельца: лимит комбо должен съедаться важными целями,
+    /// а не ближайшими миньонами. Враг без статуса всё равно получает
+    /// базовый урон — он просто занимает очередь после приоритетных.
+    protected static void SortComboTargets(List<Enemy> targets, Vector3 center)
+    {
+        var keys = new List<(int Priority, float DistSq)>(targets.Count);
+        foreach (var enemy in targets)
+            keys.Add((enemy.ComboPriority, enemy.GlobalPosition.DistanceSquaredTo(center)));
+        var order = TargetingMath.OrderComboTargets(keys);
+
+        var sorted = new List<Enemy>(targets.Count);
+        foreach (int index in order) sorted.Add(targets[index]);
+        targets.Clear();
+        targets.AddRange(sorted);
+    }
+
     /// Полный путь урона способности: база × урон героя. Крита у
     /// способностей нет (криты — внутренняя механика авто-оружия и
     /// будущего статуса Marked). Статусы — по шансу из конфига.
@@ -69,7 +92,7 @@ public abstract partial class Ability : Node3D
         if (enemy == null || !GodotObject.IsInstanceValid(enemy) || Owner == null) return;
 
         float amount = baseAmount * Owner.Stats.Final(StatType.Damage);
-        var info = DamageInfo.Ability(AbilityId, amount, Config.DamageType);
+        var info = DamageInfo.Ability(AbilityId, amount, Config.DamageType, _castId);
 
         if (Config.StatusApplications.Count > 0)
         {

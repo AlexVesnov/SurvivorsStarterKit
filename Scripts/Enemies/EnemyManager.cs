@@ -59,16 +59,64 @@ internal class EnemyManager
 
     public Enemy SpawnBoss(double gameTime) => SpawnEnemy(EnemyClass.Boss, gameTime);
 
+    /// Debug-манекен босса (F8): HP ×4 от базового, НЕ масштабируется игровым временем —
+    /// чтобы проверять приоритет комбо в любой момент забега. Ставится вплотную к герою
+    /// (в кольце минимального радиуса), чтобы не бегать за ним по полю.
+    public Enemy SpawnDebugBossMannequin()
+    {
+        var enemy = _enemyPrefabs[EnemyClass.Boss].Instantiate<Enemy>();
+        enemy.Name = "BossMannequin";
+        enemy.Class = EnemyClass.Boss; // приоритет для комбо (боссы/элиты первыми)
+        enemy.Lifepoints *= 4;
+        enemy.Position = _gameManager.GetRandomPosAroundPlayer(EnemySpawnMinRange, EnemySpawnMinRange);
+        Track(enemy);
+        return enemy;
+    }
+
+    /// Debug (F10): начать доливку орды миньонами до targetCount — стресс-тест
+    /// плотности и лимита целей комбо. Спавн растянут по физическим тикам:
+    /// 100 тяжёлых скелетов за один кадр подвешивали игру (замечание плейтеста).
+    /// Уважает общий потолок MaxEnemies. HP замораживаем на момент нажатия.
+    public void BeginFillHorde(double gameTime, int targetCount)
+    {
+        _fillTo = Mathf.Min(targetCount, MaxEnemies);
+        _fillGameTime = gameTime;
+    }
+
+    private int _fillTo;           // цель доливки, 0 = не доливаем
+    private double _fillGameTime;  // игровое время для HP множителя
+    private const int FillPerTick = 6;
+
+    /// Вызывать каждый физический тик: доливает до FillPerTick врагов.
+    public void TickFill()
+    {
+        if (_fillTo == 0) return;
+        for (int i = 0; i < FillPerTick && _enemies.Count < _fillTo; i++)
+            SpawnEnemy(EnemyClass.Minion, _fillGameTime);
+        if (_enemies.Count >= _fillTo) _fillTo = 0;
+    }
+
     private Enemy SpawnEnemy(EnemyClass enemyClass, double gameTime)
     {
         var enemy = _enemyPrefabs[enemyClass].Instantiate<Enemy>();
         enemy.Name = enemyClass.ToString();
+        enemy.Class = enemyClass; // приоритет для комбо (боссы/элиты первыми)
         enemy.Lifepoints = enemy.Lifepoints * HpMultiplier(gameTime);
+        Place(enemy);
+        return enemy;
+    }
+
+    private void Place(Enemy enemy)
+    {
         enemy.Position = _gameManager.GetRandomPosAroundPlayer(EnemySpawnMinRange, EnemySpawnMaxRange);
+        Track(enemy);
+    }
+
+    private void Track(Enemy enemy)
+    {
         enemy.TreeExiting += () => _enemies.Remove(enemy);
         _gameManager.GetNode("/root/MainScene").AddChild(enemy);
         _enemies.Add(enemy);
-        return enemy;
     }
 
     public void TickSeparation()

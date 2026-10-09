@@ -10,5 +10,6 @@ RequiredStatus = 1
 DamageMultiplier = 1.0
 ConsumeStatus = false
 ExecuteTarget = true
+MaxTargets = 3
 WindowSec = 0.0
 WindowAreaBonus = 0.0

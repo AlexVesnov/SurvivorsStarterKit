@@ -1,8 +1,29 @@
 using Godot;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Enemies;
 
 public partial class Enemy : AnimatableBody3D
 {
+    /// Класс назначает EnemyManager при спавне. Нужен врагу для
+    /// приоритета комбо: боссы получают урон комбо в первую очередь.
+    [Export]
+    public EnemyClass Class { get; set; } = EnemyClass.Minion;
+
+    /// Приоритет цели для комбо. Больше = важнее: комбо с лимитом целей
+    /// бьёт сначала по высокоприоритетным (решение владельца: боссы и
+    /// элиты — в первую очередь, орда — по остаточному принципу).
+    /// Значение = числовой класс: Boss (100) выше любого обычного;
+    /// в M3 элиты/мини-боссы займут промежуточные значения.
+    public int ComboPriority => (int)Class;
+
+    /// Вне лимита целей комбо, начиная с этого приоритета: мини-боссы/боссы
+    /// ВСЕГДА получают урон комбо, лимит MaxTargets считает только орду
+    /// (решение владельца, день 5). Диапазоны классов: 0–9 орда, 10–49 элита
+    /// (M3, лимит действует), 50+ мини-боссы и выше (лимит не действует).
+    public const int ComboLimitExemptPriority = 50;
+
+    public bool IsComboLimitExempt => ComboPriority >= ComboLimitExemptPriority;
+
     [Export]
     public int Lifepoints { get; set; } = 10;
 

@@ -81,6 +81,22 @@ internal static class Program
             TargetingMath.PickNext(0f, 0f, points, new HashSet<int>(), 1f) == -1);
         Check("PickNext: все исключены = -1",
             TargetingMath.PickNext(0f, 0f, points, new HashSet<int> { 0, 1, 2 }, 5f) == -1);
+
+        // Приоритеты комбо: босс впереди орды, внутри одного приоритета — ближние
+        var horde = new List<(int Priority, float DistSq)>
+        {
+            (0, 1f),    // 0: миньон вплотную
+            (100, 25f), // 1: босс далеко
+            (0, 4f),    // 2: миньон подальше
+            (100, 9f),  // 3: второй босс ближе
+        };
+        var order = TargetingMath.OrderComboTargets(horde);
+        Check("OrderComboTargets: боссы первыми, ближний босс из боссов",
+            order[0] == 3 && order[1] == 1);
+        Check("OrderComboTargets: орда после боссов, ближний миньон первым",
+            order[2] == 0 && order[3] == 2);
+        Check("OrderComboTargets: один элемент — сам себе",
+            TargetingMath.OrderComboTargets(new List<(int, float)> { (5, 3f) })[0] == 0);
     }
 
     private static void TestComboMath()

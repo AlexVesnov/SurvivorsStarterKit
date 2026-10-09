@@ -16,12 +16,18 @@ public class DamageInfo
     public bool IsAbility { get; }
     public bool IsCrit { get; }
 
+    /// Идентификатор каста способности: все попадания одного применения
+    /// (AoE по 20 врагам) несут один CastId. Нужен комбо-системе, чтобы
+    /// лимиты целей (казнь — N за каст) работали на весь каст, а не на
+    /// каждое попадание отдельно. Пусто — не способность / без каста.
+    public string CastId { get; }
+
     /// Заявки на статусы, которые оружие клеит к этому удару.
     /// Пустой список — перебор в _PhysicsProcess не выделяет память.
     public IReadOnlyList<StatusApplication> Statuses { get; }
 
     private DamageInfo(float amount, string sourceId, DamageType type, bool isAbility, bool isCrit,
-        IReadOnlyList<StatusApplication> statuses)
+        IReadOnlyList<StatusApplication> statuses, string castId = "")
     {
         Amount = amount;
         SourceId = sourceId;
@@ -29,18 +35,19 @@ public class DamageInfo
         IsAbility = isAbility;
         IsCrit = isCrit;
         Statuses = statuses ?? NoStatuses;
+        CastId = castId;
     }
 
     public static DamageInfo Auto(string sourceId, float amount, DamageType type)
         => new(amount, sourceId, type, isAbility: false, isCrit: false, statuses: null);
 
-    public static DamageInfo Ability(string sourceId, float amount, DamageType type)
-        => new(amount, sourceId, type, isAbility: true, isCrit: false, statuses: null);
+    public static DamageInfo Ability(string sourceId, float amount, DamageType type, string castId = "")
+        => new(amount, sourceId, type, isAbility: true, isCrit: false, statuses: null, castId);
 
-    public DamageInfo WithAmount(float newAmount) => new(newAmount, SourceId, Type, IsAbility, IsCrit, Statuses);
+    public DamageInfo WithAmount(float newAmount) => new(newAmount, SourceId, Type, IsAbility, IsCrit, Statuses, CastId);
 
-    public DamageInfo AsCrit() => new(Amount, SourceId, Type, IsAbility, isCrit: true, Statuses);
+    public DamageInfo AsCrit() => new(Amount, SourceId, Type, IsAbility, isCrit: true, Statuses, CastId);
 
     public DamageInfo WithStatuses(IReadOnlyList<StatusApplication> statuses)
-        => new(Amount, SourceId, Type, IsAbility, IsCrit, statuses);
+        => new(Amount, SourceId, Type, IsAbility, IsCrit, statuses, CastId);
 }
