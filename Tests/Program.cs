@@ -34,6 +34,9 @@ internal static class Program
         Console.WriteLine("TargetingMath:");
         TestTargetingMath();
 
+        Console.WriteLine("ComboMath (окна тайминг-бонусов):");
+        TestComboMath();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
@@ -78,6 +81,29 @@ internal static class Program
             TargetingMath.PickNext(0f, 0f, points, new HashSet<int>(), 1f) == -1);
         Check("PickNext: все исключены = -1",
             TargetingMath.PickNext(0f, 0f, points, new HashSet<int> { 0, 1, 2 }, 5f) == -1);
+    }
+
+    private static void TestComboMath()
+    {
+        // Окна в физических тиках 60 Гц (дизайн-документ)
+        Check("WindowTicks: 1.5 с = 90 тиков", ComboMath.WindowTicks(1.5) == 90);
+        Check("WindowTicks: 0 и меньше = без окна", ComboMath.WindowTicks(0) == 0 && ComboMath.WindowTicks(-1) == 0);
+
+        // Свежесть статуса: подожгли 1.0 с назад, окно 1.5 с — свежо
+        Check("IsFresh: 60 тиков назад в окне 90 — свежо",
+            ComboMath.IsFresh(appliedAt: 1.0, now: 2.0, windowTicks: 90));
+        // Граница окна включается
+        Check("IsFresh: ровно на границе окна — свежо",
+            ComboMath.IsFresh(appliedAt: 0.5, now: 2.0, windowTicks: 90));
+        // Старый поджог не даёт бонус
+        Check("IsFresh: 2 с назад в окне 1.5 — не свежо",
+            !ComboMath.IsFresh(appliedAt: 0.0, now: 2.0, windowTicks: 90));
+        // «Статуса не было» (appliedAt <= 0) — никогда свежо
+        Check("IsFresh: appliedAt = 0 — не свежо",
+            !ComboMath.IsFresh(appliedAt: 0.0, now: 10.0, windowTicks: 90));
+        // Окна нет — бонуса нет, даже по свежему
+        Check("IsFresh: окно 0 тиков — никогда не свежо",
+            !ComboMath.IsFresh(appliedAt: 9.9, now: 10.0, windowTicks: 0));
     }
 
     private static void TestStatBlock()

@@ -22,12 +22,16 @@ public partial class Enemy : AnimatableBody3D
     private Vector3 _knockback;
 
     // Burning (M1, первый статус): дот 1 урон/сек на стак, тик раз в 0,5 с.
-    // Stunned и Marked — M2, заявки приезжают через DamageInfo уже сейчас.
+    // Stunned (M2): движение и атака заморожены, горение тикает.
+    // Marked — дальше по контенту, заявки приезжают через DamageInfo уже сейчас.
     private const float BurningDpsPerStack = 1f;
     private const float BurnTickSec = 0.5f;
     private float _burnDps;
     private double _burnUntil;
+    private double _burnAppliedAt;   // когда последний раз подожгли — окно тайминг-бонуса
     private float _burnTickLeft;
+
+    private double _stunUntil;
 
     private GameManager _gameManager;
     private GpuParticles3D _damageParticles;
@@ -47,16 +51,22 @@ public partial class Enemy : AnimatableBody3D
     {
         if (_gameManager.Player == null) return;
 
-        Vector3 direction = (_gameManager.Player.GlobalPosition - GlobalPosition).LimitLength();
-        Vector3 velocity = MovementSpeed * direction + SeparationPush;
-        GlobalPosition += (float)delta * velocity;
-        SeparationPush = Vector3.Zero;
-
-        if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
+        // Stunned: заморожены движение и атака. Горение и затухание отброса
+        // продолжаются — стан не отменяет уже висящие эффекты.
+        bool stunned = IsStunned();
+        if (!stunned)
         {
-            _attackCooldown.Start();
-            _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", Damages, DamageType.Kinetic));
+            Vector3 direction = (_gameManager.Player.GlobalPosition - GlobalPosition).LimitLength();
+            Vector3 velocity = MovementSpeed * direction + SeparationPush;
+            GlobalPosition += (float)delta * velocity;
+
+            if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
+            {
+                _attackCooldown.Start();
+                _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", Damages, DamageType.Kinetic));
+            }
         }
+        SeparationPush = Vector3.Zero;
 
         if (IsQueuedForDeletion()) return;
 
@@ -79,24 +89,62 @@ public partial class Enemy : AnimatableBody3D
             }
         }
 
-        if (direction != Vector3.Zero)
+        if (!stunned && GlobalPosition.DistanceSquaredTo(_gameManager.Player.GlobalPosition) > 0.01f)
             LookAt(_gameManager.Player.GlobalPosition, Vector3.Up, true);
     }
 
     public void ApplyKnockback(Vector3 impulse) => _knockback += impulse;
 
-    /// Статусы из DamageInfo. Burning работает; Stunned/Marked — M2,
-    /// заявки уже ездят по трубе, реализация появится с комбо-детектором.
+    /// Статусы из DamageInfo. Запросы HasStatus/ConsumeStatus — для
+    /// комбо-детектора (M2): он читает состояние ДО удара способностью
+    /// и решает про множитель/казнь, не залезая в приватные поля врага.
     public void ApplyStatus(StatusApplication status)
     {
+        double now = _gameManager.GameTime;
         switch (status.Type)
         {
             case StatusType.Burning:
                 _burnDps = Mathf.Max(_burnDps, status.Stacks * BurningDpsPerStack);
-                _burnUntil = Mathf.Max(_burnUntil, _gameManager.GameTime + status.DurationSec);
+                _burnUntil = Mathf.Max(_burnUntil, now + status.DurationSec);
+                _burnAppliedAt = now; // реапликей обновляет окно тайминг-бонуса
+                break;
+            case StatusType.Stunned:
+                _stunUntil = Mathf.Max(_stunUntil, now + status.DurationSec);
                 break;
         }
     }
+
+    public bool HasStatus(StatusType type) => type switch
+    {
+        StatusType.Burning => _burnUntil > _gameManager.GameTime,
+        StatusType.Stunned => IsStunned(),
+        _ => false,
+    };
+
+    /// Когда статус был применён в последний раз (игровое время).
+    /// Для Burning — момент последнего поджога; нужно окну тайминг-бонуса.
+    public double StatusAppliedAt(StatusType type) => type switch
+    {
+        StatusType.Burning => _burnAppliedAt,
+        _ => 0,
+    };
+
+    /// Расход статуса эффектом комбо (детонация съедает Burning).
+    public void ConsumeStatus(StatusType type)
+    {
+        switch (type)
+        {
+            case StatusType.Burning:
+                _burnUntil = 0;
+                _burnDps = 0;
+                break;
+            case StatusType.Stunned:
+                _stunUntil = 0;
+                break;
+        }
+    }
+
+    private bool IsStunned() => _stunUntil > _gameManager.GameTime;
 
     public void TakeDamages(DamageInfo info)
     {

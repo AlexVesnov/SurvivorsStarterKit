@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ComboDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/ComboDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+DisplayName = "Казнь"
+TriggerAbilityId = ""
+RequiredStatus = 1
+DamageMultiplier = 1.0
+ConsumeStatus = false
+ExecuteTarget = true
+WindowSec = 0.0
+WindowAreaBonus = 0.0
