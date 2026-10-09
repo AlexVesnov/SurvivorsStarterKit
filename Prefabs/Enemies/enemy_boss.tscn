@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://xjea7a4sc4sr" path="res://addons/kaykit_skeleton_pack/assets/sword_broken_half.gltf.glb" id="4_o0ych"]
 [ext_resource type="PackedScene" uid="uid://cqykri564vk1c" path="res://addons/kaykit_skeleton_pack/assets/bone.gltf.glb" id="5_7kk0h"]
 [ext_resource type="PackedScene" uid="uid://c5kiulb70bq78" path="res://addons/kaykit_skeleton_pack/assets/sword_broken.gltf.glb" id="5_ir3au"]
+[ext_resource type="PackedScene" path="res://Prefabs/Enemies/enemy_health_bar.tscn" id="6_hpbar"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_uexej"]
 radius = 1.0
@@ -137,5 +138,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.41888, 0)
 amount = 128
 process_material = SubResource("ParticleProcessMaterial_y0cf7")
 draw_pass_1 = SubResource("SphereMesh_hh812")
+
+[node name="HealthBar" parent="." instance=ExtResource("6_hpbar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 
 [editable path="EnemySkeletonWarrior"]

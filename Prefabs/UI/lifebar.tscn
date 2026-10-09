@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://bpb5p32e5r0ub"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q5hs7"]
-bg_color = Color(0.396078, 0.0784314, 0.176471, 1)
+bg_color = Color(0.08, 0.2, 0.1, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -9,7 +9,7 @@ corner_radius_bottom_left = 10
 corner_detail = 20
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2cix1"]
-bg_color = Color(0.835294, 0.231373, 0.207843, 1)
+bg_color = Color(0.3, 0.85, 0.35, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
