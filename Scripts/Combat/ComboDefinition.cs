@@ -27,8 +27,13 @@ public partial class ComboDefinition : Resource
     [Export] public bool ConsumeStatus { get; set; }
 
     /// Казнь: цель со статусом умирает от любого попадания способности.
-    /// Против элиты/боссов (M3+) будет заменено на «доля макс. HP».
+    /// Против элиты/боссов (M3) заменено на «доля макс. HP» — см. ExecuteEliteFraction.
     [Export] public bool ExecuteTarget { get; set; }
+
+    /// Доля макс. HP, которую снимает казнь по элите/мини-боссу/боссу
+    /// (Enemy.ComboPriority >= 10). Осознанно: стан + казнь не должны
+    /// убивать босса мгновенно (решение дня 5, замена казни в M3).
+    [Export] public float ExecuteEliteFraction { get; set; } = 0.15f;
 
     /// Максимум целей на одно срабатывание (0 = без лимита): множитель —
     /// на столько подожжённых, казнь — на столько оглушённых за каст.

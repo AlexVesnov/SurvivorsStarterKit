@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using SuperheroSurvivors.Core;
 using SuperheroSurvivors.Enemies;
 
@@ -22,10 +23,47 @@ public partial class Enemy : AnimatableBody3D
     /// (M3, лимит действует), 50+ мини-боссы и выше (лимит не действует).
     public const int ComboLimitExemptPriority = 50;
 
+    /// С этого приоритета казнь меняется со «смерти» на «доля макс. HP»
+    /// (элита 10+, мини-боссы, боссы — решение дня 6, M3).
+    public const int ExecuteResistPriority = 10;
+
     public bool IsComboLimitExempt => ComboPriority >= ComboLimitExemptPriority;
 
     [Export]
     public int Lifepoints { get; set; } = 10;
+
+    /// Макс. HP на момент спавна: казнь по элите/боссу снимает долю от
+    /// максимума (M3), фазы босса считают пороги от максимума.
+    /// Задаёт спавнер после всех множителей модели.
+    public int MaxLifepoints { get; private set; } = 10;
+
+    /// Резист к стану 0..1 (элиты, аффиксы): длительность Stunned × (1 − резист).
+    public float StunResist { get; set; } = 0f;
+
+    /// Множитель исходящего урона — фазовые мутации боссов перезаписывают.
+    public float OutgoingDamageMultiplier { get; set; } = 1f;
+
+    /// Манекен стенда test_arena: стоит и не атакует, принимает урон.
+    public bool Mannequin { get; set; }
+
+    /// Фазовые мутации (M3) — задаёт спавнер из ScalingModel, порядок = порядок
+    /// срабатывания. Пусто = без фаз.
+    public IReadOnlyList<BossPhaseData> Phases => _phases;
+    private readonly List<BossPhaseData> _phases = new();
+
+    private double _fightSec;        // сколько секунд враг живёт в бою (для фаз по таймеру)
+    private int _phaseIndex;         // сколько порогов уже достигнуто
+
+    public void SetupMaxLifepoints() => MaxLifepoints = Lifepoints;
+
+    public void SetPhases(IEnumerable<BossPhaseData> phases)
+    {
+        _phases.Clear();
+        if (phases != null) _phases.AddRange(phases);
+        _phaseIndex = 0;
+        _fightSec = 0;
+        _phaseThresholds = null; // кэш порогов пересоберётся
+    }
 
     [Export]
     public uint Damages { get; set; } = 2;
@@ -72,6 +110,14 @@ public partial class Enemy : AnimatableBody3D
     {
         if (_gameManager.Player == null) return;
 
+        // Манекен стенда: принимает урон, не двигается и не атакует.
+        // Горение/затухание отброса/фазы тикают как обычно — стенд честный.
+        if (Mannequin)
+        {
+            TickPhases(delta);
+            return;
+        }
+
         // Stunned: заморожены движение и атака. Горение и затухание отброса
         // продолжаются — стан не отменяет уже висящие эффекты.
         bool stunned = IsStunned();
@@ -84,7 +130,9 @@ public partial class Enemy : AnimatableBody3D
             if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
             {
                 _attackCooldown.Start();
-                _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", Damages, DamageType.Kinetic));
+                // Фазовые мутации боссов крутят OutgoingDamageMultiplier.
+                float damage = Damages * OutgoingDamageMultiplier;
+                _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", damage, DamageType.Kinetic));
             }
         }
         SeparationPush = Vector3.Zero;
@@ -112,6 +160,42 @@ public partial class Enemy : AnimatableBody3D
 
         if (!stunned && GlobalPosition.DistanceSquaredTo(_gameManager.Player.GlobalPosition) > 0.01f)
             LookAt(_gameManager.Player.GlobalPosition, Vector3.Up, true);
+
+        TickPhases(delta);
+    }
+
+    /// Фазы босса/мини-босса (M3): пороги по доле HP и по таймеру боя,
+    /// математика — ScalingMath.CurrentPhase. На входе в фазу: множитель
+    /// урона, призыв (через событие, спавнит EnemyManager), телеграф.
+    private void TickPhases(double delta)
+    {
+        if (_phases.Count == 0) return;
+        _fightSec += delta;
+
+        float hpFraction = MaxLifepoints > 0 ? (float)Lifepoints / MaxLifepoints : 1f;
+        int reached = ScalingMath.CurrentPhase(hpFraction, _fightSec, PhaseThresholds());
+        while (_phaseIndex < reached)
+        {
+            var phase = _phases[_phaseIndex];
+            _phaseIndex++;
+            OutgoingDamageMultiplier = phase.DamageMultiplier;
+            GameEvents.RaiseEnemyPhaseChanged(phase.DisplayName, GlobalPosition, phase.SummonCount);
+        }
+    }
+
+    /// Пороги фаз в виде кортежей для чистой математики (без Godot-ресурсов).
+    private List<(float HpFraction, float AfterSec)> _phaseThresholds;
+
+    private IReadOnlyList<(float HpFraction, float AfterSec)> PhaseThresholds()
+    {
+        _phaseThresholds ??= new List<(float, float)>(_phases.Count);
+        if (_phaseThresholds.Count != _phases.Count)
+        {
+            _phaseThresholds.Clear();
+            foreach (var p in _phases)
+                _phaseThresholds.Add((p.HpFraction, p.AfterSec));
+        }
+        return _phaseThresholds;
     }
 
     public void ApplyKnockback(Vector3 impulse) => _knockback += impulse;
@@ -130,7 +214,8 @@ public partial class Enemy : AnimatableBody3D
                 _burnAppliedAt = now; // реапликей обновляет окно тайминг-бонуса
                 break;
             case StatusType.Stunned:
-                _stunUntil = Mathf.Max(_stunUntil, now + status.DurationSec);
+                // Элиты резистят стан (M3): длительность × (1 − резист).
+                _stunUntil = Mathf.Max(_stunUntil, now + status.DurationSec * (1f - StunResist));
                 break;
         }
     }

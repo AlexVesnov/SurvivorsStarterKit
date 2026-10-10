@@ -1,0 +1,87 @@
+using Godot;
+
+namespace SuperheroSurvivors.Enemies;
+
+/// Матмодель прогрессии M3 — один .tres на игру (день 6: ScalingModel,
+/// все кривые — данные, как ComboDefinition). Калибровка только здесь;
+/// формулы — чистый ScalingMath (Core), тестируется без Godot.
+///
+/// Структура рана (решение владельца №1): цепочка уровней по 3–5 минут;
+/// пока цепочки нет, levelTimeSec = GameTime всего забега — параметры
+/// уровня (LevelDurationSec/EnrageStartSec) переживут переход на цепочку.
+[GlobalClass]
+public partial class ScalingModel : Resource
+{
+    // ── Орда ─────────────────────────────────────────────────────────────
+    /// +доля базового HP за минуту уровня (линейно, Brotato-стиль).
+    [Export] public float HordeHpPerMinute { get; set; } = 1.0f;
+    /// +доля базового урона за минуту (медленнее HP — датамайн Brotato).
+    [Export] public float HordeDamagePerMinute { get; set; } = 0.25f;
+    [Export] public float SpawnIntervalStart { get; set; } = 1.0f;
+    [Export] public float SpawnIntervalMin { get; set; } = 0.22f;
+    /// Через сколько секунд интервал спавна уполовинится (мягкая кривая).
+    [Export] public float SpawnIntervalHalvingSec { get; set; } = 45f;
+    /// +N врагов за тик за каждую минуту уровня.
+    [Export] public int SpawnBatchPerMinute { get; set; } = 1;
+    [Export] public int SpawnBatchMax { get; set; } = 4;
+
+    // ── Элиты (класс 10–49) ──────────────────────────────────────────────
+    /// Первая элита, секунды уровня. Дальше — каждые EliteIntervalSec.
+    [Export] public float EliteFirstAtSec { get; set; } = 150f;
+    [Export] public float EliteIntervalSec { get; set; } = 90f;
+    /// HP элиты = база × аффикс + уровень игрока × это (VS-автобаланс).
+    [Export] public float EliteHpPerPlayerLevel { get; set; } = 12f;
+
+    // ── Мини-босс (класс 50–99) ──────────────────────────────────────────
+    [Export] public float MiniBossFirstAtSec { get; set; } = 240f;
+    [Export] public float MiniBossIntervalSec { get; set; } = 300f;
+    /// HP = уровень игрока × k (решение владельца).
+    [Export] public float MiniBossHpPerPlayerLevel { get; set; } = 45f;
+    [Export] public Godot.Collections.Array<BossPhaseData> MiniBossPhases { get; set; } = new();
+
+    // ── Супербосс (класс 100+) ───────────────────────────────────────────
+    [Export] public float BossHpPerPlayerLevel { get; set; } = 120f;
+    /// Множитель поверх k × уровень (кастомные боссы толще автобаланса).
+    [Export] public float BossHpMultiplier { get; set; } = 1f;
+    [Export] public Godot.Collections.Array<BossPhaseData> BossPhases { get; set; } = new();
+
+    // ── Enrage (решение владельца №2: вместо жёсткого таймера) ───────────
+    /// Номинальная длина уровня — точка отсчёта enrage (~4-я минута).
+    [Export] public float LevelDurationSec { get; set; } = 300f;
+    /// Enrage начинается за минуту до конца уровня.
+    [Export] public float EnrageLeadSec { get; set; } = 60f;
+    /// Длительность одной ступени эскалации.
+    [Export] public float EnrageStageSec { get; set; } = 30f;
+    /// +доля HP орды за ступень (кривая после порога заметно круче).
+    [Export] public float EnrageHpBonusPerStage { get; set; } = 1.0f;
+    /// +доля урона орды за ступень.
+    [Export] public float EnrageDamageBonusPerStage { get; set; } = 0.2f;
+    /// Интервал спавна × это за ступень (<1 = чаще, 0.85 ≈ ×1.18 темпа).
+    [Export] public float EnrageIntervalFactor { get; set; } = 0.85f;
+
+    /// Порог enrage в секундах уровня.
+    public double EnrageStartSec => LevelDurationSec - EnrageLeadSec;
+
+    // ── Сложности (релиз: 3 ступени ~1.00/1.15/1.35, решение №8) ─────────
+    /// Множители HP/урона для ступеней сложности. Индекс = ступень.
+    [Export] public Godot.Collections.Array<float> DifficultyHpMultipliers { get; set; } = new() { 1f, 1.15f, 1.35f };
+    [Export] public Godot.Collections.Array<float> DifficultyDamageMultipliers { get; set; } = new() { 1f, 1.15f, 1.35f };
+    /// Текущая ступень сложности (0..2). Пока без UI — поле модели.
+    [Export] public int DifficultyIndex { get; set; } = 0;
+
+    // ── Аффиксы элит ─────────────────────────────────────────────────────
+    [Export] public Godot.Collections.Array<EliteAffix> EliteAffixes { get; set; } = new();
+
+    public float DifficultyHpMultiplier =>
+        DifficultyIndex >= 0 && DifficultyIndex < DifficultyHpMultipliers.Count
+            ? DifficultyHpMultipliers[DifficultyIndex]
+            : 1f;
+
+    public float DifficultyDamageMultiplier =>
+        DifficultyIndex >= 0 && DifficultyIndex < DifficultyDamageMultipliers.Count
+            ? DifficultyDamageMultipliers[DifficultyIndex]
+            : 1f;
+
+    public EliteAffix PickRandomAffix()
+        => EliteAffixes.Count > 0 ? EliteAffixes[GD.RandRange(0, EliteAffixes.Count - 1)] : null;
+}

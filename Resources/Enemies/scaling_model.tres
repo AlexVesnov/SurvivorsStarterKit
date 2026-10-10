@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="ScalingModel" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/ScalingModel.cs" id="1_model"]
+[ext_resource type="Script" path="res://Scripts/Enemies/EliteAffix.cs" id="2_affix"]
+[ext_resource type="Script" path="res://Scripts/Enemies/BossPhaseData.cs" id="3_phase"]
+
+[sub_resource type="Resource" id="EliteAffix_rage"]
+script = ExtResource("2_affix")
+DisplayName = "Разъярённый"
+HpMultiplier = 1.4
+DamageMultiplier = 1.5
+StunResist = 0.5
+Tint = Color(1, 0.25, 0.1, 1)
+Scale = 1.5
+
+[sub_resource type="Resource" id="EliteAffix_stone"]
+script = ExtResource("2_affix")
+DisplayName = "Каменный"
+HpMultiplier = 2.2
+DamageMultiplier = 1.0
+StunResist = 0.75
+Tint = Color(0.55, 0.55, 0.6, 1)
+Scale = 1.7
+
+[sub_resource type="Resource" id="MiniBossPhase_fury"]
+script = ExtResource("3_phase")
+HpFraction = 0.66
+AfterSec = 0.0
+DamageMultiplier = 1.5
+SummonCount = 6
+DisplayName = "Ярость"
+
+[sub_resource type="Resource" id="BossPhase_hunt"]
+script = ExtResource("3_phase")
+HpFraction = 0.66
+AfterSec = 0.0
+DamageMultiplier = 1.4
+SummonCount = 8
+DisplayName = "Охота"
+
+[sub_resource type="Resource" id="BossPhase_desperation"]
+script = ExtResource("3_phase")
+HpFraction = 0.33
+AfterSec = 0.0
+DamageMultiplier = 1.8
+SummonCount = 0
+DisplayName = "Отчаяние"
+
+[sub_resource type="Resource" id="BossPhase_timer"]
+script = ExtResource("3_phase")
+HpFraction = 0.0
+AfterSec = 25.0
+DamageMultiplier = 1.6
+SummonCount = 6
+DisplayName = "Возмездие"
+
+[resource]
+script = ExtResource("1_model")
+HordeHpPerMinute = 1.0
+HordeDamagePerMinute = 0.25
+SpawnIntervalStart = 1.0
+SpawnIntervalMin = 0.22
+SpawnIntervalHalvingSec = 45.0
+SpawnBatchPerMinute = 1
+SpawnBatchMax = 4
+EliteFirstAtSec = 150.0
+EliteIntervalSec = 90.0
+EliteHpPerPlayerLevel = 12.0
+MiniBossFirstAtSec = 240.0
+MiniBossIntervalSec = 300.0
+MiniBossHpPerPlayerLevel = 45.0
+MiniBossPhases = Array[Resource]([SubResource("MiniBossPhase_fury")])
+BossHpPerPlayerLevel = 120.0
+BossHpMultiplier = 1.0
+BossPhases = Array[Resource]([SubResource("BossPhase_hunt"), SubResource("BossPhase_desperation"), SubResource("BossPhase_timer")])
+LevelDurationSec = 300.0
+EnrageLeadSec = 60.0
+EnrageStageSec = 30.0
+EnrageHpBonusPerStage = 1.0
+EnrageDamageBonusPerStage = 0.2
+EnrageIntervalFactor = 0.85
+DifficultyHpMultipliers = Array[float]([1.0, 1.15, 1.35])
+DifficultyDamageMultipliers = Array[float]([1.0, 1.15, 1.35])
+DifficultyIndex = 0
+EliteAffixes = Array[Resource]([SubResource("EliteAffix_rage"), SubResource("EliteAffix_stone")])

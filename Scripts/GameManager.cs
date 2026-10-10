@@ -2,6 +2,8 @@ using Godot;
 using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Enemies;
+using SuperheroSurvivors.UI;
 
 public partial class GameManager : Node
 {
@@ -22,8 +24,15 @@ public partial class GameManager : Node
     private Label _gameTimeLabel;
     private ProgressBar _playerXpBar;
     private ProgressBar _playerLifeBar;
+    private bool _runEndedByDeath; // телеметрия: reason предыдущего забега
 
     public LevelUpSystem LevelUp => _levelUp;
+
+    /// Текущая ступень enrage (0 = до порога). Считается раз в тик,
+    /// кривая ускоряется — спавнер получает готовое число.
+    public int EnrageStage { get; private set; }
+
+    private int PlayerLevel => _levelUp?.Level ?? 1;
 
     public override void _Ready()
     {
@@ -40,6 +49,12 @@ public partial class GameManager : Node
         GameEvents.LevelChanged += OnLevelChanged;
         GameEvents.PlayerDamaged += OnPlayerHpChanged;
         GameEvents.PlayerHealed += OnPlayerHpChanged;
+        // Призыв миньонов фазой босса (M3) — спавнит менеджер, уважая потолок.
+        GameEvents.EnemyPhaseChanged += OnEnemyPhaseChanged;
+        // Телеметрия: смерть героя — конец забега, reason для JSON (M3).
+        GameEvents.PlayerDied += OnPlayerDied;
+
+        RunTelemetry.Initialize();
 
         ResolveHud();
     }
@@ -59,6 +74,15 @@ public partial class GameManager : Node
         var upgradeView = hud.GetNodeOrNull<UpgradeView>("UpgradeContainer");
         _levelUp = new LevelUpSystem(this, upgradeView);
 
+        // Телеметрия забега (M3): дописываем предыдущий забег ДО сброса времени.
+        if (GameTime > 0)
+            RunTelemetry.Flush(_runEndedByDeath ? "death" : "restart");
+        _runEndedByDeath = false;
+        RunTelemetry.MarkRunStart();
+
+        // Телеграф эскалации/фаз (M3) — из кода, узла в сцене нет (урок дня 5).
+        hud.AddChild(new EnrageAnnouncer());
+
         GameTime = 0;
         _spawnTimer = 0;
         // Не null: к моменту следующего физического тика новый Player уже создан,
@@ -75,16 +99,25 @@ public partial class GameManager : Node
         // без этой проверки каждый тик летит ObjectDisposedException.
         if (!GodotObject.IsInstanceValid(_gameTimeLabel) && !ResolveHud()) return;
 
+        // Enrage (M3): ускорение кривой после порога. Ступень считаем здесь —
+        // спавнер, телеграф и телеметрия читают одно число.
+        int stage = ScalingMath.EnrageStage(GameTime, _enemyManager.Model.EnrageStartSec, _enemyManager.Model.EnrageStageSec);
+        if (stage != EnrageStage)
+        {
+            EnrageStage = stage;
+            if (stage > 0) GameEvents.RaiseEnrageStageChanged(stage);
+        }
+
         // Debug: кнопка спавна босса из Input Map проекта
         if (Input.IsActionJustPressed("SpawnBoss"))
-            _enemyManager.SpawnBoss(GameTime);
+            _enemyManager.SpawnBoss(PlayerLevel);
 
         // Debug: F9 — манекен босса (проверка приоритета комбо), F10 — доливка орды до 100.
         // F8 не используем: в редакторе Godot она останавливает запущенную сцену.
         if (Input.IsActionJustPressed("DebugSpawnBoss"))
             _enemyManager.SpawnDebugBossMannequin();
         if (Input.IsActionJustPressed("DebugFillHorde"))
-            _enemyManager.BeginFillHorde(GameTime, 100);
+            _enemyManager.BeginFillHorde(GameTime, PlayerLevel, EnrageStage, 100);
         _enemyManager.TickFill();
 
         GameTime += delta;
@@ -92,14 +125,32 @@ public partial class GameManager : Node
 
         _enemyManager.TickSeparation();
 
+        // Элиты и мини-боссы по расписанию модели (M3).
+        if (_enemyManager.Enemies.Count < EnemyManager.MaxEnemies)
+        {
+            if (_enemyManager.ShouldSpawnElite(GameTime))
+                _enemyManager.SpawnElite(GameTime, PlayerLevel, EnrageStage);
+            if (_enemyManager.ShouldSpawnMiniBoss(GameTime))
+                _enemyManager.SpawnMiniBoss(PlayerLevel);
+        }
+
         _spawnTimer -= delta;
         if (Player == null || _spawnTimer > 0 || _enemyManager.Enemies.Count >= EnemyManager.MaxEnemies) return;
 
-        _spawnTimer = _enemyManager.SpawnInterval(GameTime);
+        _spawnTimer = _enemyManager.SpawnInterval(GameTime, EnrageStage);
         int batch = _enemyManager.SpawnBatch(GameTime);
         for (int i = 0; i < batch; i++)
-            _enemyManager.SpawnEnemy(GameTime);
+            _enemyManager.SpawnEnemy(GameTime, PlayerLevel, EnrageStage);
     }
+
+    /// Призыв фазы босса: миньоны вокруг босса, текущие кривые уровня.
+    private void OnEnemyPhaseChanged(string phaseName, Vector3 position, int summonCount)
+    {
+        if (summonCount > 0)
+            _enemyManager.SummonMinions(position, summonCount, GameTime, PlayerLevel, EnrageStage);
+    }
+
+    private void OnPlayerDied() => _runEndedByDeath = true;
 
     internal void OnEnemyKilled(Enemy enemy)
     {
@@ -113,6 +164,13 @@ public partial class GameManager : Node
     }
 
     public Enemy NearestEnemy(Vector3 from) => _enemyManager.Nearest(from);
+
+    /// Регистрация внешнего врага (манекен стенда test_arena) — попадает
+    /// в списки таргетинга авто-оружия и комбо.
+    public void AdoptEnemy(Enemy enemy) => _enemyManager.TrackExternal(enemy);
+
+    /// Матмодель прогрессии (M3) — для enrage-ступеней и телеметрии.
+    public ScalingModel Scaling => _enemyManager.Model;
 
     /// Все живые враги — для таргетинга цепи/отскока (линейные проходы).
     public IReadOnlyList<Enemy> Enemies => _enemyManager.Enemies;

@@ -134,9 +134,14 @@ public static class ComboSystem
             if (!enemy.HasStatus(def.RequiredStatus)) continue;
             if (!TrySpendExecuteBudget(def, info.CastId)) continue; // лимит за каст исчерпан
 
-            // Казнь: полное HP как урон. Против элиты/боссов в M3 заменим
-            // на долю макс. HP — здесь пока только обычные враги.
-            enemy.TakeDamages(DamageInfo.Auto(ExecuteSourceId, 1_000_000f, DamageType.Kinetic));
+            // Казнь (M3): орда умирает на месте; элита/мини-босс/босс —
+            // доля макс. HP (ComboDefinition.ExecuteEliteFraction), чтобы
+            // стан + комбо не убивали босса мгновенно (решение дня 5).
+            float executeDamage = ScalingMath.ExecuteDamage(
+                enemy.MaxLifepoints,
+                enemy.ComboPriority >= Enemy.ExecuteResistPriority,
+                def.ExecuteEliteFraction);
+            enemy.TakeDamages(DamageInfo.Auto(ExecuteSourceId, executeDamage, DamageType.Kinetic));
             GameEvents.RaiseComboTriggered(def.DisplayName, enemy.GlobalPosition);
             return; // одна казнь на попадание
         }

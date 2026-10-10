@@ -1,10 +1,12 @@
 using Godot;
+using SuperheroSurvivors.Core;
 using SuperheroSurvivors.Enemies;
 using System.Collections.Generic;
 
-/// Спавн и поведение орды. Кривые по игровому времени — никаких голосований.
-/// Разделение врагов: централизованный проход парами каждый 2-й физический тик
-/// (O(n²) при потолке ~200 врагов — ~20 тыс. проверок, дёшево в C#).
+/// Спавн и поведение орды. Кривые — ScalingModel (данные, M3), математика —
+/// ScalingMath. Разделение врагов: централизованный проход парами каждый
+/// 2-й физический тик (O(n²) при потолке ~200 врагов — ~20 тыс. проверок,
+/// дёшево в C#).
 internal class EnemyManager
 {
     /// Кольцо спавна: не ближе 5 клеток (20 м) и не дальше 8,5 клеток (34 м) от героя.
@@ -14,16 +16,38 @@ internal class EnemyManager
     private const float SeparationRadius = 1.4f;
     private const float SeparationForce = 2.5f;
 
+    private const string ScalingModelPath = "res://Resources/Enemies/scaling_model.tres";
+
     private readonly GameManager _gameManager;
     private readonly Dictionary<EnemyClass, PackedScene> _enemyPrefabs;
     private readonly List<Enemy> _enemies = new();
+    private readonly ScalingModel _model;
     public IReadOnlyList<Enemy> Enemies => _enemies;
+
+    /// Матмодель прогрессии — читают GameManager (enrage) и телеметрия.
+    public ScalingModel Model => _model;
+
+    /// Ростер орды по времени: миньоны → воины (1 мин) → лучники (2,5 мин) → маги (4 мин).
+    /// Авторский, как решено в день 6 (кредитный директор не делаем).
+    private EnemyClass PickClass(double levelTimeSec)
+    {
+        float roll = GD.Randf();
+        if (levelTimeSec > 240 && roll < 0.15f) return EnemyClass.Mage;
+        if (levelTimeSec > 150 && roll < 0.25f) return EnemyClass.Archer;
+        if (levelTimeSec > 60 && roll < 0.35f) return EnemyClass.Warrior;
+        return EnemyClass.Minion;
+    }
 
     private int _separationTick;
 
     public EnemyManager(GameManager gameManager)
     {
         _gameManager = gameManager;
+        _model = GD.Load<ScalingModel>(ScalingModelPath);
+        if (_model == null)
+            GD.PushWarning($"ScalingModel не найден по {ScalingModelPath} — спавн работает на значениях по умолчанию.");
+        _model ??= new ScalingModel();
+
         _enemyPrefabs = new()
         {
             { EnemyClass.Minion, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_minion.tscn") },
@@ -34,57 +58,124 @@ internal class EnemyManager
         };
     }
 
-    /// Интервал спавна: от 1,0 с до 0,22 с к 10-й минуте. Рост плавный, по времени.
-    public float SpawnInterval(double gameTime)
-        => Mathf.Max(0.22f, 1.0f / (1.0f + (float)gameTime / 45f));
+    /// Интервал спавна — ScalingMath: гипербола к минимуму, enrage учащает.
+    public float SpawnInterval(double levelTimeSec, int enrageStage)
+        => ScalingMath.SpawnInterval(levelTimeSec, _model.SpawnIntervalStart, _model.SpawnIntervalMin,
+            _model.SpawnIntervalHalvingSec, enrageStage, _model.EnrageIntervalFactor);
 
-    /// Сколько врагов за один тик спавна: 1 → +1 каждую минуту (потолок 4).
-    public int SpawnBatch(double gameTime)
-        => Mathf.Clamp(1 + (int)(gameTime / 60.0), 1, 4);
+    /// Сколько врагов за один тик спавна.
+    public int SpawnBatch(double levelTimeSec)
+        => ScalingMath.SpawnBatch(levelTimeSec, _model.SpawnBatchPerMinute, _model.SpawnBatchMax);
 
-    /// Состав орды по времени: миньоны → воины (1 мин) → лучники (2,5 мин) → маги (4 мин).
-    private EnemyClass PickClass(double gameTime)
+    /// Пора ли спавнить очередную элиту (M3): первая — по модели, дальше с интервалом.
+    public bool ShouldSpawnElite(double levelTimeSec)
+        => IsDue(levelTimeSec, _model.EliteFirstAtSec, _model.EliteIntervalSec, ref _nextEliteAt);
+
+    /// Пора ли спавнить очередного мини-босса (M3).
+    public bool ShouldSpawnMiniBoss(double levelTimeSec)
+        => IsDue(levelTimeSec, _model.MiniBossFirstAtSec, _model.MiniBossIntervalSec, ref _nextMiniBossAt);
+
+    private double _nextEliteAt = -1;
+    private double _nextMiniBossAt = -1;
+
+    private static bool IsDue(double levelTimeSec, double firstAt, double interval, ref double nextAt)
     {
-        float roll = GD.Randf();
-        if (gameTime > 240 && roll < 0.15f) return EnemyClass.Mage;
-        if (gameTime > 150 && roll < 0.25f) return EnemyClass.Archer;
-        if (gameTime > 60 && roll < 0.35f) return EnemyClass.Warrior;
-        return EnemyClass.Minion;
+        if (levelTimeSec < firstAt) return false;
+        if (nextAt < 0) { nextAt = firstAt; return true; } // первая — сразу по порогу
+        if (levelTimeSec < nextAt) return false;
+        nextAt += interval;
+        return true;
     }
 
-    /// Рост здоровья: +100% к 3-й минуте, +300% к 10-й (мягкая экспонента).
-    private int HpMultiplier(double gameTime) => 1 + (int)(gameTime / 90.0);
+    /// Обычный спавн по времени: класс из ростера, HP/урон — ScalingMath
+    /// (линейный рост + enrage + сложность). Скорость не скейлится НИКОГДА.
+    public Enemy SpawnEnemy(double levelTimeSec, int playerLevel, int enrageStage)
+        => SpawnHorde(PickClass(levelTimeSec), levelTimeSec, playerLevel, enrageStage);
 
-    public Enemy SpawnEnemy(double gameTime) => SpawnEnemy(PickClass(gameTime), gameTime);
+    public Enemy SpawnBoss(int playerLevel) => SpawnBossInternal(playerLevel, EnemyClass.Boss);
 
-    public Enemy SpawnBoss(double gameTime) => SpawnEnemy(EnemyClass.Boss, gameTime);
-
-    /// Debug-манекен босса (F8): HP ×4 от базового, НЕ масштабируется игровым временем —
-    /// чтобы проверять приоритет комбо в любой момент забега. Ставится вплотную к герою
-    /// (в кольце минимального радиуса), чтобы не бегать за ним по полю.
+    /// Debug-манекен босса (F9): НЕ масштабируется игровым временем —
+    /// чтобы проверять приоритет комбо в любой момент забега. Ставится вплотную
+    /// к герою (в кольце минимального радиуса), чтобы не бегать за ним по полю.
     public Enemy SpawnDebugBossMannequin()
     {
         var enemy = _enemyPrefabs[EnemyClass.Boss].Instantiate<Enemy>();
         enemy.Name = "BossMannequin";
         enemy.Class = EnemyClass.Boss; // приоритет для комбо (боссы/элиты первыми)
         enemy.Lifepoints *= 4;
+        enemy.SetupMaxLifepoints();
+        enemy.SetPhases(_model.BossPhases);
         enemy.Position = _gameManager.GetRandomPosAroundPlayer(EnemySpawnMinRange, EnemySpawnMinRange);
         Track(enemy);
         return enemy;
+    }
+
+    /// Элита (M3): усиленная версия обычного врага со случайным аффиксом.
+    /// HP = база × аффикс + уровень игрока × модель (VS-автобаланс).
+    public Enemy SpawnElite(double levelTimeSec, int playerLevel, int enrageStage)
+    {
+        var affix = _model.PickRandomAffix();
+        var enemy = SpawnHorde(PickClass(levelTimeSec), levelTimeSec, playerLevel, enrageStage);
+        enemy.Class = EnemyClass.Elite;
+        enemy.Name = $"Elite_{enemy.Name}";
+        if (affix != null)
+        {
+            enemy.Lifepoints = ScalingMath.EliteHp(enemy.Lifepoints * affix.HpMultiplier, playerLevel, _model.EliteHpPerPlayerLevel);
+            enemy.Damages = (uint)(enemy.Damages * affix.DamageMultiplier);
+            enemy.StunResist = affix.StunResist;
+            enemy.Scale = new Vector3(affix.Scale, affix.Scale, affix.Scale);
+            TintVisual(enemy, affix.Tint);
+        }
+        enemy.SetupMaxLifepoints();
+        return enemy;
+    }
+
+    /// Мини-босс (M3): префаб босса меньшего масштаба, HP = k × уровень игрока,
+    /// фазы — из модели (порог HP/таймер). Полоска HP уже на префабе (день 5).
+    public Enemy SpawnMiniBoss(int playerLevel)
+    {
+        var enemy = SpawnBossInternal(playerLevel, EnemyClass.MiniBoss);
+        const float miniScale = 2f; // префаб босса рисуется с масштабом 3
+        enemy.Scale = new Vector3(miniScale, miniScale, miniScale);
+        return enemy;
+    }
+
+    private Enemy SpawnBossInternal(int playerLevel, EnemyClass cls)
+    {
+        var enemy = _enemyPrefabs[EnemyClass.Boss].Instantiate<Enemy>();
+        enemy.Name = cls.ToString();
+        enemy.Class = cls; // приоритет для комбо (боссы/элиты первыми)
+        enemy.Lifepoints = ScalingMath.BossHp(playerLevel, _model.BossHpPerPlayerLevel, _model.BossHpMultiplier);
+        enemy.SetPhases(cls == EnemyClass.MiniBoss ? _model.MiniBossPhases : _model.BossPhases);
+        enemy.SetupMaxLifepoints();
+        Place(enemy);
+        return enemy;
+    }
+
+    /// Призыв миньонов фазой босса (M3): телеграфированная стая рядом с боссом.
+    /// Уважает общий потолок MaxEnemies.
+    public void SummonMinions(Vector3 around, int count, double levelTimeSec, int playerLevel, int enrageStage)
+    {
+        for (int i = 0; i < count && _enemies.Count < MaxEnemies; i++)
+            SpawnHorde(EnemyClass.Minion, levelTimeSec, playerLevel, enrageStage);
     }
 
     /// Debug (F10): начать доливку орды миньонами до targetCount — стресс-тест
     /// плотности и лимита целей комбо. Спавн растянут по физическим тикам:
     /// 100 тяжёлых скелетов за один кадр подвешивали игру (замечание плейтеста).
     /// Уважает общий потолок MaxEnemies. HP замораживаем на момент нажатия.
-    public void BeginFillHorde(double gameTime, int targetCount)
+    public void BeginFillHorde(double levelTimeSec, int playerLevel, int enrageStage, int targetCount)
     {
         _fillTo = Mathf.Min(targetCount, MaxEnemies);
-        _fillGameTime = gameTime;
+        _fillLevelTime = levelTimeSec;
+        _fillPlayerLevel = playerLevel;
+        _fillEnrageStage = enrageStage;
     }
 
     private int _fillTo;           // цель доливки, 0 = не доливаем
-    private double _fillGameTime;  // игровое время для HP множителя
+    private double _fillLevelTime; // игровое время для HP множителя
+    private int _fillPlayerLevel;
+    private int _fillEnrageStage;
     private const int FillPerTick = 6;
 
     /// Вызывать каждый физический тик: доливает до FillPerTick врагов.
@@ -92,18 +183,41 @@ internal class EnemyManager
     {
         if (_fillTo == 0) return;
         for (int i = 0; i < FillPerTick && _enemies.Count < _fillTo; i++)
-            SpawnEnemy(EnemyClass.Minion, _fillGameTime);
+            SpawnHorde(EnemyClass.Minion, _fillLevelTime, _fillPlayerLevel, _fillEnrageStage);
         if (_enemies.Count >= _fillTo) _fillTo = 0;
     }
 
-    private Enemy SpawnEnemy(EnemyClass enemyClass, double gameTime)
+    private Enemy SpawnHorde(EnemyClass enemyClass, double levelTimeSec, int playerLevel, int enrageStage)
     {
         var enemy = _enemyPrefabs[enemyClass].Instantiate<Enemy>();
         enemy.Name = enemyClass.ToString();
         enemy.Class = enemyClass; // приоритет для комбо (боссы/элиты первыми)
-        enemy.Lifepoints = enemy.Lifepoints * HpMultiplier(gameTime);
+        float hpMul = ScalingMath.HordeHpMultiplier(levelTimeSec, _model.HordeHpPerMinute, enrageStage, _model.EnrageHpBonusPerStage)
+                      * _model.DifficultyHpMultiplier;
+        float dmgMul = ScalingMath.HordeDamageMultiplier(levelTimeSec, _model.HordeDamagePerMinute, enrageStage, _model.EnrageDamageBonusPerStage)
+                       * _model.DifficultyDamageMultiplier;
+        enemy.Lifepoints = Mathf.CeilToInt(enemy.Lifepoints * hpMul);
+        enemy.Damages = (uint)Mathf.Max(1, Mathf.CeilToInt(enemy.Damages * dmgMul));
+        enemy.SetupMaxLifepoints();
         Place(enemy);
         return enemy;
+    }
+
+    /// Красим меши врага — читаемость элиты в орде (читаемость ≠ красота).
+    private static void TintVisual(Node node, Color tint)
+    {
+        if (node is MeshInstance3D mesh)
+        {
+            var material = mesh.GetActiveMaterial(0) as StandardMaterial3D;
+            if (material != null)
+            {
+                var copy = (StandardMaterial3D)material.Duplicate();
+                copy.AlbedoColor = tint;
+                mesh.SetSurfaceOverrideMaterial(0, copy);
+            }
+        }
+        foreach (var child in node.GetChildren())
+            TintVisual(child, tint);
     }
 
     private void Place(Enemy enemy)
@@ -117,7 +231,12 @@ internal class EnemyManager
         enemy.TreeExiting += () => _enemies.Remove(enemy);
         _gameManager.GetNode("/root/MainScene").AddChild(enemy);
         _enemies.Add(enemy);
+        GameEvents.RaiseEnemySpawned(enemy); // телеметрия TTK (M3)
     }
+
+    /// Манекены вне спавнера (стенд) — регистрируем, чтобы авто-оружие
+    /// и комбо их видели; призывы/планировщик не трогаем.
+    internal void TrackExternal(Enemy enemy) => Track(enemy);
 
     public void TickSeparation()
     {

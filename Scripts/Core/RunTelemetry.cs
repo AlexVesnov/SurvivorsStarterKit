@@ -1,0 +1,163 @@
+using Godot;
+using System.Collections.Generic;
+using SuperheroSurvivors.Combat;
+using SuperheroSurvivors.Enemies;
+
+namespace SuperheroSurvivors.Core;
+
+/// Телеметрия забега (M3, решение дня 6): DPS/урон по классам, TTK по
+/// классам, полученный урон, минута смерти. Пишется JSON в user://telemetry/
+/// в конце забега — метод калибровки матмодели по реальным данным
+/// (исследование 9.1: TTK-скейлинг калибруется телеметрией).
+///
+/// Статический аккумулятор, как ComboSystem: подписывается один раз,
+/// переживает ReloadCurrentScene. Сброс — Reset() из GameManager на рестарте.
+public static class RunTelemetry
+{
+    private static bool _initialized;
+
+    // Урон, нанесённый ИГРОКОМ, по классам врагов. Казнь (combo_execute)
+    // считаем отдельно — иначе 1 000 000 по орде роняет статистику DPS.
+    private static readonly Dictionary<string, float> DamageByClass = new();
+    private static readonly Dictionary<string, int> KillsByClass = new();
+    private static readonly Dictionary<string, float> TtkSumByClass = new();  // сумма секунд жизни
+    private static readonly Dictionary<Enemy, double> SpawnedAt = new();       // TTK: спавн → смерть
+
+    private static float _damageDealt;
+    private static float _comboDamage;
+    private static float _damageTaken;
+    private static bool _playerDied;
+    private static double _startedAt;
+
+    public static void Initialize()
+    {
+        if (_initialized) return;
+        _initialized = true;
+        GameEvents.EnemySpawned += OnEnemySpawned;
+        GameEvents.EnemyDamaged += OnEnemyDamaged;
+        GameEvents.EnemyDied += OnEnemyDied;
+        GameEvents.PlayerDamaged += OnPlayerDamaged;
+        GameEvents.PlayerDied += OnPlayerDied;
+    }
+
+    public static void MarkRunStart()
+    {
+        Reset();
+        _startedAt = GameManager.Instance != null ? GameManager.Instance.GameTime : 0;
+    }
+
+    /// Конец забега: дописать JSON и сбросить. reason — "death" или "restart".
+    public static void Flush(string reason)
+    {
+        if (!_initialized || GameManager.Instance == null) return;
+
+        var ttkAvg = new Dictionary<string, float>();
+        foreach (var pair in TtkSumByClass)
+        {
+            int kills = KillsByClass.TryGetValue(pair.Key, out int k) ? k : 0;
+            if (kills > 0) ttkAvg[pair.Key] = pair.Value / kills;
+        }
+
+        var data = new Godot.Collections.Dictionary
+        {
+            ["reason"] = reason,
+            ["playerDied"] = _playerDied,
+            ["durationSec"] = (float)(GameManager.Instance.GameTime - _startedAt),
+            ["deathMinute"] = _playerDied ? (int)(GameManager.Instance.GameTime / 60.0) : -1,
+            ["playerLevel"] = GameManager.Instance.LevelUp?.Level ?? 1,
+            ["enrageStage"] = GameManager.Instance.EnrageStage,
+            ["difficultyIndex"] = GameManager.Instance.Scaling?.DifficultyIndex ?? 0,
+            ["damageDealt"] = _damageDealt,
+            ["comboDamage"] = _comboDamage,
+            ["damageTaken"] = _damageTaken,
+            ["damageByClass"] = ToVariantDict(DamageByClass),
+            ["killsByClass"] = ToVariantIntDict(KillsByClass),
+            ["ttkAvgByClassSec"] = ToVariantDict(ttkAvg),
+        };
+
+        WriteJson(data);
+        Reset();
+    }
+
+    private static void WriteJson(Godot.Collections.Dictionary data)
+    {
+        string dir = "user://telemetry";
+        if (!DirAccess.DirExistsAbsolute(dir))
+            DirAccess.MakeDirRecursiveAbsolute(dir);
+        string stamp = Time.GetDatetimeStringFromSystem().Replace(":", "-");
+        string path = $"{dir}/run_{stamp}.json";
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Write);
+        if (file == null)
+        {
+            GD.PushWarning($"RunTelemetry: не удалось записать {path} (err {(int)FileAccess.GetOpenError()})");
+            return;
+        }
+        file.StoreString(Json.Stringify(data, indent: "  "));
+        GD.Print($"RunTelemetry: забег записан в {path}");
+    }
+
+    private static void Reset()
+    {
+        DamageByClass.Clear();
+        KillsByClass.Clear();
+        TtkSumByClass.Clear();
+        SpawnedAt.Clear();
+        _damageDealt = 0;
+        _comboDamage = 0;
+        _damageTaken = 0;
+        _playerDied = false;
+    }
+
+    private static void OnEnemySpawned(Enemy enemy)
+    {
+        if (!GodotObject.IsInstanceValid(enemy)) return;
+        double now = GameManager.Instance != null ? GameManager.Instance.GameTime : 0;
+        SpawnedAt[enemy] = now;
+    }
+
+    private static void OnEnemyDamaged(Enemy enemy, DamageInfo info)
+    {
+        if (!GodotObject.IsInstanceValid(enemy)) return;
+        if (info.SourceId == ComboSystem.ExecuteSourceId)
+        {
+            _comboDamage += info.Amount;
+            return; // казнь — не игровой DPS, считаем отдельно
+        }
+        if (info.SourceId == "enemy") return; // урон ВРАГА по... не бывает, страховка
+        _damageDealt += info.Amount;
+        string cls = enemy.Class.ToString();
+        DamageByClass[cls] = DamageByClass.TryGetValue(cls, out float v) ? v + info.Amount : info.Amount;
+    }
+
+    private static void OnEnemyDied(Enemy enemy)
+    {
+        if (!GodotObject.IsInstanceValid(enemy)) return;
+        string cls = enemy.Class.ToString();
+        KillsByClass[cls] = KillsByClass.TryGetValue(cls, out int k) ? k + 1 : 1;
+
+        if (SpawnedAt.TryGetValue(enemy, out double at))
+        {
+            double now = GameManager.Instance != null ? GameManager.Instance.GameTime : 0;
+            TtkSumByClass[cls] = TtkSumByClass.TryGetValue(cls, out float sum) ? sum + (float)(now - at) : (float)(now - at);
+            SpawnedAt.Remove(enemy);
+        }
+    }
+
+    private static void OnPlayerDamaged(float amount) => _damageTaken += amount;
+
+    private static void OnPlayerDied() => _playerDied = true;
+
+    private static Godot.Collections.Dictionary ToVariantDict(Dictionary<string, float> src)
+    {
+        var dst = new Godot.Collections.Dictionary();
+        foreach (var pair in src) dst[pair.Key] = pair.Value;
+        return dst;
+    }
+
+    private static Godot.Collections.Dictionary ToVariantIntDict(Dictionary<string, int> src)
+    {
+        var dst = new Godot.Collections.Dictionary();
+        foreach (var pair in src) dst[pair.Key] = pair.Value;
+        return dst;
+    }
+}

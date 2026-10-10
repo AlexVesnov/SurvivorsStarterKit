@@ -37,6 +37,9 @@ internal static class Program
         Console.WriteLine("ComboMath (окна тайминг-бонусов):");
         TestComboMath();
 
+        Console.WriteLine("ScalingMath (матмодель прогрессии M3):");
+        TestScalingMath();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
@@ -97,6 +100,60 @@ internal static class Program
             order[2] == 0 && order[3] == 2);
         Check("OrderComboTargets: один элемент — сам себе",
             TargetingMath.OrderComboTargets(new List<(int, float)> { (5, 3f) })[0] == 0);
+    }
+
+    private static void TestScalingMath()
+    {
+        // Enrage: до порога — ступень 0; ступень 1 = [порог, порог+30), ступень 2 = дальше
+        Check("EnrageStage: до порога = 0", ScalingMath.EnrageStage(239, 240, 30) == 0);
+        Check("EnrageStage: ровно порог = 1", ScalingMath.EnrageStage(240, 240, 30) == 1);
+        Check("EnrageStage: +29 с = 1", ScalingMath.EnrageStage(269, 240, 30) == 1);
+        Check("EnrageStage: +30 с = 2", ScalingMath.EnrageStage(270, 240, 30) == 2);
+
+        // HP орды: линейный рост + ускорение ступеней
+        Check("HordeHp: старт = 1", Eq(ScalingMath.HordeHpMultiplier(0, 1f, 0, 1f), 1f));
+        Check("HordeHp: 1 минута = ×2", Eq(ScalingMath.HordeHpMultiplier(60, 1f, 0, 1f), 2f));
+        Check("HordeHp: 3 минуты = ×4", Eq(ScalingMath.HordeHpMultiplier(180, 1f, 0, 1f), 4f));
+        Check("HordeHp: enrage +1 ступень = +1 к множителю", Eq(ScalingMath.HordeHpMultiplier(60, 1f, 1, 1f), 3f));
+
+        // Урон орды растёт медленнее HP
+        Check("HordeDamage: 0.25/мин, 2 минуты = ×1.5", Eq(ScalingMath.HordeDamageMultiplier(120, 0.25f, 0, 0.2f), 1.5f));
+
+        // Интервал спавна: гипербола к минимуму, enrage учащает, ниже половины минимума не падаем
+        Check("SpawnInterval: старт = 1.0", Eq(ScalingMath.SpawnInterval(0, 1f, 0.22f, 45f, 0, 0.85f), 1f));
+        Check("SpawnInterval: к 10 минутам не ниже минимума", ScalingMath.SpawnInterval(600, 1f, 0.22f, 45f, 0, 0.85f) >= 0.22f);
+        Check("SpawnInterval: enrage учащает", ScalingMath.SpawnInterval(0, 1f, 0.22f, 45f, 1, 0.85f) < 1f);
+
+        // Батч: +1 в минуту, потолок
+        Check("SpawnBatch: старт = 1", ScalingMath.SpawnBatch(0, 1, 4) == 1);
+        Check("SpawnBatch: 2 минуты = 3", ScalingMath.SpawnBatch(120, 1, 4) == 3);
+        Check("SpawnBatch: потолок 4", ScalingMath.SpawnBatch(600, 1, 4) == 4);
+
+        // Автобаланс от уровня игрока (VS)
+        Check("EliteHp: база + k×уровень", ScalingMath.EliteHp(20f, 10, 12f) == 140);
+        Check("MiniBossHp: k×уровень", ScalingMath.MiniBossHp(10, 45f) == 450);
+        Check("BossHp: k×уровень×множитель", ScalingMath.BossHp(10, 120f, 1.5f) == 1800);
+
+        // Фазы босса: ПРЕФИКСНАЯ семантика — пороги срабатывают по порядку,
+        // незапущенный порог блокирует последующие (иначе падение до 60% HP
+        // джампануло бы сразу все мутации). Таймер-порог в данных стоит
+        // последним — добирает HP-пороги.
+        var phases = new List<(float HpFraction, float AfterSec)>
+        {
+            (0.66f, 0f),   // 0: на 66% HP
+            (0.33f, 0f),   // 1: на 33% HP
+            (0f, 25f),     // 2: через 25 с боя (после HP-порогов)
+        };
+        Check("Phase: полное HP, бой 0 с = фаза 0", ScalingMath.CurrentPhase(1f, 0, phases) == 0);
+        Check("Phase: 60% HP = фаза 1", ScalingMath.CurrentPhase(0.6f, 0, phases) == 1);
+        Check("Phase: 30% HP = фаза 2", ScalingMath.CurrentPhase(0.3f, 0, phases) == 2);
+        Check("Phase: таймер без HP-порогов не срабатывает (префикс)", ScalingMath.CurrentPhase(1f, 25, phases) == 0);
+        Check("Phase: таймер + все HP-пороги = фаза 3", ScalingMath.CurrentPhase(0.3f, 25, phases) == 3);
+        Check("Phase: пустой список = 0", ScalingMath.CurrentPhase(0.1f, 999, new List<(float, float)>()) == 0);
+
+        // Казнь: орда — смерть, элита+ — доля макс. HP
+        Check("Execute: орда = 1 000 000", Eq(ScalingMath.ExecuteDamage(100, false, 0.15f), 1_000_000f));
+        Check("Execute: элита = 15% макс. HP", Eq(ScalingMath.ExecuteDamage(1000, true, 0.15f), 150f));
     }
 
     private static void TestComboMath()

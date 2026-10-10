@@ -109,6 +109,7 @@ public partial class Player : CharacterBody3D
     {
         GetTree().Paused = true;
         GD.Print("Герой пал. Перезапуск забега...");
+        GameEvents.RaisePlayerDied(); // телеметрия: минута смерти (M3)
         await ToSignal(GetTree().CreateTimer(2.0), SceneTreeTimer.SignalName.Timeout);
         GetTree().Paused = false;
         GetTree().ReloadCurrentScene();
