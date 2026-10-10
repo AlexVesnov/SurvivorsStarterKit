@@ -153,6 +153,21 @@ internal static class Program
         Check("SpawnBatch: старт = 1", ScalingMath.SpawnBatch(0, 1, 4) == 1);
         Check("SpawnBatch: 2 минуты = 3", ScalingMath.SpawnBatch(120, 1, 4) == 3);
         Check("SpawnBatch: потолок 4", ScalingMath.SpawnBatch(600, 1, 4) == 4);
+        Check("SpawnBatch: 0.5/мин — старт одиночный", ScalingMath.SpawnBatch(0, 0.5f, 2) == 1);
+        Check("SpawnBatch: 0.5/мин — вторая пачка со 2-й минуты", ScalingMath.SpawnBatch(120, 0.5f, 2) == 2);
+
+        // M4.1: разгон скорости в enrage (индекс = число разносчиков)
+        var fractions = new List<float> { 1f, 1f, 0.9f, 1.1f };
+        Check("EnrageSpeedFraction: пустой список = 1", Eq(ScalingMath.EnrageSpeedFraction(3, new List<float>()), 1f));
+        Check("EnrageSpeedFraction: 0 разносчиков = 1", Eq(ScalingMath.EnrageSpeedFraction(0, fractions), 1f));
+        Check("EnrageSpeedFraction: 1 разносчик = 1 (без изменений)", Eq(ScalingMath.EnrageSpeedFraction(1, fractions), 1f));
+        Check("EnrageSpeedFraction: 2 разносчика = 0.9", Eq(ScalingMath.EnrageSpeedFraction(2, fractions), 0.9f));
+        Check("EnrageSpeedFraction: 3 разносчика = 1.1", Eq(ScalingMath.EnrageSpeedFraction(3, fractions), 1.1f));
+        Check("EnrageSpeedFraction: потолок — последний элемент", Eq(ScalingMath.EnrageSpeedFraction(10, fractions), 1.1f));
+        Check("EnrageSpeedMultiplier: 0.9×5/4 = 1.125", Eq(ScalingMath.EnrageSpeedMultiplier(0.9f, 5f, 4f), 1.125f));
+        Check("EnrageSpeedMultiplier: 1.1×5/4 = 1.375 (орда догоняет)", Eq(ScalingMath.EnrageSpeedMultiplier(1.1f, 5f, 4f), 1.375f));
+        Check("EnrageSpeedMultiplier: медленный тип догоняет пропорционально", Eq(ScalingMath.EnrageSpeedMultiplier(1.1f, 5f, 2f), 2.75f));
+        Check("EnrageSpeedMultiplier: нулевая база = защита 1", Eq(ScalingMath.EnrageSpeedMultiplier(1.1f, 5f, 0f), 1f));
 
         // Автобаланс от уровня игрока (VS)
         Check("EliteHp: база + k×уровень", ScalingMath.EliteHp(20f, 10, 12f) == 140);

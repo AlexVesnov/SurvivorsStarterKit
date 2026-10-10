@@ -21,8 +21,9 @@ public partial class ScalingModel : Resource
     [Export] public float SpawnIntervalMin { get; set; } = 0.22f;
     /// Через сколько секунд интервал спавна уполовинится (мягкая кривая).
     [Export] public float SpawnIntervalHalvingSec { get; set; } = 45f;
-    /// +N врагов за тик за каждую минуту уровня.
-    [Export] public int SpawnBatchPerMinute { get; set; } = 1;
+    /// +N врагов за тик за каждую минуту уровня (float: 0.5 = вторая пачка
+    /// со второй минуты). Потолок — SpawnBatchMax.
+    [Export] public float SpawnBatchPerMinute { get; set; } = 1f;
     [Export] public int SpawnBatchMax { get; set; } = 4;
 
     // ── Элиты (класс 10–49) ──────────────────────────────────────────────
@@ -75,6 +76,17 @@ public partial class ScalingModel : Resource
     /// Кольцо спавна разносчика: дальше орды/элит (путь к нему — риск).
     [Export] public float EnrageMiniBossSpawnMin { get; set; } = 28f;
     [Export] public float EnrageMiniBossSpawnMax { get; set; } = 42f;
+
+    // ── M4.1: разгон скорости в enrage (решение владельца 10.10) ─────────
+    /// Доля БАЗОВОЙ скорости героя, под которую подгоняется самый быстрый
+    /// враг. Индекс = сколько разносчиков уже заспавнилось (0 и 1 — без
+    /// изменений; 2 — 0.9; 3 — 1.1; дальше — повтор последнего элемента).
+    /// Якорь — базовая скорость БЕЗ апгрейдов героя: вложения в «Скорость
+    /// +8%» остаются контр-пиком против энрейджа, а не разгоняют врагов.
+    [Export] public Godot.Collections.Array<float> EnrageSpeedFractions { get; set; } = new() { 1f, 1f, 0.9f, 1.1f };
+    /// За сколько секунд после спавна разносчика скорость врагов доползает
+    /// до целевой (плавный разгон вместо скачка — честность по ощущениям).
+    [Export] public float EnrageSpeedRampSec { get; set; } = 12f;
 
     // ── M4: золото и сундуки (экономика подбора; магазин — M5) ──────────
     /// Сколько монет падает с убийства (решение владельца: только убийство).

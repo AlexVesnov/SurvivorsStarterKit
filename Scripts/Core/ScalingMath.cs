@@ -27,8 +27,10 @@ public static class ScalingMath
         => 1f + hordeDamagePerMinute * (float)levelTimeSec / 60f + enrageStage * enrageDamageBonusPerStage;
 
     /// Интервал спавна: гиперболическое снижение к минимуму, на ступень enrage
-    /// множится на коэффициент (<1 = чаще). Скорость врагов не скейлится НИКОГДА
-    /// (решение владельца №5) — здесь только темп спавна.
+    /// множится на коэффициент (<1 = чаще). Темп спавна — здесь; скорость
+    /// врагов в enrage — отдельно, EnrageSpeedFraction/Multiplier ниже
+    /// (решение владельца 10.10 отменяет «скорость не скейлится никогда»
+    /// из дня 6 — кайт энрейджа должен заканчиваться).
     public static float SpawnInterval(double levelTimeSec, float start, float min, float halvingSec, int enrageStage, float enrageIntervalFactor)
     {
         float baseInterval = halvingSec > 0
@@ -37,9 +39,25 @@ public static class ScalingMath
         return System.Math.Max(min * 0.5f, baseInterval * (float)System.Math.Pow(enrageIntervalFactor, enrageStage));
     }
 
-    /// Сколько врагов за тик спавна: +1 за минуту, потолок задан моделью.
-    public static int SpawnBatch(double levelTimeSec, int perMinute, int max)
-        => System.Math.Clamp(1 + (int)(levelTimeSec / 60.0) * perMinute, 1, max);
+    /// Сколько врагов за тик спавна: +perMinute за каждую минуту, потолок
+    /// задан моделью. perMinute float (0.5 — плотность растёт каждые 2 мин).
+    public static int SpawnBatch(double levelTimeSec, float perMinute, int max)
+        => System.Math.Clamp(1 + (int)(levelTimeSec / 60.0 * perMinute), 1, max);
+
+    /// Доля базовой скорости героя для текущего счётчика разносчиков enrage.
+    /// Индекс за пределами массива — последний элемент (потолок эскалации).
+    public static float EnrageSpeedFraction(int enrageMiniBossCount, IReadOnlyList<float> fractions)
+    {
+        if (fractions == null || fractions.Count == 0) return 1f;
+        int i = System.Math.Clamp(enrageMiniBossCount, 0, fractions.Count - 1);
+        return fractions[i];
+    }
+
+    /// Множитель скорости конкретного врага: цель в м/с = fraction × база
+    /// героя, дальше пересчёт в множитель его СОБСТВЕННОЙ базы — медленные
+    /// типы (босс 2.0) остаются относительно медленными, догоняет орда.
+    public static float EnrageSpeedMultiplier(float fraction, float heroBaseSpeed, float enemyBaseSpeed)
+        => enemyBaseSpeed <= 0.01f ? 1f : fraction * heroBaseSpeed / enemyBaseSpeed;
 
     /// Элита: HP × уровень игрока на момент спавна (VS-автобаланс,
     /// исследование 3.4). baseHp — уже с аффиксом и базовым множителем модели.

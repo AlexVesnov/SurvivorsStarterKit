@@ -335,6 +335,12 @@ public partial class GameManager : Node
     /// Матмодель прогрессии (M3) — для enrage-ступеней и телеметрии.
     public ScalingModel Scaling => _enemyManager.Model;
 
+    /// M4.1: доля БАЗОВОЙ скорости героя — цель разгона скорости врагов
+    /// в enrage (индекс = число заспавненных разносчиков). Читают враги
+    /// каждый тик — только чтение данных, математика в ScalingMath.
+    public float EnrageSpeedFraction => ScalingMath.EnrageSpeedFraction(
+        _enemyManager?.EnrageMiniBossSpawned ?? 0, _enemyManager?.Model.EnrageSpeedFractions);
+
     /// Все живые враги — для таргетинга цепи/отскока (линейные проходы).
     public IReadOnlyList<Enemy> Enemies => _enemyManager.Enemies;
 

@@ -58,7 +58,6 @@ public partial class Enemy : AnimatableBody3D
 
     private double _fightSec;        // сколько секунд враг живёт в бою (для фаз по таймеру)
     private int _phaseIndex;         // сколько порогов уже достигнуто
-
     public void SetupMaxLifepoints() => MaxLifepoints = Lifepoints;
 
     public void SetPhases(IEnumerable<BossPhaseData> phases)
@@ -117,6 +116,27 @@ public partial class Enemy : AnimatableBody3D
         AddToGroup("enemies");
     }
 
+    /// Текущий множитель скорости: до enrage — всегда 1. В enrage все враги
+    /// плавно (EnrageSpeedRampSec) разгоняются к доле БАЗОВОЙ скорости героя
+    /// (M4.1, решение владельца 10.10: кайт энрейджа должен заканчиваться).
+    /// Дробь от базы, не от текущей — апгрейды «Скорость +8%» остаются
+    /// контр-пиком. Скорость не отменяет стан и контроль.
+    private float _speedMultiplier = 1f;
+
+    private float EnrageSpeedMultiplier(double delta)
+    {
+        var gm = _gameManager;
+        if (gm == null || gm.EnrageStage <= 0) return 1f;
+
+        float heroBase = gm.Player != null && GodotObject.IsInstanceValid(gm.Player) ? gm.Player.Speed : 5f;
+        float target = ScalingMath.EnrageSpeedMultiplier(gm.EnrageSpeedFraction, heroBase, MovementSpeed);
+
+        float rampSec = Mathf.Max(gm.Scaling?.EnrageSpeedRampSec ?? 12f, 0.5f);
+        float step = Mathf.Abs(target - 1f) / rampSec * (float)delta;
+        _speedMultiplier = Mathf.MoveToward(_speedMultiplier, target, step);
+        return _speedMultiplier;
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         if (_gameManager.Player == null) return;
@@ -135,7 +155,7 @@ public partial class Enemy : AnimatableBody3D
         if (!stunned)
         {
             Vector3 direction = (_gameManager.Player.GlobalPosition - GlobalPosition).LimitLength();
-            Vector3 velocity = MovementSpeed * direction + SeparationPush;
+            Vector3 velocity = MovementSpeed * EnrageSpeedMultiplier(delta) * direction + SeparationPush;
             GlobalPosition += (float)delta * velocity;
 
             if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)

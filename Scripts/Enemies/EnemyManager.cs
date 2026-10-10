@@ -80,6 +80,10 @@ internal class EnemyManager
     private double _nextMiniBossAt = -1;
     private double _nextEnrageMiniBossAt = -1;
 
+    /// Сколько разносчиков enrage заспавнилось на текущем уровне —
+    /// индекс разгона скорости (EnrageSpeedFractions модели, M4.1).
+    public int EnrageMiniBossSpawned { get; private set; }
+
     /// Сброс расписаний — при старте КАЖДОГО уровня цепочки (M4). Без этого
     /// после ReloadCurrentScene спавнер ждал бы старое абсолютное время
     /// (латентный дефект M3: расписание жило между забегами).
@@ -88,6 +92,7 @@ internal class EnemyManager
         _nextEliteAt = -1;
         _nextMiniBossAt = -1;
         _nextEnrageMiniBossAt = -1;
+        EnrageMiniBossSpawned = 0;
         _fillTo = 0;
     }
 
@@ -173,6 +178,7 @@ internal class EnemyManager
         enemy.Name = "EnrageMiniBoss";
         enemy.Position = _gameManager.GetRandomPosAroundPlayer(
             _model.EnrageMiniBossSpawnMin, _model.EnrageMiniBossSpawnMax);
+        EnrageMiniBossSpawned++; // якорь разгона скорости (M4.1)
         return enemy;
     }
 
