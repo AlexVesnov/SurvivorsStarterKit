@@ -24,6 +24,7 @@
     <Compile Include="..\Scripts\Core\TargetingMath.cs" Link="Core\TargetingMath.cs" />
     <Compile Include="..\Scripts\Core\ComboMath.cs" Link="Core\ComboMath.cs" />
     <Compile Include="..\Scripts\Core\ScalingMath.cs" Link="Core\ScalingMath.cs" />
+    <Compile Include="..\Scripts\Core\ChannelMath.cs" Link="Core\ChannelMath.cs" />
   </ItemGroup>
 
 </Project>

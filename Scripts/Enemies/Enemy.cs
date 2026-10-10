@@ -46,6 +46,11 @@ public partial class Enemy : AnimatableBody3D
     /// Манекен стенда test_arena: стоит и не атакует, принимает урон.
     public bool Mannequin { get; set; }
 
+    /// Сундук гарантированно падает с этого врага (M4): мини-босс уровня,
+    /// разносчик enrage, маркированная цель задачи. Орда/элита — шанс,
+    /// его кидает GameManager по данным ScalingModel.
+    public bool DropsChest { get; set; }
+
     /// Фазовые мутации (M3) — задаёт спавнер из ScalingModel, порядок = порядок
     /// срабатывания. Пусто = без фаз.
     public IReadOnlyList<BossPhaseData> Phases => _phases;

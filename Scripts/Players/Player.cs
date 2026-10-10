@@ -109,11 +109,21 @@ public partial class Player : CharacterBody3D
         GameEvents.RaisePlayerHealed(amount);
     }
 
+    /// Прямая установка HP (M4): RunState переносит здоровье между уровнями
+    /// цепочки — свежий герой новой сцены получает ровно столько, сколько
+    /// было при выходе через портал.
+    public void SetHealth(float value)
+    {
+        _lifepoints = Math.Clamp(value, 1f, Stats.Final(StatType.MaxHealth));
+        GameEvents.RaisePlayerHealed(0f);
+    }
+
     private async void Die()
     {
         GetTree().Paused = true;
         GD.Print("Герой пал. Перезапуск забега...");
         GameEvents.RaisePlayerDied(); // телеметрия: минута смерти (M3)
+        RunState.Reset(); // M4: смерть = новый забег с 1-го уровня цепочки
         await ToSignal(GetTree().CreateTimer(2.0), SceneTreeTimer.SignalName.Timeout);
         GetTree().Paused = false;
         GetTree().ReloadCurrentScene();

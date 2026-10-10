@@ -46,4 +46,13 @@ public class StatBlock
         }
         return (final + additive) * multiplicative;
     }
+
+    /// Все модификаторы (стат + модификатор) — RunState переносит билд
+    /// между уровнями цепочки (M4): новый герой получает те же модификаторы.
+    public IEnumerable<(StatType Stat, StatModifier Mod)> AllModifiers()
+    {
+        foreach (var pair in _modifiers)
+            foreach (var mod in pair.Value)
+                yield return (pair.Key, mod);
+    }
 }

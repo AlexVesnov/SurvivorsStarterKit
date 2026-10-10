@@ -20,7 +20,7 @@ public abstract partial class AutoWeapon : Node3D
     public string WeaponId => Config != null ? Config.WeaponId : GetType().Name;
     public bool CanEvolve => Level >= MaxLevel && !string.IsNullOrEmpty(Current.EvolvesTo);
 
-    protected new Player Owner => GameManager.Instance.Player;
+    protected new Player Owner => GameManager.Instance?.Player;
 
     private float _cooldownLeft;
 

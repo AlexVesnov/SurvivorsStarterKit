@@ -1,8 +1,10 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 using SuperheroSurvivors.Enemies;
+using SuperheroSurvivors.Levels;
 using SuperheroSurvivors.UI;
 
 public partial class GameManager : Node
@@ -15,7 +17,18 @@ public partial class GameManager : Node
 
     private EnemyManager _enemyManager;
     private LevelUpSystem _levelUp;
+    private LevelFlow _levelFlow;
     private PackedScene _xpGemScene;
+    private UpgradeView _upgradeView;
+
+    /// Оркестратор текущего уровня цепочки (M4) — задача, портал, финал.
+    public LevelFlow LevelFlow => _levelFlow;
+
+    /// Доступ к спавнеру для задач этажа (маркированная цель) и финала.
+    internal EnemyManager EnemyManagerRef => _enemyManager;
+
+    /// Витрина выбора — сундуки (M4) показывают в неё же «1 из 3».
+    public UpgradeView UpgradeView => _upgradeView;
 
     private const string HudRootPath = "/root/MainScene/HUD";
     private const string ComboCatalogPath = "res://Resources/Combos/combo_catalog.tres";
@@ -72,6 +85,7 @@ public partial class GameManager : Node
         _playerLifeBar = hud.GetNodeOrNull<ProgressBar>("PlayerLifeBar");
 
         var upgradeView = hud.GetNodeOrNull<UpgradeView>("UpgradeContainer");
+        _upgradeView = upgradeView;
         _levelUp = new LevelUpSystem(this, upgradeView);
 
         // Телеметрия забега (M3): дописываем предыдущий забег ДО сброса времени.
@@ -83,11 +97,25 @@ public partial class GameManager : Node
         // Телеграф эскалации/фаз (M3) — из кода, узла в сцене нет (урок дня 5).
         hud.AddChild(new EnrageAnnouncer());
 
+        // M4: свежий уровень цепочки — расписания спавна и оркестратор.
+        // Порядок важен: сначала Player (точки задачи спавнятся от его
+        // позиции), потом LevelFlow, потом витрины HUD.
+        _enemyManager.ResetSchedule();
         GameTime = 0;
         _spawnTimer = 0;
         // Не null: к моменту следующего физического тика новый Player уже создан,
         // иначе SpawnEnemy упадёт с NullReferenceException и забег «замерзнет».
         Player = GetNodeOrNull<Player>("/root/MainScene/Player");
+
+        _levelFlow?.Dispose();
+        _levelFlow = new LevelFlow(this);
+
+        // M4: переносим забег между уровнями — билд/HP/опыт/золото из RunState.
+        ApplyRunState();
+
+        // Золото (M4) и таймлайн enrage (M4) — из кода (урок дня 5).
+        hud.AddChild(new GoldCounter { Position = new Vector2(10, 70) });
+        hud.AddChild(new EnrageTimeline());
         return true;
     }
 
@@ -126,13 +154,20 @@ public partial class GameManager : Node
         _enemyManager.TickSeparation();
 
         // Элиты и мини-боссы по расписанию модели (M3).
+        // M4: на финальном уровне мини-босс уровня не спавнится — там супербосс.
         if (_enemyManager.Enemies.Count < EnemyManager.MaxEnemies)
         {
             if (_enemyManager.ShouldSpawnElite(GameTime))
                 _enemyManager.SpawnElite(GameTime, PlayerLevel, EnrageStage);
-            if (_enemyManager.ShouldSpawnMiniBoss(GameTime))
+            if ((_levelFlow == null || !_levelFlow.IsFinal) && _enemyManager.ShouldSpawnMiniBoss(GameTime))
                 _enemyManager.SpawnMiniBoss(PlayerLevel);
+            // M4: разносчики сундуков — только внутри enrage-стадии, без потолка.
+            if (EnrageStage > 0 && _enemyManager.ShouldSpawnEnrageMiniBoss(GameTime))
+                _enemyManager.SpawnEnrageMiniBoss(PlayerLevel);
         }
+
+        // M4: оркестратор уровня (задача → портал; финал → супербосс → победа).
+        _levelFlow?.Tick(GameTime);
 
         _spawnTimer -= delta;
         if (Player == null || _spawnTimer > 0 || _enemyManager.Enemies.Count >= EnemyManager.MaxEnemies) return;
@@ -161,7 +196,138 @@ public partial class GameManager : Node
         gem.Value = enemy.Experience;
         main.AddChild(gem);
         gem.GlobalPosition = enemy.GlobalPosition;
+
+        DropLoot(enemy, main);
     }
+
+    /// Лут M4: золото падает только с убийств (решение владельца) — монетки
+    /// подбираются радиусом; сундук — гарантированно с носителей (флаг
+    /// DropsChest: мини-босс уровня/разносчик/цель задачи/супербосс) или
+    /// по шансу из модели с орды/элит. Редкость — данные, в M4 уходит
+    /// в телеметрию (пулы редких наград — отдельная проработка).
+    private void DropLoot(Enemy enemy, Node main)
+    {
+        var model = _enemyManager.Model;
+
+        int coins = enemy.ComboPriority >= Enemy.ComboLimitExemptPriority ? model.GoldCoinsMiniBoss
+            : enemy.Class == EnemyClass.Elite ? model.GoldCoinsElite
+            : model.GoldCoinsHorde;
+        for (int i = 0; i < coins; i++)
+        {
+            var coin = new GoldCoin { Value = 1 };
+            main.AddChild(coin);
+            // Разлетаются веером от трупа — подбор радиусом подхватит.
+            var offset = new Vector3((float)GD.RandRange(-1f, 1f), 0f, (float)GD.RandRange(-1f, 1f));
+            if (offset.LengthSquared() < 0.01f) offset = Vector3.Right;
+            coin.GlobalPosition = enemy.GlobalPosition
+                + offset.Normalized() * (float)GD.RandRange(0.4f, 1.2f);
+        }
+
+        string chestSource = null;
+        if (enemy.DropsChest)
+        {
+            chestSource = enemy.Class == EnemyClass.Boss ? "Boss"
+                : enemy.Name == "EnrageMiniBoss" ? "EnrageMiniBoss"
+                : "MiniBoss";
+        }
+        else
+        {
+            float roll = GD.Randf();
+            chestSource = enemy.Class == EnemyClass.Elite
+                ? (roll < model.ChestDropChanceElite ? "Elite" : null)
+                : (roll < model.ChestDropChanceHorde ? "Horde" : null);
+        }
+        if (chestSource == null) return;
+
+        string rarity = "normal";
+        float strongChance = chestSource switch
+        {
+            "MiniBoss" or "EnrageMiniBoss" or "Boss" => model.ChestStrongChanceMiniBoss,
+            "Elite" => model.ChestStrongChanceElite,
+            _ => model.ChestStrongChanceHorde,
+        };
+        if (GD.Randf() < strongChance) rarity = "strong";
+        if (rarity == "strong" && GD.Randf() < model.ChestSuperChance) rarity = "super";
+
+        var chest = new ChestPickup { Rarity = rarity };
+        main.AddChild(chest);
+        chest.GlobalPosition = enemy.GlobalPosition;
+        GameEvents.RaiseChestDropped(chestSource);
+    }
+
+    // ── M4: перенос забега между уровнями цепочки ───────────────────────
+
+    /// Снять состояние героя в RunState — вызывается при уходе через портал
+    /// ДО перезагрузки сцены. Новый уровень применит его к свежему герою.
+    public void CaptureRunState()
+    {
+        if (Player == null || !GodotObject.IsInstanceValid(Player)) return;
+
+        RunState.Weapons.Clear();
+        foreach (var weapon in Player.GetChildren().OfType<AutoWeapon>())
+        {
+            RunState.Weapons.Add(new RunState.WeaponBuild
+            {
+                NodeName = weapon.Name,
+                ConfigPath = weapon.Config?.ResourcePath ?? "",
+                Level = weapon.Level,
+            });
+        }
+
+        RunState.Stats.Clear();
+        foreach (var (stat, mod) in Player.Stats.AllModifiers())
+        {
+            RunState.Stats.Add(new RunState.StatBuild
+            {
+                Stat = stat,
+                Additive = mod.Additive,
+                Multiplicative = mod.Multiplicative,
+            });
+        }
+
+        RunState.Health = Player.CurrentHealth;
+        RunState.PlayerLevel = _levelUp?.Level ?? 1;
+        RunState.Xp = _levelUp?.XpCurrent ?? 0f;
+        RunState.MarkCaptured();
+    }
+
+    /// Применить RunState к свежему герою новой сцены (уровень 2+ цепочки).
+    /// Оружия восстанавливаем повтором Upgrade() — переживает и эволюцию,
+    /// и пересборку визуала уровня наследников.
+    private void ApplyRunState()
+    {
+        if (!RunState.HasState || Player == null) return;
+
+        foreach (var build in RunState.Weapons)
+        {
+            if (Player.GetNodeOrNull(build.NodeName) is not AutoWeapon weapon) continue;
+            int guard = 0; // защита от рассинхрона данных: не крутим вечно
+            while (weapon.Level < build.Level && guard++ < 20)
+                weapon.Upgrade();
+        }
+
+        foreach (var build in RunState.Stats)
+            Player.Stats.AddModifier(build.Stat,
+                new StatModifier(System.Guid.NewGuid().ToString("N")[..8], build.Additive, build.Multiplicative));
+
+        _levelUp?.Restore(RunState.PlayerLevel, RunState.Xp);
+
+        float health = RunState.Health > 0f ? RunState.Health : Player.Stats.Final(StatType.MaxHealth);
+        Player.SetHealth(health);
+        GameEvents.RaiseGoldChanged(RunState.Gold);
+        UpdateLifeBar();
+    }
+
+    /// M4: финальный супербосс убит — победа. Экран итогов, забег в архив.
+    public void OnVictory()
+    {
+        var data = RunTelemetry.Flush("victory");
+        var hud = GetNodeOrNull(HudRootPath);
+        hud?.AddChild(new VictoryScreen(data));
+        RunState.Reset(); // следующий забег начнётся с 1-го уровня
+    }
+
+    public void ReloadScene() => GetTree().ReloadCurrentScene();
 
     public Enemy NearestEnemy(Vector3 from) => _enemyManager.Nearest(from);
 

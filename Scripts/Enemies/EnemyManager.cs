@@ -1,6 +1,7 @@
 using Godot;
 using SuperheroSurvivors.Core;
 using SuperheroSurvivors.Enemies;
+using SuperheroSurvivors.Levels;
 using System.Collections.Generic;
 
 /// Спавн и поведение орды. Кривые — ScalingModel (данные, M3), математика —
@@ -77,6 +78,18 @@ internal class EnemyManager
 
     private double _nextEliteAt = -1;
     private double _nextMiniBossAt = -1;
+    private double _nextEnrageMiniBossAt = -1;
+
+    /// Сброс расписаний — при старте КАЖДОГО уровня цепочки (M4). Без этого
+    /// после ReloadCurrentScene спавнер ждал бы старое абсолютное время
+    /// (латентный дефект M3: расписание жило между забегами).
+    public void ResetSchedule()
+    {
+        _nextEliteAt = -1;
+        _nextMiniBossAt = -1;
+        _nextEnrageMiniBossAt = -1;
+        _fillTo = 0;
+    }
 
     private static bool IsDue(double levelTimeSec, double firstAt, double interval, ref double nextAt)
     {
@@ -132,11 +145,64 @@ internal class EnemyManager
 
     /// Мини-босс (M3): префаб босса меньшего масштаба, HP = k × уровень игрока,
     /// фазы — из модели (порог HP/таймер). Полоска HP уже на префабе (день 5).
+    /// В M4 мини-босс уровня несёт гарантированный сундук (решение владельца).
     public Enemy SpawnMiniBoss(int playerLevel)
     {
         var enemy = SpawnBossInternal(playerLevel, EnemyClass.MiniBoss);
         const float miniScale = 2f; // префаб босса рисуется с масштабом 3
         enemy.Scale = new Vector3(miniScale, miniScale, miniScale);
+        enemy.DropsChest = true;
+        return enemy;
+    }
+
+    // ── M4: гемблинг enrage ─────────────────────────────────────────────
+
+    /// Пора ли спавнить разносчика сундуков: строго внутри enrage-стадии,
+    /// первый — EnrageMiniBossEverySec после её начала (3:45 при enrage 3:00),
+    /// далее каждые EnrageMiniBossEverySec, БЕЗ потолка (решение владельца:
+    /// 4-й почти недостижим по ramp-у, тюнинг — по телеметрии).
+    public bool ShouldSpawnEnrageMiniBoss(double levelTimeSec)
+        => IsDue(levelTimeSec, _model.EnrageStartSec + _model.EnrageMiniBossEverySec,
+            _model.EnrageMiniBossEverySec, ref _nextEnrageMiniBossAt);
+
+    /// Разносчик: тот же мини-босс (HP/урон — VS-автобаланс), но спавнится
+    /// дальше от героя, чем орда/элиты (путь к нему = выбор риска), сундук 100%.
+    public Enemy SpawnEnrageMiniBoss(int playerLevel)
+    {
+        var enemy = SpawnMiniBoss(playerLevel);
+        enemy.Name = "EnrageMiniBoss";
+        enemy.Position = _gameManager.GetRandomPosAroundPlayer(
+            _model.EnrageMiniBossSpawnMin, _model.EnrageMiniBossSpawnMax);
+        return enemy;
+    }
+
+    // ── M4: задача этажа и финал ────────────────────────────────────────
+
+    /// Имя ноды маркированной цели задачи «уничтожить цель» — LevelFlow
+    /// ловит смерть врага с этим именем.
+    public const string ObjectiveTargetName = "ObjectiveTarget";
+
+    /// Маркированная цель («босс уровня» гейта): сильная элита с HP-баром
+    /// и гарантированным сундуком. Класс MiniBoss — приоритет комбо и
+    /// казнь-доля-HP как у мини-босса.
+    public Enemy SpawnObjectiveTarget(KillTargetData data, int playerLevel)
+    {
+        var enemy = SpawnBossInternal(playerLevel, EnemyClass.MiniBoss);
+        enemy.Name = ObjectiveTargetName;
+        enemy.Lifepoints = ScalingMath.MiniBossHp(playerLevel, data.HpPerPlayerLevel);
+        enemy.Damages = (uint)(enemy.Damages + playerLevel * data.DamagePerPlayerLevel);
+        enemy.SetupMaxLifepoints();
+        enemy.Scale = new Vector3(data.Scale, data.Scale, data.Scale);
+        enemy.DropsChest = true;
+        TintVisual(enemy, data.Tint);
+        return enemy;
+    }
+
+    /// Финальный супербосс последнего уровня — его смерть = победа в забеге.
+    public Enemy SpawnFinalBoss(int playerLevel)
+    {
+        var enemy = SpawnBossInternal(playerLevel, EnemyClass.Boss);
+        enemy.DropsChest = true; // сундук с мёртвого супербосса уже ни на что
         return enemy;
     }
 

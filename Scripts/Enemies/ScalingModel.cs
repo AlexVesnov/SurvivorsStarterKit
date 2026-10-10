@@ -68,6 +68,33 @@ public partial class ScalingModel : Resource
     /// Интервал спавна × это за ступень (<1 = чаще, 0.85 ≈ ×1.18 темпа).
     [Export] public float EnrageIntervalFactor { get; set; } = 0.85f;
 
+    // ── M4: разносчики сундуков в enrage ────────────────────────────────
+    /// Первый — через столько секунд после НАЧАЛА enrage (3:45 при enrage
+    /// 3:00), далее каждые столько же. Потолка нет (решение владельца 10.10).
+    [Export] public float EnrageMiniBossEverySec { get; set; } = 45f;
+    /// Кольцо спавна разносчика: дальше орды/элит (путь к нему — риск).
+    [Export] public float EnrageMiniBossSpawnMin { get; set; } = 28f;
+    [Export] public float EnrageMiniBossSpawnMax { get; set; } = 42f;
+
+    // ── M4: золото и сундуки (экономика подбора; магазин — M5) ──────────
+    /// Сколько монет падает с убийства (решение владельца: только убийство).
+    [Export] public int GoldCoinsHorde { get; set; } = 1;
+    [Export] public int GoldCoinsElite { get; set; } = 3;
+    [Export] public int GoldCoinsMiniBoss { get; set; } = 8;
+
+    /// Шанс сундука с убийства (мини-боссы — 100% через DropsChest).
+    /// Орда — очень низкий, элита — чуть выше (решение владельца 10.10).
+    [Export] public float ChestDropChanceHorde { get; set; } = 0.01f;
+    [Export] public float ChestDropChanceElite { get; set; } = 0.05f;
+
+    /// Редкость награды сундука: шанс «сильного» и «супер» апгрейда.
+    /// Содержимое редких пулов прорабатывается отдельно (решение владельца)
+    /// — в M4 уходит в телеметрию, супер-шанс 0 до проработки дизайна.
+    [Export] public float ChestStrongChanceHorde { get; set; } = 0.02f;
+    [Export] public float ChestStrongChanceElite { get; set; } = 0.10f;
+    [Export] public float ChestStrongChanceMiniBoss { get; set; } = 0.25f;
+    [Export] public float ChestSuperChance { get; set; } = 0f;
+
     /// Порог enrage в секундах уровня.
     public double EnrageStartSec => LevelDurationSec - EnrageLeadSec;
 

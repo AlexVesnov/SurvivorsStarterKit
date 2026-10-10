@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="LevelChainData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Levels/LevelChainData.cs" id="1_chain"]
+[ext_resource type="Script" path="res://Scripts/Levels/LevelData.cs" id="2_level"]
+[ext_resource type="Script" path="res://Scripts/Levels/ActivatePointsData.cs" id="3_points"]
+[ext_resource type="Script" path="res://Scripts/Levels/KillTargetData.cs" id="4_kill"]
+
+[sub_resource type="Resource" id="Objective_points_a"]
+script = ExtResource("3_points")
+DisplayName = "Точки"
+PointCount = 3
+ChannelSec = 10.0
+PointRadius = 3.5
+DecayFractionPerSec = 0.1
+ScatterRadius = 55.0
+MinDistanceFromStart = 18.0
+
+[sub_resource type="Resource" id="Objective_kill"]
+script = ExtResource("4_kill")
+DisplayName = "Цель"
+TargetAtSec = 150.0
+HpPerPlayerLevel = 40.0
+DamagePerPlayerLevel = 4.0
+Scale = 2.0
+Tint = Color(1, 0.8, 0.15, 1)
+
+[sub_resource type="Resource" id="Objective_points_b"]
+script = ExtResource("3_points")
+DisplayName = "Точки"
+PointCount = 4
+ChannelSec = 10.0
+PointRadius = 3.5
+DecayFractionPerSec = 0.1
+ScatterRadius = 55.0
+MinDistanceFromStart = 18.0
+
+[sub_resource type="Resource" id="Level_1"]
+script = ExtResource("2_level")
+DisplayName = "Улицы"
+Objective = SubResource("Objective_points_a")
+
+[sub_resource type="Resource" id="Level_2"]
+script = ExtResource("2_level")
+DisplayName = "Парк"
+Objective = SubResource("Objective_kill")
+
+[sub_resource type="Resource" id="Level_3"]
+script = ExtResource("2_level")
+DisplayName = "Набережная"
+Objective = SubResource("Objective_points_b")
+
+[sub_resource type="Resource" id="Level_4"]
+script = ExtResource("2_level")
+DisplayName = "Площадь"
+Objective = SubResource("Objective_kill")
+
+[sub_resource type="Resource" id="Level_5"]
+script = ExtResource("2_level")
+DisplayName = "Цитадель"
+IsFinal = true
+FinalBossAtSec = 240.0
+
+[resource]
+script = ExtResource("1_chain")
+Levels = Array[Resource]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5")])

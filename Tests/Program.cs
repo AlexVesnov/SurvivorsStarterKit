@@ -40,9 +40,34 @@ internal static class Program
         Console.WriteLine("ScalingMath (матмодель прогрессии M3):");
         TestScalingMath();
 
+        Console.WriteLine("ChannelMath (канал времени в зоне, M4):");
+        TestChannelMath();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
+    }
+
+    private static void TestChannelMath()
+    {
+        // Внутри зоны: прогресс растёт, кап на длительности
+        Check("Tick: в зоне +1 с", Eq(ChannelMath.Tick(0f, true, 1.0, 10f, 0.1f), 1f));
+        Check("Tick: в зоне не выше длительности", Eq(ChannelMath.Tick(9.5f, true, 1.0, 10f, 0.1f), 10f));
+
+        // Вне зоны: медленное таяние — доля ПОЛНОЙ шкалы в секунду
+        // (0.1 от 10 с = −1 с прогресса за секунду отсутствия)
+        Check("Tick: вне зоны тает −10% шкалы/с", Eq(ChannelMath.Tick(5f, false, 1.0, 10f, 0.1f), 4f));
+        Check("Tick: таяние не уходит ниже нуля", Eq(ChannelMath.Tick(0.5f, false, 1.0, 10f, 0.1f), 0f));
+
+        // Пошёл — вышел — вернулся: потерял часть, не всё
+        float p = ChannelMath.Tick(0f, true, 4.0, 10f, 0.1f);   // 4 с в зоне
+        p = ChannelMath.Tick(p, false, 2.0, 10f, 0.1f);         // 2 с мимо: −2
+        Check("Tick: 4 с в зоне + 2 с мимо = 2", Eq(p, 2f));
+
+        // Завершение
+        Check("IsComplete: полная шкала = готово", ChannelMath.IsComplete(10f, 10f));
+        Check("IsComplete: 99% = не готово", !ChannelMath.IsComplete(9.9f, 10f));
+        Check("IsComplete: длительность 0 = никогда", !ChannelMath.IsComplete(1f, 0f));
     }
 
     private static void TestStatuses()

@@ -11,6 +11,9 @@ public class LevelUpSystem
 {
     public int Level { get; private set; } = 1;
 
+    /// Текущий прогресс опыта — RunState переносит между уровнями (M4).
+    public float XpCurrent => _xp;
+
     private readonly GameManager _gameManager;
     private readonly UpgradeView _view;
     private float _xp;
@@ -22,6 +25,17 @@ public class LevelUpSystem
         _view = view;
         _needed = XpForLevel(Level);
         GameEvents.RaiseXpChanged(0, _needed);
+    }
+
+    /// Восстановить уровень/опыт из RunState (M4, переход между уровнями
+    /// цепочки): свежий LevelUpSystem новой сцены продолжает с того же места.
+    public void Restore(int level, float xp)
+    {
+        Level = Mathf.Max(level, 1);
+        _xp = Mathf.Max(xp, 0f);
+        _needed = XpForLevel(Level);
+        GameEvents.RaiseLevelChanged(Level);
+        GameEvents.RaiseXpChanged(_xp, _needed);
     }
 
     /// Кривая опыта из кита: 5 XP на 1-м уровне, ~20 на 2-м, ~29 на 3-м, ~55 на 10-м.
@@ -45,6 +59,11 @@ public class LevelUpSystem
 
         var options = UpgradePool.Roll(_gameManager.Player, 4);
         var picked = await _view.WaitChoiceAsync(options);
+
+        // Телеметрия витрины (M4): что предложили, что взяли — калибровка пула.
+        GameEvents.RaiseLevelUpChoice(
+            System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(options, o => o.Title)),
+            picked.Title);
 
         picked.Apply(_gameManager.Player);
 

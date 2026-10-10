@@ -18,8 +18,20 @@ public static class GameEvents
     // Прогрессия
     public static event Action<float, float> XpChanged;     // (текущий, нужно для уровня)
     public static event Action<int> LevelChanged;           // новый уровень
-    public static event Action<int> GoldChanged;
+    public static event Action<int> GoldChanged;            // всего золота (M4: экономика подбора)
     public static event Action<string> WeaponEvolved;       // id конфига нового оружия
+
+    // M4: структура забега — задача этажа, портал, цепочка уровней, победа
+    public static event Action<int, string> LevelStarted;               // (индекс в цепочке, имя)
+    public static event Action<string, double> ObjectiveCompleted;      // (тип задачи, длительность до выполнения, сек уровня)
+    public static event Action PortalOpened;
+    public static event Action PortalUsed;                              // уход с уровня через портал
+    public static event Action Victory;                                 // финальный супербосс убит
+
+    // M4: сундуки и гемблинг enrage — телеметрия калибровки
+    public static event Action<string> ChestDropped;                    // источник: Horde/Elite/MiniBoss/EnrageMiniBoss
+    public static event Action<string> ChestOpened;                     // что выбрали (Title карты)
+    public static event Action<string[], string> LevelUpChoice;         // (предложено, выбрано) — телеметрия витрины
 
     // Комбо (M2): сработало определение комбо — UI показывает имя всплывашкой
     public static event Action<string, Vector3> ComboTriggered; // (имя комбо, позиция)
@@ -40,6 +52,14 @@ public static class GameEvents
     public static void RaiseLevelChanged(int level) => LevelChanged?.Invoke(level);
     public static void RaiseGoldChanged(int gold) => GoldChanged?.Invoke(gold);
     public static void RaiseWeaponEvolved(string weaponId) => WeaponEvolved?.Invoke(weaponId);
+    public static void RaiseLevelStarted(int levelIndex, string levelName) => LevelStarted?.Invoke(levelIndex, levelName);
+    public static void RaiseObjectiveCompleted(string objectiveType, double levelTimeSec) => ObjectiveCompleted?.Invoke(objectiveType, levelTimeSec);
+    public static void RaisePortalOpened() => PortalOpened?.Invoke();
+    public static void RaisePortalUsed() => PortalUsed?.Invoke();
+    public static void RaiseVictory() => Victory?.Invoke();
+    public static void RaiseChestDropped(string source) => ChestDropped?.Invoke(source);
+    public static void RaiseChestOpened(string pickedTitle) => ChestOpened?.Invoke(pickedTitle);
+    public static void RaiseLevelUpChoice(string[] offered, string picked) => LevelUpChoice?.Invoke(offered, picked);
     public static void RaiseComboTriggered(string comboName, Vector3 position) => ComboTriggered?.Invoke(comboName, position);
     public static void RaiseEnemyPhaseChanged(string phaseName, Vector3 position, int summonCount) => EnemyPhaseChanged?.Invoke(phaseName, position, summonCount);
     public static void RaiseEnrageStageChanged(int stage) => EnrageStageChanged?.Invoke(stage);
