@@ -121,7 +121,7 @@ internal class EnemyManager
         if (affix != null)
         {
             enemy.Lifepoints = ScalingMath.EliteHp(enemy.Lifepoints * affix.HpMultiplier, playerLevel, _model.EliteHpPerPlayerLevel);
-            enemy.Damages = (uint)(enemy.Damages * affix.DamageMultiplier);
+            enemy.Damages = (uint)(enemy.Damages * affix.DamageMultiplier * _model.EliteDamageMultiplier);
             enemy.StunResist = affix.StunResist;
             enemy.Scale = new Vector3(affix.Scale, affix.Scale, affix.Scale);
             TintVisual(enemy, affix.Tint);
@@ -146,6 +146,10 @@ internal class EnemyManager
         enemy.Name = cls.ToString();
         enemy.Class = cls; // приоритет для комбо (боссы/элиты первыми)
         enemy.Lifepoints = ScalingMath.BossHp(playerLevel, _model.BossHpPerPlayerLevel, _model.BossHpMultiplier);
+        // Урон от уровня игрока: элита/босс обязаны пробивать танкование
+        // (плейтест M3). Фазовые мутации домножают OutgoingDamageMultiplier.
+        enemy.Damages = (uint)(enemy.Damages + playerLevel *
+            (cls == EnemyClass.MiniBoss ? _model.MiniBossDamagePerPlayerLevel : _model.BossDamagePerPlayerLevel));
         enemy.SetPhases(cls == EnemyClass.MiniBoss ? _model.MiniBossPhases : _model.BossPhases);
         enemy.SetupMaxLifepoints();
         Place(enemy);

@@ -42,7 +42,10 @@ public abstract partial class AutoWeapon : Node3D
     /// Кулдаун истёк — оружие атакует. Цели ищутся в пределах AttackRange.
     protected abstract void OnAttackReady();
 
-    protected float AreaScale() => Owner.Stats.Final(StatType.AreaScale);
+    /// Масштаб зоны текущего уровня. Null-безопасно: _Ready детей (оружие)
+    /// идёт ДО _Ready игрока, GameManager.Instance.Player ещё null
+    /// (латентный NRE с M1: SpiritWater/FloatingSphere валились в _Ready).
+    protected float AreaScale() => Owner != null ? Owner.Stats.Final(StatType.AreaScale) : 1f;
 
     /// Ближайший враг в пределах AttackRange текущего уровня.
     protected Enemy FindTarget()

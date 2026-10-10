@@ -31,18 +31,27 @@ public partial class ScalingModel : Resource
     [Export] public float EliteIntervalSec { get; set; } = 90f;
     /// HP элиты = база × аффикс + уровень игрока × это (VS-автобаланс).
     [Export] public float EliteHpPerPlayerLevel { get; set; } = 12f;
+    /// Множитель урона элиты поверх орды: удар элиты должен быть ощутим
+    /// (плейтест M3: «элиты не пробивают»). 2 = ~35–45 на 3-й минуте.
+    [Export] public float EliteDamageMultiplier { get; set; } = 2f;
 
     // ── Мини-босс (класс 50–99) ──────────────────────────────────────────
     [Export] public float MiniBossFirstAtSec { get; set; } = 240f;
     [Export] public float MiniBossIntervalSec { get; set; } = 300f;
     /// HP = уровень игрока × k (решение владельца).
     [Export] public float MiniBossHpPerPlayerLevel { get; set; } = 45f;
+    /// Урон = база префаба + уровень игрока × k: цель «2–3 удара и смерть»
+    /// против базовых 100 HP героя (плейтест M3).
+    [Export] public float MiniBossDamagePerPlayerLevel { get; set; } = 4f;
     [Export] public Godot.Collections.Array<BossPhaseData> MiniBossPhases { get; set; } = new();
 
     // ── Супербосс (класс 100+) ───────────────────────────────────────────
     [Export] public float BossHpPerPlayerLevel { get; set; } = 120f;
     /// Множитель поверх k × уровень (кастомные боссы толще автобаланса).
     [Export] public float BossHpMultiplier { get; set; } = 1f;
+    /// Урон = база префаба + уровень игрока × k (бьёт тяжелее мини-босса,
+    /// фазовые мутации домножают).
+    [Export] public float BossDamagePerPlayerLevel { get; set; } = 5f;
     [Export] public Godot.Collections.Array<BossPhaseData> BossPhases { get; set; } = new();
 
     // ── Enrage (решение владельца №2: вместо жёсткого таймера) ───────────

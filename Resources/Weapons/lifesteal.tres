@@ -9,7 +9,7 @@ Damage = 1.0
 CooldownSec = 1.0
 AttackRange = 2.0
 AreaRadius = 4.9
-LifestealPercent = 1.0
+LifestealPercent = 0.15
 Note = "Раз в секунду бьёт всех врагов вокруг и лечит на весь урон."
 
 [sub_resource type="Resource" id="lvl2"]
@@ -18,7 +18,7 @@ Damage = 2.0
 CooldownSec = 1.0
 AttackRange = 2.0
 AreaRadius = 4.9
-LifestealPercent = 1.0
+LifestealPercent = 0.15
 Note = "Урон зоны удвоен — и лечение тоже."
 
 [sub_resource type="Resource" id="lvl3"]
@@ -27,7 +27,7 @@ Damage = 2.0
 CooldownSec = 1.0
 AttackRange = 2.0
 AreaRadius = 6.0
-LifestealPercent = 1.0
+LifestealPercent = 0.15
 Note = "Радиус зоны увеличен."
 
 [sub_resource type="Resource" id="lvl4"]
@@ -36,7 +36,7 @@ Damage = 2.0
 CooldownSec = 1.0
 AttackRange = 2.0
 AreaRadius = 6.0
-LifestealPercent = 1.5
+LifestealPercent = 0.3
 Note = "Лечит на 150% нанесённого урона."
 
 [resource]

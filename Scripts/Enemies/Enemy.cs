@@ -103,6 +103,12 @@ public partial class Enemy : AnimatableBody3D
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _damageParticles = GetNode<GpuParticles3D>("DamageParticles");
         _attackCooldown = GetNode<Timer>("AttackCooldown");
+        // AnimatableBody3D по умолчанию sync_to_physics=true: физсервер
+        // перекрывает правки позиции из _PhysicsProcess — враг замирает.
+        // Явный false был только в префабе миньона (остаток кита), остальные
+        // префабы потеряли — плейтест M3: воины/лучники/маги/боссы стояли.
+        // Ставим из кода: гарантия для всех префабов, включая будущие.
+        SyncToPhysics = false;
         AddToGroup("enemies");
     }
 

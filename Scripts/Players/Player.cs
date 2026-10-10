@@ -31,7 +31,11 @@ public partial class Player : CharacterBody3D
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _gameManager.Player = this;
 
-        Stats.SetBase(StatType.MaxHealth, 200f);
+        // 100 HP: цель баланса M3 — удар элиты (~35–45) ощутим, мини-босс
+        // (50+) убивает за 2–3 удара, вампиризм — подушка против чип-урона
+        // орды, а не неуязвимость (плейтест M3: 200 HP + 100% вампиризма
+        // позволяли танчить всё).
+        Stats.SetBase(StatType.MaxHealth, 100f);
         Stats.SetBase(StatType.Armor, 0f);
         Stats.SetBase(StatType.MoveSpeed, Speed);
         Stats.SetBase(StatType.Damage, 1f);
