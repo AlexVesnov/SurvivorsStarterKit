@@ -9,7 +9,7 @@
 script = ExtResource("3_points")
 DisplayName = "Точки"
 PointCount = 3
-ChannelSec = 10.0
+ChannelSec = 7.0
 PointRadius = 12.0
 DecayFractionPerSec = 0.1
 ScatterRadius = 90.0
@@ -28,7 +28,7 @@ Tint = Color(1, 0.8, 0.15, 1)
 script = ExtResource("3_points")
 DisplayName = "Точки"
 PointCount = 4
-ChannelSec = 10.0
+ChannelSec = 7.0
 PointRadius = 12.0
 DecayFractionPerSec = 0.1
 ScatterRadius = 90.0

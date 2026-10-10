@@ -14,8 +14,8 @@ namespace SuperheroSurvivors.Levels;
 public class LevelFlow
 {
     private const string ChainPath = "res://Resources/Levels/level_chain.tres";
-    private const float PortalChannelSec = 10f;   // решение владельца: канал 10 с
-    private const float PortalRadius = 3.5f;
+    private const float PortalChannelSec = 7f;    // решение владельца: канал 7 с
+    private const float PortalRadius = 12f;       // как маяки задач — кайт в зоне
     private const float PortalDecayPerSec = 0.1f; // медленное таяние вне зоны
     private const float PortalSpawnMin = 12f;     // рядом с героем, но не на нём
     private const float PortalSpawnMax = 20f;
