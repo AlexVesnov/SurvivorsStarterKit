@@ -11,10 +11,10 @@ namespace SuperheroSurvivors.UI;
 /// «телеграфированные ступени» из дня 6). Создаётся из кода GameManager.
 public partial class EnrageTimeline : Control
 {
-    private const float BarWidth = 420f;
-    private const float BarHeight = 14f;
-    private const float MarkAbove = 10f;   // ромбы над шкалой
-    private const float TextBelow = 16f;   // подпись под шкалой
+    private const float BarWidth = 700f;
+    private const float BarHeight = 22f;
+    private const float MarkAbove = 14f;   // ромбы над шкалой
+    private const float TextBelow = 24f;   // подпись под шкалой
 
     private ScalingModel _model;
     private LevelFlow _flow;
@@ -26,18 +26,32 @@ public partial class EnrageTimeline : Control
         _flow = GameManager.Instance?.LevelFlow;
         _font = ThemeDB.FallbackFont;
 
-        // Верх по центру, сразу под XP-баром.
-        SetAnchorsPreset(LayoutPreset.CenterTop);
+        // Верх по центру экрана. Якоря задаём ЯВНО через свойства — пресет
+        // CenterTop с Position/Size даёт якоря по размеру родителя на момент
+        // _Ready, и при пересборке HUD шкала уезжала в левый верхний угол.
+        AnchorLeft = 0.5f;
+        AnchorRight = 0.5f;
+        AnchorTop = 0f;
+        AnchorBottom = 0f;
         GrowHorizontal = GrowDirection.Both;
-        Position = new Vector2(-BarWidth / 2f, 30f);
-        Size = new Vector2(BarWidth, BarHeight + MarkAbove + TextBelow + 4f);
+        OffsetLeft = -BarWidth / 2f;
+        OffsetRight = BarWidth / 2f;
+        OffsetTop = 36f;
+        OffsetBottom = 36f + BarHeight + MarkAbove + TextBelow + 4f;
+        // Видна только во время эскалации: до порога таймер уровня — один
+        // GameTime-лейбл в углу, дублировать его обратным отсчётом не надо.
+        Visible = false;
     }
 
     public override void _PhysicsProcess(double _)
     {
         if (_model == null) _model = GameManager.Instance?.Scaling;
         if (_flow == null) _flow = GameManager.Instance?.LevelFlow;
-        QueueRedraw(); // курсор времени идёт по физтикам, как весь геймплей
+
+        double now = GameManager.Instance != null ? GameManager.Instance.GameTime : 0;
+        bool enrageStarted = _model != null && now >= _model.EnrageStartSec;
+        if (Visible != enrageStarted) Visible = enrageStarted;
+        if (Visible) QueueRedraw(); // курсор времени идёт по физтикам, как весь геймплей
     }
 
     private float SpanSec => _model != null ? _model.LevelDurationSec + 60f : 360f;
@@ -87,26 +101,26 @@ public partial class EnrageTimeline : Control
         // Курсор текущего времени.
         double now = GameManager.Instance != null ? GameManager.Instance.GameTime : 0;
         float cx = x((float)now);
-        DrawLine(new Vector2(cx, yTop - 3f), new Vector2(cx, yTop + BarHeight + 3f), new Color(1f, 1f, 1f, 0.9f), 2f);
+        DrawLine(new Vector2(cx, yTop - 4f), new Vector2(cx, yTop + BarHeight + 4f), new Color(1f, 1f, 1f, 0.9f), 3f);
 
         // Подпись: до enrage — обратный отсчёт, после — ступень.
         string caption = now < enrageStart
             ? $"до эскалации {Mathf.CeilToInt(enrageStart - (float)now)} с"
             : $"ЭСКАЛАЦИЯ {ScalingMath.EnrageStage(now, enrageStart, _model.EnrageStageSec)}";
         DrawString(_font, new Vector2(0, yTop + BarHeight + TextBelow), caption,
-            fontSize: 13, modulate: new Color(1f, 1f, 1f, 0.85f));
+            fontSize: 18, modulate: new Color(1f, 1f, 1f, 0.85f));
     }
 
     /// Ромб-отметка спавна над шкалой.
     private void DrawMark(float x, float yTop, Color color)
     {
-        var center = new Vector2(x, yTop - 5f);
+        var center = new Vector2(x, yTop - 8f);
         var points = new[]
         {
-            center + new Vector2(0, -4f),
-            center + new Vector2(4f, 0),
-            center + new Vector2(0, 4f),
-            center + new Vector2(-4f, 0),
+            center + new Vector2(0, -6f),
+            center + new Vector2(6f, 0),
+            center + new Vector2(0, 6f),
+            center + new Vector2(-6f, 0),
         };
         DrawColoredPolygon(points, color);
     }

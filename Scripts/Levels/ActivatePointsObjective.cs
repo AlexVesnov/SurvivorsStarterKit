@@ -33,9 +33,11 @@ public class ActivatePointsObjective : LevelObjective
         {
             var point = new ChannelZone();
             point.Setup(_data.PointRadius, _data.ChannelSec, _data.DecayFractionPerSec, color, isBeacon: true);
-            point.GlobalPosition = FindScatterPosition(playerPos);
             point.Completed += () => OnPointActivated(point);
             main.AddChild(point);
+            // Позицию ставим ПОСЛЕ AddChild: GlobalPosition до входа в дерево
+            // падает с "!is_inside_tree()" (спавн из ResolveHud → LevelFlow).
+            point.GlobalPosition = FindScatterPosition(playerPos);
             _points.Add(point);
         }
     }

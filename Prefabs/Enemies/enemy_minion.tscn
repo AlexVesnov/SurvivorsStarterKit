@@ -32,7 +32,7 @@ axis_lock_angular_x = true
 axis_lock_angular_z = true
 sync_to_physics = false
 script = ExtResource("1_dkaj2")
-Lifepoints = 20
+Lifepoints = 10
 
 [node name="EnemySkeletonMinion" parent="." unique_id=831260168 instance=ExtResource("2_3v0ni")]
 

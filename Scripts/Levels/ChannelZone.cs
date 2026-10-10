@@ -29,6 +29,7 @@ public partial class ChannelZone : Node3D
     private MeshInstance3D _fillDisc;
     private MeshInstance3D _beam;
     private StandardMaterial3D _fillMaterial;
+    private StandardMaterial3D _beamMaterial;
     private Color _color;
 
     public void Setup(float radius, float durationSec, float decayFractionPerSec, Color color, bool isBeacon)
@@ -65,31 +66,34 @@ public partial class ChannelZone : Node3D
         AddChild(ring);
 
         // Луч-столб (маркер «ищи это» для точек задачи — видно через арену).
+        // Яркость/плотность луча — главный индикатор прогресса канала:
+        // пустой канал еле светится, полный горит ярко и плотно.
         _beam = new MeshInstance3D
         {
             Mesh = new CylinderMesh
             {
                 TopRadius = isBeacon ? 0.5f : 0.35f,
                 BottomRadius = isBeacon ? 0.9f : 0.5f,
-                Height = isBeacon ? 14f : 9f,
+                Height = isBeacon ? 26f : 14f,
                 RadialSegments = 12,
             },
-            Position = new Vector3(0, (isBeacon ? 7f : 4.5f), 0),
+            Position = new Vector3(0, (isBeacon ? 13f : 7f), 0),
         };
-        var beamMat = new StandardMaterial3D
+        _beamMaterial = new StandardMaterial3D
         {
-            AlbedoColor = new Color(color, 0.35f),
+            AlbedoColor = new Color(color, 0.2f),
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             EmissionEnabled = true,
             Emission = color,
-            EmissionEnergyMultiplier = 1.2f,
+            EmissionEnergyMultiplier = 0.4f,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             NoDepthTest = true, // читается сквозь врагов и стены арены
         };
-        _beam.SetSurfaceOverrideMaterial(0, beamMat);
+        _beam.SetSurfaceOverrideMaterial(0, _beamMaterial);
         AddChild(_beam);
 
-        // Диск прогресса: растёт от центра к кольцу по мере заполнения.
+        // Диск прогресса: меш создаём ОДИН раз на полный радиус, дальше только
+        // масштаб — раньше меш пересоздавался каждый тик (лишний мусор).
         _fillMaterial = new StandardMaterial3D
         {
             AlbedoColor = new Color(color, 0.5f),
@@ -103,10 +107,10 @@ public partial class ChannelZone : Node3D
         {
             Mesh = new CylinderMesh
             {
-                TopRadius = 0.01f,
-                BottomRadius = 0.01f,
+                TopRadius = Radius,
+                BottomRadius = Radius,
                 Height = 0.06f,
-                RadialSegments = 24,
+                RadialSegments = 32,
             },
             Position = new Vector3(0, 0.05f, 0),
         };
@@ -138,16 +142,17 @@ public partial class ChannelZone : Node3D
     private void UpdateFillVisual()
     {
         if (_fillDisc == null) return;
-        float r = Mathf.Max(Radius * Progress, 0.01f);
-        _fillDisc.Mesh = new CylinderMesh
-        {
-            TopRadius = r,
-            BottomRadius = r,
-            Height = 0.06f,
-            RadialSegments = 24,
-        };
+        float p = Mathf.Max(Progress, 0.001f);
+        _fillDisc.Scale = new Vector3(p, 1f, p);
         // Ближе к завершению — плотнее цвет: читаемость без цифр.
         _fillMaterial.AlbedoColor = new Color(_color, 0.35f + 0.4f * Progress);
+
+        // Луч — основной индикатор: снизу вверх канал «зажигается».
+        if (_beamMaterial != null)
+        {
+            _beamMaterial.EmissionEnergyMultiplier = 0.4f + 1.6f * Progress;
+            _beamMaterial.AlbedoColor = new Color(_color, 0.2f + 0.5f * Progress);
+        }
     }
 
     private void Flash()

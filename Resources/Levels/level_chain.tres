@@ -10,10 +10,10 @@ script = ExtResource("3_points")
 DisplayName = "Точки"
 PointCount = 3
 ChannelSec = 10.0
-PointRadius = 3.5
+PointRadius = 12.0
 DecayFractionPerSec = 0.1
-ScatterRadius = 55.0
-MinDistanceFromStart = 18.0
+ScatterRadius = 90.0
+MinDistanceFromStart = 30.0
 
 [sub_resource type="Resource" id="Objective_kill"]
 script = ExtResource("4_kill")
@@ -29,10 +29,10 @@ script = ExtResource("3_points")
 DisplayName = "Точки"
 PointCount = 4
 ChannelSec = 10.0
-PointRadius = 3.5
+PointRadius = 12.0
 DecayFractionPerSec = 0.1
-ScatterRadius = 55.0
-MinDistanceFromStart = 18.0
+ScatterRadius = 90.0
+MinDistanceFromStart = 30.0
 
 [sub_resource type="Resource" id="Level_1"]
 script = ExtResource("2_level")

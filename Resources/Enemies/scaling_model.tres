@@ -56,11 +56,11 @@ DisplayName = "Возмездие"
 
 [resource]
 script = ExtResource("1_model")
-HordeHpPerMinute = 1.0
-HordeDamagePerMinute = 0.25
-SpawnIntervalStart = 1.0
-SpawnIntervalMin = 0.22
-SpawnIntervalHalvingSec = 45.0
+HordeHpPerMinute = 0.5
+HordeDamagePerMinute = 0.15
+SpawnIntervalStart = 1.6
+SpawnIntervalMin = 0.28
+SpawnIntervalHalvingSec = 60.0
 SpawnBatchPerMinute = 1
 SpawnBatchMax = 4
 EliteFirstAtSec = 150.0

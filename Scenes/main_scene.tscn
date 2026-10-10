@@ -31,7 +31,7 @@ dof_blur_near_distance = 18.2
 dof_blur_amount = 0.07
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3ms7s"]
-size = Vector3(200, 0.2, 200)
+size = Vector3(400, 0.2, 400)
 
 [node name="MainScene" type="Node3D" unique_id=1327599314]
 
@@ -44,7 +44,7 @@ light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 
 [node name="GridMap" type="GridMap" parent="." unique_id=1156170675]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, -0.01, 0)
 mesh_library = ExtResource("7_3g017")
 cell_size = Vector3(4, 0.8, 4)
 cell_center_y = false

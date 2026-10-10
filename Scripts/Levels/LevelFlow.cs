@@ -73,8 +73,10 @@ public class LevelFlow
 
         _portal = new ExitPortal();
         _portal.Setup(PortalChannelSec, PortalRadius, PortalDecayPerSec);
-        _portal.GlobalPosition = _gameManager.GetRandomPosAroundPlayer(PortalSpawnMin, PortalSpawnMax);
+        // Позиция — только после входа в дерево (GlobalPosition до AddChild
+        // падает с "!is_inside_tree()").
         _gameManager.GetNode("/root/MainScene").AddChild(_portal);
+        _portal.GlobalPosition = _gameManager.GetRandomPosAroundPlayer(PortalSpawnMin, PortalSpawnMax);
     }
 
     /// Канал портала завершён — уходим на следующий уровень.

@@ -18,7 +18,6 @@ public partial class GameManager : Node
     private EnemyManager _enemyManager;
     private LevelUpSystem _levelUp;
     private LevelFlow _levelFlow;
-    private PackedScene _xpGemScene;
     private UpgradeView _upgradeView;
 
     /// Оркестратор текущего уровня цепочки (M4) — задача, портал, финал.
@@ -53,7 +52,6 @@ public partial class GameManager : Node
         ProcessMode = ProcessModeEnum.Always;
 
         _enemyManager = new EnemyManager(this);
-        _xpGemScene = GD.Load<PackedScene>("res://Prefabs/Progression/xp_gem.tscn");
 
         var catalog = GD.Load<ComboCatalog>(ComboCatalogPath);
         ComboSystem.Initialize(catalog != null ? catalog.Definitions : null);
@@ -189,13 +187,12 @@ public partial class GameManager : Node
 
     internal void OnEnemyKilled(Enemy enemy)
     {
+        // Опыт (M4, правка по плейтесту): начисляем сразу за убийство —
+        // подбираемых гемов XP больше нет, по полю остаются только монетки.
+        _levelUp?.AddXp(enemy.Experience);
+
         var main = GetNodeOrNull("/root/MainScene");
         if (main == null) return;
-
-        var gem = _xpGemScene.Instantiate<XpGem>();
-        gem.Value = enemy.Experience;
-        main.AddChild(gem);
-        gem.GlobalPosition = enemy.GlobalPosition;
 
         DropLoot(enemy, main);
     }

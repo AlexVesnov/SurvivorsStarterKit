@@ -27,7 +27,7 @@ public static class UpgradePool
     {
         var options = new List<LevelUpOption>
         {
-            // --- Статовые опции (потребители: Player, AutoWeapon, XpGem) ---
+            // --- Статовые опции (потребители: Player, AutoWeapon, GoldCoin) ---
             StatOption(player, "Здоровье +25", "Максимальное здоровье +25 и мгновенное лечение на 25.",
                 StatType.MaxHealth, additive: 25f, healAfter: 25f),
             StatOption(player, "Броня +2", "Герой получает на 2 меньше урона от каждого удара.",
@@ -38,7 +38,7 @@ public static class UpgradePool
                 StatType.Damage, multiplicative: 1.10f),
             StatOption(player, "Крит +5%", "Шанс критического удара +5%. Крит наносит двойной урон.",
                 StatType.CritChance, additive: 0.05f),
-            StatOption(player, "Радиус подбора +25%", "Гемы опыта притягиваются с большего расстояния.",
+            StatOption(player, "Радиус подбора +25%", "Монетки притягиваются с большего расстояния.",
                 StatType.PickupRadius, multiplicative: 1.25f),
         };
 
