@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Tests;
@@ -43,9 +44,60 @@ internal static class Program
         Console.WriteLine("ChannelMath (канал времени в зоне, M4):");
         TestChannelMath();
 
+        Console.WriteLine("ShopMath (магазин между уровнями, M5):");
+        TestShopMath();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
+    }
+
+    private static void TestShopMath()
+    {
+        // Слоты: занят/свободен, остаток мест
+        Check("CanAccept: 1 из 2 = ещё можно", ShopMath.CanAccept(1, 2));
+        Check("CanAccept: 2 из 2 = полон", !ShopMath.CanAccept(2, 2));
+        Check("FreeSlots: 1 из 2 = 1 место", ShopMath.FreeSlots(1, 2) == 1);
+        Check("FreeSlots: переполнение = 0", ShopMath.FreeSlots(5, 2) == 0);
+
+        // Каталог: 2 руки (cl, ls, fv), 1 плечо (fs), 1 спина (sw)
+        var catalog = new List<ShopEntry>
+        {
+            new("cl", 0, 60), new("ls", 0, 50), new("fv", 0, 50),
+            new("fs", 1, 50), new("sw", 2, 80),
+        };
+        int[] occ = { 1, 0, 0 }; // одна рука занята стартовым оружием
+        int[] caps = { 2, 2, 1 };
+        var none = new HashSet<string>();
+
+        var eligible = ShopMath.EligibleIndices(catalog, none, occ, caps);
+        Check("Eligible: все 5 доступны при свободных слотах", eligible.Count == 5);
+
+        var owned = new HashSet<string> { "fs" };
+        eligible = ShopMath.EligibleIndices(catalog, owned, occ, caps);
+        Check("Eligible: купленное исключается", !eligible.Contains(3) && eligible.Count == 4);
+
+        occ[0] = 2; // руки заполнены
+        eligible = ShopMath.EligibleIndices(catalog, none, occ, caps);
+        Check("Eligible: тип слота заполнен — ручное оружие выпало", !eligible.Contains(0) && !eligible.Contains(1) && !eligible.Contains(2));
+        Check("Eligible: плечи и спина на месте", eligible.Contains(3) && eligible.Contains(4));
+
+        // Витрина: детерминированность, без возврата, потолок count
+        occ[0] = 1;
+        var r1 = new Random(42);
+        var offers1 = ShopMath.RollOfferIndices(catalog, none, occ, caps, 3, r1);
+        var r2 = new Random(42);
+        var offers2 = ShopMath.RollOfferIndices(catalog, none, occ, caps, 3, r2);
+        Check("Roll: seeded Random детерминирован", offers1.SequenceEqual(offers2));
+        Check("Roll: не больше count", offers1.Count == 3);
+        Check("Roll: без повторов", offers1.Distinct().Count() == offers1.Count);
+        Check("Roll: только доступные", offers1.All(i => ShopMath.EligibleIndices(catalog, none, occ, caps).Contains(i)));
+
+        var few = ShopMath.RollOfferIndices(catalog, new HashSet<string> { "cl", "ls", "fv", "fs" }, occ, caps, 5, new Random(1));
+        Check("Roll: кандидат один — берём его, не падаем", few.Count == 1 && few[0] == 4);
+
+        var empty = ShopMath.RollOfferIndices(new List<ShopEntry>(), none, occ, caps, 5, new Random(1));
+        Check("Roll: пустой каталог = пустая витрина", empty.Count == 0);
     }
 
     private static void TestChannelMath()

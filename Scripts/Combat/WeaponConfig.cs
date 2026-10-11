@@ -12,6 +12,11 @@ public partial class WeaponConfig : Resource
     [Export] public string WeaponId = "";
     [Export] public string DisplayName = "";
     [Export] public string Description = "";
+    /// Слот снаряжения (M5): руки/плечи/спина. Одинаковый у всех уровней
+    /// и у эволюции (занимает тот же слот, что и базовое оружие).
+    [Export] public WeaponSlot Slot { get; set; } = WeaponSlot.Hand;
+    /// Цена в магазине между уровнями (золото). 0 = стартовое/не продаётся.
+    [Export] public int Price { get; set; } = 0;
     [Export] public DamageType DamageType { get; set; } = DamageType.Kinetic;
     [Export] public AttackStyle Style { get; set; } = AttackStyle.Ranged;
     /// Путь к сцене оружия — строкой, не ссылкой: PackedScene здесь

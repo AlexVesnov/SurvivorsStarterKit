@@ -25,6 +25,8 @@
     <Compile Include="..\Scripts\Core\ComboMath.cs" Link="Core\ComboMath.cs" />
     <Compile Include="..\Scripts\Core\ScalingMath.cs" Link="Core\ScalingMath.cs" />
     <Compile Include="..\Scripts\Core\ChannelMath.cs" Link="Core\ChannelMath.cs" />
+    <Compile Include="..\Scripts\Core\WeaponSlot.cs" Link="Core\WeaponSlot.cs" />
+    <Compile Include="..\Scripts\Core\ShopMath.cs" Link="Core\ShopMath.cs" />
   </ItemGroup>
 
 </Project>

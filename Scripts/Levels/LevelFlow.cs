@@ -79,16 +79,15 @@ public class LevelFlow
         _portal.GlobalPosition = _gameManager.GetRandomPosAroundPlayer(PortalSpawnMin, PortalSpawnMax);
     }
 
-    /// Канал портала завершён — уходим на следующий уровень.
+    /// Канал портала завершён — магазин между уровнями (M5), дальше
+    /// GameManager.FinishLevelExit: состояние в RunState → следующий уровень.
     public void ExitLevel()
     {
         if (_done) return;
         _done = true;
 
         RunState.LevelIndex++;
-        _gameManager.CaptureRunState(); // билд/HP/золото/опыт — в RunState
-        RunTelemetry.Flush("level_complete");
-        _gameManager.ReloadScene();
+        _gameManager.OpenShop();
     }
 
     // ── Финальный уровень ──────────────────────────────────────────────────

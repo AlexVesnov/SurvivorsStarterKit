@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ShopData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ShopData.cs" id="1_shop"]
+[ext_resource type="Resource" path="res://Resources/Weapons/chain_lightning.tres" id="2_cl"]
+[ext_resource type="Resource" path="res://Resources/Weapons/lifesteal.tres" id="3_ls"]
+[ext_resource type="Resource" path="res://Resources/Weapons/floating_sphere.tres" id="4_fs"]
+[ext_resource type="Resource" path="res://Resources/Weapons/ricochet.tres" id="5_rc"]
+[ext_resource type="Resource" path="res://Resources/Weapons/spirit_water.tres" id="6_sw"]
+
+[resource]
+script = ExtResource("1_shop")
+Catalog = Array[WeaponConfig]([ExtResource("2_cl"), ExtResource("3_ls"), ExtResource("4_fs"), ExtResource("5_rc"), ExtResource("6_sw")])
+MaxHand = 2
+MaxShoulder = 2
+MaxBack = 1
+OfferCount = 5
+RerollCost = 15

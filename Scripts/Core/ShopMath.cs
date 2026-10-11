@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+
+namespace SuperheroSurvivors.Core;
+
+/// Элемент каталога магазина в виде плоских данных — Godot-free обёртка
+/// над WeaponConfig (M5): тесты линкуют только Core, поэтому ShopMath
+/// оперирует этой структурой, а ShopData адаптирует конфиги.
+public readonly struct ShopEntry
+{
+    public readonly string Id;     // WeaponId конфига
+    public readonly int Slot;      // (int)WeaponSlot
+    public readonly int Price;     // золото
+
+    public ShopEntry(string id, int slot, int price)
+    {
+        Id = id;
+        Slot = slot;
+        Price = price;
+    }
+}
+
+/// Математика магазина между уровнями (M5) — чистые функции без Godot.
+/// Решения владельца 11.10: 5 слотов (2 руки / 2 плеча / спина), платный
+/// реролл, покупаются только новые оружия (апгрейды — за опыт в уровне).
+public static class ShopMath
+{
+    /// Слот принимает ещё одно оружие этого типа?
+    public static bool CanAccept(int occupied, int max) => occupied < max;
+
+    /// Сколько мест осталось в слоте типа (не ниже нуля).
+    public static int FreeSlots(int occupied, int max) => System.Math.Max(0, max - occupied);
+
+    /// Кандидаты в витрину: не куплены и их тип слота ещё не заполнен.
+    /// Возвращает ИНДЕКСЫ каталога, порядок исходный.
+    public static List<int> EligibleIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot)
+    {
+        var result = new List<int>();
+        for (int i = 0; i < catalog.Count; i++)
+        {
+            var entry = catalog[i];
+            if (ownedIds != null && ownedIds.Contains(entry.Id)) continue;
+            if (entry.Slot < 0 || entry.Slot >= occupiedBySlot.Count || entry.Slot >= maxBySlot.Count) continue;
+            if (!CanAccept(occupiedBySlot[entry.Slot], maxBySlot[entry.Slot])) continue;
+            result.Add(i);
+        }
+        return result;
+    }
+
+    /// Случайная витрина из `count` различных кандидатов (без возврата).
+    /// Детерминировано при переданном seeded Random — тестируется.
+    /// Кандидатов меньше count — берём все.
+    public static List<int> RollOfferIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot, int count, Random rng)
+    {
+        var eligible = EligibleIndices(catalog, ownedIds, occupiedBySlot, maxBySlot);
+        // Fisher–Yates: перемешиваем, отрезаем нужное число
+        for (int i = eligible.Count - 1; i > 0; i--)
+        {
+            int j = rng.Next(i + 1);
+            (eligible[i], eligible[j]) = (eligible[j], eligible[i]);
+        }
+        if (eligible.Count > count) eligible.RemoveRange(count, eligible.Count - count);
+        return eligible;
+    }
+}

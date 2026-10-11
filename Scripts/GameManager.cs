@@ -19,6 +19,10 @@ public partial class GameManager : Node
     private LevelUpSystem _levelUp;
     private LevelFlow _levelFlow;
     private UpgradeView _upgradeView;
+    private ShopData _shopData;
+
+    /// M5: данные магазина между уровнями — читает ShopView.
+    public ShopData Shop => _shopData;
 
     /// Оркестратор текущего уровня цепочки (M4) — задача, портал, финал.
     public LevelFlow LevelFlow => _levelFlow;
@@ -31,6 +35,7 @@ public partial class GameManager : Node
 
     private const string HudRootPath = "/root/MainScene/HUD";
     private const string ComboCatalogPath = "res://Resources/Combos/combo_catalog.tres";
+    private const string ShopDataPath = "res://Resources/Economy/shop_data.tres";
 
     private double _spawnTimer;
     private Label _gameTimeLabel;
@@ -55,6 +60,8 @@ public partial class GameManager : Node
 
         var catalog = GD.Load<ComboCatalog>(ComboCatalogPath);
         ComboSystem.Initialize(catalog != null ? catalog.Definitions : null);
+
+        _shopData = GD.Load<ShopData>(ShopDataPath);
 
         GameEvents.XpChanged += OnXpChanged;
         GameEvents.LevelChanged += OnLevelChanged;
@@ -297,7 +304,25 @@ public partial class GameManager : Node
 
         foreach (var build in RunState.Weapons)
         {
-            if (Player.GetNodeOrNull(build.NodeName) is not AutoWeapon weapon) continue;
+            // Сначала ищем по имени ноды (переживает эволюцию: эволюция
+            // переиспользует сцену базового оружия), потом по конфигу,
+            // потом создаём ноду — M5: оружие куплено в магазине, в свежей
+            // сцене его детей нет.
+            AutoWeapon weapon = Player.GetNodeOrNull(build.NodeName) as AutoWeapon
+                ?? Player.GetChildren().OfType<AutoWeapon>()
+                    .FirstOrDefault(w => w.Config?.ResourcePath == build.ConfigPath);
+            if (weapon == null)
+            {
+                var config = GD.Load<WeaponConfig>(build.ConfigPath);
+                if (config == null || string.IsNullOrEmpty(config.WeaponScenePath)) continue;
+                var scene = GD.Load<PackedScene>(config.WeaponScenePath);
+                if (scene == null) continue;
+                weapon = scene.Instantiate<AutoWeapon>();
+                weapon.Config = config;
+                if (!string.IsNullOrEmpty(build.NodeName)) weapon.Name = build.NodeName;
+                Player.AddChild(weapon);
+            }
+
             int guard = 0; // защита от рассинхрона данных: не крутим вечно
             while (weapon.Level < build.Level && guard++ < 20)
                 weapon.Upgrade();
@@ -325,6 +350,27 @@ public partial class GameManager : Node
     }
 
     public void ReloadScene() => GetTree().ReloadCurrentScene();
+
+    // ── M5: магазин между уровнями ──────────────────────────────────────
+
+    /// Канал портала завершён (LevelFlow.ExitLevel): вместо мгновенной
+    /// перезагрузки — пауза и экран магазина. Покупки вносятся в билд
+    /// героя сразу; финал уровня — в FinishLevelExit по кнопке «Дальше».
+    public void OpenShop()
+    {
+        var hud = GetNodeOrNull(HudRootPath);
+        if (hud == null || _shopData == null || !GodotObject.IsInstanceValid(Player)) { FinishLevelExit(); return; }
+        GetTree().Paused = true;
+        hud.AddChild(new ShopView());
+    }
+
+    /// Магазин закрыт — состояние в RunState, телеметрия, следующий уровень.
+    public void FinishLevelExit()
+    {
+        CaptureRunState();
+        RunTelemetry.Flush("level_complete");
+        ReloadScene();
+    }
 
     public Enemy NearestEnemy(Vector3 from) => _enemyManager.Nearest(from);
 
