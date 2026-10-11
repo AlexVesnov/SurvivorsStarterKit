@@ -1,12 +1,7 @@
-[gd_scene load_steps=14 format=3 uid="uid://brnj7g14cjd0j"]
+[gd_scene load_steps=9 format=3 uid="uid://brnj7g14cjd0j"]
 
 [ext_resource type="Script" uid="uid://dc3lgw5tx1rvo" path="res://Scripts/Players/Player.cs" id="1_6pgcl"]
 [ext_resource type="PackedScene" uid="uid://cjgoeugpyg7n1" path="res://Prefabs/Powerups/shooting.tscn" id="3_h4lb3"]
-[ext_resource type="PackedScene" uid="uid://cr6nu73ixtmqt" path="res://Prefabs/Powerups/spirit_water.tscn" id="4_cm2ek"]
-[ext_resource type="PackedScene" uid="uid://cxsvig1irj1y5" path="res://Prefabs/Powerups/lifesteal.tscn" id="5_c6obf"]
-[ext_resource type="PackedScene" uid="uid://cry7wgh8tlrqd" path="res://Prefabs/Powerups/floating_sphere.tscn" id="6_eygic"]
-[ext_resource type="PackedScene" uid="uid://ar5w74kiufsrt" path="res://Prefabs/Powerups/chain_lightning.tscn" id="7_chain"]
-[ext_resource type="PackedScene" uid="uid://1k92kf3evgymi" path="res://Prefabs/Powerups/ricochet.tscn" id="7_ric"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/fire_wave.tscn" id="8_ab_fw"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/detonation.tscn" id="8_ab_det"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/dash.tscn" id="8_ab_dash"]
@@ -117,16 +112,6 @@ shape = SubResource("CapsuleShape3D_adgmg")
 autostart = true
 
 [node name="Shooting" parent="." instance=ExtResource("3_h4lb3")]
-
-[node name="SpiritWater" parent="." instance=ExtResource("4_cm2ek")]
-
-[node name="Lifesteal" parent="." instance=ExtResource("5_c6obf")]
-
-[node name="FloatingSphere" parent="." instance=ExtResource("6_eygic")]
-
-[node name="ChainLightning" parent="." instance=ExtResource("7_chain")]
-
-[node name="Ricochet" parent="." instance=ExtResource("7_ric")]
 
 [node name="FireWave" parent="." instance=ExtResource("8_ab_fw")]
 
