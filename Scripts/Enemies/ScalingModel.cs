@@ -26,10 +26,20 @@ public partial class ScalingModel : Resource
     [Export] public float SpawnBatchPerMinute { get; set; } = 1f;
     [Export] public int SpawnBatchMax { get; set; } = 4;
 
+    // ── Ростер орды: пороги появления классов ────────────────────────────
+    /// Обычная орда (плейтест 12.10): все типы должны быть на поле ЗАДОЛГО
+    /// до enrage (180 с) — раньше пороги стояли у самого enrage/после.
+    /// Шаг 45 с: миньоны → воины → лучники → маги.
+    [Export] public float WarriorFromSec { get; set; } = 45f;
+    [Export] public float ArcherFromSec { get; set; } = 90f;
+    [Export] public float MageFromSec { get; set; } = 135f;
+
     // ── Элиты (класс 10–49) ──────────────────────────────────────────────
     /// Первая элита, секунды уровня. Дальше — каждые EliteIntervalSec.
-    [Export] public float EliteFirstAtSec { get; set; } = 150f;
-    [Export] public float EliteIntervalSec { get; set; } = 90f;
+    /// Плейтест 12.10: подвинуто раньше (150→90 / 90→60) — элита должна
+    /// появляться до enrage (180 с), а не внутри него.
+    [Export] public float EliteFirstAtSec { get; set; } = 90f;
+    [Export] public float EliteIntervalSec { get; set; } = 60f;
     /// HP элиты = база × аффикс + уровень игрока × это (VS-автобаланс).
     [Export] public float EliteHpPerPlayerLevel { get; set; } = 12f;
     /// Множитель урона элиты поверх орды: удар элиты должен быть ощутим

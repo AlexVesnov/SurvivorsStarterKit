@@ -28,14 +28,16 @@ internal class EnemyManager
     /// Матмодель прогрессии — читают GameManager (enrage) и телеметрия.
     public ScalingModel Model => _model;
 
-    /// Ростер орды по времени: миньоны → воины (1 мин) → лучники (2,5 мин) → маги (4 мин).
-    /// Авторский, как решено в день 6 (кредитный директор не делаем).
+    /// Ростер орды по времени — пороги из ScalingModel (плейтест 12.10:
+    /// раньше были захардкожены и стояли у самого enrage). Шаг 45 с:
+    /// миньоны → воины → лучники → маги. Авторский, как решено в день 6
+    /// (кредитный директор не делаем).
     private EnemyClass PickClass(double levelTimeSec)
     {
         float roll = GD.Randf();
-        if (levelTimeSec > 240 && roll < 0.15f) return EnemyClass.Mage;
-        if (levelTimeSec > 150 && roll < 0.25f) return EnemyClass.Archer;
-        if (levelTimeSec > 60 && roll < 0.35f) return EnemyClass.Warrior;
+        if (levelTimeSec > _model.MageFromSec && roll < 0.15f) return EnemyClass.Mage;
+        if (levelTimeSec > _model.ArcherFromSec && roll < 0.25f) return EnemyClass.Archer;
+        if (levelTimeSec > _model.WarriorFromSec && roll < 0.35f) return EnemyClass.Warrior;
         return EnemyClass.Minion;
     }
 
