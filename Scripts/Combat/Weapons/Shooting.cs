@@ -38,7 +38,9 @@ public partial class Shooting : AutoWeapon
 
         int pierceLeft = level.Pierce;
         var hit = new HashSet<Enemy>();
-        bullet.BodyEntered += body =>
+        // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,
+        // физического столкновения нет — пробивание летит сквозь врага.
+        bullet.GetNode<Area3D>("HitBox").BodyEntered += body =>
         {
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);

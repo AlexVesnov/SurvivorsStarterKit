@@ -83,7 +83,7 @@ public partial class ScalingModel : Resource
     /// изменений; 2 — 0.9; 3 — 1.1; дальше — повтор последнего элемента).
     /// Якорь — базовая скорость БЕЗ апгрейдов героя: вложения в «Скорость
     /// +8%» остаются контр-пиком против энрейджа, а не разгоняют врагов.
-    [Export] public Godot.Collections.Array<float> EnrageSpeedFractions { get; set; } = new() { 1f, 1f, 0.9f, 1.1f };
+    [Export] public Godot.Collections.Array<float> EnrageSpeedFractions { get; set; } = new() { -1f, -1f, 0.9f, 1.1f };
     /// За сколько секунд после спавна разносчика скорость врагов доползает
     /// до целевой (плавный разгон вместо скачка — честность по ощущениям).
     [Export] public float EnrageSpeedRampSec { get; set; } = 12f;

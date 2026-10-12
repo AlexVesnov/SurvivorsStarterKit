@@ -6,40 +6,40 @@
 [sub_resource type="Resource" id="lvl1"]
 script = ExtResource("1_lvl")
 Damage = 12.0
-CooldownSec = 1.0
-AttackRange = 40.0
+CooldownSec = 1.2
+AttackRange = 20.0
 Amount = 1
-ProjectileSpeed = 18.0
+ProjectileSpeed = 27.0
 Lifetime = 3.0
 Note = "Пуля в ближайшего врага."
 
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
 Damage = 12.0
-CooldownSec = 1.0
-AttackRange = 40.0
+CooldownSec = 1.2
+AttackRange = 20.0
 Amount = 2
-ProjectileSpeed = 18.0
+ProjectileSpeed = 27.0
 Lifetime = 3.0
 Note = "Две пули за выстрел — в разные цели."
 
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
 Damage = 12.0
-CooldownSec = 1.0
-AttackRange = 40.0
+CooldownSec = 1.2
+AttackRange = 20.0
 Amount = 3
-ProjectileSpeed = 18.0
+ProjectileSpeed = 27.0
 Lifetime = 3.0
 Note = "Три пули за выстрел."
 
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
 Damage = 12.0
-CooldownSec = 1.0
-AttackRange = 40.0
+CooldownSec = 1.2
+AttackRange = 20.0
 Amount = 3
-ProjectileSpeed = 18.0
+ProjectileSpeed = 27.0
 Lifetime = 3.0
 Pierce = 1
 EvolvesTo = "shooting_reflected"

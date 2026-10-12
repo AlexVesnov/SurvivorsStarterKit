@@ -405,7 +405,13 @@ public partial class GameManager : Node
             direction = Vector3.Right;
 
         float distance = (float)GD.RandRange(minRange, maxRange);
-        return Player.GlobalPosition + direction.Normalized() * distance;
+        var pos = Player.GlobalPosition + direction.Normalized() * distance;
+        // Плейтест 12.10: враги появлялись за пределами арены. Пол ±100
+        // (GroundCollider 200), визуальный край чуть меньше — зажимаем с запасом.
+        return new Vector3(
+            Mathf.Clamp(pos.X, -80f, 80f),
+            pos.Y,
+            Mathf.Clamp(pos.Z, -80f, 80f));
     }
 
     private void OnXpChanged(float current, float needed)

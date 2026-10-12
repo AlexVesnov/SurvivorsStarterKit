@@ -46,6 +46,9 @@ public static class ScalingMath
 
     /// Доля базовой скорости героя для текущего счётчика разносчиков enrage.
     /// Индекс за пределами массива — последний элемент (потолок эскалации).
+    /// Дробь ≤ 0 — служебное значение «без изменений» (скорость не трогаем);
+    /// введено после плейтеста 12.10: значение 1.0 читалось как «скорость
+    /// врага = 100% базы героя» и мгновенно разгоняло орду на старте enrage.
     public static float EnrageSpeedFraction(int enrageMiniBossCount, IReadOnlyList<float> fractions)
     {
         if (fractions == null || fractions.Count == 0) return 1f;
@@ -56,8 +59,12 @@ public static class ScalingMath
     /// Множитель скорости конкретного врага: цель в м/с = fraction × база
     /// героя, дальше пересчёт в множитель его СОБСТВЕННОЙ базы — медленные
     /// типы (босс 2.0) остаются относительно медленными, догоняет орда.
+    /// fraction ≤ 0 — без изменений (множитель 1), см. EnrageSpeedFraction.
     public static float EnrageSpeedMultiplier(float fraction, float heroBaseSpeed, float enemyBaseSpeed)
-        => enemyBaseSpeed <= 0.01f ? 1f : fraction * heroBaseSpeed / enemyBaseSpeed;
+    {
+        if (fraction <= 0f) return 1f;
+        return enemyBaseSpeed <= 0.01f ? 1f : fraction * heroBaseSpeed / enemyBaseSpeed;
+    }
 
     /// Элита: HP × уровень игрока на момент спавна (VS-автобаланс,
     /// исследование 3.4). baseHp — уже с аффиксом и базовым множителем модели.

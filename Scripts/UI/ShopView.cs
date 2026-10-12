@@ -34,6 +34,10 @@ public partial class ShopView : Control
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always; // клики и тултипы работают на паузе
+        // Полноэкранный rect: без этого ShopView получает бокс 0×0 в (0,0),
+        // дети-якоря схлопываются (плейтест 12.10: витрина не отображалась).
+        SetAnchorsPreset(LayoutPreset.FullRect);
+        ZIndex = 100; // затемнение перекрывает HUD (EnrageTimeline и пр.)
         _gm = GameManager.Instance;
         _data = _gm?.Shop;
 
@@ -97,7 +101,11 @@ public partial class ShopView : Control
 
         // ── Витрина ──
         box.AddChild(SectionLabel("В ПРОДАЖЕ — наведи курсор для характеристик"));
-        var offersScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        var offersScroll = new ScrollContainer
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            CustomMinimumSize = new Vector2(0, 200), // иначе VBox может схлопнуть скролл в 0
+        };
         box.AddChild(offersScroll);
         _offersRow = new HBoxContainer();
         _offersRow.AddThemeConstantOverride("separation", 10);
