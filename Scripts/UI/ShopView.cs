@@ -10,8 +10,12 @@ namespace SuperheroSurvivors.UI;
 /// после канала портала игра паузится, здесь покупаются НОВЫЕ оружия
 /// за золото (апгрейды — за опыт внутри уровня, как и договорились).
 /// Пять слотов снаряжения: две руки, два плеча, спина (WeaponConfig.Slot);
-/// тип заполнен — оружия этого типа в витрине не попадают. Реролл платный
-/// (золото, конкурирует с покупкой). Весь UI из кода (урок дня 5).
+/// тип заполнен — оружия этого типа в витрине не попадают. Реролл платный.
+///
+/// Плейтест 12.10: экран на весь размер окна, крупные карточки, панель
+/// экипировки с уровнями, подсказки с характеристиками при наведении
+/// (нативный TooltipText — работает и на паузе). Весь UI из кода (урок
+/// дня 5); значки оружия — Symbol из конфига, арт потом.
 public partial class ShopView : Control
 {
     private GameManager _gm;
@@ -20,16 +24,16 @@ public partial class ShopView : Control
     private readonly List<WeaponConfig> _offers = new();
 
     private Label _goldLabel;
-    private Label _slotsLabel;
+    private HBoxContainer _equippedRow;
     private HBoxContainer _offersRow;
     private Label _emptyLabel;
     private Button _rerollButton;
 
-    private static readonly string[] SlotNames = { "Руки", "Плечи", "Спина" };
+    private static readonly string[] SlotNames = { "РУКА", "ПЛЕЧО", "СПИНА" };
 
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; // клики работают на паузе
+        ProcessMode = ProcessModeEnum.Always; // клики и тултипы работают на паузе
         _gm = GameManager.Instance;
         _data = _gm?.Shop;
 
@@ -48,110 +52,219 @@ public partial class ShopView : Control
     private void BuildUi()
     {
         // Затемнение на весь экран.
-        var dim = new ColorRect { Color = new Color(0.02f, 0.02f, 0.05f, 0.92f) };
+        var dim = new ColorRect { Color = new Color(0.02f, 0.02f, 0.05f, 0.94f) };
         dim.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(dim);
 
-        var panel = new PanelContainer();
-        panel.SetAnchorsPreset(LayoutPreset.Center);
-        panel.GrowHorizontal = GrowDirection.Both;
-        panel.GrowVertical = GrowDirection.Both;
-        panel.OffsetLeft = -470; panel.OffsetRight = 470;
-        panel.OffsetTop = -270; panel.OffsetBottom = 270;
-        AddChild(panel);
+        var margin = new MarginContainer();
+        margin.SetAnchorsPreset(LayoutPreset.FullRect);
+        margin.AddThemeConstantOverride("margin_left", 40);
+        margin.AddThemeConstantOverride("margin_right", 40);
+        margin.AddThemeConstantOverride("margin_top", 28);
+        margin.AddThemeConstantOverride("margin_bottom", 28);
+        AddChild(margin);
 
         var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 10);
-        panel.AddChild(box);
+        box.AddThemeConstantOverride("separation", 12);
+        margin.AddChild(box);
 
-        var title = new Label { Text = "МАГАЗИН", HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 28);
-        box.AddChild(title);
+        // Шапка: название + золото.
+        var header = new HBoxContainer();
+        box.AddChild(header);
+        var title = new Label { Text = "МАГАЗИН" };
+        title.AddThemeFontSizeOverride("font_size", 38);
+        header.AddChild(title);
+        var headerSpacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        header.AddChild(headerSpacer);
+        _goldLabel = new Label();
+        _goldLabel.AddThemeFontSizeOverride("font_size", 28);
+        _goldLabel.AddThemeColorOverride("font_color", new Color(1f, 0.82f, 0.25f));
+        header.AddChild(_goldLabel);
 
         var subtitle = new Label
         {
-            Text = $"Уровень {RunState.LevelIndex + 1} пройден — экипируйся к следующему",
-            HorizontalAlignment = HorizontalAlignment.Center,
+            Text = $"Уровень {RunState.LevelIndex + 1} пройден. Пять слотов: две руки, два плеча, спина.",
         };
-        subtitle.AddThemeFontSizeOverride("font_size", 14);
-        subtitle.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
+        subtitle.AddThemeFontSizeOverride("font_size", 15);
+        subtitle.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.55f));
         box.AddChild(subtitle);
 
-        _goldLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        _goldLabel.AddThemeFontSizeOverride("font_size", 22);
-        _goldLabel.AddThemeColorOverride("font_color", new Color(1f, 0.82f, 0.25f));
-        box.AddChild(_goldLabel);
+        // ── Экипировка ──
+        box.AddChild(SectionLabel("СНАРЯЖЕНИЕ"));
+        _equippedRow = new HBoxContainer();
+        _equippedRow.AddThemeConstantOverride("separation", 10);
+        box.AddChild(_equippedRow);
 
-        _slotsLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        _slotsLabel.AddThemeFontSizeOverride("font_size", 14);
-        box.AddChild(_slotsLabel);
-
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 250) };
-        box.AddChild(scroll);
+        // ── Витрина ──
+        box.AddChild(SectionLabel("В ПРОДАЖЕ — наведи курсор для характеристик"));
+        var offersScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        box.AddChild(offersScroll);
         _offersRow = new HBoxContainer();
-        _offersRow.AddThemeConstantOverride("separation", 8);
-        scroll.AddChild(_offersRow);
+        _offersRow.AddThemeConstantOverride("separation", 10);
+        _offersRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        offersScroll.AddChild(_offersRow);
 
         _emptyLabel = new Label
         {
-            Text = "Все слоты заполнены — больше купить нечего.",
+            Text = "Свободных оружий больше нет — все слоты заполнены или куплено.",
             HorizontalAlignment = HorizontalAlignment.Center,
         };
-        _emptyLabel.AddThemeFontSizeOverride("font_size", 15);
+        _emptyLabel.AddThemeFontSizeOverride("font_size", 18);
         box.AddChild(_emptyLabel);
 
-        var bottom = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
-        bottom.AddThemeConstantOverride("separation", 10);
+        // ── Нижняя панель ──
+        var bottom = new HBoxContainer();
+        bottom.AddThemeConstantOverride("separation", 12);
         box.AddChild(bottom);
-
         _rerollButton = new Button();
+        _rerollButton.AddThemeFontSizeOverride("font_size", 20);
+        _rerollButton.CustomMinimumSize = new Vector2(220, 54);
         _rerollButton.Pressed += Reroll;
         bottom.AddChild(_rerollButton);
 
+        var bottomSpacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        bottom.AddChild(bottomSpacer);
+
         var next = new Button { Text = "Дальше →" };
-        next.AddThemeFontSizeOverride("font_size", 18);
+        next.AddThemeFontSizeOverride("font_size", 24);
+        next.CustomMinimumSize = new Vector2(260, 54);
         next.Pressed += Continue;
         bottom.AddChild(next);
+    }
+
+    private static Label SectionLabel(string text)
+    {
+        var label = new Label { Text = text };
+        label.AddThemeFontSizeOverride("font_size", 16);
+        label.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.65f));
+        return label;
     }
 
     private void Rebuild()
     {
         OnGoldChanged(RunState.Gold);
+        RebuildEquipped();
+        RebuildOffers();
 
-        // Строка занятости слотов.
-        var occ = Occupied();
+        bool canReroll = RunState.Gold >= _data.RerollCost && _offers.Count > 0;
+        _rerollButton.Text = $"Реролл витрины ({_data.RerollCost} з)";
+        _rerollButton.Disabled = !canReroll;
+    }
+
+    /// Пять карточек слотов: (0,1) руки, (2,3) плечи, (4) спина. В каждой —
+    /// занятое оружие со значком, именем и уровнем либо «пусто».
+    private void RebuildEquipped()
+    {
+        foreach (var child in _equippedRow.GetChildren()) { _equippedRow.RemoveChild(child); child.QueueFree(); }
+
+        var bySlot = new Dictionary<int, List<AutoWeapon>>();
+        foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
+        {
+            if (weapon.Config == null) continue;
+            int slot = (int)weapon.Config.Slot;
+            if (!bySlot.TryGetValue(slot, out var list)) bySlot[slot] = list = new List<AutoWeapon>();
+            list.Add(weapon);
+        }
+
         var caps = _data.SlotCaps();
-        _slotsLabel.Text = string.Join("   ", Enumerable.Range(0, 3)
-            .Select(i => $"{SlotNames[i]} {occ[i]}/{caps[i]}"));
+        for (int slot = 0; slot < caps.Count; slot++)
+        {
+            bySlot.TryGetValue(slot, out var weapons);
+            weapons ??= new List<AutoWeapon>();
+            weapons = weapons.OrderBy(w => w.Config.DisplayName).ToList();
 
-        // Карточки предложений.
+            for (int i = 0; i < caps[slot]; i++)
+            {
+                var card = new PanelContainer { CustomMinimumSize = new Vector2(220, 118) };
+                card.AddThemeStyleboxOverride("panel", CardStyle(new Color(0.16f, 0.17f, 0.22f)));
+                var vbox = new VBoxContainer();
+                card.AddChild(vbox);
+
+                var slotLabel = new Label { Text = SlotNames[slot] };
+                slotLabel.AddThemeFontSizeOverride("font_size", 12);
+                slotLabel.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.45f));
+                vbox.AddChild(slotLabel);
+
+                if (i < weapons.Count)
+                {
+                    var weapon = weapons[i];
+                    var nameLabel = new Label { Text = $"{weapon.Config.Symbol}  {weapon.Config.DisplayName} — ур. {weapon.Level}" };
+                    nameLabel.AddThemeFontSizeOverride("font_size", 16);
+                    vbox.AddChild(nameLabel);
+                    card.TooltipText = TooltipFor(weapon.Config, weapon.Level);
+                }
+                else
+                {
+                    var empty = new Label { Text = "— пусто —" };
+                    empty.AddThemeFontSizeOverride("font_size", 14);
+                    empty.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.3f));
+                    vbox.AddChild(empty);
+                }
+                _equippedRow.AddChild(card);
+            }
+        }
+    }
+
+    private void RebuildOffers()
+    {
         foreach (var child in _offersRow.GetChildren()) { _offersRow.RemoveChild(child); child.QueueFree(); }
         _emptyLabel.Visible = _offers.Count == 0;
-        _offersRow.Visible = _offers.Count > 0;
+
+        var occ = Occupied();
+        var caps = _data.SlotCaps();
 
         foreach (var config in _offers)
         {
-            var card = new Button { CustomMinimumSize = new Vector2(168, 236) };
-            card.Text = $"{config.DisplayName}\n" +
-                        $"{SlotNames[(int)config.Slot]} · {config.Price} золота\n\n" +
-                        $"{config.Description}";
+            var card = new Button { CustomMinimumSize = new Vector2(212, 300) };
             card.ClipText = true;
-            card.AddThemeFontSizeOverride("font_size", 13);
+            card.Text = $"{config.Symbol}\n\n{config.DisplayName}\n" +
+                        $"{SlotNames[(int)config.Slot]} · {config.Price} золота\n\n" +
+                        "(наведи — характеристики)";
+            card.AddThemeFontSizeOverride("font_size", 16);
+            card.TooltipText = TooltipFor(config, 1);
 
             bool affordable = RunState.Gold >= config.Price;
             bool slotFree = ShopMath.CanAccept(occ[(int)config.Slot], caps[(int)config.Slot]);
             card.Disabled = !affordable || !slotFree;
-            if (!slotFree) card.Text += "\n\n(слот заполнен)";
-            else if (!affordable) card.Text += "\n\n(не хватает золота)";
 
             var captured = config;
             card.Pressed += () => Buy(captured);
             _offersRow.AddChild(card);
         }
+    }
 
-        bool canReroll = RunState.Gold >= _data.RerollCost && _offers.Count > 0;
-        _rerollButton.Text = $"Реролл ({_data.RerollCost} з)";
-        _rerollButton.Disabled = !canReroll;
+    private static StyleBoxFlat CardStyle(Color bg)
+    {
+        var style = new StyleBoxFlat { BgColor = bg, BorderColor = new Color(1, 1, 1, 0.12f) };
+        style.SetBorderWidthAll(2);
+        style.SetCornerRadiusAll(6);
+        return style;
+    }
+
+    /// Подсказка с характеристиками уровня оружия (уровень 1 — для витрины,
+    /// текущий — для экипировки).
+    private static string TooltipFor(WeaponConfig config, int levelNumber)
+    {
+        int count = config.Levels.Count;
+        if (count == 0) return config.DisplayName;
+        var level = config.Levels[Mathf.Clamp(levelNumber, 1, count) - 1];
+
+        var lines = new List<string> { $"{config.DisplayName} (ур. {levelNumber})", "" };
+        lines.Add($"Урон: {level.Damage}");
+        lines.Add($"Кулдаун: {level.CooldownSec:0.#} с");
+        float projectileRange = level.ProjectileSpeed > 0f ? level.ProjectileSpeed * level.Lifetime : float.MaxValue;
+        lines.Add($"Дальность: {Mathf.Min(level.AttackRange, projectileRange):0.#} м");
+        if (level.ProjectileSpeed > 0f)
+            lines.Add($"Скорость снаряда: {level.ProjectileSpeed:0.#} м/с");
+        if (level.Amount > 1) lines.Add($"Снарядов за выстрел: {level.Amount}");
+        if (level.Pierce > 0) lines.Add($"Пробивание: {level.Pierce}");
+        if (level.LifestealPercent > 0f) lines.Add($"Вампиризм: {level.LifestealPercent * 100f:0}% урона");
+        if (!string.IsNullOrEmpty(level.Note))
+        {
+            lines.Add("");
+            lines.Add(level.Note);
+        }
+        return string.Join("\n", lines);
     }
 
     // ── Логика ───────────────────────────────────────────────────────────

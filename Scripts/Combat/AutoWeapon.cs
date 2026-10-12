@@ -47,12 +47,26 @@ public abstract partial class AutoWeapon : Node3D
     /// (латентный NRE с M1: SpiritWater/FloatingSphere валились в _Ready).
     protected float AreaScale() => Owner != null ? Owner.Stats.Final(StatType.AreaScale) : 1f;
 
-    /// Ближайший враг в пределах AttackRange текущего уровня.
+    /// Эффективная дальность поражения: радиус атаки уровня, урезанный
+    /// дальностью полёта снаряда (скорость × время жизни). Снарядные
+    /// оружия стреляют только по целям внутри неё — иначе пуля умирает
+    /// в пути (плейтест 12.10). Мгновенное оружие (скорость 0) — полный
+    /// радиус атаки.
+    protected float EffectiveRange()
+    {
+        var level = Current;
+        float projectileRange = level.ProjectileSpeed > 0f
+            ? level.ProjectileSpeed * level.Lifetime
+            : float.MaxValue;
+        return Mathf.Min(Mathf.Max(level.AttackRange, 0.001f), projectileRange);
+    }
+
+    /// Ближайший враг в пределах эффективной дальности поражения.
     protected Enemy FindTarget()
     {
         var enemy = GameManager.Instance.NearestEnemy(GlobalPosition);
         if (enemy == null) return null;
-        float range = Mathf.Max(Current.AttackRange, 0.001f);
+        float range = EffectiveRange();
         return enemy.GlobalPosition.DistanceSquaredTo(GlobalPosition) <= range * range ? enemy : null;
     }
 

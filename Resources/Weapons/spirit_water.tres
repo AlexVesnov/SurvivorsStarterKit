@@ -56,6 +56,7 @@ Note = "Зоны поджигают врагов (Burning)."
 script = ExtResource("1_cfg")
 WeaponId = "spirit_water"
 DisplayName = "Кислота"
+Symbol = "≋"
 Slot = 2
 Price = 80
 Description = "Кислотные лужи вокруг героя, на последнем уровне поджигают."

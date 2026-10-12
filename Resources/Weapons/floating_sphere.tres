@@ -48,6 +48,7 @@ Note = "Четвёртая сфера и +10% к шансу крита сфер.
 script = ExtResource("1_cfg")
 WeaponId = "floating_sphere"
 DisplayName = "Сферы"
+Symbol = "●"
 Slot = 1
 Price = 50
 Description = "Вращающиеся вокруг героя сферы, бьющие по касанию."

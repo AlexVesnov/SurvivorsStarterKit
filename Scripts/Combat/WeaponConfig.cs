@@ -12,6 +12,9 @@ public partial class WeaponConfig : Resource
     [Export] public string WeaponId = "";
     [Export] public string DisplayName = "";
     [Export] public string Description = "";
+    /// Условный значок карточки (UI магазина/инвентаря). Арт потом —
+    /// сейчас читаемый символ из системного шрифта.
+    [Export] public string Symbol { get; set; } = "✦";
     /// Слот снаряжения (M5): руки/плечи/спина. Одинаковый у всех уровней
     /// и у эволюции (занимает тот же слот, что и базовое оружие).
     [Export] public WeaponSlot Slot { get; set; } = WeaponSlot.Hand;

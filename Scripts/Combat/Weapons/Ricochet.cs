@@ -20,7 +20,7 @@ public partial class Ricochet : AutoWeapon
         {
             var target = i == 0
                 ? FindTarget()
-                : Targeting.NextTarget(GlobalPosition, exclude, level.AttackRange);
+                : Targeting.NextTarget(GlobalPosition, exclude, EffectiveRange());
             if (target == null) break;
             exclude.Add(target);
             FireBullet(target);

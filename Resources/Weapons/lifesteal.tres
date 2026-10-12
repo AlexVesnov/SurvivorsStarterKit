@@ -43,6 +43,7 @@ Note = "Лечит на 150% нанесённого урона."
 script = ExtResource("1_cfg")
 WeaponId = "lifesteal"
 DisplayName = "Вампиризм"
+Symbol = "♥"
 Slot = 0
 Price = 50
 Description = "Зона вокруг героя: урон врагам, здоровье герою."

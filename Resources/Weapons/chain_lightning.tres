@@ -51,6 +51,7 @@ Note = "6 переходов и увеличенный урон. Мини-ста
 script = ExtResource("1_cfg")
 WeaponId = "chain_lightning"
 DisplayName = "Цепная молния"
+Symbol = "⚡"
 Slot = 0
 Price = 60
 Description = "Разряд, перескакивающий между врагами. Сильна против орд."
