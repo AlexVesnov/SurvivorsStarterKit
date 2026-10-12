@@ -365,8 +365,14 @@ public partial class GameManager : Node
     }
 
     /// Магазин закрыт — состояние в RunState, телеметрия, следующий уровень.
+    /// Решение владельца (плейтест 12.10): между уровнями HP восстанавливается
+    /// ПОЛНОСТЬЮ. Лечим ДО захвата состояния — RunState увезёт полный запас
+    /// на следующий уровень (вариант «лечение за золото» пока не делаем,
+    /// при желании станет предметом магазина).
     public void FinishLevelExit()
     {
+        if (Player != null && GodotObject.IsInstanceValid(Player))
+            Player.Heal(Player.Stats.Final(StatType.MaxHealth));
         CaptureRunState();
         RunTelemetry.Flush("level_complete");
         ReloadScene();

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b8pjhp6rqlwql"]
 
-[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1_s25o6"]
+[ext_resource type="Script" path="res://Scripts/Enemies/RangedEnemy.cs" id="1_s25o6"]
+[ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7mz" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="4_proj"]
 [ext_resource type="PackedScene" uid="uid://cwmfjf0u8d244" path="res://addons/kaykit_skeleton_pack/enemy_skeleton_mage.tscn" id="2_0bu1t"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="3_8y1vi"]
 
@@ -33,6 +34,11 @@ script = ExtResource("1_s25o6")
 Lifepoints = 5
 Damages = 12
 Experience = 2
+KeepMinMeters = 8.0
+KeepMaxMeters = 12.0
+ProjectileSpeedMps = 9.0
+ProjectilePrefab = ExtResource("4_proj")
+ProjectileColor = Color(0.75, 0.35, 1, 1)
 
 [node name="EnemySkeletonMage" parent="." unique_id=278054543 instance=ExtResource("2_0bu1t")]
 
@@ -69,6 +75,7 @@ shape = SubResource("SphereShape3D_auc0j")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=1545846854]
+wait_time = 2.5
 one_shot = true
 autostart = true
 

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b3p2ih6wayfgl"]
 
-[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1_10l82"]
+[ext_resource type="Script" path="res://Scripts/Enemies/RangedEnemy.cs" id="1_10l82"]
+[ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7mz" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="4_proj"]
 [ext_resource type="PackedScene" uid="uid://cqg0hvlemgom" path="res://addons/kaykit_skeleton_pack/enemy_skeleton_archer.tscn" id="2_bc51o"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="3_ud721"]
 
@@ -30,6 +31,11 @@ axis_lock_linear_y = true
 axis_lock_angular_x = true
 axis_lock_angular_z = true
 script = ExtResource("1_10l82")
+KeepMinMeters = 8.0
+KeepMaxMeters = 12.0
+ProjectileSpeedMps = 12.0
+ProjectilePrefab = ExtResource("4_proj")
+ProjectileColor = Color(1, 0.55, 0.1, 1)
 
 [node name="EnemySkeletonArcher" parent="." unique_id=1478003569 instance=ExtResource("2_bc51o")]
 
@@ -67,6 +73,7 @@ shape = SubResource("SphereShape3D_cmmfk")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=1226282879]
+wait_time = 2.0
 one_shot = true
 autostart = true
 

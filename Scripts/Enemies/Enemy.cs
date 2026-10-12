@@ -96,11 +96,23 @@ public partial class Enemy : AnimatableBody3D
 
     private double _stunUntil;
 
-    private GameManager _gameManager;
+    protected GameManager _gameManager;
     private GpuParticles3D _damageParticles;
-    private Timer _attackCooldown;
+    protected Timer _attackCooldown;
 
-    public bool IsPlayerInAttackRange => (_gameManager.Player.GlobalPosition - GlobalPosition).Length() <= 2f;
+    /// Дальность атаки. Базовая — контактный удар; плейтест 12.10: 2 м
+    /// центр-к-центру читались как «урон без касания» (модели ещё не
+    /// соприкасались) — ужали до визуального контакта. RangedEnemy
+    /// переопределяет: стрельба по герою в зоне досягаемости снаряда.
+    protected virtual float AttackRangeMeters => 1.5f;
+
+    protected bool IsPlayerInAttackRange
+        => (_gameManager.Player.GlobalPosition - GlobalPosition).Length() <= AttackRangeMeters;
+
+    /// Направление движения к герою (единичный вектор, длиной ≤ 1).
+    /// Базовая реализация — прямой преследование; RangedEnemy держит
+    /// кольцо 8–12 м (решение владельца: не вплотную, но дойти можно).
+    protected virtual Vector3 GetMoveDirection(Vector3 toPlayer) => toPlayer.LimitLength();
 
     public override void _Ready()
     {
@@ -137,6 +149,15 @@ public partial class Enemy : AnimatableBody3D
         return _speedMultiplier;
     }
 
+    /// Атака при готовом кулдауне и герое в зоне. Базовая — контактный
+    /// удар; RangedEnemy переопределяет: выстрел видимым снарядом.
+    /// Фазовые мутации боссов крутят OutgoingDamageMultiplier.
+    protected virtual void PerformAttack()
+    {
+        float damage = Damages * OutgoingDamageMultiplier;
+        _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", damage, DamageType.Kinetic));
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         if (_gameManager.Player == null) return;
@@ -154,16 +175,14 @@ public partial class Enemy : AnimatableBody3D
         bool stunned = IsStunned();
         if (!stunned)
         {
-            Vector3 direction = (_gameManager.Player.GlobalPosition - GlobalPosition).LimitLength();
-            Vector3 velocity = MovementSpeed * EnrageSpeedMultiplier(delta) * direction + SeparationPush;
+            Vector3 toPlayer = _gameManager.Player.GlobalPosition - GlobalPosition;
+            Vector3 velocity = MovementSpeed * EnrageSpeedMultiplier(delta) * GetMoveDirection(toPlayer) + SeparationPush;
             GlobalPosition += (float)delta * velocity;
 
             if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
             {
                 _attackCooldown.Start();
-                // Фазовые мутации боссов крутят OutgoingDamageMultiplier.
-                float damage = Damages * OutgoingDamageMultiplier;
-                _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", damage, DamageType.Kinetic));
+                PerformAttack();
             }
         }
         SeparationPush = Vector3.Zero;
