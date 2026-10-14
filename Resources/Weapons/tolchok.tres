@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=9 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+
+[sub_resource type="Resource" id="slow"]
+script = ExtResource("1_sta")
+Type = 3
+Chance = 1.0
+DurationSec = 4.0
+Stacks = 4
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 22.0
+CooldownSec = 3.2
+AreaRadius = 4.5
+Knockback = 9.0
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Ударная волна вокруг героя: урон и сильное замедление."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 22.0
+CooldownSec = 3.2
+AreaRadius = 5.5
+Knockback = 9.0
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Радиус больше."
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 30.0
+CooldownSec = 3.2
+AreaRadius = 5.5
+Knockback = 9.0
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Больше урон."
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 30.0
+CooldownSec = 2.6
+AreaRadius = 5.5
+Knockback = 9.0
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Толчки чаще."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "tolchok"
+DisplayName = "Толчок"
+Symbol = "◉"
+Slot = 2
+Price = 90
+Description = "Импульсные штыки: урон по радиусу + сильное замедление всех."
+DamageType = 0
+Style = 0
+Tint = Color(0.9, 0.7, 0.5, 1)
+WeaponScenePath = "res://Prefabs/Powerups/tolchok.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])

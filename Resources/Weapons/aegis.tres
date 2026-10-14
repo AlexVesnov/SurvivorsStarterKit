@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 20.0
+CooldownSec = 6.0
+Note = "Каждые 6 с щит поглощает до 20 урона."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 30.0
+CooldownSec = 6.0
+Note = "Щит до 30 урона."
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 30.0
+CooldownSec = 5.0
+Note = "Перезарядка 5 с."
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 45.0
+CooldownSec = 5.0
+Note = "Щит до 45 урона."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "aegis"
+DisplayName = "Эгида"
+Symbol = "⛨"
+Slot = 2
+Price = 90
+Description = "Генератор щита: каждые n секунд поглощает m урона."
+DamageType = 2
+Style = 0
+Tint = Color(0.4, 0.7, 1, 1)
+WeaponScenePath = "res://Prefabs/Powerups/aegis.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])

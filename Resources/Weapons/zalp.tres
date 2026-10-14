@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 18.0
+CooldownSec = 2.6
+AttackRange = 22.0
+AreaRadius = 2.5
+Amount = 3
+ProjectileSpeed = 18.0
+Lifetime = 3.0
+Knockback = 5.0
+Note = "3 самонаводящиеся ракеты по разным целям."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 18.0
+CooldownSec = 2.6
+AttackRange = 22.0
+AreaRadius = 2.5
+Amount = 4
+ProjectileSpeed = 18.0
+Lifetime = 3.0
+Knockback = 5.0
+Note = "Четвёртая ракета."
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 24.0
+CooldownSec = 2.6
+AttackRange = 22.0
+AreaRadius = 2.5
+Amount = 4
+ProjectileSpeed = 18.0
+Lifetime = 3.0
+Knockback = 5.0
+Note = "Больше урон."
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 24.0
+CooldownSec = 2.6
+AttackRange = 22.0
+AreaRadius = 2.5
+Amount = 5
+ProjectileSpeed = 18.0
+Lifetime = 3.0
+Knockback = 5.0
+Note = "Пятая ракета."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "zalp"
+DisplayName = "Залп"
+Symbol = "≫"
+Slot = 2
+Price = 90
+Description = "Ракетница: самонаводящиеся ракеты по разным целям."
+DamageType = 1
+Style = 1
+Tint = Color(1, 0.4, 0.3, 1)
+WeaponScenePath = "res://Prefabs/Powerups/zalp.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])

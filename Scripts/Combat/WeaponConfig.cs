@@ -20,6 +20,9 @@ public partial class WeaponConfig : Resource
     [Export] public WeaponSlot Slot { get; set; } = WeaponSlot.Hand;
     /// Цена в магазине между уровнями (золото). 0 = стартовое/не продаётся.
     [Export] public int Price { get; set; } = 0;
+    /// Акцентный цвет единицы: VFX-заглушки (дуги, кольца, разряды) и
+    /// задел под иконки. Без нового визуала (M6) читаемость — через цвет.
+    [Export] public Color Tint { get; set; } = new(1f, 1f, 1f);
     [Export] public DamageType DamageType { get; set; } = DamageType.Kinetic;
     [Export] public AttackStyle Style { get; set; } = AttackStyle.Ranged;
     /// Путь к сцене оружия — строкой, не ссылкой: PackedScene здесь

@@ -96,6 +96,13 @@ public partial class Enemy : AnimatableBody3D
 
     private double _stunUntil;
 
+    // Slowed (M6): замедление движения. Сила последнего (сильнейшего)
+    // наложения: 10% × стаки, кэп 60%. Движение множится на (1 − сила).
+    private const float SlowPerStack = 0.1f;
+    private const float SlowCap = 0.6f;
+    private double _slowUntil;
+    private float _slowPercent;
+
     protected GameManager _gameManager;
     private GpuParticles3D _damageParticles;
     protected Timer _attackCooldown;
@@ -176,7 +183,7 @@ public partial class Enemy : AnimatableBody3D
         if (!stunned)
         {
             Vector3 toPlayer = _gameManager.Player.GlobalPosition - GlobalPosition;
-            Vector3 velocity = MovementSpeed * EnrageSpeedMultiplier(delta) * GetMoveDirection(toPlayer) + SeparationPush;
+            Vector3 velocity = MovementSpeed * EnrageSpeedMultiplier(delta) * SlowFactor() * GetMoveDirection(toPlayer) + SeparationPush;
             GlobalPosition += (float)delta * velocity;
 
             if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
@@ -267,6 +274,10 @@ public partial class Enemy : AnimatableBody3D
                 // Элиты резистят стан (M3): длительность × (1 − резист).
                 _stunUntil = Mathf.Max(_stunUntil, now + status.DurationSec * (1f - StunResist));
                 break;
+            case StatusType.Slowed:
+                _slowPercent = Mathf.Max(_slowPercent, Mathf.Min(SlowCap, SlowPerStack * status.Stacks));
+                _slowUntil = Mathf.Max(_slowUntil, now + status.DurationSec);
+                break;
         }
     }
 
@@ -274,6 +285,7 @@ public partial class Enemy : AnimatableBody3D
     {
         StatusType.Burning => _burnUntil > _gameManager.GameTime,
         StatusType.Stunned => IsStunned(),
+        StatusType.Slowed => _slowUntil > _gameManager.GameTime,
         _ => false,
     };
 
@@ -297,10 +309,18 @@ public partial class Enemy : AnimatableBody3D
             case StatusType.Stunned:
                 _stunUntil = 0;
                 break;
+            case StatusType.Slowed:
+                _slowUntil = 0;
+                _slowPercent = 0f;
+                break;
         }
     }
 
     private bool IsStunned() => _stunUntil > _gameManager.GameTime;
+
+    /// Множитель скорости движения от Slowed (1 = не замедлен).
+    private float SlowFactor()
+        => _slowUntil > _gameManager.GameTime ? 1f - _slowPercent : 1f;
 
     public void TakeDamages(DamageInfo info)
     {

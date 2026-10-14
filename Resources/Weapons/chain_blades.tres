@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 14.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 3.2
+Amount = 2
+OrbitSpeed = 3.2
+Note = "Два цепных меча вращаются вокруг героя, бьют по касанию."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 14.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 3.2
+Amount = 3
+OrbitSpeed = 3.2
+Note = "Третий меч."
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 18.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 3.2
+Amount = 3
+OrbitSpeed = 3.2
+Note = "Больше урон."
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 18.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 4
+OrbitSpeed = 3.8
+Note = "Четвёртый меч, орбита шире и быстрее."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "chain_blades"
+DisplayName = "Цепные мечи"
+Symbol = "❖"
+Slot = 1
+Price = 50
+Description = "Цепные мечи, вращающиеся вокруг героя — урон по касанию."
+DamageType = 0
+Style = 0
+Tint = Color(0.8, 0.75, 0.6, 1)
+WeaponScenePath = "res://Prefabs/Powerups/chain_blades.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])

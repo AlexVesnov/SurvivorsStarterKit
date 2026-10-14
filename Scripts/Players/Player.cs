@@ -18,6 +18,14 @@ public partial class Player : CharacterBody3D
 
     public float CurrentHealth => _lifepoints;
 
+    /// Остаток щита (M6, «Эгида»): поглощает урон до обнуления, HP не трогает.
+    /// Регенерируется самим оружием по своему кулдауну, между уровнями
+    /// не переносится (заряд — внутриуровневый ресурс).
+    public float ShieldPoints { get; private set; }
+
+    /// Полная перезарядка щита до величины заряда оружия (не стакается).
+    public void SetShield(float charge) => ShieldPoints = Mathf.Max(0f, charge);
+
     /// Внешняя скорость, которую способности (рывок) задают герою вручную.
     /// Пока не Vector3.Zero — обычный ввод движения игнорируется.
     /// Задаётся только с физического тика, рендером не трогается.
@@ -96,6 +104,15 @@ public partial class Player : CharacterBody3D
         if (Invulnerable) return; // рывок: супергерой проходит сквозь орду
 
         float damage = Math.Max(1f, info.Amount - Stats.Final(StatType.Armor));
+
+        // Щит «Эгиды» ест урон первым.
+        if (ShieldPoints > 0f)
+        {
+            float absorbed = Math.Min(ShieldPoints, damage);
+            ShieldPoints -= absorbed;
+            damage -= absorbed;
+        }
+
         _lifepoints = Math.Clamp(_lifepoints - damage, 0, Stats.Final(StatType.MaxHealth));
         GameEvents.RaisePlayerDamaged(damage);
 

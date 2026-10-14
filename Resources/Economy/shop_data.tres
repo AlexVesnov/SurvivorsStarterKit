@@ -1,15 +1,22 @@
-[gd_resource type="Resource" script_class="ShopData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="ShopData" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Progression/ShopData.cs" id="1_shop"]
-[ext_resource type="Resource" path="res://Resources/Weapons/chain_lightning.tres" id="2_cl"]
-[ext_resource type="Resource" path="res://Resources/Weapons/lifesteal.tres" id="3_ls"]
-[ext_resource type="Resource" path="res://Resources/Weapons/floating_sphere.tres" id="4_fs"]
-[ext_resource type="Resource" path="res://Resources/Weapons/ricochet.tres" id="5_rc"]
-[ext_resource type="Resource" path="res://Resources/Weapons/spirit_water.tres" id="6_sw"]
+[ext_resource type="Resource" path="res://Resources/Weapons/grom.tres" id="2_grom"]
+[ext_resource type="Resource" path="res://Resources/Weapons/myasorubka.tres" id="3_meat"]
+[ext_resource type="Resource" path="res://Resources/Weapons/dalnoboy.tres" id="4_daln"]
+[ext_resource type="Resource" path="res://Resources/Weapons/kuvarda.tres" id="5_kuva"]
+[ext_resource type="Resource" path="res://Resources/Weapons/zalp.tres" id="6_zalp"]
+[ext_resource type="Resource" path="res://Resources/Weapons/cyclon.tres" id="7_cycl"]
+[ext_resource type="Resource" path="res://Resources/Weapons/titan_blades.tres" id="8_titan"]
+[ext_resource type="Resource" path="res://Resources/Weapons/electro_sabres.tres" id="9_elect"]
+[ext_resource type="Resource" path="res://Resources/Weapons/naginata.tres" id="10_nagi"]
+[ext_resource type="Resource" path="res://Resources/Weapons/chain_blades.tres" id="11_chain"]
+[ext_resource type="Resource" path="res://Resources/Weapons/aegis.tres" id="12_aegis"]
+[ext_resource type="Resource" path="res://Resources/Weapons/tolchok.tres" id="13_tolch"]
 
 [resource]
 script = ExtResource("1_shop")
-Catalog = Array[WeaponConfig]([ExtResource("2_cl"), ExtResource("3_ls"), ExtResource("4_fs"), ExtResource("5_rc"), ExtResource("6_sw")])
+Catalog = Array[WeaponConfig]([ExtResource("2_grom"), ExtResource("3_meat"), ExtResource("4_daln"), ExtResource("5_kuva"), ExtResource("6_zalp"), ExtResource("7_cycl"), ExtResource("8_titan"), ExtResource("9_elect"), ExtResource("10_nagi"), ExtResource("11_chain"), ExtResource("12_aegis"), ExtResource("13_tolch")])
 MaxHand = 2
 MaxShoulder = 2
 MaxBack = 1

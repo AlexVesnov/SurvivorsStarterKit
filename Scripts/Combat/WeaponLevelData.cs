@@ -27,6 +27,7 @@ public partial class WeaponLevelData : Resource
     [Export] public float FalloffFloor = 0.5f; // нижняя граница падения
     [Export] public float OrbitSpeed;         // сферы: скорость вращения
     [Export] public float TickInterval;       // зоновые: тик урона (0 = не нужен)
+    [Export] public float ArcAngle = 100f;    // мили: сектор удара, градусы
     [Export] public Godot.Collections.Array<StatusApplicationSpec> StatusApplications = new();
     [Export] public string EvolvesTo = "";    // id конфига эволюции ("" = нет)
 

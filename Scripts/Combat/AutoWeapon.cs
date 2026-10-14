@@ -132,7 +132,8 @@ public abstract partial class AutoWeapon : Node3D
 
     /// Итоговый кулдаун в секундах: база конфига, ускоряется AttackSpeed
     /// героя. Нижний предел — один физический тик: без деления на ноль
-    /// и без нескольких атак внутри одного тика.
-    protected float CurrentCooldown()
+    /// и без нескольких атак внутри одного тика. virtual: «Циклон»
+    /// перекрывает множителем спин-апа.
+    protected virtual float CurrentCooldown()
         => Mathf.Max(1f / 60f, Current.CooldownSec / Mathf.Max(0.05f, Owner.Stats.Final(StatType.AttackSpeed)));
 }
