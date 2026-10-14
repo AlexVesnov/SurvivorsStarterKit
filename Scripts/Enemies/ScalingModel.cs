@@ -130,6 +130,23 @@ public partial class ScalingModel : Resource
     // ── Аффиксы элит ─────────────────────────────────────────────────────
     [Export] public Godot.Collections.Array<EliteAffix> EliteAffixes { get; set; } = new();
 
+    // ── Резист элиты/боссов к автоатакам (плейтест M6.1, диздок 3.2:
+    // «автоатаки слабо бьют элит/боссов») ────────────────────────────────
+    /// Доля срезаемого урона от авто-оружий (не способностей): 0.25 = авто
+    /// бьёт по элите на 75%. Способности (DamageInfo.IsAbility) не режутся.
+    [Export] public float EliteAutoResist { get; set; } = 0.25f;
+    [Export] public float MiniBossAutoResist { get; set; } = 0.4f;
+    [Export] public float BossAutoResist { get; set; } = 0.5f;
+
+    /// Резист класса к урону авто-оружий; орда и неизвестные классы — 0.
+    public float AutoResistFor(EnemyClass cls) => cls switch
+    {
+        EnemyClass.Elite => EliteAutoResist,
+        EnemyClass.MiniBoss => MiniBossAutoResist,
+        EnemyClass.Boss => BossAutoResist,
+        _ => 0f,
+    };
+
     public float DifficultyHpMultiplier =>
         DifficultyIndex >= 0 && DifficultyIndex < DifficultyHpMultipliers.Count
             ? DifficultyHpMultipliers[DifficultyIndex]

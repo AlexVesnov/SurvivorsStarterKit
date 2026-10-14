@@ -87,7 +87,7 @@ public partial class ShopView : Control
 
         var subtitle = new Label
         {
-            Text = $"Уровень {RunState.LevelIndex + 1} пройден. Пять слотов: две руки, два плеча, спина.",
+            Text = $"Уровень {RunState.LevelIndex + 1} пройден. Пять слотов: две руки (сразу), два плеча (с ур. 3), спина (после блока).",
         };
         subtitle.AddThemeFontSizeOverride("font_size", 15);
         subtitle.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.55f));
@@ -175,6 +175,7 @@ public partial class ShopView : Control
         }
 
         var caps = _data.SlotCaps();
+        var unlocked = _data.UnlockedSlots(RunState.LevelIndex);
         for (int slot = 0; slot < caps.Count; slot++)
         {
             bySlot.TryGetValue(slot, out var weapons);
@@ -200,6 +201,18 @@ public partial class ShopView : Control
                     nameLabel.AddThemeFontSizeOverride("font_size", 16);
                     vbox.AddChild(nameLabel);
                     card.TooltipText = TooltipFor(weapon.Config, weapon.Level);
+                }
+                else if (!unlocked.Contains(slot))
+                {
+                    // Слот закрыт прогрессом (плейтест M6.1) — подсказываем,
+                    // когда откроется, вместо «пусто».
+                    int opensAtLevel = slot == (int)WeaponSlot.Shoulder
+                        ? _data.ShoulderUnlockAfterLevels + 1
+                        : _data.BackUnlockAfterLevels + 1;
+                    var locked = new Label { Text = $"🔒 откроется: ур. {opensAtLevel}" };
+                    locked.AddThemeFontSizeOverride("font_size", 13);
+                    locked.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.35f));
+                    vbox.AddChild(locked);
                 }
                 else
                 {
@@ -282,7 +295,10 @@ public partial class ShopView : Control
         var entries = _data.Entries();
         var owned = new HashSet<string>(
             _gm.Player.GetChildren().OfType<AutoWeapon>().Select(w => w.WeaponId));
-        var picked = ShopMath.RollOfferIndices(entries, owned, Occupied(), _data.SlotCaps(), _data.OfferCount, _rng);
+        // Гейтинг слотов по прогрессу (плейтест M6.1): в магазине LevelIndex
+        // уже инкрементирован и равен числу сданных уровней.
+        var unlocked = _data.UnlockedSlots(RunState.LevelIndex);
+        var picked = ShopMath.RollOfferIndices(entries, owned, Occupied(), _data.SlotCaps(), _data.OfferCount, _rng, unlocked);
         _offers.Clear();
         foreach (int i in picked) _offers.Add(_data.Catalog[i]);
     }
@@ -298,6 +314,7 @@ public partial class ShopView : Control
     private void Buy(WeaponConfig config)
     {
         if (RunState.Gold < config.Price) return;
+        if (!_data.UnlockedSlots(RunState.LevelIndex).Contains((int)config.Slot)) return; // слот ещё закрыт прогрессом
         var occ = Occupied();
         var caps = _data.SlotCaps();
         if (!ShopMath.CanAccept(occ[(int)config.Slot], caps[(int)config.Slot])) return;

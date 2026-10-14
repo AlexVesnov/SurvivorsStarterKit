@@ -31,9 +31,11 @@ public static class ShopMath
     /// Сколько мест осталось в слоте типа (не ниже нуля).
     public static int FreeSlots(int occupied, int max) => System.Math.Max(0, max - occupied);
 
-    /// Кандидаты в витрину: не куплены и их тип слота ещё не заполнен.
-    /// Возвращает ИНДЕКСЫ каталога, порядок исходный.
-    public static List<int> EligibleIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot)
+    /// Кандидаты в витрину: не куплены, тип слота открыт прогрессом и их
+    /// слот ещё не заполнен. Возвращает ИНДЕКСЫ каталога, порядок исходный.
+    /// unlockedSlots — открытые типы слотов (гейтинг M6.1: плечи/спина
+    /// открываются по ходу блока); null = гейтинга нет, считаем всё открытым.
+    public static List<int> EligibleIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot, IReadOnlySet<int> unlockedSlots = null)
     {
         var result = new List<int>();
         for (int i = 0; i < catalog.Count; i++)
@@ -41,6 +43,7 @@ public static class ShopMath
             var entry = catalog[i];
             if (ownedIds != null && ownedIds.Contains(entry.Id)) continue;
             if (entry.Slot < 0 || entry.Slot >= occupiedBySlot.Count || entry.Slot >= maxBySlot.Count) continue;
+            if (unlockedSlots != null && !unlockedSlots.Contains(entry.Slot)) continue;
             if (!CanAccept(occupiedBySlot[entry.Slot], maxBySlot[entry.Slot])) continue;
             result.Add(i);
         }
@@ -50,9 +53,9 @@ public static class ShopMath
     /// Случайная витрина из `count` различных кандидатов (без возврата).
     /// Детерминировано при переданном seeded Random — тестируется.
     /// Кандидатов меньше count — берём все.
-    public static List<int> RollOfferIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot, int count, Random rng)
+    public static List<int> RollOfferIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot, int count, Random rng, IReadOnlySet<int> unlockedSlots = null)
     {
-        var eligible = EligibleIndices(catalog, ownedIds, occupiedBySlot, maxBySlot);
+        var eligible = EligibleIndices(catalog, ownedIds, occupiedBySlot, maxBySlot, unlockedSlots);
         // Fisher–Yates: перемешиваем, отрезаем нужное число
         for (int i = eligible.Count - 1; i > 0; i--)
         {

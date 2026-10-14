@@ -332,14 +332,25 @@ public partial class Enemy : AnimatableBody3D
                 ApplyStatus(status);
         }
 
-        Lifepoints -= (int)info.Amount;
+        // Резист элиты/боссов к автоатакам (плейтест M6.1): урон авто-оружий
+        // режется по ScalingModel, способности (IsAbility) — нет. События
+        // несут уже срезанную сумму — аналитика видит фактический урон.
+        float amount = info.Amount;
+        if (!info.IsAbility && _gameManager?.Scaling != null)
+        {
+            float resist = _gameManager.Scaling.AutoResistFor(Class);
+            if (resist > 0f) amount *= 1f - resist;
+        }
+        var dealt = amount != info.Amount ? info.WithAmount(amount) : info;
+
+        Lifepoints -= (int)amount;
         if (Lifepoints > 0)
         {
-            GameEvents.RaiseEnemyDamaged(this, info);
+            GameEvents.RaiseEnemyDamaged(this, dealt);
             return;
         }
 
-        GameEvents.RaiseEnemyDamaged(this, info);
+        GameEvents.RaiseEnemyDamaged(this, dealt);
         GameEvents.RaiseEnemyDied(this);
         _gameManager.OnEnemyKilled(this);
         QueueFree();

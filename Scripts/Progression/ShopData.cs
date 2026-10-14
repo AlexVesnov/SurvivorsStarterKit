@@ -17,6 +17,14 @@ public partial class ShopData : Resource
     [Export] public int OfferCount { get; set; } = 5;
     [Export] public int RerollCost { get; set; } = 15;
 
+    // ── Гейтинг слотов по прогрессу (плейтест M6.1, решение владельца):
+    // руки доступны сразу, плечи — после сдачи N уровней (витрина перед
+    // входом на уровень N+1), спина — после сдачи блока. Пороги в СДАННЫХ
+    // уровнях: в момент открытия магазина RunState.LevelIndex уже
+    // инкрементирован (LevelFlow.ExitLevel) и равен числу сданных уровней.
+    [Export] public int ShoulderUnlockAfterLevels { get; set; } = 2; // плечи с 3-го уровня блока
+    [Export] public int BackUnlockAfterLevels { get; set; } = 5;     // спина после блока (5 ур.)
+
     /// Каталог плоскими элементами для ShopMath (Core, Godot-free).
     public List<ShopEntry> Entries()
     {
@@ -31,4 +39,14 @@ public partial class ShopData : Resource
 
     /// Лимиты слотов по типам — массив индексов = (int)WeaponSlot.
     public List<int> SlotCaps() => new() { MaxHand, MaxShoulder, MaxBack };
+
+    /// Открытые типы слотов после `completedLevels` сданных уровней:
+    /// руки всегда; плечи/спина — по порогам гейтинга. Индексы = (int)WeaponSlot.
+    public HashSet<int> UnlockedSlots(int completedLevels)
+    {
+        var set = new HashSet<int> { (int)WeaponSlot.Hand };
+        if (completedLevels >= ShoulderUnlockAfterLevels) set.Add((int)WeaponSlot.Shoulder);
+        if (completedLevels >= BackUnlockAfterLevels) set.Add((int)WeaponSlot.Back);
+        return set;
+    }
 }

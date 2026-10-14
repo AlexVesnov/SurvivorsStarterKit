@@ -15,7 +15,10 @@ public partial class KillTargetData : LevelObjectiveData
     /// HP цели = уровень игрока × k (как мини-босс — VS-автобаланс).
     [Export] public float HpPerPlayerLevel { get; set; } = 40f;
 
-    /// Урон цели = база префаба + уровень игрока × k.
+    /// Урон цели = эта база + уровень игрока × k. База из данных задачи, а
+    /// не префаба (плейтест M6.1: база босс-префаба 30 + k×уровень давала
+    /// ~63/удар на 2-м уровне — ваншот при ~100 HP героя).
+    [Export] public float BaseDamage { get; set; } = 15f;
     [Export] public float DamagePerPlayerLevel { get; set; } = 4f;
 
     /// Визуальная маркировка: масштаб и тонировка «золотая цель».

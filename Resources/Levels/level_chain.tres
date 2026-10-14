@@ -20,6 +20,7 @@ script = ExtResource("4_kill")
 DisplayName = "Цель"
 TargetAtSec = 150.0
 HpPerPlayerLevel = 40.0
+BaseDamage = 15.0
 DamagePerPlayerLevel = 4.0
 Scale = 2.0
 Tint = Color(1, 0.8, 0.15, 1)

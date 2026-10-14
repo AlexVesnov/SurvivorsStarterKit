@@ -98,6 +98,22 @@ internal static class Program
 
         var empty = ShopMath.RollOfferIndices(new List<ShopEntry>(), none, occ, caps, 5, new Random(1));
         Check("Roll: пустой каталог = пустая витрина", empty.Count == 0);
+
+        // Гейтинг слотов по прогрессу (плейтест M6.1): после 1-го уровня
+        // открыты только руки; плечи — после 2 сданных; спина — после 5.
+        var handsOnly = new HashSet<int> { 0 };
+        eligible = ShopMath.EligibleIndices(catalog, none, new[] { 1, 0, 0 }, caps, handsOnly);
+        Check("Гейтинг: после 1-го ур. — только ручное оружие", eligible.Count == 3 && eligible.All(i => catalog[i].Slot == 0));
+
+        var withShoulders = new HashSet<int> { 0, 1 };
+        eligible = ShopMath.EligibleIndices(catalog, none, new[] { 1, 0, 0 }, caps, withShoulders);
+        Check("Гейтинг: плечи открыты — витрина с плечом", eligible.Contains(3) && !eligible.Contains(4));
+
+        var allSlots = new HashSet<int> { 0, 1, 2 };
+        var lockedRoll = ShopMath.RollOfferIndices(catalog, none, new[] { 1, 0, 0 }, caps, 5, new Random(7), handsOnly);
+        Check("Гейтинг: ролл не выдаёт закрытые слоты", lockedRoll.All(i => catalog[i].Slot == 0));
+        Check("Гейтинг: null = без гейтинга, всё как раньше",
+            ShopMath.EligibleIndices(catalog, none, new[] { 1, 0, 0 }, caps, null).Count == 5);
     }
 
     private static void TestChannelMath()

@@ -22,3 +22,5 @@ MaxShoulder = 2
 MaxBack = 1
 OfferCount = 5
 RerollCost = 15
+ShoulderUnlockAfterLevels = 2
+BackUnlockAfterLevels = 5

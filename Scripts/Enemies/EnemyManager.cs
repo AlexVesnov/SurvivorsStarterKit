@@ -198,7 +198,9 @@ internal class EnemyManager
         var enemy = SpawnBossInternal(playerLevel, EnemyClass.MiniBoss);
         enemy.Name = ObjectiveTargetName;
         enemy.Lifepoints = ScalingMath.MiniBossHp(playerLevel, data.HpPerPlayerLevel);
-        enemy.Damages = (uint)(enemy.Damages + playerLevel * data.DamagePerPlayerLevel);
+        // Урон цели целиком из данных задачи — база префаба не участвует
+        // (плейтест M6.1: 30 базы префаба + k давали ваншот на 2-м уровне).
+        enemy.Damages = (uint)(data.BaseDamage + playerLevel * data.DamagePerPlayerLevel);
         enemy.SetupMaxLifepoints();
         enemy.Scale = new Vector3(data.Scale, data.Scale, data.Scale);
         enemy.DropsChest = true;
