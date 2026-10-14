@@ -52,3 +52,5 @@ Style = 1
 Tint = Color(0.75, 0.75, 0.8, 1)
 WeaponScenePath = "res://Prefabs/Powerups/cyclon.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Branch = 0
+AbilityConfigPath = "res://Resources/Abilities/cyclon.tres"

@@ -24,6 +24,69 @@ public abstract partial class AutoWeapon : Node3D
 
     private float _cooldownLeft;
 
+    /// Активный удар этого оружия (M6.2) — способность, спавнится в _Ready
+    /// ребёнком оружия: освобождение оружия (смерть/эволюция) забирает
+    /// способность с собой. Читают UI кулдаунов и правило Пробела.
+    public ComboStrike ActiveAbility { get; private set; }
+
+    private const string ComboStrikeScenePath = "res://Prefabs/Powerups/combo_strike.tscn";
+
+    public override void _Ready()
+    {
+        // Спавн до первого тика: способность должна жить, пока оружие живо.
+        // Config ставится до AddChild (сцена героя/магазин/RunState), но
+        // на всякий случай пересоздадим и при смене конфига (эволюция
+        // создаёт новую ноду оружия — её _Ready уже с новым конфигом).
+        SpawnAbility();
+    }
+
+    private void SpawnAbility()
+    {
+        if (Config == null || string.IsNullOrEmpty(Config.AbilityConfigPath)) return;
+        var abilityConfig = GD.Load<AbilityConfig>(Config.AbilityConfigPath);
+        if (abilityConfig == null)
+        {
+            GD.PushWarning($"{WeaponId}: конфиг способности '{Config.AbilityConfigPath}' не найден");
+            return;
+        }
+        var scene = GD.Load<PackedScene>(ComboStrikeScenePath);
+        if (scene == null) return;
+
+        var ability = scene.Instantiate<ComboStrike>();
+        ability.Config = abilityConfig;
+        ability.Weapon = this;
+        ability.ActionName = SlotActionName();
+        ability.Name = $"Strike_{Config.WeaponId}";
+        AddChild(ability);
+        ActiveAbility = ability;
+    }
+
+    /// Кнопка слота по индексу экземпляра: рука1/рука2/плечо1/плечо2/спина.
+    /// Индекс — число оружий этого же слота, добавленных в родителя раньше
+    /// (порядок нод в Player — порядок покупок/восстановления).
+    private string SlotActionName()
+    {
+        int index = 0;
+        var parent = GetParent();
+        if (parent != null && Config != null)
+        {
+            foreach (var node in parent.GetChildren())
+            {
+                if (node == this) break;
+                if (node is AutoWeapon other && other.Config != null
+                    && other.Config.Slot == Config.Slot)
+                    index++;
+            }
+        }
+        return Config.Slot switch
+        {
+            WeaponSlot.Hand => index == 0 ? "ability_hand1" : "ability_hand2",
+            WeaponSlot.Shoulder => index == 0 ? "ability_shoulder1" : "ability_shoulder2",
+            _ => "ability_back",
+        };
+    }
+
+
     public override void _PhysicsProcess(double delta)
     {
         if (Owner == null || Config == null) return;
@@ -46,6 +109,10 @@ public abstract partial class AutoWeapon : Node3D
     /// идёт ДО _Ready игрока, GameManager.Instance.Player ещё null
     /// (латентный NRE с M1: SpiritWater/FloatingSphere валились в _Ready).
     protected float AreaScale() => Owner != null ? Owner.Stats.Final(StatType.AreaScale) : 1f;
+
+    /// Дальность для активного удара способности (M6.2) — та же
+    /// эффективная дальность, что и у автоатаки оружия.
+    public float AbilityRange => EffectiveRange();
 
     /// Эффективная дальность поражения: радиус атаки уровня, урезанный
     /// дальностью полёта снаряда (скорость × время жизни). Снарядные

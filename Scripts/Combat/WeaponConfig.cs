@@ -23,6 +23,12 @@ public partial class WeaponConfig : Resource
     /// Акцентный цвет единицы: VFX-заглушки (дуги, кольца, разряды) и
     /// задел под иконки. Без нового визуала (M6) читаемость — через цвет.
     [Export] public Color Tint { get; set; } = new(1f, 1f, 1f);
+    /// Комбо-ветка оружия (M6.2): из неё строятся «мостики» комбо-ряда.
+    [Export] public ComboBranch Branch { get; set; } = ComboBranch.Arsenal;
+    /// Путь к конфигу активной способности этого оружия (M6.2) — строкой,
+    /// как WeaponScenePath: PackedScene-ссылка дала бы цикл ресурсов.
+    /// Оружие само спавнит способность в _Ready и садит её на свой слот.
+    [Export] public string AbilityConfigPath { get; set; } = "";
     [Export] public DamageType DamageType { get; set; } = DamageType.Kinetic;
     [Export] public AttackStyle Style { get; set; } = AttackStyle.Ranged;
     /// Путь к сцене оружия — строкой, не ссылкой: PackedScene здесь

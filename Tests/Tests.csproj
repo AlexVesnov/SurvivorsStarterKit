@@ -23,6 +23,8 @@
     <Compile Include="..\Scripts\Core\StatusApplication.cs" Link="Core\StatusApplication.cs" />
     <Compile Include="..\Scripts\Core\TargetingMath.cs" Link="Core\TargetingMath.cs" />
     <Compile Include="..\Scripts\Core\ComboMath.cs" Link="Core\ComboMath.cs" />
+    <Compile Include="..\Scripts\Core\ComboBranch.cs" Link="Core\ComboBranch.cs" />
+    <Compile Include="..\Scripts\Core\ComboRow.cs" Link="Core\ComboRow.cs" />
     <Compile Include="..\Scripts\Core\ScalingMath.cs" Link="Core\ScalingMath.cs" />
     <Compile Include="..\Scripts\Core\ChannelMath.cs" Link="Core\ChannelMath.cs" />
     <Compile Include="..\Scripts\Core\WeaponSlot.cs" Link="Core\WeaponSlot.cs" />

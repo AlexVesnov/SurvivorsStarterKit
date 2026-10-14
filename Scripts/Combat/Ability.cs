@@ -21,6 +21,11 @@ public abstract partial class Ability : Node3D
 
     public string AbilityId => Config != null && Config.AbilityId.Length > 0 ? Config.AbilityId : GetType().Name;
 
+    /// Остаток кулдауна, сек (0 = готова). Читают UI квадратов кулдаунов
+    /// (M6.6) и правило «спина занимает Пробел» (Dash уступает кнопку
+    /// готовой спинной способности).
+    public float CooldownLeft => _cooldownLeft;
+
     protected new Player Owner => GameManager.Instance.Player;
 
     private const int InputBufferTicks = 5; // 3–5 тиков по дизайн-документу

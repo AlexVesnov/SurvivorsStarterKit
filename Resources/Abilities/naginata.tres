@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/AbilityConfig.cs" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+AbilityId = "naginata"
+DisplayName = "Удар: naginata"
+DamageType = 0
+CooldownSec = 4.0
+Damage = 0.0
+Radius = 4.0
+Distance = 0.0
+DurationSec = 0.0

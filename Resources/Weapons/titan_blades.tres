@@ -52,3 +52,5 @@ Style = 0
 Tint = Color(0.85, 0.88, 0.92, 1)
 WeaponScenePath = "res://Prefabs/Powerups/titan_blades.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Branch = 1
+AbilityConfigPath = "res://Resources/Abilities/titan_blades.tres"

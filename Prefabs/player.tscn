@@ -113,10 +113,6 @@ autostart = true
 
 [node name="Grom" parent="." instance=ExtResource("3_h4lb3")]
 
-[node name="FireWave" parent="." instance=ExtResource("8_ab_fw")]
-
-[node name="Detonation" parent="." instance=ExtResource("8_ab_det")]
-
 [node name="Dash" parent="." instance=ExtResource("8_ab_dash")]
 
 [connection signal="timeout" from="AttackCooldown" to="." method="OnAttackTimeOut"]

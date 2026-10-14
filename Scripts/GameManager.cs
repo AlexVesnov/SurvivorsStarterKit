@@ -5,6 +5,7 @@ using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 using SuperheroSurvivors.Enemies;
 using SuperheroSurvivors.Levels;
+using SuperheroSurvivors.Progression;
 using SuperheroSurvivors.UI;
 
 public partial class GameManager : Node
@@ -24,6 +25,39 @@ public partial class GameManager : Node
     /// M5: данные магазина между уровнями — читает ShopView.
     public ShopData Shop => _shopData;
 
+    /// Тюнинг комбо-ряда (M6.2) — числа калибровки из ресурса.
+    public ComboTuning ComboTuning { get; private set; }
+
+    /// Комбо-ряд текущего забега (M6.2). Сбрасывается между уровнями.
+    public ComboRow Row { get; private set; }
+
+    /// «Уязвимость» короткой связки ложится на цели с ComboPriority
+    /// >= этого порога (мини-боссы/боссы — орда не обязана).
+    public int VulnerablePriorityThreshold => 10;
+
+    /// Снимок состояния ряда для GDScript/headless-проверок: ComboRow —
+    /// чистый C#-класс ядра, напрямую в Variant не маршаллится.
+    public Godot.Collections.Dictionary GetComboRowSnapshot()
+    {
+        bool open = Row != null && Row.IsOpen;
+        var symbols = new Godot.Collections.Array<string>();
+        var bridges = new Godot.Collections.Array<int>();
+        if (open)
+        {
+            foreach (var s in Row.OpenSymbols) symbols.Add(s.ToString());
+            var (g, y, r) = Row.OpenBridges;
+            bridges.Add(g); bridges.Add(y); bridges.Add(r);
+        }
+        return new Godot.Collections.Dictionary
+        {
+            ["open"] = open,
+            ["length"] = open ? Row.OpenLength : 0,
+            ["symbols"] = symbols,
+            ["bridges"] = bridges,
+            ["window_fraction"] = Row != null ? Row.WindowFraction(GameTime) : 1.0,
+        };
+    }
+
     /// Оркестратор текущего уровня цепочки (M4) — задача, портал, финал.
     public LevelFlow LevelFlow => _levelFlow;
 
@@ -35,6 +69,7 @@ public partial class GameManager : Node
 
     private const string HudRootPath = "/root/MainScene/HUD";
     private const string ComboCatalogPath = "res://Resources/Combos/combo_catalog.tres";
+    private const string ComboTuningPath = "res://Resources/Combos/combo_tuning.tres";
     private const string ShopDataPath = "res://Resources/Economy/shop_data.tres";
 
     private double _spawnTimer;
@@ -62,6 +97,9 @@ public partial class GameManager : Node
         ComboSystem.Initialize(catalog != null ? catalog.Definitions : null);
 
         _shopData = GD.Load<ShopData>(ShopDataPath);
+
+        ComboTuning = GD.Load<ComboTuning>(ComboTuningPath);
+        Row = new ComboRow(ComboTuning != null ? ComboTuning.ToParams() : ComboTuningParams.Default);
 
         GameEvents.XpChanged += OnXpChanged;
         GameEvents.LevelChanged += OnLevelChanged;
@@ -108,6 +146,9 @@ public partial class GameManager : Node
         _enemyManager.ResetSchedule();
         GameTime = 0;
         _spawnTimer = 0;
+        // Комбо-ряд не живёт между уровнями: новый уровень — чистый ряд.
+        Row?.Reset();
+
         // Не null: к моменту следующего физического тика новый Player уже создан,
         // иначе SpawnEnemy упадёт с NullReferenceException и забег «замерзнет».
         Player = GetNodeOrNull<Player>("/root/MainScene/Player");
@@ -125,6 +166,9 @@ public partial class GameManager : Node
         // Золото (M4) и таймлайн enrage (M4) — из кода (урок дня 5).
         hud.AddChild(new GoldCounter { Position = new Vector2(10, 70) });
         hud.AddChild(new EnrageTimeline());
+
+        // Квадраты кулдаунов способностей + открытая связка (M6.2+6.6).
+        hud.AddChild(new ComboHud());
         return true;
     }
 
@@ -177,6 +221,11 @@ public partial class GameManager : Node
 
         // M4: оркестратор уровня (задача → портал; финал → супербосс → победа).
         _levelFlow?.Tick(GameTime);
+
+        // Комбо-ряд (M6.2): связка, у которой кончилось окно без новых
+        // ударов, закрывается здесь — финишер исполняет ComboFinisher.
+        if (Row != null && Row.Tick(GameTime, out var comboResolution))
+            ComboFinisher.Execute(comboResolution);
 
         _spawnTimer -= delta;
         if (Player == null || _spawnTimer > 0 || _enemyManager.Enemies.Count >= EnemyManager.MaxEnemies) return;
@@ -383,6 +432,25 @@ public partial class GameManager : Node
     }
 
     public Enemy NearestEnemy(Vector3 from) => _enemyManager.Nearest(from);
+
+    /// Правило Пробела (M6.2): спинное оружие, чья способность готова,
+    /// занимает кнопку целиком — Dash уступает. Проверяет Dash до каста.
+    public bool HasReadyBackAbility()
+    {
+        if (Player == null || !GodotObject.IsInstanceValid(Player)) return false;
+        foreach (var child in Player.GetChildren())
+        {
+            if (child is not AutoWeapon weapon || weapon.Config == null
+                || weapon.Config.Slot != WeaponSlot.Back) continue;
+            var ability = weapon.ActiveAbility;
+            if (ability != null && GodotObject.IsInstanceValid(ability)
+                && ability.CooldownLeft <= 0f && ability.Config != null
+                && ability.Config.CooldownSec > 0f
+                && ability.HasReachableTarget())
+                return true;
+        }
+        return false;
+    }
 
     /// Регистрация внешнего врага (манекен стенда test_arena) — попадает
     /// в списки таргетинга авто-оружия и комбо.

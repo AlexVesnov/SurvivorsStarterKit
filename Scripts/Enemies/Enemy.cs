@@ -103,6 +103,20 @@ public partial class Enemy : AnimatableBody3D
     private double _slowUntil;
     private float _slowPercent;
 
+    // Vulnerable (M6.2): получает +% урона от всех источников. Эффект
+    // короткой связки (2–3 удара) — пока заглушка до уникальных эффектов M6.3.
+    private double _vulnUntil;
+    private float _vulnPercent;
+    public float VulnerablePercent => _vulnUntil > _gameManager.GameTime ? _vulnPercent : 0f;
+
+    /// Прямое наложение Vulnerable (вне DamageInfo — финишер связки).
+    public void ApplyVulnerable(float percent, double durationSec)
+    {
+        double now = _gameManager.GameTime;
+        _vulnPercent = Mathf.Max(_vulnPercent, percent);
+        _vulnUntil = Mathf.Max(_vulnUntil, now + durationSec);
+    }
+
     protected GameManager _gameManager;
     private GpuParticles3D _damageParticles;
     protected Timer _attackCooldown;
@@ -286,6 +300,7 @@ public partial class Enemy : AnimatableBody3D
         StatusType.Burning => _burnUntil > _gameManager.GameTime,
         StatusType.Stunned => IsStunned(),
         StatusType.Slowed => _slowUntil > _gameManager.GameTime,
+        StatusType.Vulnerable => _vulnUntil > _gameManager.GameTime,
         _ => false,
     };
 
@@ -313,6 +328,10 @@ public partial class Enemy : AnimatableBody3D
                 _slowUntil = 0;
                 _slowPercent = 0f;
                 break;
+            case StatusType.Vulnerable:
+                _vulnUntil = 0;
+                _vulnPercent = 0f;
+                break;
         }
     }
 
@@ -336,6 +355,12 @@ public partial class Enemy : AnimatableBody3D
         // режется по ScalingModel, способности (IsAbility) — нет. События
         // несут уже срезанную сумму — аналитика видит фактический урон.
         float amount = info.Amount;
+
+        // Vulnerable (M6.2): +% урона от всех источников, ДО резиста
+        // автоатак — резист считается от уже раздутой суммы.
+        float vuln = VulnerablePercent;
+        if (vuln > 0f) amount *= 1f + vuln;
+
         if (!info.IsAbility && _gameManager?.Scaling != null)
         {
             float resist = _gameManager.Scaling.AutoResistFor(Class);

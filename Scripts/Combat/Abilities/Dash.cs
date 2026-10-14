@@ -82,6 +82,11 @@ public partial class Dash : Ability
 
     protected override bool OnCast()
     {
+        // Правило Пробела (M6.2): готовая спинная способность занимает
+        // кнопку целиком — Dash уступает, пока спина экипирована и
+        // способность не на кулдауне.
+        if (GameManager.Instance?.HasReadyBackAbility() == true) return false;
+
         _direction = DirectionToCursor();
         if (_direction == Vector3.Zero) return false;
 

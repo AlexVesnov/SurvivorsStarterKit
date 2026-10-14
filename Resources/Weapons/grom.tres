@@ -56,3 +56,5 @@ Style = 1
 Tint = Color(1, 0.85, 0.3, 1)
 WeaponScenePath = "res://Prefabs/Powerups/grom.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Branch = 0
+AbilityConfigPath = "res://Resources/Abilities/grom.tres"

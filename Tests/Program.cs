@@ -38,6 +38,9 @@ internal static class Program
         Console.WriteLine("ComboMath (окна тайминг-бонусов):");
         TestComboMath();
 
+        Console.WriteLine("ComboRow (комбо-ряд M6.2):");
+        TestComboRow();
+
         Console.WriteLine("ScalingMath (матмодель прогрессии M3):");
         TestScalingMath();
 
@@ -329,6 +332,66 @@ internal static class Program
         p.AddModifier(StatType.MoveSpeed, new StatModifier("boots", multiplicative: 1.5f));
         p.AddModifier(StatType.MoveSpeed, new StatModifier("haste", additive: 10f));
         Check("порядок добавления не влияет: (10+10)×1.5=30", p.Final(StatType.MoveSpeed) == 30f);
+    }
+
+    private static void TestComboRow()
+    {
+        // Мостики: классификация пар веток
+        Check("мостик: та же ветка", ComboMath.ClassifyBridge(ComboBranch.Arsenal, ComboBranch.Arsenal) == ComboMath.BridgeKind.SameBranch);
+        Check("мостик: антипод Оружейная↔Мили", ComboMath.ClassifyBridge(ComboBranch.Arsenal, ComboBranch.Melee) == ComboMath.BridgeKind.Antipode);
+        Check("мостик: антипод Мили↔Оружейная (симметрия)", ComboMath.ClassifyBridge(ComboBranch.Melee, ComboBranch.Arsenal) == ComboMath.BridgeKind.Antipode);
+        Check("мостик: антипод Техно↔Робо", ComboMath.ClassifyBridge(ComboBranch.Tech, ComboBranch.Robo) == ComboMath.BridgeKind.Antipode);
+        Check("мостик: Оружейная↔Техно нейтральный", ComboMath.ClassifyBridge(ComboBranch.Arsenal, ComboBranch.Tech) == ComboMath.BridgeKind.Neutral);
+
+        // Множители связок
+        var p = ComboTuningParams.Default;
+        Check("моно-5: 1+4×0.075=1.30", Eq((float)ComboMath.BridgeMultiplier(4, 0, 0, p.GreenBonus, p.YellowBonus, p.RedBonus), 1.30f));
+        Check("чередование антиподов: 1+4×(−0.075)=0.70", Eq((float)ComboMath.BridgeMultiplier(0, 0, 4, p.GreenBonus, p.YellowBonus, p.RedBonus), 0.70f));
+        Check("AABBB: 1+2×0.075+1×0=1.15", Eq((float)ComboMath.BridgeMultiplier(2, 1, 0, p.GreenBonus, p.YellowBonus, p.RedBonus), 1.15f));
+        Check("красный по одному = 0.925", Eq((float)ComboMath.BridgeMultiplier(0, 0, 1, p.GreenBonus, p.YellowBonus, p.RedBonus), 0.925f));
+
+        // Окно: удары внутри 1.5 с — та же связка
+        var row = new ComboRow(p);
+        Check("ряд закрыт изначально", !row.IsOpen);
+        Check("первый удар не закрывает связку", !row.TryRegisterHit(ComboBranch.Arsenal, "grom", 'Г', 10.0, out _));
+        Check("ряд открыт, длина 1", row.IsOpen && row.OpenLength == 1);
+        Check("второй удар в окне — та же связка", !row.TryRegisterHit(ComboBranch.Arsenal, "grom", 'Г', 11.0, out _));
+        Check("длина 2, один зелёный мостик", row.OpenLength == 2 && row.OpenBridges.g == 1);
+        Check("доля окна на t=10.5 = 2/3", Eq((float)row.WindowFraction(10.5), 2f / 3f));
+
+        // Удар после истечения окна закрывает старую связку и открывает новую
+        bool closed = row.TryRegisterHit(ComboBranch.Melee, "aegis", 'Э', 13.0, out var res); // 13.0-10.0=3.0 > 1.5
+        Check("удар после окна закрывает связку", closed && res != null);
+        Check("resolution: длина 2, 1 зелёный, множитель 1.075", res.Length == 2 && res.Green == 1 && Eq((float)res.Multiplier, 1.075f));
+        Check("resolution: последнее оружие/символ", res.LastWeaponId == "grom" && res.LastSymbol == 'Г');
+        Check("после закрытия открыта новая связка длины 1", row.IsOpen && row.OpenLength == 1);
+
+        // Закрытие по Tick (без новых ударов)
+        Check("Tick в окне не закрывает", !row.Tick(13.5, out _));
+        Check("Tick после окна закрывает", row.Tick(14.6, out res) && res.Length == 1);
+        Check("после Tick связки нет", !row.IsOpen);
+
+        // Закрытие по 5 ударов
+        row = new ComboRow(p);
+        double t = 100.0;
+        row.TryRegisterHit(ComboBranch.Arsenal, "a", 'А', t, out _);
+        row.TryRegisterHit(ComboBranch.Melee, "b", 'Б', t + 0.1, out _);
+        row.TryRegisterHit(ComboBranch.Arsenal, "c", 'В', t + 0.2, out _);
+        row.TryRegisterHit(ComboBranch.Melee, "d", 'Г', t + 0.3, out _);
+        bool five = row.TryRegisterHit(ComboBranch.Arsenal, "e", 'Д', t + 0.4, out res);
+        Check("5-й удар закрывает связку", five && res != null);
+        Check("resolution 5 ударов: 4 красных мостика = 0.70", res.Length == 5 && res.Red == 4 && res.Yellow == 0
+            && Eq((float)res.Multiplier, 0.70f));
+        Check("после закрытия по 5 ударам ряд пуст", !row.IsOpen);
+
+        // Одиночный удар — связка длины 1, множитель 1.0
+        row.TryRegisterHit(ComboBranch.Melee, "solo", 'С', 200.0, out _);
+        Check("Tick закрывает одиночный удар", row.Tick(202.0, out res) && res.Length == 1 && Eq((float)res.Multiplier, 1.0f));
+
+        // Reset
+        row.TryRegisterHit(ComboBranch.Melee, "x", 'Х', 300.0, out _);
+        row.Reset();
+        Check("Reset сбрасывает ряд", !row.IsOpen && row.OpenLength == 0);
     }
 
     private static void TestDamageInfo()

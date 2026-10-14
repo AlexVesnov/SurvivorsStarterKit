@@ -56,3 +56,5 @@ Style = 1
 Tint = Color(0.9, 0.95, 1, 1)
 WeaponScenePath = "res://Prefabs/Powerups/dalnoboy.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Branch = 0
+AbilityConfigPath = "res://Resources/Abilities/dalnoboy.tres"
