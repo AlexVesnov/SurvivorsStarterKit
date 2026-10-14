@@ -82,7 +82,9 @@ public abstract partial class AutoWeapon : Node3D
         {
             WeaponSlot.Hand => index == 0 ? "ability_hand1" : "ability_hand2",
             WeaponSlot.Shoulder => index == 0 ? "ability_shoulder1" : "ability_shoulder2",
-            _ => "ability_back",
+            // Спина без своей кнопки: удар исполняет Dash (CastAsBackDash).
+            // Пустое ActionName — базовый класс не поллит ввод (Ability).
+            _ => "",
         };
     }
 

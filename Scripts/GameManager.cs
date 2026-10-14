@@ -433,25 +433,6 @@ public partial class GameManager : Node
 
     public Enemy NearestEnemy(Vector3 from) => _enemyManager.Nearest(from);
 
-    /// Правило Пробела (M6.2): спинное оружие, чья способность готова,
-    /// занимает кнопку целиком — Dash уступает. Проверяет Dash до каста.
-    public bool HasReadyBackAbility()
-    {
-        if (Player == null || !GodotObject.IsInstanceValid(Player)) return false;
-        foreach (var child in Player.GetChildren())
-        {
-            if (child is not AutoWeapon weapon || weapon.Config == null
-                || weapon.Config.Slot != WeaponSlot.Back) continue;
-            var ability = weapon.ActiveAbility;
-            if (ability != null && GodotObject.IsInstanceValid(ability)
-                && ability.CooldownLeft <= 0f && ability.Config != null
-                && ability.Config.CooldownSec > 0f
-                && ability.HasReachableTarget())
-                return true;
-        }
-        return false;
-    }
-
     /// Регистрация внешнего врага (манекен стенда test_arena) — попадает
     /// в списки таргетинга авто-оружия и комбо.
     public void AdoptEnemy(Enemy enemy) => _enemyManager.TrackExternal(enemy);

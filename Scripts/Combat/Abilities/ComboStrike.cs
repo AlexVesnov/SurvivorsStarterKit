@@ -4,9 +4,10 @@ using SuperheroSurvivors.Core;
 namespace SuperheroSurvivors.Combat;
 
 /// Активный удар авто-оружия (M6.2) — способность, которую оружие само
-/// спавнит в _Ready и садит на кнопку своего слота (ЛКМ/ПКМ/Q/E/Пробел).
-/// Одна общая сцена Prefabs/Powerups/combo_strike.tscn на все 12 оружий;
-/// конфиг подставляется из WeaponConfig.AbilityConfigPath.
+/// спавнит в _Ready и садит на кнопку своего слота (ЛКМ/ПКМ/Q/E; спина —
+/// без своей кнопки, её удар исполняет рывок). Одна общая сцена
+/// Prefabs/Powerups/combo_strike.tscn на все 12 оружий; конфиг
+/// подставляется из WeaponConfig.AbilityConfigPath.
 ///
 /// Каждый каст — удар комбо-ряда: малый урон 0.5×база цели + сплеш по
 /// Radius вокруг неё, затем регистрация в ComboRow. Ударом, закрывшим
@@ -17,7 +18,21 @@ public partial class ComboStrike : Ability
     /// Оружие-владелец. Ставит AutoWeapon._Ready до AddChild способности.
     public AutoWeapon Weapon { get; set; }
 
-    protected override bool OnCast()
+    protected override bool OnCast() => StrikeNow();
+
+    /// Каст рывком спины (M6.2, правило владельца): Dash двигает героя,
+    /// удар спинного оружия бьёт в конечной точке рывка. Кулдаун общий —
+    /// при попадании способность тратит свой кулдаун, Dash подхватывает
+    /// его же (ForceCooldown у рывка). Без цели — рывок всё равно состоялся,
+    /// но кулдаун не тратится (промах ничего не срывает).
+    public bool CastAsBackDash()
+    {
+        bool hit = StrikeNow();
+        if (hit) ForceCooldown(Config.CooldownSec);
+        return hit;
+    }
+
+    private bool StrikeNow()
     {
         var gm = GameManager.Instance;
         var tuning = gm?.ComboTuning;
@@ -50,19 +65,6 @@ public partial class ComboStrike : Ability
             ComboFinisher.Execute(resolution);
         }
         return true;
-    }
-
-    /// Есть ли цель в досягаемости малого удара — Dash уступает Пробел
-    /// только когда спинная способность реально может сработать (иначе
-    /// Пробел «мёртв»: способность не кастанёт без цели, Dash отказался).
-    public bool HasReachableTarget()
-    {
-        var gm = GameManager.Instance;
-        if (gm == null || Weapon == null) return false;
-        var target = gm.NearestEnemy(Weapon.GlobalPosition);
-        if (target == null) return false;
-        float range = Weapon.AbilityRange;
-        return target.GlobalPosition.DistanceSquaredTo(Weapon.GlobalPosition) <= range * range;
     }
 
     private static char FirstSymbol(string symbol)

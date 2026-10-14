@@ -13,6 +13,12 @@ using SuperheroSurvivors.Core;
 /// рывок сквозь них бьёт и вешает Stunned, открывая «Казнь» следующей
 /// способностью. Чистые враги рывок не трогает.
 ///
+/// Спина (M6.2, правило владельца 14.10): Пробел ВСЕГДА рывок;
+/// экипированное спинное оружие бьёт своим ударом В КОНЕЧНОЙ ТОЧКЕ
+/// рывка — способность используется во время рывка. Кулдаун ОБЩИЙ:
+/// попавший удар спины кладёт кулдаун способности, тот же кулдаун
+/// получает рывок. Без цели удар не тратит кулдаун.
+///
 /// Движение — через Player.ExternalVelocity: пока рывок активен,
 /// способность задаёт скорость герою каждый физический тик, ввод
 /// движения и входящий урон игнорируются. Урон по врагу — раз за рывок.
@@ -28,6 +34,7 @@ public partial class Dash : Ability
     private Vector3 _direction;
     private Vector3 _lastTrailPoint;
     private float _trailTickLeft;
+    private bool _backStrikePending; // удар спины ждёт конечную точку рывка
     private readonly HashSet<Enemy> _hitThisDash = new();
     private readonly List<Vector3> _trail = new();
 
@@ -77,16 +84,12 @@ public partial class Dash : Ability
             if (_trail.Count >= 2)
                 FxRibbon.Stroke(GetParent(), _trail, TrailWidth, TrailColor, TrailLifeSec);
             _trail.Clear();
+            ExecuteBackStrike();
         }
     }
 
     protected override bool OnCast()
     {
-        // Правило Пробела (M6.2): готовая спинная способность занимает
-        // кнопку целиком — Dash уступает, пока спина экипирована и
-        // способность не на кулдауне.
-        if (GameManager.Instance?.HasReadyBackAbility() == true) return false;
-
         _direction = DirectionToCursor();
         if (_direction == Vector3.Zero) return false;
 
@@ -97,7 +100,37 @@ public partial class Dash : Ability
         _trail.Add(Owner.GlobalPosition + Vector3.Up * 0.5f);
         _lastTrailPoint = Owner.GlobalPosition;
         _trailTickLeft = 0f;
+        // Спинное оружие (M6.2): удар исполнится в конечной точке рывка,
+        // если к моменту старта способность готова (общий кулдаун).
+        _backStrikePending = BackStrikeAbility()?.CooldownLeft <= 0f;
         return true;
+    }
+
+    /// Удар спинного оружия в конечной точке рывка (правило владельца:
+    /// Пробел = рывок, способность используется во время рывка). Кулдаун
+    /// общий: способность тратит свой, рывок подхватывает тот же — повторный
+    /// рывок не раньше готовности спины.
+    private void ExecuteBackStrike()
+    {
+        if (!_backStrikePending) return;
+        _backStrikePending = false;
+        var ability = BackStrikeAbility();
+        if (ability == null) return;
+        if (ability.CastAsBackDash())
+            ForceCooldown(ability.Config.CooldownSec);
+    }
+
+    private static ComboStrike BackStrikeAbility()
+    {
+        var player = GameManager.Instance?.Player;
+        if (player == null) return null;
+        foreach (var child in player.GetChildren())
+        {
+            if (child is AutoWeapon weapon && weapon.Config != null
+                && weapon.Config.Slot == WeaponSlot.Back)
+                return weapon.ActiveAbility;
+        }
+        return null;
     }
 
     private float DashSpeed()

@@ -205,16 +205,35 @@ public partial class ComboHud : Control
 
     private void UpdateSquares(List<AutoWeapon> weapons)
     {
+        // Индикация продолжения связки: пока ряд открыт, кнопки слотов,
+        // которыми связку ещё можно продолжить, подсвечены золотым;
+        // использованные в связке — приглушены.
+        var used = new HashSet<string>();
+        bool chainOpen = _gm.Row != null && _gm.Row.IsOpen;
+        if (chainOpen)
+            foreach (var id in _gm.Row.OpenWeaponIds) used.Add(id);
+
         foreach (var sq in _squares)
         {
             var weapon = weapons.FirstOrDefault(w =>
                 w.Config != null && w.Config.Slot == sq.Slot && SlotIndex(weapons, w) == sq.Index);
 
             bool equipped = weapon != null;
+            bool usedInChain = equipped && chainOpen && used.Contains(weapon.WeaponId);
             sq.Symbol.Text = equipped ? FirstSymbol(weapon.Config.Symbol) : "";
-            sq.Key.SelfModulate = equipped
-                ? new Color(1, 1, 1, 1)
-                : new Color(1, 1, 1, 0.35f);
+
+            if (!equipped)
+                sq.Key.SelfModulate = new Color(1, 1, 1, 0.35f);
+            else if (chainOpen && !usedInChain)
+                sq.Key.SelfModulate = new Color(1f, 0.82f, 0.25f); // золото: продолжи связку этой кнопкой
+            else if (chainOpen)
+                sq.Key.SelfModulate = new Color(1, 1, 1, 0.4f); // уже била в этой связке
+            else
+                sq.Key.SelfModulate = new Color(1, 1, 1, 1);
+            sq.Key.AddThemeColorOverride("font_color",
+                equipped && chainOpen && !usedInChain
+                    ? new Color(1f, 0.82f, 0.25f)
+                    : new Color(1, 1, 1, 0.55f));
 
             var ability = equipped ? weapon.ActiveAbility : null;
             bool onCooldown = ability != null && GodotObject.IsInstanceValid(ability)

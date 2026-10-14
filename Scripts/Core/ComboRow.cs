@@ -61,6 +61,7 @@ public sealed class ComboRow
     public double WindowSec => _t.WindowSec;
     public IReadOnlyList<ComboBranch> OpenBranches => _branches;
     public IReadOnlyList<char> OpenSymbols => _symbols;
+    public IReadOnlyList<string> OpenWeaponIds => _weaponIds;
     public (int g, int y, int r) OpenBridges => (_green, _yellow, _red);
 
     /// Доля остатка окна (1 = только открылась, 0 = закроется сейчас).

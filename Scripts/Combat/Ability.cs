@@ -26,6 +26,11 @@ public abstract partial class Ability : Node3D
     /// готовой спинной способности).
     public float CooldownLeft => _cooldownLeft;
 
+    /// Принудительно потратить кулдаун (M6.2): рывок и удар спинного
+    /// оружия делят ОДИН кулдаун — попавший удар спины кладёт тот же
+    /// кулдаун на Dash, и наоборот.
+    protected void ForceCooldown(float sec) => _cooldownLeft = Mathf.Max(sec, 1f / 60f);
+
     protected new Player Owner => GameManager.Instance.Player;
 
     private const int InputBufferTicks = 5; // 3–5 тиков по дизайн-документу
@@ -40,7 +45,9 @@ public abstract partial class Ability : Node3D
 
         if (_cooldownLeft > 0f) _cooldownLeft -= (float)delta;
 
-        if (Input.IsActionJustPressed(ActionName)) _bufferedTicks = InputBufferTicks;
+        // Пустое ActionName = способность не поллит ввод сама — её кастит
+        // другой узел (M6.2: удар спинного оружия исполняет Dash).
+        if (ActionName.Length > 0 && Input.IsActionJustPressed(ActionName)) _bufferedTicks = InputBufferTicks;
         else if (_bufferedTicks > 0) _bufferedTicks--;
 
         if (_bufferedTicks <= 0 || _cooldownLeft > 0f) return;
