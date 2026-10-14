@@ -23,8 +23,23 @@ public partial class Player : CharacterBody3D
     /// не переносится (заряд — внутриуровневый ресурс).
     public float ShieldPoints { get; private set; }
 
+    /// Срок жизни текущего заряда (игровое время; 0 = не истекает).
+    /// «Стена» (M6.3) даёт большой щит с ограничением по времени.
+    private double _shieldUntil;
+
+    /// Щит жив, только если есть заряд и не вышел срок.
+    public bool HasActiveShield
+        => ShieldPoints > 0f
+        && (_shieldUntil <= 0.0 || GameManager.Instance.GameTime < _shieldUntil);
+
     /// Полная перезарядка щита до величины заряда оружия (не стакается).
-    public void SetShield(float charge) => ShieldPoints = Mathf.Max(0f, charge);
+    /// durationSec > 0 — заряд сгорает через это время (способность «Стена»).
+    public void SetShield(float charge, double durationSec = 0.0)
+    {
+        ShieldPoints = Mathf.Max(0f, charge);
+        double now = GameManager.Instance?.GameTime ?? 0.0;
+        _shieldUntil = durationSec > 0.0 ? now + durationSec : 0.0;
+    }
 
     /// Внешняя скорость, которую способности (рывок) задают герою вручную.
     /// Пока не Vector3.Zero — обычный ввод движения игнорируется.
@@ -105,8 +120,8 @@ public partial class Player : CharacterBody3D
 
         float damage = Math.Max(1f, info.Amount - Stats.Final(StatType.Armor));
 
-        // Щит «Эгиды» ест урон первым.
-        if (ShieldPoints > 0f)
+        // Щит «Эгиды» ест урон первым (сгоревший по времени заряд не считается).
+        if (HasActiveShield)
         {
             float absorbed = Math.Min(ShieldPoints, damage);
             ShieldPoints -= absorbed;

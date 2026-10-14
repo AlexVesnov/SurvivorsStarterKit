@@ -5,10 +5,15 @@
 [resource]
 script = ExtResource("1_cfg")
 AbilityId = "zalp"
-DisplayName = "Удар: zalp"
+DisplayName = "Залповый огонь"
 DamageType = 1
 CooldownSec = 5.0
 Damage = 0.0
 Radius = 5.0
 Distance = 0.0
 DurationSec = 0.0
+EffectId = "shredder_salvo"
+EffectPercent = 0.0
+EffectDurationSec = 0
+EffectCount = 4
+EffectRadius = 0

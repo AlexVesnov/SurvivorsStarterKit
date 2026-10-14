@@ -109,12 +109,56 @@ public partial class Enemy : AnimatableBody3D
     private float _vulnPercent;
     public float VulnerablePercent => _vulnUntil > _gameManager.GameTime ? _vulnPercent : 0f;
 
+    // Marked (M6.3, «Меткий выстрел» Дальнобоя): получает +% урона от
+    // всех — отдельный статус от Vulnerable, правила той же формы.
+    private double _markedUntil;
+    private float _markedPercent;
+    public float MarkedPercent => _markedUntil > _gameManager.GameTime ? _markedPercent : 0f;
+
+    // Ослабление (M6.3, «Перекрестие» титановых клинков): наносит на −%
+    // меньше урона игроку. Множится на OutgoingDamageMultiplier фаз.
+    private double _weakenUntil;
+    private float _weakenPercent;
+    public float WeakenFactor => _weakenUntil > _gameManager.GameTime ? 1f - _weakenPercent : 1f;
+
+    // Замедление атаки (M6.3, «Разрядник» электросабель): период ожидания
+    // между атаками растёт на %, пока дебафф висит.
+    private double _attackSlowUntil;
+    private float _attackSlowPercent;
+    public float AttackSlowFactor
+        => _attackSlowUntil > _gameManager.GameTime ? 1f + _attackSlowPercent : 1f;
+    private float _baseAttackWait; // базовый WaitTime таймера из сцены
+
     /// Прямое наложение Vulnerable (вне DamageInfo — финишер связки).
     public void ApplyVulnerable(float percent, double durationSec)
     {
         double now = _gameManager.GameTime;
         _vulnPercent = Mathf.Max(_vulnPercent, percent);
         _vulnUntil = Mathf.Max(_vulnUntil, now + durationSec);
+    }
+
+    /// Прямое наложение Marked (вне DamageInfo — финишер связки).
+    public void ApplyMarked(float percent, double durationSec)
+    {
+        double now = _gameManager.GameTime;
+        _markedPercent = Mathf.Max(_markedPercent, percent);
+        _markedUntil = Mathf.Max(_markedUntil, now + durationSec);
+    }
+
+    /// Ослабление исходящего урона (финишер связки).
+    public void ApplyWeaken(float percent, double durationSec)
+    {
+        double now = _gameManager.GameTime;
+        _weakenPercent = Mathf.Max(_weakenPercent, percent);
+        _weakenUntil = Mathf.Max(_weakenUntil, now + durationSec);
+    }
+
+    /// Замедление атаки (финишер связки).
+    public void ApplyAttackSlow(float percent, double durationSec)
+    {
+        double now = _gameManager.GameTime;
+        _attackSlowPercent = Mathf.Max(_attackSlowPercent, percent);
+        _attackSlowUntil = Mathf.Max(_attackSlowUntil, now + durationSec);
     }
 
     protected GameManager _gameManager;
@@ -140,6 +184,7 @@ public partial class Enemy : AnimatableBody3D
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _damageParticles = GetNode<GpuParticles3D>("DamageParticles");
         _attackCooldown = GetNode<Timer>("AttackCooldown");
+        _baseAttackWait = Mathf.Max(0.05f, (float)_attackCooldown.WaitTime);
         // AnimatableBody3D по умолчанию sync_to_physics=true: физсервер
         // перекрывает правки позиции из _PhysicsProcess — враг замирает.
         // Явный false был только в префабе миньона (остаток кита), остальные
@@ -175,7 +220,8 @@ public partial class Enemy : AnimatableBody3D
     /// Фазовые мутации боссов крутят OutgoingDamageMultiplier.
     protected virtual void PerformAttack()
     {
-        float damage = Damages * OutgoingDamageMultiplier;
+        // Ослабление (M6.3, «Перекрестие»): на −% меньше урона игроку.
+        float damage = Damages * OutgoingDamageMultiplier * WeakenFactor;
         _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", damage, DamageType.Kinetic));
     }
 
@@ -202,7 +248,9 @@ public partial class Enemy : AnimatableBody3D
 
             if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
             {
-                _attackCooldown.Start();
+                // Замедление атаки (M6.3, «Разрядник»): растягиваем период,
+                // пока дебафф висит. Динамически — Start(wait) на каждый цикл.
+                _attackCooldown.Start(_baseAttackWait * AttackSlowFactor);
                 PerformAttack();
             }
         }
@@ -301,6 +349,7 @@ public partial class Enemy : AnimatableBody3D
         StatusType.Stunned => IsStunned(),
         StatusType.Slowed => _slowUntil > _gameManager.GameTime,
         StatusType.Vulnerable => _vulnUntil > _gameManager.GameTime,
+        StatusType.Marked => _markedUntil > _gameManager.GameTime,
         _ => false,
     };
 
@@ -332,6 +381,10 @@ public partial class Enemy : AnimatableBody3D
                 _vulnUntil = 0;
                 _vulnPercent = 0f;
                 break;
+            case StatusType.Marked:
+                _markedUntil = 0;
+                _markedPercent = 0f;
+                break;
         }
     }
 
@@ -356,10 +409,11 @@ public partial class Enemy : AnimatableBody3D
         // несут уже срезанную сумму — аналитика видит фактический урон.
         float amount = info.Amount;
 
-        // Vulnerable (M6.2): +% урона от всех источников, ДО резиста
-        // автоатак — резист считается от уже раздутой суммы.
-        float vuln = VulnerablePercent;
-        if (vuln > 0f) amount *= 1f + vuln;
+        // Vulnerable/Marked (M6.2/M6.3): +% урона от всех источников, ДО
+        // резиста автоатак — резист считается от уже раздутой суммы.
+        // Два статуса суммируются: пометка и пробитая броня стакаются.
+        float takenBonus = VulnerablePercent + MarkedPercent;
+        if (takenBonus > 0f) amount *= 1f + takenBonus;
 
         if (!info.IsAbility && _gameManager?.Scaling != null)
         {

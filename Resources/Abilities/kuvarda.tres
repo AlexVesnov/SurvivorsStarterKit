@@ -5,10 +5,15 @@
 [resource]
 script = ExtResource("1_cfg")
 AbilityId = "kuvarda"
-DisplayName = "Удар: kuvarda"
+DisplayName = "Кассета"
 DamageType = 1
 CooldownSec = 4.0
 Damage = 0.0
 Radius = 4.0
 Distance = 0.0
 DurationSec = 0.0
+EffectId = "shredder_cassette"
+EffectPercent = 0.0
+EffectDurationSec = 4
+EffectCount = 0
+EffectRadius = 4

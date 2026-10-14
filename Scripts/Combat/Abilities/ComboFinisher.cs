@@ -42,25 +42,10 @@ public static class ComboFinisher
             case 2:
             case 3:
             {
-                // «Уязвимость»: важные цели получают +% урона. Множитель
-                // мостиков усиливает/ослабляет эффект, но не ниже 0.3 —
-                // красная связка всё равно даёт что-то.
-                float mult = (float)resolution.Multiplier;
-                float pct = (float)(tuning.VulnerablePct * Mathf.Max(mult, 0.3));
-                int affected = 0;
-                foreach (var enemy in EnemiesInRadius(player, tuning.FinisherRadius))
-                {
-                    if (enemy.ComboPriority < gm.VulnerablePriorityThreshold) continue;
-                    enemy.ApplyVulnerable(pct, tuning.VulnerableSec);
-                    affected++;
-                }
-                if (affected > 0)
-                {
-                    FxRibbon.Ring(player, player.GlobalPosition, 3f, 0.16f,
-                        new Color(0.9f, 0.45f, 0.95f), 0.3f);
-                    GameEvents.RaiseComboTriggered(
-                        $"УЯЗВИМОСТЬ +{Mathf.RoundToInt(pct * 100)}%", player.GlobalPosition);
-                }
+                // Короткая связка — эффект способности последнего удара
+                // по реестру 5.4 (M6.3, ComboEffects). Цель — сильнейший
+                // враг в радиусе; кольцо/объявление рисует сам эффект.
+                ComboEffects.Execute(resolution, player, tuning);
                 break;
             }
             default:

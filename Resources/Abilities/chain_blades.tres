@@ -5,10 +5,15 @@
 [resource]
 script = ExtResource("1_cfg")
 AbilityId = "chain_blades"
-DisplayName = "Удар: chain_blades"
+DisplayName = "Вертушка"
 DamageType = 0
 CooldownSec = 4.0
 Damage = 0.0
 Radius = 4.0
 Distance = 0.0
 DurationSec = 0.0
+EffectId = "melee_blender"
+EffectPercent = 0.0
+EffectDurationSec = 0
+EffectCount = 0
+EffectRadius = 5

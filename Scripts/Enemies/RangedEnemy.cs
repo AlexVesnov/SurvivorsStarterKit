@@ -66,6 +66,7 @@ public partial class RangedEnemy : Enemy
         projectile.GlobalPosition = GlobalPosition + new Vector3(0, 0.9f, 0);
         Vector3 aimAt = player.GlobalPosition + new Vector3(0, 0.9f, 0);
         Vector3 dir = (aimAt - projectile.GlobalPosition).Normalized();
-        projectile.Launch(dir * ProjectileSpeedMps, Damages * OutgoingDamageMultiplier, ProjectileColor);
+        // Ослабление (M6.3) действует и на стрелков: снаряд летит слабее.
+        projectile.Launch(dir * ProjectileSpeedMps, Damages * OutgoingDamageMultiplier * WeakenFactor, ProjectileColor);
     }
 }
