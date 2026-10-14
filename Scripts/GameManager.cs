@@ -112,6 +112,10 @@ public partial class GameManager : Node
         // иначе SpawnEnemy упадёт с NullReferenceException и забег «замерзнет».
         Player = GetNodeOrNull<Player>("/root/MainScene/Player");
 
+        // Невидимые стены арены (плейтест 14.10) — до задачи: точки считают
+        // границы арены, герой не уходит на тёмную область за полом.
+        EnsureArenaWalls();
+
         _levelFlow?.Dispose();
         _levelFlow = new LevelFlow(this);
 
@@ -396,10 +400,18 @@ public partial class GameManager : Node
     /// Все живые враги — для таргетинга цепи/отскока (линейные проходы).
     public IReadOnlyList<Enemy> Enemies => _enemyManager.Enemies;
 
+    /// Половина стороны игровой арены, метры: спавны зажимаются в этот
+    /// квадрат от центра (0,0), по краю стоят невидимые стены. Плейтест
+    /// 14.10: без стен герой уходил на тёмную область за полом и падал
+    /// в пустоту; пол визуально уходит за ±150 м, арена осмысленна меньше.
+    /// Калибровка арены — это число.
+    public const float ArenaHalfExtent = 80f;
+
     public Vector3 GetRandomPosAroundPlayer(float range) => GetRandomPosAroundPlayer(range, range);
 
     /// Случайная точка в кольце [minRange, maxRange] вокруг игрока.
     /// Минимальный радиус гарантирован: враги не появляются вплотную к герою.
+    /// Кольцо зажато границами арены (плейтест 12.10: спавны за ареной).
     public Vector3 GetRandomPosAroundPlayer(float minRange, float maxRange)
     {
         var direction = new Vector3(
@@ -412,12 +424,38 @@ public partial class GameManager : Node
 
         float distance = (float)GD.RandRange(minRange, maxRange);
         var pos = Player.GlobalPosition + direction.Normalized() * distance;
-        // Плейтест 12.10: враги появлялись за пределами арены. Пол ±100
-        // (GroundCollider 200), визуальный край чуть меньше — зажимаем с запасом.
         return new Vector3(
-            Mathf.Clamp(pos.X, -80f, 80f),
+            Mathf.Clamp(pos.X, -ArenaHalfExtent, ArenaHalfExtent),
             pos.Y,
-            Mathf.Clamp(pos.Z, -80f, 80f));
+            Mathf.Clamp(pos.Z, -ArenaHalfExtent, ArenaHalfExtent));
+    }
+
+    /// Четыре невидимые стены по краю арены — в MainScene один комплект.
+    /// Слой 1: герой (mask 9) и враги (mask 15) упираются, снаряды маской 2
+    /// летят сквозь (не застревают у границы).
+    private void EnsureArenaWalls()
+    {
+        var main = GetNodeOrNull("/root/MainScene");
+        if (main == null || main.GetNodeOrNull("ArenaWalls") != null) return;
+
+        var walls = new StaticBody3D { Name = "ArenaWalls", CollisionLayer = 1, CollisionMask = 0 };
+        const float h = ArenaHalfExtent + 0.5f; // чуть за линией, чтобы не щемить
+        const float height = 12f;
+        AddWall(walls, new Vector3(0, height / 2, -h), new Vector3(2f * h, height, 1f));
+        AddWall(walls, new Vector3(0, height / 2, h), new Vector3(2f * h, height, 1f));
+        AddWall(walls, new Vector3(-h, height / 2, 0), new Vector3(1f, height, 2f * h));
+        AddWall(walls, new Vector3(h, height / 2, 0), new Vector3(1f, height, 2f * h));
+        main.AddChild(walls);
+    }
+
+    private static void AddWall(Node parent, Vector3 position, Vector3 size)
+    {
+        var body = new StaticBody3D { Position = position, CollisionLayer = 1, CollisionMask = 0 };
+        body.AddChild(new CollisionShape3D
+        {
+            Shape = new BoxShape3D { Size = size },
+        });
+        parent.AddChild(body);
     }
 
     private void OnXpChanged(float current, float needed)

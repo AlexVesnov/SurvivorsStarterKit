@@ -44,18 +44,23 @@ public class ActivatePointsObjective : LevelObjective
 
     /// Случайная точка в кольце [MinDistanceFromStart, ScatterRadius] вокруг
     /// центра арены, но не вплотную к герою на старте: найти ≠ упасть на неё.
+    /// Кольцо зажато границами арены (плейтест 14.10: ScatterRadius 90 м
+    /// отправлял зоны на тёмную область за краем — «зоны не заспавнились»,
+    /// уровень не проходился).
     private Vector3 FindScatterPosition(Vector3 playerStart)
     {
+        float maxScatter = Mathf.Min(_data.ScatterRadius, GameManager.ArenaHalfExtent - _data.PointRadius - 3f);
+        float minDistance = Mathf.Min(_data.MinDistanceFromStart, maxScatter * 0.5f);
         for (int attempt = 0; attempt < 12; attempt++)
         {
             var direction = new Vector3((float)GD.RandRange(-1f, 1f), 0, (float)GD.RandRange(-1f, 1f));
             if (direction.LengthSquared() < 0.0001f) direction = Vector3.Right;
-            float distance = (float)GD.RandRange(_data.MinDistanceFromStart, _data.ScatterRadius);
+            float distance = (float)GD.RandRange(minDistance, maxScatter);
             var pos = direction.Normalized() * distance;
-            if (pos.DistanceSquaredTo(playerStart) >= _data.MinDistanceFromStart * _data.MinDistanceFromStart)
+            if (pos.DistanceSquaredTo(playerStart) >= minDistance * minDistance)
                 return pos;
         }
-        return new Vector3(_data.MinDistanceFromStart, 0, 0);
+        return new Vector3(minDistance, 0, 0);
     }
 
     private void OnPointActivated(ChannelZone point)
