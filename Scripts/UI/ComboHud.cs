@@ -42,12 +42,22 @@ public partial class ComboHud : Control
         _gm = GameManager.Instance;
         ZIndex = 60; // над таймлайном enrage, под магазином (100)
 
-        // Якорь: низ по центру, колонка уходит вверх от нижней кромки.
+        // Якоря ЯВНО через свойства (урок EnrageTimeline): пресет с
+        // Position/Size даёт якоря по размеру родителя на момент _Ready —
+        // у пустого ComboHud rect 0×0, и вся панель уезжала за экран.
+        AnchorLeft = 0.5f;
+        AnchorRight = 0.5f;
+        AnchorTop = 1f;
+        AnchorBottom = 1f;
+        GrowHorizontal = GrowDirection.Both;
+        GrowVertical = GrowDirection.Begin;
+        OffsetLeft = -180f;
+        OffsetRight = 180f;
+        OffsetTop = -118f;
+        OffsetBottom = -8f;
+
         var box = new VBoxContainer();
-        box.SetAnchorsPreset(LayoutPreset.CenterBottom);
-        box.GrowVertical = GrowDirection.Begin; // вверх от якоря
-        box.Position = new Vector2(-160, -110);
-        box.CustomMinimumSize = new Vector2(320, 0);
+        box.SetAnchorsPreset(LayoutPreset.FullRect);
         box.AddThemeConstantOverride("separation", 6);
         AddChild(box);
 

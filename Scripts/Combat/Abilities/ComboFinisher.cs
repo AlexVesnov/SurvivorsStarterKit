@@ -55,8 +55,12 @@ public static class ComboFinisher
                     affected++;
                 }
                 if (affected > 0)
+                {
+                    FxRibbon.Ring(player, player.GlobalPosition, 3f, 0.16f,
+                        new Color(0.9f, 0.45f, 0.95f), 0.3f);
                     GameEvents.RaiseComboTriggered(
                         $"УЯЗВИМОСТЬ +{Mathf.RoundToInt(pct * 100)}%", player.GlobalPosition);
+                }
                 break;
             }
             default:
@@ -65,6 +69,8 @@ public static class ComboFinisher
                 float amount = baseDamage * (float)tuning.FinisherMult * (float)resolution.Multiplier;
                 foreach (var enemy in EnemiesInRadius(player, tuning.FinisherRadius))
                     Hit(enemy, amount, damageType, player);
+                FxRibbon.Ring(player, player.GlobalPosition, 4f, 0.22f,
+                    new Color(1f, 0.85f, 0.3f), 0.3f);
                 GameEvents.RaiseComboTriggered(
                     $"ФИНИШЕР ×{resolution.Multiplier:0.00}", player.GlobalPosition);
                 break;

@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Combat;
@@ -46,6 +47,14 @@ public partial class ComboStrike : Ability
 
         float smallBase = Weapon.Current.Damage * (float)tuning.SmallFactor;
         DealDamage(target, smallBase);
+
+        // Визуал удара (плейтест 14.10: без него кастов не видно вообще):
+        // трейсер от героя к цели + кольцо радиуса сплеша, цвет оружия.
+        var tint = Weapon.Config.Tint;
+        Vector3 from = Weapon.GlobalPosition + Vector3.Up * 0.7f;
+        Vector3 to = target.GlobalPosition + Vector3.Up * 0.7f;
+        FxRibbon.Stroke(GetParent(), new List<Vector3> { from, to }, 0.14f, tint, 0.18f);
+        FxRibbon.Ring(GetParent(), target.GlobalPosition, Config.Radius, 0.12f, tint, 0.22f);
 
         // Сплеш малого удара вокруг цели — связка должна ощущаться даже
         // против плотной орды, а не только один на один.
