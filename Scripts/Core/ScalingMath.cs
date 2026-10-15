@@ -102,5 +102,10 @@ public static class ScalingMath
     public static float ExecuteDamage(int maxLifepoints, bool isExecuteResist, float fraction)
         => isExecuteResist ? maxLifepoints * fraction : 1_000_000f;
 
+    /// Баланс 15.10: потолок живых рендж-врагов = база + за блок забега
+    /// (5 уровней). Первый блок — только база; дальше стрелков больше.
+    public static int RangedAliveCap(int blockIndex, int baseCap, int perBlock)
+        => System.Math.Max(0, baseCap + System.Math.Max(0, blockIndex) * perBlock);
+
     private static int CeilingToInt(float v) => (int)System.Math.Ceiling(v);
 }

@@ -293,9 +293,14 @@ public partial class GameManager : Node
         string chestSource = null;
         if (enemy.DropsChest)
         {
-            chestSource = enemy.Class == EnemyClass.Boss ? "Boss"
-                : enemy.Name == "EnrageMiniBoss" ? "EnrageMiniBoss"
-                : "MiniBoss";
+            // Баланс 15.10 (плейтест): сундук с мини-босса — шанс 20%, со
+            // супербосса — всегда (решение владельца: за уровень 1–2 сундука,
+            // а не куча). Орда/элита — шансы модели (0.1% / 2%).
+            bool drops = enemy.Class == EnemyClass.Boss || GD.Randf() < model.ChestChanceMiniBoss;
+            if (drops)
+                chestSource = enemy.Class == EnemyClass.Boss ? "Boss"
+                    : enemy.Name == "EnrageMiniBoss" ? "EnrageMiniBoss"
+                    : "MiniBoss";
         }
         else
         {

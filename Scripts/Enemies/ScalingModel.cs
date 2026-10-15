@@ -109,6 +109,18 @@ public partial class ScalingModel : Resource
     /// по-прежнему всегда). Калибровка — в scaling_model.tres.
     [Export] public float CoinDropChanceHorde { get; set; } = 1f;
 
+    /// Баланс 15.10 (плейтест): сундук с мини-босса — шанс, а не гарантия:
+    /// 100% давали кучу сундуков за уровень. Супербосс (Boss) — всегда 100%.
+    /// Орда 0.1%, элита 2% (ChestDropChance*), мини-босс — здесь.
+    [Export] public float ChestChanceMiniBoss { get; set; } = 0.2f;
+
+    /// Баланс 15.10 (плейтест): потолок одновременно живых рендж-врагов
+    /// (лучники/маги). 10–20 стрелков спамили снарядами, грузили систему
+    /// и закрывали мили-орде доступ к герою. База +1 за каждый следующий
+    /// блок (LevelIndex / 5). Расчёт капа — ScalingMath.RangedAliveCap.
+    [Export] public int RangedAliveCapBase { get; set; } = 4;
+    [Export] public int RangedAliveCapPerBlock { get; set; } = 1;
+
     /// Шанс сундука с убийства (мини-боссы — 100% через DropsChest).
     /// Орда — очень низкий, элита — чуть выше (решение владельца 10.10).
     [Export] public float ChestDropChanceHorde { get; set; } = 0.01f;

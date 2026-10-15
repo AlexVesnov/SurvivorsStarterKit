@@ -443,6 +443,12 @@ internal static class Program
         Check("тряска: затухание", Eq(GameFeelMath.Decay(0.2f, 5f, 0.03f), 0.05f));
         Check("тряска: не уходит ниже нуля", Eq(GameFeelMath.Decay(0.1f, 5f, 1f), 0f));
 
+        // Кап живых рендж-врагов: база +1 за блок, не ниже нуля
+        Check("рендж-кап: блок 1 = база", ScalingMath.RangedAliveCap(0, 4, 1) == 4);
+        Check("рендж-кап: блок 2 = база+1", ScalingMath.RangedAliveCap(1, 4, 1) == 5);
+        Check("рендж-кап: блок 3 = база+2", ScalingMath.RangedAliveCap(2, 4, 1) == 6);
+        Check("рендж-кап: отрицательный блок не ломает", ScalingMath.RangedAliveCap(-3, 4, 1) == 4);
+
         // Смещение: амплитуда не превышает заявленную (|sin| ≤ 1, Y занижен)
         var o = GameFeelMath.ShakeOffset(0.2f, 3.7);
         Check("тряска: |x| ≤ амплитуды", Math.Abs(o.X) <= 0.2f + 1e-5);

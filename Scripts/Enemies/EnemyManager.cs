@@ -269,6 +269,15 @@ internal class EnemyManager
 
     private Enemy SpawnHorde(EnemyClass enemyClass, double levelTimeSec, int playerLevel, int enrageStage)
     {
+        // Баланс 15.10 (плейтест): потолок живых рендж-врагов — база +1 за
+        // блок. Лишние лучники/маги «дешевеют» до миньона: меньше снарядов
+        // (производительность), мили-орде открывается доступ к герою.
+        if ((enemyClass == EnemyClass.Archer || enemyClass == EnemyClass.Mage)
+            && CountAliveRanged() >= ScalingMath.RangedAliveCap(
+                RunState.LevelIndex / 5,
+                _model.RangedAliveCapBase, _model.RangedAliveCapPerBlock))
+            enemyClass = EnemyClass.Minion;
+
         var enemy = _enemyPrefabs[enemyClass].Instantiate<Enemy>();
         enemy.Name = enemyClass.ToString();
         enemy.Class = enemyClass; // приоритет для комбо (боссы/элиты первыми)
@@ -317,6 +326,17 @@ internal class EnemyManager
     /// Манекены вне спавнера (стенд) — регистрируем, чтобы авто-оружие
     /// и комбо их видели; призывы/планировщик не трогаем.
     internal void TrackExternal(Enemy enemy) => Track(enemy);
+
+    /// Живые лучники/маги — для капа рендж-врагов (баланс 15.10).
+    private int CountAliveRanged()
+    {
+        int n = 0;
+        foreach (var e in _enemies)
+            if (GodotObject.IsInstanceValid(e)
+                && (e.Class == EnemyClass.Archer || e.Class == EnemyClass.Mage))
+                n++;
+        return n;
+    }
 
     public void TickSeparation()
     {
