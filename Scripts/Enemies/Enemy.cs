@@ -96,6 +96,11 @@ public partial class Enemy : AnimatableBody3D
 
     private double _stunUntil;
 
+    /// Умер в этом кадре (плейтест 15.10): QueueFree() в конце кадра, а
+    /// добивать «труп» могут ещё несколько снарядов — без флага каждый
+    /// повторный вызов спавнил опыт/золото/сундук заново.
+    private bool _dead;
+
     // Slowed (M6): замедление движения. Сила последнего (сильнейшего)
     // наложения: 10% × стаки, кэп 60%. Движение множится на (1 − сила).
     private const float SlowPerStack = 0.1f;
@@ -396,6 +401,12 @@ public partial class Enemy : AnimatableBody3D
 
     public void TakeDamages(DamageInfo info)
     {
+        // Защита от повторной смерти в одном кадре (плейтест 15.10):
+        // QueueFree() освобождает ноду в конце кадра, а несколько снарядов
+        // Мясорубки/цепей попадают раньше — каждый «добивший» вызов
+        // спавнил опыт/монетки/сундук повторно.
+        if (_dead) return;
+
         _damageParticles.Restart();
 
         if (info.Statuses.Count > 0)
@@ -432,6 +443,7 @@ public partial class Enemy : AnimatableBody3D
         GameEvents.RaiseEnemyDamaged(this, dealt);
         GameEvents.RaiseEnemyDied(this);
         _gameManager.OnEnemyKilled(this);
+        _dead = true;
         QueueFree();
     }
 }

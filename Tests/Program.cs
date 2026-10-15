@@ -129,10 +129,11 @@ internal static class Program
 
     private static void TestTierUp()
     {
-        // Цена растёт с каждой покупкой в забеге: 100, 200, 300…
+        // Цена фиксированная (плейтест 15.10): несколько тир-апов за визит —
+        // условие всегда «ур. 4 + 100 золота».
         Check("Цена: первый тир-ап = 100", ShopMath.TierUpPrice(0) == 100);
-        Check("Цена: второй = 200", ShopMath.TierUpPrice(1) == 200);
-        Check("Цена: пятый = 500", ShopMath.TierUpPrice(4) == 500);
+        Check("Цена: второй тоже = 100", ShopMath.TierUpPrice(1) == 100);
+        Check("Цена: после пяти — всё ещё 100", ShopMath.TierUpPrice(5) == 100);
 
         // Счётчик покупок — состояние забега: Reset() обнуляет.
         RunState.TierUpsBought = 3;

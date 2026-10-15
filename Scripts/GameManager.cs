@@ -451,6 +451,9 @@ public partial class GameManager : Node
         ReloadScene();
     }
 
+    /// Текущий индекс уровня цепочки (диагностика чеков).
+    public int DebugLevelIndex => RunState.LevelIndex;
+
     /// Форсировать спавн супербосса (связка смерти → конец блока/победа).
     public Enemy DebugSpawnFinalBoss() => _enemyManager.SpawnFinalBoss(_levelUp?.Level ?? 1);
 

@@ -299,7 +299,7 @@ public partial class ShopView : Control
             var card = new Button { CustomMinimumSize = new Vector2(230, 96) };
             card.ClipText = true;
             card.Text = $"★ ТИР-АП\n{weapon.Config.Symbol} {weapon.Config.DisplayName} — ур. 5\n" +
-                        $"{price} золота (куплено тир-апов: {RunState.TierUpsBought})";
+                        $"{price} золота";
             card.AddThemeFontSizeOverride("font_size", 15);
             card.TooltipText = TooltipFor(weapon.Config, weapon.MaxLevel);
             card.Disabled = RunState.Gold < price;

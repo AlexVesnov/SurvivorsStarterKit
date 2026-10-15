@@ -25,15 +25,13 @@ public readonly struct ShopEntry
 /// реролл, покупаются только новые оружия (апгрейды — за опыт в уровне).
 public static class ShopMath
 {
-    /// M6.4: тир-ап 4 → 5 за золото. Цена растёт с каждой покупкой в
-    /// забеге: 100, 200, 300… (стартовые 100 — калибровка владельца
-    /// 14.10, дальше правим здесь).
+    /// M6.4: тир-ап 4 → 5 за золото. Цена фиксированная (плейтест 15.10:
+    /// растущая цена не давала купить второй тир-ап в тот же визит магазина
+    /// при выполненных условиях). Калибровка — здесь.
     public const int TierUpBasePrice = 100;
-    public const int TierUpStep = 100;
 
-    /// Цена следующего тир-апа: tierUpsBought — сколько уже куплено.
-    public static int TierUpPrice(int tierUpsBought)
-        => TierUpBasePrice + tierUpsBought * TierUpStep;
+    /// Цена тир-апа — всегда базовая, независимо от числа купленных.
+    public static int TierUpPrice(int tierUpsBought) => TierUpBasePrice;
 
     /// M6.4+: вторая рука открывается после сдачи unlockAfter уровней
     /// (решение владельца 15.10). Пока закрыта — лимит рук 1.

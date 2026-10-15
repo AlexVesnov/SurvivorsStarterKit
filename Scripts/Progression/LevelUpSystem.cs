@@ -48,7 +48,11 @@ public class LevelUpSystem
         _xp += value;
         GameEvents.RaiseXpChanged(_xp, _needed);
 
-        if (_xp >= _needed)
+        // Плейтест 15.10: триггер левел-апа только на свободной паузе.
+        // Иначе смерть супербосса открывала витрину ПОВЕРХ магазина, а её
+        // выбор снимал паузу — игра шла дальше под открытым магазином.
+        // XP накапливается; витрина откроется на следующем убийстве.
+        if (_xp >= _needed && !_gameManager.GetTree().Paused)
             _ = StartLevelUp();
     }
 
