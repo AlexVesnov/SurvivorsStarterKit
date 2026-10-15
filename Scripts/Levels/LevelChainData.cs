@@ -2,8 +2,9 @@ using Godot;
 
 namespace SuperheroSurvivors.Levels;
 
-/// Цепочка уровней забега (M4, решение владельца: 5–7 уровней, калибровка
-/// под 5, длина в данных). RunState.LevelIndex — индекс текущего уровня.
+/// Цепочка уровней забега (M4; блоки — M6.5: 3 блока по 5 уровней, у
+/// концов блоков IsFinal + супербосс, последний уровень — победа).
+/// RunState.LevelIndex — индекс текущего уровня.
 [GlobalClass]
 public partial class LevelChainData : Resource
 {

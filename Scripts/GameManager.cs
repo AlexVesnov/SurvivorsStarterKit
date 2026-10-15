@@ -440,6 +440,28 @@ public partial class GameManager : Node
         GameEvents.RaiseGoldChanged(RunState.Gold);
     }
 
+    // ── M6.5: отладка блоков (мосты для headless-чеков, как F9/F10) ──────
+
+    /// Прыжок по цепочке уровней (0-based): захват состояния и перезагрузка
+    /// сцены. Без прохождения — проверяем концы блоков и финал.
+    public void DebugJumpToLevel(int index)
+    {
+        if (Player != null && GodotObject.IsInstanceValid(Player)) CaptureRunState();
+        RunState.LevelIndex = Mathf.Max(0, index);
+        ReloadScene();
+    }
+
+    /// Форсировать спавн супербосса (связка смерти → конец блока/победа).
+    public Enemy DebugSpawnFinalBoss() => _enemyManager.SpawnFinalBoss(_levelUp?.Level ?? 1);
+
+    /// Убить всех боссов уровня — без боя проверяем исход уровня.
+    public void DebugKillBosses()
+    {
+        foreach (var enemy in _enemyManager.Enemies)
+            if (GodotObject.IsInstanceValid(enemy) && enemy.Class == EnemyClass.Boss)
+                enemy.TakeDamages(DamageInfo.Auto("debug", enemy.Lifepoints + 9999f, DamageType.Kinetic));
+    }
+
     /// Канал портала завершён (LevelFlow.ExitLevel): вместо мгновенной
     /// перезагрузки — пауза и экран магазина. Покупки вносятся в билд
     /// героя сразу; финал уровня — в FinishLevelExit по кнопке «Дальше».

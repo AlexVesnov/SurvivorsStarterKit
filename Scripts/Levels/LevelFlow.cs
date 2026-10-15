@@ -7,10 +7,16 @@ namespace SuperheroSurvivors.Levels;
 /// Оркестратор уровня в цепочке забега (M4). Один инстанс на уровень —
 /// создаётся и Dispose'ится в GameManager.ResolveHud (переживает только
 /// сцену, как LevelUpSystem). Отвечает за: задачу этажа (гейт), портал
-/// выхода, финального супербосса и победу, события телеметрии.
+/// выхода, супербосса конца блока и победу, события телеметрии.
 ///
-/// Обычный уровень: задача → портал (канал 10 с) → следующий уровень.
-/// Финальный: супербосс в FinalBossAtSec, его смерть = победа, без задачи.
+/// M6.5 (решение владельца 14.10): забег — БЛОКИ по 5 уровней (3 блока,
+/// 15 уровней в цепочке). Уровень с супербоссом (IsFinal) — конец блока:
+/// его смерть на ПОСЛЕДНЕМ уровне цепочки = победа, на остальных =
+/// обычный конец уровня (магазин → следующий уровень). Мини-боссы —
+/// текущим расписанием (165 с + каждые 300 с + разносчики эскалации).
+///
+/// Обычный уровень: задача → портал (канал 7 с) → следующий уровень.
+/// Конец блока: супербосс в FinalBossAtSec, без задачи/портала.
 public class LevelFlow
 {
     private const string ChainPath = "res://Resources/Levels/level_chain.tres";
@@ -21,6 +27,7 @@ public class LevelFlow
     private const float PortalSpawnMax = 20f;
 
     private readonly GameManager _gameManager;
+    private readonly LevelChainData _chain;
     private readonly LevelObjective _objective;
     private ExitPortal _portal;
     private bool _portalOpened;
@@ -28,13 +35,20 @@ public class LevelFlow
     private bool _done; // выход/победа уже случились — тикать дальше не надо
 
     public LevelData CurrentLevel { get; }
+
+    /// Уровень с супербоссом — конец блока (LevelData.IsFinal).
     public bool IsFinal => CurrentLevel != null && CurrentLevel.IsFinal;
+
+    /// Последний уровень цепочки: смерть супербосса здесь = победа в забеге.
+    /// На прочих супербосс-уровнях (концы блоков 1 и 2) — обычный выход.
+    public bool IsRunEnd => IsFinal && _chain != null
+        && RunState.LevelIndex >= _chain.Levels.Count - 1;
 
     public LevelFlow(GameManager gameManager)
     {
         _gameManager = gameManager;
-        var chain = GD.Load<LevelChainData>(ChainPath);
-        CurrentLevel = chain != null ? chain.Get(RunState.LevelIndex) : null;
+        _chain = GD.Load<LevelChainData>(ChainPath);
+        CurrentLevel = _chain != null ? _chain.Get(RunState.LevelIndex) : null;
 
         if (CurrentLevel == null)
             GD.PushWarning($"LevelFlow: цепочка уровней не найдена по {ChainPath} — уровень без гейта.");
@@ -45,7 +59,7 @@ public class LevelFlow
             _objective = CurrentLevel.Objective.Create(gameManager);
 
         if (IsFinal)
-            GameEvents.EnemyDied += OnEnemyDied; // смерть супербосса = победа
+            GameEvents.EnemyDied += OnEnemyDied; // смерть супербосса = конец блока/победа
     }
 
     public void Tick(double levelTimeSec)
@@ -54,7 +68,7 @@ public class LevelFlow
 
         if (IsFinal)
         {
-            TickFinal(levelTimeSec);
+            TickSuperBoss(levelTimeSec);
             return;
         }
 
@@ -90,9 +104,9 @@ public class LevelFlow
         _gameManager.OpenShop();
     }
 
-    // ── Финальный уровень ──────────────────────────────────────────────────
+    // ── Супербосс: конец блока / конец забега ───────────────────────────
 
-    private void TickFinal(double levelTimeSec)
+    private void TickSuperBoss(double levelTimeSec)
     {
         if (!_finalBossSpawned && levelTimeSec >= CurrentLevel.FinalBossAtSec)
         {
@@ -105,9 +119,20 @@ public class LevelFlow
     {
         if (_done || !GodotObject.IsInstanceValid(enemy)) return;
         if (enemy.Class != EnemyClass.Boss) return; // только супербосс (имя ноды = класс)
-        _done = true;
-        GameEvents.RaiseVictory();
-        _gameManager.OnVictory();
+
+        // M6.5: конец блока ≠ конец забега. Последний уровень цепочки —
+        // победа; прочие супербосс-уровни (5-й, 10-й) — обычный выход
+        // с уровня: магазин и следующий блок.
+        if (IsRunEnd)
+        {
+            _done = true;
+            GameEvents.RaiseVictory();
+            _gameManager.OnVictory();
+        }
+        else
+        {
+            ExitLevel();
+        }
     }
 
     public void Dispose()

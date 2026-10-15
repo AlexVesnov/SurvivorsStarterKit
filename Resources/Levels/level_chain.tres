@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LevelChainData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="LevelChainData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Levels/LevelChainData.cs" id="1_chain"]
 [ext_resource type="Script" path="res://Scripts/Levels/LevelData.cs" id="2_level"]
@@ -35,32 +35,84 @@ DecayFractionPerSec = 0.1
 ScatterRadius = 90.0
 MinDistanceFromStart = 30.0
 
-[sub_resource type="Resource" id="Level_1"]
+[sub_resource type="Resource" id="Level_01"]
 script = ExtResource("2_level")
 DisplayName = "Улицы"
 Objective = SubResource("Objective_points_a")
 
-[sub_resource type="Resource" id="Level_2"]
+[sub_resource type="Resource" id="Level_02"]
 script = ExtResource("2_level")
 DisplayName = "Парк"
 Objective = SubResource("Objective_kill")
 
-[sub_resource type="Resource" id="Level_3"]
+[sub_resource type="Resource" id="Level_03"]
 script = ExtResource("2_level")
 DisplayName = "Набережная"
 Objective = SubResource("Objective_points_b")
 
-[sub_resource type="Resource" id="Level_4"]
+[sub_resource type="Resource" id="Level_04"]
 script = ExtResource("2_level")
 DisplayName = "Площадь"
 Objective = SubResource("Objective_kill")
 
-[sub_resource type="Resource" id="Level_5"]
+[sub_resource type="Resource" id="Level_05"]
 script = ExtResource("2_level")
 DisplayName = "Цитадель"
 IsFinal = true
 FinalBossAtSec = 240.0
 
+[sub_resource type="Resource" id="Level_06"]
+script = ExtResource("2_level")
+DisplayName = "Подземка"
+Objective = SubResource("Objective_points_a")
+
+[sub_resource type="Resource" id="Level_07"]
+script = ExtResource("2_level")
+DisplayName = "Станция"
+Objective = SubResource("Objective_kill")
+
+[sub_resource type="Resource" id="Level_08"]
+script = ExtResource("2_level")
+DisplayName = "Тоннели"
+Objective = SubResource("Objective_points_b")
+
+[sub_resource type="Resource" id="Level_09"]
+script = ExtResource("2_level")
+DisplayName = "Депо"
+Objective = SubResource("Objective_kill")
+
+[sub_resource type="Resource" id="Level_10"]
+script = ExtResource("2_level")
+DisplayName = "Ядро"
+IsFinal = true
+FinalBossAtSec = 240.0
+
+[sub_resource type="Resource" id="Level_11"]
+script = ExtResource("2_level")
+DisplayName = "Порт"
+Objective = SubResource("Objective_points_a")
+
+[sub_resource type="Resource" id="Level_12"]
+script = ExtResource("2_level")
+DisplayName = "Завод"
+Objective = SubResource("Objective_kill")
+
+[sub_resource type="Resource" id="Level_13"]
+script = ExtResource("2_level")
+DisplayName = "Штаб"
+Objective = SubResource("Objective_points_b")
+
+[sub_resource type="Resource" id="Level_14"]
+script = ExtResource("2_level")
+DisplayName = "Башня"
+Objective = SubResource("Objective_kill")
+
+[sub_resource type="Resource" id="Level_15"]
+script = ExtResource("2_level")
+DisplayName = "Сердце города"
+IsFinal = true
+FinalBossAtSec = 240.0
+
 [resource]
 script = ExtResource("1_chain")
-Levels = Array[Resource]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5")])
+Levels = Array[Resource]([SubResource("Level_01"), SubResource("Level_02"), SubResource("Level_03"), SubResource("Level_04"), SubResource("Level_05"), SubResource("Level_06"), SubResource("Level_07"), SubResource("Level_08"), SubResource("Level_09"), SubResource("Level_10"), SubResource("Level_11"), SubResource("Level_12"), SubResource("Level_13"), SubResource("Level_14"), SubResource("Level_15")])
