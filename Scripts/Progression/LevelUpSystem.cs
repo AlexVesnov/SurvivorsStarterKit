@@ -38,8 +38,15 @@ public class LevelUpSystem
         GameEvents.RaiseXpChanged(_xp, _needed);
     }
 
-    /// Кривая опыта из кита: 5 XP на 1-м уровне, ~20 на 2-м, ~29 на 3-м, ~55 на 10-м.
-    public static float XpForLevel(int level) => 50f * (float)Math.Log10(level) + 5f;
+    /// Баланс 15.10: кривая из кита (50·log10) давала уровень каждые ~40 секунд.
+    /// Новая — квадратичная: 18 на 2-м, 110 на 5-м, 405 на 10-м, 740 на 15-м.
+    /// Прокачка замедляется внутри уровня, плотность орды (ScalingModel)
+    /// компенсирует темп — ровно как в VS/Brotato (исследование-скейлинга 3.2).
+    public static float XpForLevel(int level)
+    {
+        float l = Mathf.Max(level, 1);
+        return 5f + 10f * l + 3f * l * l;
+    }
 
     public void AddXp(float value)
     {

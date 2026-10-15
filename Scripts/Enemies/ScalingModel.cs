@@ -104,6 +104,11 @@ public partial class ScalingModel : Resource
     [Export] public int GoldCoinsElite { get; set; } = 3;
     [Export] public int GoldCoinsMiniBoss { get; set; } = 8;
 
+    /// Баланс 15.10: при новой плотности орды (батч-рост) доход с убийств
+    /// вырос бы в разы — монетка с орды падает по шансу (элита/мини-босс —
+    /// по-прежнему всегда). Калибровка — в scaling_model.tres.
+    [Export] public float CoinDropChanceHorde { get; set; } = 1f;
+
     /// Шанс сундука с убийства (мини-боссы — 100% через DropsChest).
     /// Орда — очень низкий, элита — чуть выше (решение владельца 10.10).
     [Export] public float ChestDropChanceHorde { get; set; } = 0.01f;

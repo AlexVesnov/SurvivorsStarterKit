@@ -56,13 +56,13 @@ DisplayName = "Возмездие"
 
 [resource]
 script = ExtResource("1_model")
-HordeHpPerMinute = 0.5
+HordeHpPerMinute = 0.35
 HordeDamagePerMinute = 0.15
-SpawnIntervalStart = 3.0
-SpawnIntervalMin = 0.8
-SpawnIntervalHalvingSec = 150.0
-SpawnBatchPerMinute = 0.0
-SpawnBatchMax = 1
+SpawnIntervalStart = 1.2
+SpawnIntervalMin = 0.35
+SpawnIntervalHalvingSec = 90.0
+SpawnBatchPerMinute = 2.0
+SpawnBatchMax = 10
 WarriorFromSec = 45.0
 ArcherFromSec = 90.0
 MageFromSec = 135.0
@@ -96,6 +96,7 @@ EnrageSpeedRampSec = 12.0
 GoldCoinsHorde = 1
 GoldCoinsElite = 3
 GoldCoinsMiniBoss = 8
+CoinDropChanceHorde = 0.5
 ChestDropChanceHorde = 0.01
 ChestDropChanceElite = 0.05
 ChestStrongChanceHorde = 0.02

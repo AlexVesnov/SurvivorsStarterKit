@@ -275,7 +275,10 @@ public partial class GameManager : Node
 
         int coins = enemy.ComboPriority >= Enemy.ComboLimitExemptPriority ? model.GoldCoinsMiniBoss
             : enemy.Class == EnemyClass.Elite ? model.GoldCoinsElite
-            : model.GoldCoinsHorde;
+            // Баланс 15.10: с орды монетка падает по шансу (плотность выросла,
+            // доход «убийство = монетка» разгонял экономику).
+            : GD.Randf() < model.CoinDropChanceHorde ? model.GoldCoinsHorde
+            : 0;
         for (int i = 0; i < coins; i++)
         {
             var coin = new GoldCoin { Value = 1 };
@@ -453,6 +456,9 @@ public partial class GameManager : Node
 
     /// Текущий индекс уровня цепочки (диагностика чеков).
     public int DebugLevelIndex => RunState.LevelIndex;
+
+    /// Уровень героя (диагностика чеков пейсинга).
+    public int DebugPlayerLevel => PlayerLevel;
 
     /// Форсировать спавн супербосса (связка смерти → конец блока/победа).
     public Enemy DebugSpawnFinalBoss() => _enemyManager.SpawnFinalBoss(_levelUp?.Level ?? 1);
