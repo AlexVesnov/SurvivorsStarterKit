@@ -43,9 +43,11 @@ public static class UpgradePool
         };
 
         // --- Апгрейды оружий — из конфигов (потребитель: AutoWeapon.Upgrade) ---
+        // M6.4: 4-й уровень без купленного тир-апа — мёртвая опция (гейт
+        // 4 → 5), в витрину не попадает; тир-ап покупается в магазине.
         foreach (var weapon in player.GetChildren().OfType<AutoWeapon>())
         {
-            if (weapon.Config == null || weapon.Level >= weapon.MaxLevel) continue;
+            if (weapon.Config == null || weapon.Level >= weapon.MaxLevel || weapon.NeedsTierUp) continue;
 
             var nextLevel = weapon.Config.Levels[weapon.Level]; // Level 1-based → индекс следующего
             bool isEvolution = weapon.Level + 1 >= weapon.MaxLevel

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=10 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -55,6 +55,18 @@ Knockback = 8.0
 StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
 Note = "Перезарядка быстрее."
 
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 42.0
+CooldownSec = 1.6
+AttackRange = 18.0
+AreaRadius = 5.5
+ProjectileSpeed = 14.0
+Knockback = 8.0
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Огромный взрыв и быстрее перезарядка."
+
+
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "kuvarda"
@@ -67,6 +79,6 @@ DamageType = 1
 Style = 1
 Tint = Color(1, 0.5, 0.2, 1)
 WeaponScenePath = "res://Prefabs/Powerups/kuvarda.tscn"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
 Branch = 0
 AbilityConfigPath = "res://Resources/Abilities/kuvarda.tres"

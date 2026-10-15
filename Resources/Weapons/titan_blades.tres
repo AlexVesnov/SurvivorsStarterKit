@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=8 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -39,6 +39,16 @@ ArcAngle = 160.0
 Knockback = 4.0
 Note = "Взмахи чаще."
 
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 32.0
+CooldownSec = 0.85
+AttackRange = 2.8
+ArcAngle = 200.0
+Knockback = 4.0
+Note = "Очень широкая дуга, больше урон."
+
+
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "titan_blades"
@@ -51,6 +61,6 @@ DamageType = 0
 Style = 0
 Tint = Color(0.85, 0.88, 0.92, 1)
 WeaponScenePath = "res://Prefabs/Powerups/titan_blades.tscn"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
 Branch = 1
 AbilityConfigPath = "res://Resources/Abilities/titan_blades.tres"

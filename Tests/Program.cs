@@ -50,6 +50,9 @@ internal static class Program
         Console.WriteLine("ShopMath (магазин между уровнями, M5):");
         TestShopMath();
 
+        Console.WriteLine("TierUp (тир-ап 4→5 за золото, M6.4):");
+        TestTierUp();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
@@ -117,6 +120,19 @@ internal static class Program
         Check("Гейтинг: ролл не выдаёт закрытые слоты", lockedRoll.All(i => catalog[i].Slot == 0));
         Check("Гейтинг: null = без гейтинга, всё как раньше",
             ShopMath.EligibleIndices(catalog, none, new[] { 1, 0, 0 }, caps, null).Count == 5);
+    }
+
+    private static void TestTierUp()
+    {
+        // Цена растёт с каждой покупкой в забеге: 100, 200, 300…
+        Check("Цена: первый тир-ап = 100", ShopMath.TierUpPrice(0) == 100);
+        Check("Цена: второй = 200", ShopMath.TierUpPrice(1) == 200);
+        Check("Цена: пятый = 500", ShopMath.TierUpPrice(4) == 500);
+
+        // Счётчик покупок — состояние забега: Reset() обнуляет.
+        RunState.TierUpsBought = 3;
+        RunState.Reset();
+        Check("Reset: счётчик тир-апов обнуляется", RunState.TierUpsBought == 0);
     }
 
     private static void TestChannelMath()

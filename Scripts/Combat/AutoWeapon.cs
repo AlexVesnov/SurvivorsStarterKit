@@ -20,6 +20,13 @@ public abstract partial class AutoWeapon : Node3D
     public string WeaponId => Config != null ? Config.WeaponId : GetType().Name;
     public bool CanEvolve => Level >= MaxLevel && !string.IsNullOrEmpty(Current.EvolvesTo);
 
+    /// M6.4: переход 4 → 5 — только тир-ап за золото в магазине (раздел 6
+    /// дизайн-документа, решение владельца 14.10). Levels 1–4 берутся на
+    /// левел-апах, 5-й — покупкой. Флаг переживает уровень через RunState.
+    public const int TierGate = 4;
+    public bool TieredUp { get; private set; }
+    public bool NeedsTierUp => Level >= TierGate && Level < MaxLevel && !TieredUp;
+
     protected new Player Owner => GameManager.Instance?.Player;
 
     private float _cooldownLeft;
@@ -186,15 +193,22 @@ public abstract partial class AutoWeapon : Node3D
 
     /// Поднять уровень (выбор в витрине левел-апа). На максимуме с
     /// заполненным EvolvesTo — эволюция меняет оружие на новый конфиг.
+    /// M6.4: на TierGate-м без купленного тир-апа не апает — переход
+    /// на максимум возможен только после SetTieredUp (магазин/восстановление).
     public void Upgrade()
     {
-        if (Level >= MaxLevel) return;
+        if (Level >= MaxLevel || NeedsTierUp) return;
         Level++;
         OnLeveledUp();
         if (CanEvolve) EvolutionSystem.Evolve(this);
     }
 
     internal void SetLevel(int level) => Level = Mathf.Clamp(level, 1, MaxLevel);
+
+    /// Отметить купленный тир-ап. Сам по себе уровень НЕ поднимает —
+    /// магазин зовёт Upgrade() следом (4 → 5). RunState ставит флаг до
+    /// цикла восстановления, чтобы повтор Upgrade() дошёл до 5-го.
+    internal void SetTieredUp(bool value) => TieredUp = value;
 
     /// Хук наследника: перестроить сферы, пересчитать радиус зоны и т.п.
     protected virtual void OnLeveledUp() { }

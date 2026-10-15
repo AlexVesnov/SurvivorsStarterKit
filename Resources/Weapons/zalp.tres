@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=8 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -51,6 +51,19 @@ Lifetime = 3.0
 Knockback = 5.0
 Note = "Пятая ракета."
 
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 30.0
+CooldownSec = 2.6
+AttackRange = 22.0
+AreaRadius = 2.5
+Amount = 6
+ProjectileSpeed = 18.0
+Lifetime = 3.0
+Knockback = 5.0
+Note = "Шестая ракета и мощнее взрыв."
+
+
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "zalp"
@@ -63,6 +76,6 @@ DamageType = 1
 Style = 1
 Tint = Color(1, 0.4, 0.3, 1)
 WeaponScenePath = "res://Prefabs/Powerups/zalp.tscn"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
 Branch = 0
 AbilityConfigPath = "res://Resources/Abilities/zalp.tres"

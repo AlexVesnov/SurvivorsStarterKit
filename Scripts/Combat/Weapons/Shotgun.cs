@@ -4,8 +4,9 @@ using SuperheroSurvivors.Combat;
 
 /// Авто-оружие (M6, «Мясорубка»): конус дроби в ближайшую цель. Amount
 /// дробин летит веером (ArcAngle уровня) вокруг направления на цель,
-/// каждая бьёт одного врага и умирает. Силён вплотную: дальность мала,
-/// полёт короткий — EffectiveRange держит выстрел по целям внутри конуса.
+/// по умолчанию каждая бьёт одного врага и умирает. Силён вплотную:
+/// дальность мала, полёт короткий — EffectiveRange держит выстрел по
+/// целям внутри конуса. M6.4: Pierce уровня даёт пробитие (тир-ап ур. 5).
 public partial class Shotgun : AutoWeapon
 {
     [Export]
@@ -36,13 +37,15 @@ public partial class Shotgun : AutoWeapon
             bullet.GlobalPosition = startPos;
             bullet.LinearVelocity = speed * dir;
 
+            int pierceLeft = level.Pierce; // M6.4: тир-ап 5-го ур — дробь пробивает
             var hit = new HashSet<Enemy>();
             bullet.GetNode<Area3D>("HitBox").BodyEntered += body =>
             {
                 if (body is not Enemy enemy || hit.Contains(enemy)) return;
                 hit.Add(enemy);
                 DealDamage(enemy, level.Damage);
-                bullet.QueueFree(); // дробь не пробивает
+                if (pierceLeft > 0) { pierceLeft--; return; }
+                bullet.QueueFree();
             };
 
             DespawnAfter(bullet, level.Lifetime);

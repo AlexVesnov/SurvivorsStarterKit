@@ -328,6 +328,7 @@ public partial class GameManager : Node
                 NodeName = weapon.Name,
                 ConfigPath = weapon.Config?.ResourcePath ?? "",
                 Level = weapon.Level,
+                TieredUp = weapon.TieredUp,
             });
         }
 
@@ -388,6 +389,10 @@ public partial class GameManager : Node
                 Player.AddChild(weapon);
             }
 
+            // M6.4: флаг тир-апа ДО цикла — иначе гейт 4 → 5 остановит
+            // восстановление оружия 5-го уровня на 4-м.
+            weapon.SetTieredUp(build.TieredUp);
+
             int guard = 0; // защита от рассинхрона данных: не крутим вечно
             while (weapon.Level < build.Level && guard++ < 20)
                 weapon.Upgrade();
@@ -419,6 +424,14 @@ public partial class GameManager : Node
     public void ReloadScene() => GetTree().ReloadCurrentScene();
 
     // ── M5: магазин между уровнями ──────────────────────────────────────
+
+    /// Начислить золото забега (сундуки/награды/отладка). Публичный мост —
+    /// из GDScript RunState не достать (C#-статик без глобального класса).
+    public void GrantGold(int amount)
+    {
+        RunState.Gold = Mathf.Max(0, RunState.Gold + amount);
+        GameEvents.RaiseGoldChanged(RunState.Gold);
+    }
 
     /// Канал портала завершён (LevelFlow.ExitLevel): вместо мгновенной
     /// перезагрузки — пауза и экран магазина. Покупки вносятся в билд

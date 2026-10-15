@@ -25,6 +25,16 @@ public readonly struct ShopEntry
 /// реролл, покупаются только новые оружия (апгрейды — за опыт в уровне).
 public static class ShopMath
 {
+    /// M6.4: тир-ап 4 → 5 за золото. Цена растёт с каждой покупкой в
+    /// забеге: 100, 200, 300… (стартовые 100 — калибровка владельца
+    /// 14.10, дальше правим здесь).
+    public const int TierUpBasePrice = 100;
+    public const int TierUpStep = 100;
+
+    /// Цена следующего тир-апа: tierUpsBought — сколько уже куплено.
+    public static int TierUpPrice(int tierUpsBought)
+        => TierUpBasePrice + tierUpsBought * TierUpStep;
+
     /// Слот принимает ещё одно оружие этого типа?
     public static bool CanAccept(int occupied, int max) => occupied < max;
 

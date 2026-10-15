@@ -27,6 +27,7 @@ public partial class ShopView : Control
     private HBoxContainer _equippedRow;
     private HBoxContainer _comboPlanRow;
     private Label _comboInfoLabel;
+    private HBoxContainer _tierUpRow;
     private HBoxContainer _offersRow;
     private Label _emptyLabel;
     private Button _rerollButton;
@@ -112,6 +113,12 @@ public partial class ShopView : Control
         _comboInfoLabel.AddThemeColorOverride("font_color", new Color(1f, 0.85f, 0.3f));
         box.AddChild(_comboInfoLabel);
 
+        // ── Тир-апы (M6.4): оружия на 4-м уровне — покупка 5-го за золото ──
+        box.AddChild(SectionLabel("ТИР-АПЫ — оружие на 4-м уровне: покупка 5-го (наведи — характеристики)"));
+        _tierUpRow = new HBoxContainer();
+        _tierUpRow.AddThemeConstantOverride("separation", 10);
+        box.AddChild(_tierUpRow);
+
         // ── Витрина ──
         box.AddChild(SectionLabel("В ПРОДАЖЕ — наведи курсор для характеристик"));
         var offersScroll = new ScrollContainer
@@ -166,6 +173,7 @@ public partial class ShopView : Control
         OnGoldChanged(RunState.Gold);
         RebuildEquipped();
         RebuildComboPlan();
+        RebuildTierUps();
         RebuildOffers();
 
         bool canReroll = RunState.Gold >= _data.RerollCost && _offers.Count > 0;
@@ -271,6 +279,61 @@ public partial class ShopView : Control
         return ability != null && ability.DisplayName.Length > 0
             ? ability.DisplayName
             : config.DisplayName;
+    }
+
+    // ── Тир-апы (M6.4) ───────────────────────────────────────────────────
+
+    /// Карточки покупки 5-го уровня: экипированные оружия на 4-м без
+    /// купленного тир-апа. Цена растёт с каждой покупкой в забеге.
+    private void RebuildTierUps()
+    {
+        foreach (var child in _tierUpRow.GetChildren()) { _tierUpRow.RemoveChild(child); child.QueueFree(); }
+
+        int price = ShopMath.TierUpPrice(RunState.TierUpsBought);
+        bool any = false;
+        foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
+        {
+            if (weapon.Config == null || !weapon.NeedsTierUp) continue;
+            any = true;
+
+            var card = new Button { CustomMinimumSize = new Vector2(230, 96) };
+            card.ClipText = true;
+            card.Text = $"★ ТИР-АП\n{weapon.Config.Symbol} {weapon.Config.DisplayName} — ур. 5\n" +
+                        $"{price} золота (куплено тир-апов: {RunState.TierUpsBought})";
+            card.AddThemeFontSizeOverride("font_size", 15);
+            card.TooltipText = TooltipFor(weapon.Config, weapon.MaxLevel);
+            card.Disabled = RunState.Gold < price;
+
+            var captured = weapon;
+            card.Pressed += () => BuyTierUp(captured);
+            _tierUpRow.AddChild(card);
+        }
+
+        if (!any)
+        {
+            var hint = new Label { Text = RunState.TierUpsBought > 0
+                ? "Нет оружий на 4-м уровне — качай в бою или покупай новые."
+                : "Оружия на 4-м уровне пока нет: сначала качай в бою, потом тир-ап сюда." };
+            hint.AddThemeFontSizeOverride("font_size", 13);
+            hint.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.35f));
+            _tierUpRow.AddChild(hint);
+        }
+    }
+
+    private void BuyTierUp(AutoWeapon weapon)
+    {
+        if (weapon == null || !GodotObject.IsInstanceValid(weapon) || !weapon.NeedsTierUp) return;
+        int price = ShopMath.TierUpPrice(RunState.TierUpsBought);
+        if (RunState.Gold < price) return;
+
+        RunState.Gold -= price;
+        RunState.TierUpsBought++;
+        GameEvents.RaiseGoldChanged(RunState.Gold);
+
+        weapon.SetTieredUp(true);
+        weapon.Upgrade(); // 4 → 5: флаг снял гейт
+
+        Rebuild();
     }
 
     /// Пять карточек слотов: (0,1) руки, (2,3) плечи, (4) спина. В каждой —

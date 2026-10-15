@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=8 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -43,6 +43,17 @@ Lifetime = 0.9
 Pierce = 4
 Note = "Пробитие +1."
 
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 140.0
+CooldownSec = 2.6
+AttackRange = 45.0
+ProjectileSpeed = 60.0
+Lifetime = 0.9
+Pierce = 6
+Note = "Пробитие до 6 целей, огромный урон."
+
+
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "dalnoboy"
@@ -55,6 +66,6 @@ DamageType = 0
 Style = 1
 Tint = Color(0.9, 0.95, 1, 1)
 WeaponScenePath = "res://Prefabs/Powerups/dalnoboy.tscn"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
 Branch = 0
 AbilityConfigPath = "res://Resources/Abilities/dalnoboy.tres"

@@ -16,6 +16,7 @@ public static class RunState
         public string NodeName;
         public string ConfigPath; // ожидаемый WeaponId после восстановления
         public int Level;
+        public bool TieredUp; // M6.4: флаг ставим ДО цикла Upgrade() при восстановлении
     }
 
     public class StatBuild
@@ -31,6 +32,10 @@ public static class RunState
     public static int PlayerLevel { get; set; } = 1;
     public static float Xp { get; set; }
     public static bool HasState { get; private set; }  // false = свежий забег
+
+    /// M6.4: сколько тир-апов куплено в забеге — цена следующего растёт
+    /// (100 × (куплено + 1): 100, 200, 300… — калибровка владельца).
+    public static int TierUpsBought { get; set; }
 
     public static readonly List<WeaponBuild> Weapons = new();
     public static readonly List<StatBuild> Stats = new();
@@ -64,6 +69,7 @@ public static class RunState
         Health = 0f;
         PlayerLevel = 1;
         Xp = 0f;
+        TierUpsBought = 0;
         Weapons.Clear();
         Stats.Clear();
         ComboOrder.Clear();

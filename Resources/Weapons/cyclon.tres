@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=8 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -39,6 +39,16 @@ ProjectileSpeed = 32.0
 Lifetime = 0.8
 Note = "Больше урон."
 
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 11.0
+CooldownSec = 0.21
+AttackRange = 16.0
+ProjectileSpeed = 32.0
+Lifetime = 0.8
+Note = "Тир-ап: большой урон."
+
+
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "cyclon"
@@ -51,6 +61,6 @@ DamageType = 0
 Style = 1
 Tint = Color(0.75, 0.75, 0.8, 1)
 WeaponScenePath = "res://Prefabs/Powerups/cyclon.tscn"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
 Branch = 0
 AbilityConfigPath = "res://Resources/Abilities/cyclon.tres"

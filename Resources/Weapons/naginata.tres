@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=10 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -51,6 +51,17 @@ Knockback = 6.0
 StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
 Note = "Дуга шире и длиннее."
 
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 50.0
+CooldownSec = 1.4
+AttackRange = 5.6
+ArcAngle = 230.0
+Knockback = 6.0
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Огромная дуга, больше урон."
+
+
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "naginata"
@@ -63,6 +74,6 @@ DamageType = 0
 Style = 0
 Tint = Color(0.7, 0.9, 0.8, 1)
 WeaponScenePath = "res://Prefabs/Powerups/naginata.tscn"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4")])
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
 Branch = 1
 AbilityConfigPath = "res://Resources/Abilities/naginata.tres"
