@@ -345,7 +345,19 @@ public partial class GameManager : Node
         RunState.Health = Player.CurrentHealth;
         RunState.PlayerLevel = _levelUp?.Level ?? 1;
         RunState.Xp = _levelUp?.XpCurrent ?? 0f;
+        // Комбо-план: убрали/получили оружие — план приводим к экипировке.
+        RunState.SyncComboOrder(RunState.Weapons.Select(w => NodeNameToWeaponId(w)));
         RunState.MarkCaptured();
+    }
+
+    /// ConfigPath оружия в билде — «.../grom.tres» → «grom» (WeaponId).
+    private static string NodeNameToWeaponId(RunState.WeaponBuild build)
+    {
+        if (string.IsNullOrEmpty(build.ConfigPath)) return build.NodeName;
+        string file = build.ConfigPath.Replace("\\", "/");
+        int slash = file.LastIndexOf('/');
+        int dot = file.LastIndexOf('.');
+        return dot > slash ? file.Substring(slash + 1, dot - slash - 1) : file.Substring(slash + 1);
     }
 
     /// Применить RunState к свежему герою новой сцены (уровень 2+ цепочки).
@@ -390,6 +402,8 @@ public partial class GameManager : Node
         float health = RunState.Health > 0f ? RunState.Health : Player.Stats.Final(StatType.MaxHealth);
         Player.SetHealth(health);
         GameEvents.RaiseGoldChanged(RunState.Gold);
+        // План комбо: свежий уровень — свежая экипировка, приводим порядок.
+        RunState.SyncComboOrder(Player.GetChildren().OfType<AutoWeapon>().Select(w => w.WeaponId));
         UpdateLifeBar();
     }
 

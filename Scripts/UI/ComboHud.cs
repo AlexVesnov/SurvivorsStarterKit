@@ -22,9 +22,11 @@ public partial class ComboHud : Control
 
     private GameManager _gm;
     private HBoxContainer _chainRow;
+    private HBoxContainer _planRow;
     private HBoxContainer _slotsRow;
     private readonly List<SlotSquare> _squares = new();
     private int _weaponCount = -1; // пересборка квадратов при смене билда
+    private string _planSignature = ""; // пересборка полосы плана при смене порядка
 
     private sealed class SlotSquare
     {
@@ -53,17 +55,24 @@ public partial class ComboHud : Control
         GrowVertical = GrowDirection.Begin;
         OffsetLeft = -180f;
         OffsetRight = 180f;
-        OffsetTop = -118f;
+        OffsetTop = -156f;
         OffsetBottom = -8f;
 
         var box = new VBoxContainer();
         box.SetAnchorsPreset(LayoutPreset.FullRect);
-        box.AddThemeConstantOverride("separation", 6);
+        box.AddThemeConstantOverride("separation", 4);
         AddChild(box);
 
         _chainRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         _chainRow.AddThemeConstantOverride("separation", 4);
         box.AddChild(_chainRow);
+
+        // План связки (решение владельца 15.10): всегда виден — символы
+        // оружий в порядке плана, цветные мостики, золотой «Ф» — финишер
+        // (тултип с названием). Порядок меняется в магазине.
+        _planRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _planRow.AddThemeConstantOverride("separation", 4);
+        box.AddChild(_planRow);
 
         _slotsRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         _slotsRow.AddThemeConstantOverride("separation", 8);
@@ -80,7 +89,78 @@ public partial class ComboHud : Control
             RebuildSquares(weapons);
         }
         UpdateChain();
+        UpdatePlan(weapons);
         UpdateSquares(weapons);
+    }
+
+    // ── План связки (постоянная полоса) ──────────────────────────────────
+
+    private void UpdatePlan(List<AutoWeapon> weapons)
+    {
+        RunState.SyncComboOrder(weapons.Select(w => w.WeaponId));
+        string signature = string.Join("|", RunState.ComboOrder);
+        if (signature == _planSignature) return;
+        _planSignature = signature;
+
+        foreach (var child in _planRow.GetChildren()) child.QueueFree();
+        var ordered = RunState.ComboOrder
+            .Select(id => weapons.FirstOrDefault(w => w.WeaponId == id))
+            .Where(w => w != null).ToList();
+
+        for (int i = 0; i < ordered.Count; i++)
+        {
+            var weapon = ordered[i];
+            var chip = new Label { Text = FirstSymbol(weapon.Config.Symbol) };
+            chip.AddThemeFontSizeOverride("font_size", 18);
+            chip.AddThemeColorOverride("font_color",
+                new Color(weapon.Config.Tint.R, weapon.Config.Tint.G, weapon.Config.Tint.B, 0.95f));
+            chip.TooltipText = $"{weapon.Config.DisplayName} — {AbilityName(weapon.Config)}";
+            _planRow.AddChild(chip);
+
+            if (i < ordered.Count - 1)
+            {
+                var bridge = new Label { Text = "—" };
+                bridge.AddThemeFontSizeOverride("font_size", 16);
+                bridge.AddThemeColorOverride("font_color",
+                    BridgeColorOf(weapon.Config.Branch, ordered[i + 1].Config.Branch));
+                _planRow.AddChild(bridge);
+            }
+        }
+
+        if (ordered.Count >= 2)
+        {
+            var fin = new Label { Text = "Ф" };
+            fin.AddThemeFontSizeOverride("font_size", 16);
+            fin.AddThemeColorOverride("font_color", new Color(1f, 0.82f, 0.25f));
+            fin.TooltipText = FinisherText(ordered);
+            _planRow.AddChild(new Label { Text = "→" });
+            _planRow.AddChild(fin);
+        }
+    }
+
+    private static Color BridgeColorOf(ComboBranch a, ComboBranch b)
+        => ComboMath.ClassifyBridge(a, b) switch
+        {
+            ComboMath.BridgeKind.SameBranch => Green,
+            ComboMath.BridgeKind.Antipode => Red,
+            _ => Yellow,
+        };
+
+    private static string AbilityName(WeaponConfig config)
+    {
+        if (string.IsNullOrEmpty(config.AbilityConfigPath)) return config.DisplayName;
+        var ability = GD.Load<AbilityConfig>(config.AbilityConfigPath);
+        return ability != null && ability.DisplayName.Length > 0
+            ? ability.DisplayName
+            : config.DisplayName;
+    }
+
+    private static string FinisherText(List<AutoWeapon> ordered)
+    {
+        string ability = AbilityName(ordered[^1].Config);
+        return ordered.Count <= 3
+            ? $"Финишер связки: «{ability}» — эффект на сильнейшего врага в радиусе."
+            : $"Финишер связки: большой урон ×3 (связки 4–5 эффект не применяют). Последний удар — «{ability}».";
     }
 
     // ── Открытая связка ──────────────────────────────────────────────────

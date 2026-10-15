@@ -35,6 +35,22 @@ public static class RunState
     public static readonly List<WeaponBuild> Weapons = new();
     public static readonly List<StatBuild> Stats = new();
 
+    /// Комбо-план (M6.3, решение владельца 15.10): порядок оружий в связке,
+    /// который игрок расставил в магазине. Чисто справочный — порядок
+    /// показа в HUD/магазине; кнопки в бою по-прежнему свободные.
+    public static readonly List<string> ComboOrder = new();
+
+    /// Привести план к экипировке: сохранить порядок уже стоящих,
+    /// докинуть новые в конец, выкинуть снятые.
+    public static void SyncComboOrder(IEnumerable<string> equippedIds)
+    {
+        var equipped = new HashSet<string>(equippedIds);
+        ComboOrder.RemoveAll(id => !equipped.Contains(id));
+        foreach (var id in equippedIds)
+            if (!ComboOrder.Contains(id))
+                ComboOrder.Add(id);
+    }
+
     public static void MarkCaptured()
     {
         HasState = true;
@@ -50,5 +66,6 @@ public static class RunState
         Xp = 0f;
         Weapons.Clear();
         Stats.Clear();
+        ComboOrder.Clear();
     }
 }

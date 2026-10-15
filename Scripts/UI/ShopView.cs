@@ -25,6 +25,8 @@ public partial class ShopView : Control
 
     private Label _goldLabel;
     private HBoxContainer _equippedRow;
+    private HBoxContainer _comboPlanRow;
+    private Label _comboInfoLabel;
     private HBoxContainer _offersRow;
     private Label _emptyLabel;
     private Button _rerollButton;
@@ -99,6 +101,17 @@ public partial class ShopView : Control
         _equippedRow.AddThemeConstantOverride("separation", 10);
         box.AddChild(_equippedRow);
 
+        // ── Комбо-план (M6.3, решение владельца 15.10): порядок ударов
+        // связки — ◀ ▶ меняют местами; мостики честные (ветки оружий).
+        box.AddChild(SectionLabel("КОМБО-ПЛАН — порядок ударов связки (◀ ▶ меняют местами; зелёный +7.5% / жёлтый 0 / красный −7.5%)"));
+        _comboPlanRow = new HBoxContainer();
+        _comboPlanRow.AddThemeConstantOverride("separation", 6);
+        box.AddChild(_comboPlanRow);
+        _comboInfoLabel = new Label();
+        _comboInfoLabel.AddThemeFontSizeOverride("font_size", 14);
+        _comboInfoLabel.AddThemeColorOverride("font_color", new Color(1f, 0.85f, 0.3f));
+        box.AddChild(_comboInfoLabel);
+
         // ── Витрина ──
         box.AddChild(SectionLabel("В ПРОДАЖЕ — наведи курсор для характеристик"));
         var offersScroll = new ScrollContainer
@@ -152,11 +165,112 @@ public partial class ShopView : Control
     {
         OnGoldChanged(RunState.Gold);
         RebuildEquipped();
+        RebuildComboPlan();
         RebuildOffers();
 
         bool canReroll = RunState.Gold >= _data.RerollCost && _offers.Count > 0;
         _rerollButton.Text = $"Реролл витрины ({_data.RerollCost} з)";
         _rerollButton.Disabled = !canReroll;
+    }
+
+    // ── Комбо-план ───────────────────────────────────────────────────────
+
+    /// Карточки оружий в порядке связки, между ними — цветные мостики
+    /// (классификация пар веток из ядра). ◀ ▶ переставляют оружие в плане.
+    private void RebuildComboPlan()
+    {
+        foreach (var child in _comboPlanRow.GetChildren()) { _comboPlanRow.RemoveChild(child); child.QueueFree(); }
+
+        var equipped = _gm.Player.GetChildren().OfType<AutoWeapon>()
+            .Where(w => w.Config != null).ToList();
+        RunState.SyncComboOrder(equipped.Select(w => w.WeaponId));
+        var ordered = RunState.ComboOrder
+            .Select(id => equipped.FirstOrDefault(w => w.WeaponId == id))
+            .Where(w => w != null).ToList();
+
+        for (int i = 0; i < ordered.Count; i++)
+        {
+            var weapon = ordered[i];
+            var card = new HBoxContainer();
+            card.AddThemeConstantOverride("separation", 2);
+            var panel = new PanelContainer();
+            panel.AddThemeStyleboxOverride("panel",
+                CardStyle(new Color(0.13f, 0.14f, 0.19f)));
+            var vb = new VBoxContainer();
+            panel.AddChild(vb);
+            var sym = new Label
+            {
+                Text = $"{weapon.Config.Symbol} {weapon.Config.DisplayName}",
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            sym.AddThemeFontSizeOverride("font_size", 14);
+            vb.AddChild(sym);
+            card.AddChild(panel);
+
+            var move = new HBoxContainer();
+            move.AddThemeConstantOverride("separation", 2);
+            int index = i;
+            var left = new Button { Text = "◀", Disabled = index == 0 };
+            left.AddThemeFontSizeOverride("font_size", 12);
+            left.Pressed += () => MoveInPlan(index, -1);
+            var right = new Button { Text = "▶", Disabled = index == ordered.Count - 1 };
+            right.AddThemeFontSizeOverride("font_size", 12);
+            right.Pressed += () => MoveInPlan(index, +1);
+            move.AddChild(left);
+            move.AddChild(right);
+            card.AddChild(move);
+            _comboPlanRow.AddChild(card);
+
+            if (i < ordered.Count - 1)
+            {
+                var bridge = new Label { Text = "—", VerticalAlignment = VerticalAlignment.Center };
+                bridge.AddThemeFontSizeOverride("font_size", 22);
+                bridge.AddThemeColorOverride("font_color", BridgeColor(weapon.Config.Branch, ordered[i + 1].Config.Branch));
+                _comboPlanRow.AddChild(bridge);
+            }
+        }
+
+        _comboInfoLabel.Text = FinisherText(ordered);
+    }
+
+    private void MoveInPlan(int index, int delta)
+    {
+        int target = index + delta;
+        if (target < 0 || target >= RunState.ComboOrder.Count) return;
+        (RunState.ComboOrder[index], RunState.ComboOrder[target]) =
+            (RunState.ComboOrder[target], RunState.ComboOrder[index]);
+        RebuildComboPlan();
+    }
+
+    private static Color BridgeColor(ComboBranch a, ComboBranch b)
+        => ComboMath.ClassifyBridge(a, b) switch
+        {
+            ComboMath.BridgeKind.SameBranch => new Color(0.25f, 0.75f, 0.35f),
+            ComboMath.BridgeKind.Antipode => new Color(0.88f, 0.32f, 0.32f),
+            _ => new Color(0.91f, 0.76f, 0.25f),
+        };
+
+    /// Что даст финишер плана: связка 2–3 — эффект способности последнего
+    /// оружия, 4–5 — большой урон (эффект не применяется). План — справка,
+    /// в бою кнопки свободные (решение владельца 15.10).
+    private static string FinisherText(List<AutoWeapon> ordered)
+    {
+        if (ordered.Count < 2)
+            return "Финишера нет — экипируй минимум два оружия.";
+        var last = ordered[^1];
+        string ability = AbilityName(last.Config);
+        return ordered.Count <= 3
+            ? $"Финишер связки: «{ability}» — эффект на сильнейшего врага в радиусе."
+            : $"Финишер связки: большой урон ×3 (связки 4–5 эффект не применяют). Последний удар — «{ability}».";
+    }
+
+    private static string AbilityName(WeaponConfig config)
+    {
+        if (string.IsNullOrEmpty(config.AbilityConfigPath)) return config.DisplayName;
+        var ability = GD.Load<AbilityConfig>(config.AbilityConfigPath);
+        return ability != null && ability.DisplayName.Length > 0
+            ? ability.DisplayName
+            : config.DisplayName;
     }
 
     /// Пять карточек слотов: (0,1) руки, (2,3) плечи, (4) спина. В каждой —
