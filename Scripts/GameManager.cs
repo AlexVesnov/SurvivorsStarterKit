@@ -169,6 +169,13 @@ public partial class GameManager : Node
 
         // Квадраты кулдаунов способностей + открытая связка (M6.2+6.6).
         hud.AddChild(new ComboHud());
+
+        // M6.4+: свежий забег — вместо жёсткого Грома из player.tscn игрок
+        // выбирает стартовое ручное оружие (пауза до выбора). На уровнях 2+
+        // оружие восстановилось из RunState — выбор не нужен.
+        if (!RunState.HasState && RunState.LevelIndex == 0
+            && !Player.GetChildren().OfType<AutoWeapon>().Any())
+            hud.AddChild(new StartWeaponView());
         return true;
     }
 

@@ -1,7 +1,6 @@
-[gd_scene load_steps=9 format=3 uid="uid://brnj7g14cjd0j"]
+[gd_scene load_steps=8 format=3 uid="uid://brnj7g14cjd0j"]
 
 [ext_resource type="Script" uid="uid://dc3lgw5tx1rvo" path="res://Scripts/Players/Player.cs" id="1_6pgcl"]
-[ext_resource type="PackedScene" path="res://Prefabs/Powerups/grom.tscn" id="3_h4lb3"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/fire_wave.tscn" id="8_ab_fw"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/detonation.tscn" id="8_ab_det"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/dash.tscn" id="8_ab_dash"]
@@ -110,8 +109,6 @@ shape = SubResource("CapsuleShape3D_adgmg")
 
 [node name="AttackCooldown" type="Timer" parent="."]
 autostart = true
-
-[node name="Grom" parent="." instance=ExtResource("3_h4lb3")]
 
 [node name="Dash" parent="." instance=ExtResource("8_ab_dash")]
 

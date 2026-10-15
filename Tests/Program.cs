@@ -120,6 +120,11 @@ internal static class Program
         Check("Гейтинг: ролл не выдаёт закрытые слоты", lockedRoll.All(i => catalog[i].Slot == 0));
         Check("Гейтинг: null = без гейтинга, всё как раньше",
             ShopMath.EligibleIndices(catalog, none, new[] { 1, 0, 0 }, caps, null).Count == 5);
+
+        // Вторая рука (M6.4+): закрыта, пока не сдано unlockAfter уровней.
+        Check("Рука: до порога — капс 1", ShopMath.HandCap(2, 0, 1) == 1);
+        Check("Рука: после порога — капс 2", ShopMath.HandCap(2, 1, 1) == 2);
+        Check("Рука: порог 0 — всегда полный капс", ShopMath.HandCap(2, 0, 0) == 2);
     }
 
     private static void TestTierUp()

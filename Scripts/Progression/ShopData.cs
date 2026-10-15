@@ -25,6 +25,11 @@ public partial class ShopData : Resource
     [Export] public int ShoulderUnlockAfterLevels { get; set; } = 2; // плечи с 3-го уровня блока
     [Export] public int BackUnlockAfterLevels { get; set; } = 5;     // спина после блока (5 ур.)
 
+    /// Вторая рука (M6.4+, решение владельца 15.10): стартовое оружие —
+    /// одно, выбранное в начале рана; второй слот руки открывается после
+    /// сдачи 1-го уровня (гейтинг как у плеч: порог в СДАННЫХ уровнях).
+    [Export] public int SecondHandUnlockAfterLevels { get; set; } = 1;
+
     /// Каталог плоскими элементами для ShopMath (Core, Godot-free).
     public List<ShopEntry> Entries()
     {
@@ -38,6 +43,16 @@ public partial class ShopData : Resource
     }
 
     /// Лимиты слотов по типам — массив индексов = (int)WeaponSlot.
+    /// Без аргумента — полные лимиты (совместимость). В магазине зовём
+    /// SlotCapsFor с числом сданных уровней: пока вторая рука закрыта
+    /// гейтингом, лимит рук = 1 (решение владельца 15.10). Имена разные
+    /// (не перегрузка): GDScript не резолвит перегруженные C#-методы.
+    public List<int> SlotCapsFor(int completedLevels)
+    {
+        int hands = ShopMath.HandCap(MaxHand, completedLevels, SecondHandUnlockAfterLevels);
+        return new List<int> { hands, MaxShoulder, MaxBack };
+    }
+
     public List<int> SlotCaps() => new() { MaxHand, MaxShoulder, MaxBack };
 
     /// Открытые типы слотов после `completedLevels` сданных уровней:

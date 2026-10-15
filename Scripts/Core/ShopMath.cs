@@ -35,6 +35,11 @@ public static class ShopMath
     public static int TierUpPrice(int tierUpsBought)
         => TierUpBasePrice + tierUpsBought * TierUpStep;
 
+    /// M6.4+: вторая рука открывается после сдачи unlockAfter уровней
+    /// (решение владельца 15.10). Пока закрыта — лимит рук 1.
+    public static int HandCap(int maxHand, int completedLevels, int unlockAfter)
+        => completedLevels >= unlockAfter ? maxHand : 1;
+
     /// Слот принимает ещё одно оружие этого типа?
     public static bool CanAccept(int occupied, int max) => occupied < max;
 
