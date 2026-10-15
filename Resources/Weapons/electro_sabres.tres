@@ -11,6 +11,7 @@ AttackRange = 2.6
 Bounces = 2
 SeekRadius = 4.0
 DamageFalloff = 0.8
+Knockback = 4.0
 Note = "Быстрые удары, разряд перескакивает на 2 соседей."
 
 [sub_resource type="Resource" id="lvl2"]
@@ -21,6 +22,7 @@ AttackRange = 2.6
 Bounces = 3
 SeekRadius = 4.0
 DamageFalloff = 0.8
+Knockback = 4.0
 Note = "Цепь длиннее: 3 соседа."
 
 [sub_resource type="Resource" id="lvl3"]
@@ -31,6 +33,7 @@ AttackRange = 2.6
 Bounces = 3
 SeekRadius = 4.0
 DamageFalloff = 0.8
+Knockback = 4.0
 Note = "Больше урон."
 
 [sub_resource type="Resource" id="lvl4"]
@@ -41,6 +44,7 @@ AttackRange = 2.6
 Bounces = 3
 SeekRadius = 4.0
 DamageFalloff = 0.8
+Knockback = 4.0
 Note = "Серии чаще."
 
 [sub_resource type="Resource" id="lvl5"]
@@ -51,6 +55,7 @@ AttackRange = 2.6
 Bounces = 5
 SeekRadius = 4.0
 DamageFalloff = 0.8
+Knockback = 4.0
 Note = "Цепь перескакивает на 5 соседей."
 
 

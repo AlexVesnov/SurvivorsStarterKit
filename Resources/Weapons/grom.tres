@@ -11,6 +11,7 @@ AttackRange = 15.0
 Amount = 2
 ProjectileSpeed = 30.0
 Lifetime = 0.8
+Knockback = 0.5
 Note = "Два автопистолета: высокий темп, низкий урон за попадание."
 
 [sub_resource type="Resource" id="lvl2"]
@@ -21,6 +22,7 @@ AttackRange = 15.0
 Amount = 2
 ProjectileSpeed = 30.0
 Lifetime = 0.8
+Knockback = 0.5
 Note = "Больше урон."
 
 [sub_resource type="Resource" id="lvl3"]
@@ -31,6 +33,7 @@ AttackRange = 15.0
 Amount = 3
 ProjectileSpeed = 30.0
 Lifetime = 0.8
+Knockback = 0.5
 Note = "Три пули за очередь — в разные цели."
 
 [sub_resource type="Resource" id="lvl4"]
@@ -41,6 +44,7 @@ AttackRange = 15.0
 Amount = 3
 ProjectileSpeed = 30.0
 Lifetime = 0.8
+Knockback = 0.5
 Note = "Ещё выше темп."
 
 [sub_resource type="Resource" id="lvl5"]
@@ -51,6 +55,7 @@ AttackRange = 15.0
 Amount = 4
 ProjectileSpeed = 30.0
 Lifetime = 0.8
+Knockback = 0.5
 Note = "Четыре пули за очередь, выше урон."
 
 

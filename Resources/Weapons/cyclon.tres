@@ -10,6 +10,7 @@ CooldownSec = 0.25
 AttackRange = 16.0
 ProjectileSpeed = 32.0
 Lifetime = 0.8
+Knockback = 2.0
 Note = "Стоишь — темп растёт (до ×3), двигаешься — падает, стрельба не стоп."
 
 [sub_resource type="Resource" id="lvl2"]
@@ -19,6 +20,7 @@ CooldownSec = 0.25
 AttackRange = 16.0
 ProjectileSpeed = 32.0
 Lifetime = 0.8
+Knockback = 2.0
 Note = "Больше урон."
 
 [sub_resource type="Resource" id="lvl3"]
@@ -28,6 +30,7 @@ CooldownSec = 0.21
 AttackRange = 16.0
 ProjectileSpeed = 32.0
 Lifetime = 0.8
+Knockback = 2.0
 Note = "Базовый темп выше."
 
 [sub_resource type="Resource" id="lvl4"]
@@ -37,6 +40,7 @@ CooldownSec = 0.21
 AttackRange = 16.0
 ProjectileSpeed = 32.0
 Lifetime = 0.8
+Knockback = 2.0
 Note = "Больше урон."
 
 [sub_resource type="Resource" id="lvl5"]
@@ -46,6 +50,7 @@ CooldownSec = 0.21
 AttackRange = 16.0
 ProjectileSpeed = 32.0
 Lifetime = 0.8
+Knockback = 2.0
 Note = "Тир-ап: большой урон."
 
 

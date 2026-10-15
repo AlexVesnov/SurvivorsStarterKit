@@ -12,6 +12,7 @@ Amount = 8
 ProjectileSpeed = 26.0
 Lifetime = 0.5
 ArcAngle = 45.0
+Knockback = 3.0
 Note = "Веер из 8 дробин — силён вплотную."
 
 [sub_resource type="Resource" id="lvl2"]
@@ -23,6 +24,7 @@ Amount = 10
 ProjectileSpeed = 26.0
 Lifetime = 0.5
 ArcAngle = 45.0
+Knockback = 3.0
 Note = "10 дробин в конусе."
 
 [sub_resource type="Resource" id="lvl3"]
@@ -34,6 +36,7 @@ Amount = 10
 ProjectileSpeed = 26.0
 Lifetime = 0.5
 ArcAngle = 45.0
+Knockback = 3.0
 Note = "Перезарядка быстрее."
 
 [sub_resource type="Resource" id="lvl4"]
@@ -45,6 +48,7 @@ Amount = 10
 ProjectileSpeed = 26.0
 Lifetime = 0.5
 ArcAngle = 45.0
+Knockback = 3.0
 Note = "Больше урон."
 
 [sub_resource type="Resource" id="lvl5"]
@@ -57,6 +61,7 @@ ProjectileSpeed = 26.0
 Lifetime = 0.5
 ArcAngle = 45.0
 Pierce = 2
+Knockback = 3.0
 Note = "Дробь пробивает две цели насквозь, больше урон."
 
 

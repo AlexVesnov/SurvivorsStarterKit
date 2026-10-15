@@ -11,6 +11,7 @@ AttackRange = 2.0
 AreaRadius = 3.2
 Amount = 2
 OrbitSpeed = 3.2
+Knockback = 4.0
 Note = "Два цепных меча вращаются вокруг героя, бьют по касанию."
 
 [sub_resource type="Resource" id="lvl2"]
@@ -21,6 +22,7 @@ AttackRange = 2.0
 AreaRadius = 3.2
 Amount = 3
 OrbitSpeed = 3.2
+Knockback = 4.0
 Note = "Третий меч."
 
 [sub_resource type="Resource" id="lvl3"]
@@ -31,6 +33,7 @@ AttackRange = 2.0
 AreaRadius = 3.2
 Amount = 3
 OrbitSpeed = 3.2
+Knockback = 4.0
 Note = "Больше урон."
 
 [sub_resource type="Resource" id="lvl4"]
@@ -41,6 +44,7 @@ AttackRange = 2.0
 AreaRadius = 4.0
 Amount = 4
 OrbitSpeed = 3.8
+Knockback = 4.0
 Note = "Четвёртый меч, орбита шире и быстрее."
 
 [sub_resource type="Resource" id="lvl5"]
@@ -51,6 +55,7 @@ AttackRange = 2.0
 AreaRadius = 4.0
 Amount = 5
 OrbitSpeed = 4.2
+Knockback = 4.0
 Note = "Пятый меч, орбита ещё быстрее."
 
 

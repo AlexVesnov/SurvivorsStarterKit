@@ -7,30 +7,35 @@
 script = ExtResource("1_lvl")
 Damage = 20.0
 CooldownSec = 6.0
+Knockback = 5.0
 Note = "Каждые 6 с щит поглощает до 20 урона."
 
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
 Damage = 30.0
 CooldownSec = 6.0
+Knockback = 5.0
 Note = "Щит до 30 урона."
 
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
 Damage = 30.0
 CooldownSec = 5.0
+Knockback = 5.0
 Note = "Перезарядка 5 с."
 
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
 Damage = 45.0
 CooldownSec = 5.0
+Knockback = 5.0
 Note = "Щит до 45 урона."
 
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
 Damage = 70.0
 CooldownSec = 5.0
+Knockback = 5.0
 Note = "Щит поглощает до 70 урона."
 
 

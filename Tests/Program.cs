@@ -53,6 +53,9 @@ internal static class Program
         Console.WriteLine("TierUp (тир-ап 4→5 за золото, M6.4):");
         TestTierUp();
 
+        Console.WriteLine("GameFeelMath (hit-stop/тряска, M7):");
+        TestGameFeelMath();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
@@ -414,6 +417,40 @@ internal static class Program
         row.TryRegisterHit(ComboBranch.Melee, "x", 'Х', 300.0, out _);
         row.Reset();
         Check("Reset сбрасывает ряд", !row.IsOpen && row.OpenLength == 0);
+    }
+
+    private static void TestGameFeelMath()
+    {
+        // Hit-stop: только способности/криты выше порога урона
+        Check("стоп: способность выше порога", GameFeelMath.ShouldHitStop(20f, true, false, 12f));
+        Check("стоп: крит авто-оружия тоже стоп", GameFeelMath.ShouldHitStop(15f, false, true, 12f));
+        Check("стоп: слабая способность — без стопа", !GameFeelMath.ShouldHitStop(5f, true, false, 12f));
+        Check("стоп: обычный выстрел — без стопа", !GameFeelMath.ShouldHitStop(50f, false, false, 12f));
+        Check("стоп: порог включительно", GameFeelMath.ShouldHitStop(12f, true, false, 12f));
+
+        // Слияние запросов: сильнейший wins, слабый игнорируется, равный продлевает
+        var m1 = GameFeelMath.MergeRequest(1f, 0f, 0.25f, 0.05f);
+        Check("слияние: неактивен → принимает запрос", Eq(m1.Scale, 0.25f) && Eq(m1.Duration, 0.05f));
+        var m2 = GameFeelMath.MergeRequest(0.25f, 0.04f, 0.35f, 0.3f);
+        Check("слияние: слабый (0.35) во время сильного игнорируется",
+            Eq(m2.Scale, 0.25f) && Eq(m2.Duration, 0.04f));
+        var m3 = GameFeelMath.MergeRequest(0.35f, 0.1f, 0.25f, 0.05f);
+        Check("слияние: более сильный вытесняет", Eq(m3.Scale, 0.25f) && Eq(m3.Duration, 0.05f));
+        var m4 = GameFeelMath.MergeRequest(0.25f, 0.03f, 0.25f, 0.08f);
+        Check("слияние: равный продлевает", Eq(m4.Scale, 0.25f) && Eq(m4.Duration, 0.08f));
+
+        // Затухание: линейное, не ниже нуля
+        Check("тряска: затухание", Eq(GameFeelMath.Decay(0.2f, 5f, 0.03f), 0.05f));
+        Check("тряска: не уходит ниже нуля", Eq(GameFeelMath.Decay(0.1f, 5f, 1f), 0f));
+
+        // Смещение: амплитуда не превышает заявленную (|sin| ≤ 1, Y занижен)
+        var o = GameFeelMath.ShakeOffset(0.2f, 3.7);
+        Check("тряска: |x| ≤ амплитуды", Math.Abs(o.X) <= 0.2f + 1e-5);
+        Check("тряска: |y| ≤ 0.6 амплитуды", Math.Abs(o.Y) <= 0.12f + 1e-5);
+        Check("тряска: |z| ≤ амплитуды", Math.Abs(o.Z) <= 0.2f + 1e-5);
+        var o2 = GameFeelMath.ShakeOffset(0.2f, 9.1);
+        Check("тряска: разное время — разное смещение",
+            Math.Abs(o.X - o2.X) > 1e-6 || Math.Abs(o.Z - o2.Z) > 1e-6);
     }
 
     private static void TestDamageInfo()
