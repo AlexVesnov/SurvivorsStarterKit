@@ -33,6 +33,7 @@
     <Compile Include="..\Scripts\Core\GameFeelMath.cs" Link="Core\GameFeelMath.cs" />
     <Compile Include="..\Scripts\Core\DefenseMath.cs" Link="Core\DefenseMath.cs" />
     <Compile Include="..\Scripts\Core\HeroMath.cs" Link="Core\HeroMath.cs" />
+    <Compile Include="..\Scripts\Core\EnemyMath.cs" Link="Core\EnemyMath.cs" />
     <Compile Include="..\Scripts\Combat\DamageScale.cs" Link="Combat\DamageScale.cs" />
   </ItemGroup>
 

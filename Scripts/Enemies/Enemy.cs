@@ -72,6 +72,14 @@ public partial class Enemy : AnimatableBody3D
     [Export]
     public uint Damages { get; set; } = 2;
 
+    /// Броня врага в единицах (M8.3, карточка) — % снижения входящего
+    /// урона по таблице обратной прогрессии (DefenseMath, кап 50 %).
+    /// У всей текущей орды 0 (решение владельца 16.10: броню врагам
+    /// очень аккуратно, ниша — элиты/боссы-аффиксы) — поле заведено
+    /// сейчас, чтобы аффиксы/боссы могли его включать без правок кода.
+    [Export]
+    public int Armor { get; set; } = 0;
+
     [Export]
     public float MovementSpeed = 4f;
 
@@ -415,22 +423,15 @@ public partial class Enemy : AnimatableBody3D
                 ApplyStatus(status);
         }
 
-        // Резист элиты/боссов к автоатакам (плейтест M6.1): урон авто-оружий
-        // режется по ScalingModel, способности (IsAbility) — нет. События
-        // несут уже срезанную сумму — аналитика видит фактический урон.
-        float amount = info.Amount;
-
-        // Vulnerable/Marked (M6.2/M6.3): +% урона от всех источников, ДО
-        // резиста автоатак — резист считается от уже раздутой суммы.
-        // Два статуса суммируются: пометка и пробитая броня стакаются.
-        float takenBonus = VulnerablePercent + MarkedPercent;
-        if (takenBonus > 0f) amount *= 1f + takenBonus;
-
-        if (!info.IsAbility && _gameManager?.Scaling != null)
-        {
-            float resist = _gameManager.Scaling.AutoResistFor(Class);
-            if (resist > 0f) amount *= 1f - resist;
-        }
+        // Полный путь входящего урона (M8.3, конвейер EnemyMath):
+        // +% от Vulnerable/Marked → броня (единицы) → резист к автоатакам
+        // (элиты/боссы по ScalingModel; способности IsAbility его игнорируют).
+        // События несут уже срезанную сумму — аналитика видит фактический урон.
+        float autoResist = !info.IsAbility && _gameManager?.Scaling != null
+            ? _gameManager.Scaling.AutoResistFor(Class)
+            : 0f;
+        float amount = EnemyMath.IncomingDamage(info.Amount,
+            VulnerablePercent, MarkedPercent, Armor, autoResist, info.IsAbility);
         var dealt = amount != info.Amount ? info.WithAmount(amount) : info;
 
         Lifepoints -= (int)amount;

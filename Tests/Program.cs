@@ -545,6 +545,25 @@ internal static class Program
         // Взрывное оружие — носитель DamageType Fire (Кувалда, Залп).
         Check("взрыв: Fire — взрывной", HeroMath.IsExplosive(DamageType.Fire));
         Check("взрыв: Kinetic — не взрывной", !HeroMath.IsExplosive(DamageType.Kinetic));
+
+        // Входящий урон врага (EnemyMath, M8.3): порядок Vulnerable/Marked
+        // → броня → резист к автоатакам; срезания мультипликативны.
+        Check("враг: без бонусов и брони — сумма как есть",
+            Eq(EnemyMath.IncomingDamage(10f, 0f, 0f, 0, 0f, false), 10f));
+        Check("враг: Vulnerable 50 % раздувает до брони: 10 × 1,5 × (1 − 0,14) = 12,9",
+            Eq(EnemyMath.IncomingDamage(10f, 0.5f, 0f, 2, 0f, false), 12.9f));
+        Check("враг: Vulnerable и Marked суммируются: 10 × 1,8 = 18",
+            Eq(EnemyMath.IncomingDamage(10f, 0.5f, 0.3f, 0, 0f, false), 18f));
+        Check("враг: резист автоатак режет только автоатаки: 10 × 0,75 = 7,5",
+            Eq(EnemyMath.IncomingDamage(10f, 0f, 0f, 0, 0.25f, false), 7.5f));
+        Check("враг: способность игнорирует резист автоаток",
+            Eq(EnemyMath.IncomingDamage(10f, 0f, 0f, 0, 0.25f, true), 10f));
+        Check("враг: броня + резист перемножаются: 10 × 0,92 × 0,6 = 5,52",
+            Eq(EnemyMath.IncomingDamage(10f, 0f, 0f, 1, 0.4f, false), 5.52f));
+        Check("враг: отрицательный Vulnerable не уводит урон ниже нуля",
+            Eq(EnemyMath.IncomingDamage(10f, -0.5f, 0f, 0, 0f, false), 10f));
+        Check("враг: кап резиста автоаток 95 %",
+            Eq(EnemyMath.IncomingDamage(100f, 0f, 0f, 0, 0.99f, false), 5f));
     }
 
     private static void TestDamageInfo()
