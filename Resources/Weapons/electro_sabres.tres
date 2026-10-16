@@ -69,6 +69,7 @@ Price = 25
 Description = "Быстрые серии ударов, разряд перескакивает на соседей."
 DamageType = 2
 Style = 0
+DamageScale = 2
 Tint = Color(0.4, 0.8, 1, 1)
 WeaponScenePath = "res://Prefabs/Powerups/electro_sabres.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])

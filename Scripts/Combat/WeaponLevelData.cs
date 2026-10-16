@@ -21,6 +21,8 @@ public partial class WeaponLevelData : Resource
     [Export] public float LifestealPercent;   // доля урона, уходящая в лечение
     [Export] public float Knockback;          // импульс отталкивания
     [Export] public int Pierce;               // скольких врагов пробивает снаряд
+    [Export] public float PierceDamageFalloff = 1f; // множ. урона за пробитую цель
+                                              // (1 = без падения; слито с бронебойностью — пробивание снижает и броню)
     [Export] public int Bounces;              // переходов к следующей цели
     [Export] public float SeekRadius;         // радиус поиска цели отскока; × AreaScale
     [Export] public float DamageFalloff = 1f; // множитель урона за прыжок цепи

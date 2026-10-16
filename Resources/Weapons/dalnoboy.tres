@@ -69,6 +69,7 @@ Price = 60
 Description = "Снайперская винтовка: редкие выстрелы с пробитием линии."
 DamageType = 0
 Style = 1
+DamageScale = 1
 Tint = Color(0.9, 0.95, 1, 1)
 WeaponScenePath = "res://Prefabs/Powerups/dalnoboy.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])

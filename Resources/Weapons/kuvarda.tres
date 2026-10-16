@@ -77,6 +77,7 @@ Price = 50
 Description = "Гранатомёт: гранаты с навесом, урон по площади и замедление."
 DamageType = 1
 Style = 1
+DamageScale = 1
 Tint = Color(1, 0.5, 0.2, 1)
 WeaponScenePath = "res://Prefabs/Powerups/kuvarda.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])

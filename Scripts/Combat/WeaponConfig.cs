@@ -31,6 +31,10 @@ public partial class WeaponConfig : Resource
     [Export] public string AbilityConfigPath { get; set; } = "";
     [Export] public DamageType DamageType { get; set; } = DamageType.Kinetic;
     [Export] public AttackStyle Style { get; set; } = AttackStyle.Ranged;
+    /// Шкала урона (M8.1): по какой характеристике героя растёт флэт-бонус
+    /// (ближний/дальний/стихийный/командование). Ортогональна Style
+    /// (дистанции): стихийный крио-клинок — ближняя дистанция + эта шкала.
+    [Export] public DamageScale DamageScale { get; set; } = DamageScale.Melee;
     /// Путь к сцене оружия — строкой, не ссылкой: PackedScene здесь
     /// дал бы цикл «сцена → конфиг → сцена» (ResourceLoader отказывается).
     /// Грузится в момент эволюции (EvolutionSystem).

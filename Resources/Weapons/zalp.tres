@@ -74,6 +74,7 @@ Price = 90
 Description = "Ракетница: самонаводящиеся ракеты по разным целям."
 DamageType = 1
 Style = 1
+DamageScale = 1
 Tint = Color(1, 0.4, 0.3, 1)
 WeaponScenePath = "res://Prefabs/Powerups/zalp.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])

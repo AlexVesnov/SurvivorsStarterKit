@@ -67,6 +67,7 @@ Price = 90
 Description = "Импульсные штыки: урон по радиусу + сильное замедление всех."
 DamageType = 0
 Style = 0
+DamageScale = 0
 Tint = Color(0.9, 0.7, 0.5, 1)
 WeaponScenePath = "res://Prefabs/Powerups/tolchok.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])

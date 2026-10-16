@@ -49,6 +49,7 @@ Price = 90
 Description = "Генератор щита: каждые n секунд поглощает m урона."
 DamageType = 2
 Style = 0
+DamageScale = 2
 Tint = Color(0.4, 0.7, 1, 1)
 WeaponScenePath = "res://Prefabs/Powerups/aegis.tscn"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
