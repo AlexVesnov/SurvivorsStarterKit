@@ -13,6 +13,10 @@ public partial class GameManager : Node
     public static GameManager Instance { get; private set; }
 
     public Player Player { get; set; }
+    /// Уровень героя в забеге (M9.1): источник — LevelUpSystem текущей
+    /// сцены; до его готовности — перенесённое состояние (уровень 2+).
+    /// Читают витрины прогрессии (тиры апгрейдов).
+    public int HeroLevel => _levelUp?.Level ?? RunState.PlayerLevel;
     public double GameTime { get; private set; } = 0;
     public bool IsLevelUpActive { get; set; }
 

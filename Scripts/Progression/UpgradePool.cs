@@ -23,27 +23,47 @@ public static class UpgradePool
         return picked;
     }
 
+    // ── Статовые опции: тиры по уровню героя (M9.1) ─────────────────────
+    // Тиров 3 (кривая XP даёт ~10–15 уровней за забег); пороги —
+    // тир II с 4-го уровня, III с 8-го. Детерминировано, без Luck.
+    private static readonly int[] TierThresholds = { 4, 8 };
+
     private static List<LevelUpOption> BuildPool(Player player)
     {
+        int heroLevel = GameManager.Instance?.HeroLevel ?? 1;
+        int tier = UpgradeMath.TierForLevel(heroLevel, TierThresholds);
+        string tierMark = $" · тир {tier}";
+        float hp = UpgradeMath.TierValue(new[] { 15f, 25f, 40f }, tier);
+        float armor = UpgradeMath.TierValue(new[] { 1f, 2f, 3f }, tier);
+        float speedPct = UpgradeMath.TierValue(new[] { 0.05f, 0.08f, 0.12f }, tier);
+        float dmgPct = UpgradeMath.TierValue(new[] { 0.06f, 0.10f, 0.16f }, tier);
+        float critPct = UpgradeMath.TierValue(new[] { 0.03f, 0.05f, 0.08f }, tier);
+        float pickupPct = UpgradeMath.TierValue(new[] { 0.15f, 0.25f, 0.40f }, tier);
+
         var options = new List<LevelUpOption>
         {
-            // --- Статовые опции (потребители: Player, AutoWeapon, GoldCoin) ---
-            StatOption(player, "Здоровье +25", "Максимальное здоровье +25 и мгновенное лечение на 25.",
-                StatType.MaxHealth, additive: 25f, healAfter: 25f),
+            StatOption(player, $"Здоровье +{hp:0}{tierMark}",
+                $"Максимальное здоровье +{hp:0} и мгновенное лечение на {hp:0}.",
+                StatType.MaxHealth, additive: hp, healAfter: hp),
             // M8.2: броня — единицы под таблицу обратной прогрессии
-            // (DefenseMath): 2 единицы ≈ −14 % получаемого урона.
-            StatOption(player, "Броня +2", "Броня +2 единицы: заметно меньше урона от каждого удара.",
-                StatType.Armor, additive: 2f),
-            StatOption(player, "Скорость +8%", "Герой двигается на 8% быстрее.",
-                StatType.MoveSpeed, multiplicative: 1.08f),
+            // (DefenseMath): 2 единицы ≈ −14 % получаемого урона, кап 50 %.
+            StatOption(player, $"Броня +{armor:0}{tierMark}",
+                $"Броня +{armor:0} ед.: меньше урона от каждого удара (таблица, кап 50 %).",
+                StatType.Armor, additive: armor),
+            StatOption(player, $"Скорость +{speedPct * 100f:0}%{tierMark}",
+                $"Герой двигается на {speedPct * 100f:0}% быстрее.",
+                StatType.MoveSpeed, multiplicative: 1f + speedPct),
             // M8.2: Damage — % аддитивный (база 0, итог ×(1 + v));
             // мультипликатор при нулевой базе обнулил бы урон навсегда.
-            StatOption(player, "Урон +10%", "Всё оружие наносит на 10% больше урона.",
-                StatType.Damage, additive: 0.10f),
-            StatOption(player, "Крит +5%", "Шанс критического удара +5%. Крит наносит двойной урон.",
-                StatType.CritChance, additive: 0.05f),
-            StatOption(player, "Радиус подбора +25%", "Монетки притягиваются с большего расстояния.",
-                StatType.PickupRadius, multiplicative: 1.25f),
+            StatOption(player, $"Урон +{dmgPct * 100f:0}%{tierMark}",
+                $"Всё оружие наносит на {dmgPct * 100f:0}% больше урона.",
+                StatType.Damage, additive: dmgPct),
+            StatOption(player, $"Крит +{critPct * 100f:0}%{tierMark}",
+                $"Шанс критического удара +{critPct * 100f:0}%. Крит наносит ×2 урона.",
+                StatType.CritChance, additive: critPct),
+            StatOption(player, $"Радиус подбора +{pickupPct * 100f:0}%{tierMark}",
+                "Монетки притягиваются с большего расстояния.",
+                StatType.PickupRadius, multiplicative: 1f + pickupPct),
         };
 
         // --- Апгрейды оружий — из конфигов (потребитель: AutoWeapon.Upgrade) ---

@@ -60,6 +60,9 @@ internal static class Program
         Console.WriteLine("DefenseMath/HeroMath (карточки сущностей, M8.2):");
         TestHeroDefenseMath();
 
+        Console.WriteLine("UpgradeMath (тиры апгрейдов левел-апа, M9.1):");
+        TestUpgradeMath();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
@@ -583,6 +586,27 @@ internal static class Program
             Eq(EnemyMath.IncomingDamage(10f, -0.5f, 0f, 0, 0f, false), 10f));
         Check("враг: кап резиста автоаток 95 %",
             Eq(EnemyMath.IncomingDamage(100f, 0f, 0f, 0, 0.99f, false), 5f));
+    }
+
+    private static void TestUpgradeMath()
+    {
+        // Тир по уровню героя: { 4, 8 } = тир II с 4-го уровня, III с 8-го.
+        int[] thresholds = { 4, 8 };
+        Check("тир: 1 уровень — тир I", UpgradeMath.TierForLevel(1, thresholds) == 1);
+        Check("тир: 3 уровень — ещё тир I", UpgradeMath.TierForLevel(3, thresholds) == 1);
+        Check("тир: 4 уровень — тир II", UpgradeMath.TierForLevel(4, thresholds) == 2);
+        Check("тир: 7 уровень — тир II держится", UpgradeMath.TierForLevel(7, thresholds) == 2);
+        Check("тир: 8 уровень — тир III", UpgradeMath.TierForLevel(8, thresholds) == 3);
+        Check("тир: 20 уровень — тир III потолок", UpgradeMath.TierForLevel(20, thresholds) == 3);
+        Check("тир: пустые пороги — всегда тир I", UpgradeMath.TierForLevel(99, null) == 1);
+
+        // Значение бонуса: values[0] — тир I; кламп по краям массива.
+        float[] hp = { 15f, 25f, 40f };
+        Check("тир-значение: тир I = первый элемент", Eq(UpgradeMath.TierValue(hp, 1), 15f));
+        Check("тир-значение: тир II = второй элемент", Eq(UpgradeMath.TierValue(hp, 2), 25f));
+        Check("тир-значение: тир III = третий элемент", Eq(UpgradeMath.TierValue(hp, 3), 40f));
+        Check("тир-значение: тир 99 — последний элемент", Eq(UpgradeMath.TierValue(hp, 99), 40f));
+        Check("тир-значение: пустая шкала = 0", Eq(UpgradeMath.TierValue(null, 1), 0f));
     }
 
     private static void TestDamageInfo()
