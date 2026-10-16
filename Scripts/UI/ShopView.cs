@@ -134,7 +134,7 @@ public partial class ShopView : Control
 
         _emptyLabel = new Label
         {
-            Text = "Свободных оружий больше нет — все слоты заполнены или куплено.",
+            Text = "Свободных слотов больше нет — вся экипировка заполнена.",
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         _emptyLabel.AddThemeFontSizeOverride("font_size", 18);
@@ -298,8 +298,8 @@ public partial class ShopView : Control
 
             var card = new Button { CustomMinimumSize = new Vector2(230, 96) };
             card.ClipText = true;
-            card.Text = $"★ ТИР-АП\n{weapon.Config.Symbol} {weapon.Config.DisplayName} — ур. 5\n" +
-                        $"{price} золота";
+            card.Text = $"★ ТИР-АП\n{weapon.Config.Symbol} {weapon.Config.DisplayName} ({weapon.SlotLabel})\n" +
+                        $"уровень 5 — {price} золота";
             card.AddThemeFontSizeOverride("font_size", 15);
             card.TooltipText = TooltipFor(weapon.Config, weapon.MaxLevel);
             card.Disabled = RunState.Gold < price;
@@ -387,8 +387,10 @@ public partial class ShopView : Control
                 if (i < weapons.Count)
                 {
                     var weapon = weapons[i];
-                    var nameLabel = new Label { Text = $"{weapon.Config.Symbol}  {weapon.Config.DisplayName} — ур. {weapon.Level}" };
-                    nameLabel.AddThemeFontSizeOverride("font_size", 16);
+                    // SlotLabel (M8.4): при дублях в одном слоте «рука 1»/
+                    // «рука 2» различают экземпляры с раздельной прокачкой.
+                    var nameLabel = new Label { Text = $"{weapon.Config.Symbol}  {weapon.Config.DisplayName} ({weapon.SlotLabel})\nур. {weapon.Level}" };
+                    nameLabel.AddThemeFontSizeOverride("font_size", 14);
                     vbox.AddChild(nameLabel);
                     card.TooltipText = TooltipFor(weapon.Config, weapon.Level);
                 }
@@ -485,12 +487,11 @@ public partial class ShopView : Control
     private void RollOffers()
     {
         var entries = _data.Entries();
-        var owned = new HashSet<string>(
-            _gm.Player.GetChildren().OfType<AutoWeapon>().Select(w => w.WeaponId));
-        // Гейтинг слотов по прогрессу (плейтест M6.1): в магазине LevelIndex
-        // уже инкрементирован и равен числу сданных уровней.
+        // M8.4: дубли разрешены — купленное оружие остаётся в пуле
+        // витрины (новый экземпляр — отдельные уровень/тир-ап). Пул
+        // фильтруем только по свободным слотам и гейтингу прогресса.
         var unlocked = _data.UnlockedSlots(RunState.LevelIndex);
-        var picked = ShopMath.RollOfferIndices(entries, owned, Occupied(), _data.SlotCapsFor(RunState.LevelIndex), _data.OfferCount, _rng, unlocked);
+        var picked = ShopMath.RollOfferIndices(entries, null, Occupied(), _data.SlotCapsFor(RunState.LevelIndex), _data.OfferCount, _rng, unlocked, excludeOwned: false);
         _offers.Clear();
         foreach (int i in picked) _offers.Add(_data.Catalog[i]);
     }

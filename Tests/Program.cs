@@ -90,6 +90,15 @@ internal static class Program
         eligible = ShopMath.EligibleIndices(catalog, owned, occ, caps);
         Check("Eligible: купленное исключается", !eligible.Contains(3) && eligible.Count == 4);
 
+        // M8.4: дубли оружия — купленное можно взять ещё раз в свободный
+        // слот (раздельная прокачка экземпляров).
+        eligible = ShopMath.EligibleIndices(catalog, owned, occ, caps, excludeOwned: false);
+        Check("Дубли: купленное остаётся в витрине", eligible.Contains(3) && eligible.Count == 5);
+        eligible = ShopMath.EligibleIndices(catalog, new HashSet<string> { "cl" }, new[] { 2, 0, 0 }, caps, excludeOwned: false);
+        Check("Дубли: слот заполнен — дубль не предлагается", !eligible.Contains(0));
+        var dupRoll = ShopMath.RollOfferIndices(catalog, new HashSet<string> { "cl" }, occ, caps, 5, new Random(3), excludeOwned: false);
+        Check("Дубли: ролл отдаёт и купленное", dupRoll.Contains(0));
+
         occ[0] = 2; // руки заполнены
         eligible = ShopMath.EligibleIndices(catalog, none, occ, caps);
         Check("Eligible: тип слота заполнен — ручное оружие выпало", !eligible.Contains(0) && !eligible.Contains(1) && !eligible.Contains(2));

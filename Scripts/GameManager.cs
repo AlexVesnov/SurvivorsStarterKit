@@ -388,15 +388,22 @@ public partial class GameManager : Node
     {
         if (!RunState.HasState || Player == null) return;
 
+        // M8.4 (дубли): восстанавливаем последовательно, исключая уже
+        // занятые ноды — иначе при двух одинаковых оружиях фолбэк по
+        // ConfigPath мог бы применить уровень одного экземпляра другому.
+        var restored = new HashSet<AutoWeapon>();
         foreach (var build in RunState.Weapons)
         {
             // Сначала ищем по имени ноды (переживает эволюцию: эволюция
             // переиспользует сцену базового оружия), потом по конфигу,
             // потом создаём ноду — M5: оружие куплено в магазине, в свежей
             // сцене его детей нет.
-            AutoWeapon weapon = Player.GetNodeOrNull(build.NodeName) as AutoWeapon
-                ?? Player.GetChildren().OfType<AutoWeapon>()
-                    .FirstOrDefault(w => w.Config?.ResourcePath == build.ConfigPath);
+            AutoWeapon weapon = Player.GetNodeOrNull(build.NodeName) as AutoWeapon;
+            if (weapon == null)
+                weapon = Player.GetChildren().OfType<AutoWeapon>()
+                    .FirstOrDefault(w => !restored.Contains(w)
+                        && w.Config?.ResourcePath == build.ConfigPath);
+            if (weapon != null) restored.Add(weapon);
             if (weapon == null)
             {
                 var config = GD.Load<WeaponConfig>(build.ConfigPath);

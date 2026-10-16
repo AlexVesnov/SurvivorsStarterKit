@@ -22,7 +22,9 @@ public readonly struct ShopEntry
 
 /// Математика магазина между уровнями (M5) — чистые функции без Godot.
 /// Решения владельца 11.10: 5 слотов (2 руки / 2 плеча / спина), платный
-/// реролл, покупаются только новые оружия (апгрейды — за опыт в уровне).
+/// реролл, покупка — только оружие (апгрейды — за опыт в уровне).
+/// M8.4: дубли разрешены — купленное оружие можно взять ещё раз в
+/// свободный слот; экземпляры качаются и тир-апятся раздельно.
 public static class ShopMath
 {
     /// M6.4: тир-ап 4 → 5 за золото. Цена фиксированная (плейтест 15.10:
@@ -44,17 +46,20 @@ public static class ShopMath
     /// Сколько мест осталось в слоте типа (не ниже нуля).
     public static int FreeSlots(int occupied, int max) => System.Math.Max(0, max - occupied);
 
-    /// Кандидаты в витрину: не куплены, тип слота открыт прогрессом и их
-    /// слот ещё не заполнен. Возвращает ИНДЕКСЫ каталога, порядок исходный.
+    /// Кандидаты в витрину: тип слота открыт прогрессом и его слот ещё не
+    /// заполнен. Возвращает ИНДЕКСЫ каталога, порядок исходный.
     /// unlockedSlots — открытые типы слотов (гейтинг M6.1: плечи/спина
     /// открываются по ходу блока); null = гейтинга нет, считаем всё открытым.
-    public static List<int> EligibleIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot, IReadOnlySet<int> unlockedSlots = null)
+    /// excludeOwned: true — купленные не предлагаем (старое поведение);
+    /// false — дубли разрешены (M8.4): купленное оружие можно взять ещё
+    /// раз в свободный слот; экземпляры качаются и тир-апятся раздельно.
+    public static List<int> EligibleIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot, IReadOnlySet<int> unlockedSlots = null, bool excludeOwned = true)
     {
         var result = new List<int>();
         for (int i = 0; i < catalog.Count; i++)
         {
             var entry = catalog[i];
-            if (ownedIds != null && ownedIds.Contains(entry.Id)) continue;
+            if (excludeOwned && ownedIds != null && ownedIds.Contains(entry.Id)) continue;
             if (entry.Slot < 0 || entry.Slot >= occupiedBySlot.Count || entry.Slot >= maxBySlot.Count) continue;
             if (unlockedSlots != null && !unlockedSlots.Contains(entry.Slot)) continue;
             if (!CanAccept(occupiedBySlot[entry.Slot], maxBySlot[entry.Slot])) continue;
@@ -65,10 +70,10 @@ public static class ShopMath
 
     /// Случайная витрина из `count` различных кандидатов (без возврата).
     /// Детерминировано при переданном seeded Random — тестируется.
-    /// Кандидатов меньше count — берём все.
-    public static List<int> RollOfferIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot, int count, Random rng, IReadOnlySet<int> unlockedSlots = null)
+    /// Кандидатов меньше count — берём все. excludeOwned — см. EligibleIndices.
+    public static List<int> RollOfferIndices(IReadOnlyList<ShopEntry> catalog, IReadOnlySet<string> ownedIds, IReadOnlyList<int> occupiedBySlot, IReadOnlyList<int> maxBySlot, int count, Random rng, IReadOnlySet<int> unlockedSlots = null, bool excludeOwned = true)
     {
-        var eligible = EligibleIndices(catalog, ownedIds, occupiedBySlot, maxBySlot, unlockedSlots);
+        var eligible = EligibleIndices(catalog, ownedIds, occupiedBySlot, maxBySlot, unlockedSlots, excludeOwned);
         // Fisher–Yates: перемешиваем, отрезаем нужное число
         for (int i = eligible.Count - 1; i > 0; i--)
         {

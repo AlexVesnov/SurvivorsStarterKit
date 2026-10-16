@@ -56,9 +56,11 @@ public static class UpgradePool
             var nextLevel = weapon.Config.Levels[weapon.Level]; // Level 1-based → индекс следующего
             bool isEvolution = weapon.Level + 1 >= weapon.MaxLevel
                                && !string.IsNullOrEmpty(nextLevel.EvolvesTo);
+            // SlotLabel (M8.4): при дублях «Мясорубка (рука 1)»/«(рука 2)» —
+            // экземпляры качаются раздельно, опции должны их различать.
             string title = isEvolution
-                ? $"{weapon.Config.DisplayName}: эволюция!"
-                : $"{weapon.Config.DisplayName} — уровень {weapon.Level + 1}";
+                ? $"{weapon.Config.DisplayName} ({weapon.SlotLabel}): эволюция!"
+                : $"{weapon.Config.DisplayName} ({weapon.SlotLabel}) — уровень {weapon.Level + 1}";
             string note = string.IsNullOrEmpty(nextLevel.Note)
                 ? weapon.Config.Description
                 : nextLevel.Note;

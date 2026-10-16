@@ -40,6 +40,12 @@ public abstract partial class AutoWeapon : Node3D
 
     public override void _Ready()
     {
+        // M8.4 (дубли оружия): номер экземпляра внутри своего слота —
+        // считаем ДО спавна способности: та садится на кнопку по нему.
+        // Две мясорубки в руках — экземпляры 1 и 2 со своими кнопками,
+        // уровнями и тир-апами.
+        ComputeSlotIndex();
+
         // Спавн до первого тика: способность должна жить, пока оружие живо.
         // Config ставится до AddChild (сцена героя/магазин/RunState), но
         // на всякий случай пересоздадим и при смене конфига (эволюция
@@ -68,10 +74,22 @@ public abstract partial class AutoWeapon : Node3D
         ActiveAbility = ability;
     }
 
-    /// Кнопка слота по индексу экземпляра: рука1/рука2/плечо1/плечо2/спина.
+    /// Порядковый номер экземпляра внутри своего слота (1-based).
     /// Индекс — число оружий этого же слота, добавленных в родителя раньше
     /// (порядок нод в Player — порядок покупок/восстановления).
-    private string SlotActionName()
+    public int SlotInstance { get; private set; } = 1;
+
+    /// Человекочитаемая метка экземпляра для UI (M8.4): «рука 1», «плечо 2».
+    /// При дублях в одном слоте различает экземпляры с раздельной прокачкой.
+    public string SlotLabel => Config?.Slot switch
+    {
+        WeaponSlot.Hand => $"рука {SlotInstance}",
+        WeaponSlot.Shoulder => $"плечо {SlotInstance}",
+        WeaponSlot.Back => "спина",
+        _ => "—",
+    };
+
+    private void ComputeSlotIndex()
     {
         int index = 0;
         var parent = GetParent();
@@ -85,12 +103,18 @@ public abstract partial class AutoWeapon : Node3D
                     index++;
             }
         }
+        SlotInstance = index + 1;
+    }
+
+    /// Кнопка слота по индексу экземпляра: рука1/рука2/плечо1/плечо2/спина.
+    /// Спина без своей кнопки: удар исполняет Dash (CastAsBackDash).
+    /// Пустое ActionName — базовый класс не поллит ввод (Ability).
+    private string SlotActionName()
+    {
         return Config.Slot switch
         {
-            WeaponSlot.Hand => index == 0 ? "ability_hand1" : "ability_hand2",
-            WeaponSlot.Shoulder => index == 0 ? "ability_shoulder1" : "ability_shoulder2",
-            // Спина без своей кнопки: удар исполняет Dash (CastAsBackDash).
-            // Пустое ActionName — базовый класс не поллит ввод (Ability).
+            WeaponSlot.Hand => SlotInstance == 1 ? "ability_hand1" : "ability_hand2",
+            WeaponSlot.Shoulder => SlotInstance == 1 ? "ability_shoulder1" : "ability_shoulder2",
             _ => "",
         };
     }
