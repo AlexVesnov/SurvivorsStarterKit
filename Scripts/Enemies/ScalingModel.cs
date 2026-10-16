@@ -92,10 +92,11 @@ public partial class ScalingModel : Resource
     [Export] public float EnrageDamageBonusPerStage { get; set; } = 0.2f;
     /// Интервал спавна × это за ступень (<1 = чаще, 0.85 ≈ ×1.18 темпа).
     [Export] public float EnrageIntervalFactor { get; set; } = 0.85f;
-    /// Старт enrage по уровню внутри блока (индекс 0..4), секунды уровня.
-    /// 0 = эскалации на этом уровне нет (решение владельца 16.10: уровни
-    /// 1–2 — без эскалации, 3-й — позже и потому мягче, 4–5 — полный темп).
-    [Export] public Godot.Collections.Array<float> EnrageStartSecByLevel { get; set; } = new() { 0f, 0f, 210f, 150f, 150f };
+    /// Старт enrage по УРОВНЮ СЛОЖНОСТИ (индекс 0..4), секунды уровня.
+    /// 0 = эскалации на этой сложности нет (решение владельца 16.10:
+    /// сложности 1–2 — без эскалации, 3-я — позже и потому мягче,
+    /// 4–5 — полный темп). Сложность выбирается перед забегом (диздок 6.1).
+    [Export] public Godot.Collections.Array<float> EnrageStartSecByDifficulty { get; set; } = new() { 0f, 0f, 210f, 150f, 150f };
 
     // ── M4: разносчики сундуков в enrage ────────────────────────────────
     /// Первый — через столько секунд после НАЧАЛА enrage (3:45 при enrage
@@ -152,19 +153,20 @@ public partial class ScalingModel : Resource
     [Export] public float ChestStrongChanceMiniBoss { get; set; } = 0.25f;
     [Export] public float ChestSuperChance { get; set; } = 0f;
 
-    /// Порог enrage «полного контакта» (уровни 4–5) — запасной вариант для
-    /// индексов за пределами EnrageStartSecByLevel.
+    /// Порог enrage «полного контакта» (сложности 4–5) — запасной вариант
+    /// для индексов за пределами EnrageStartSecByDifficulty.
     public double EnrageStartSec => LevelDurationSec - EnrageLeadSec;
 
-    /// Старт enrage для конкретного уровня в блоке: 0 в массиве = «без
-    /// эскалации» (double.MaxValue — ступень никогда не наступит).
-    public double EnrageStartSecFor(int levelInBlock)
-        => ScalingMath.EnrageStartForLevel(EnrageStartSecByLevel, levelInBlock, EnrageStartSec);
+    /// Старт enrage для конкретной сложности: 0 в массиве = «без эскалации»
+    /// (double.MaxValue — ступень никогда не наступит).
+    public double EnrageStartSecFor(int difficultyIndex)
+        => ScalingMath.EnrageStartForLevel(EnrageStartSecByDifficulty, difficultyIndex, EnrageStartSec);
 
-    // ── Сложности (релиз: 3 ступени ~1.00/1.15/1.35, решение №8) ─────────
-    /// Множители HP/урона для ступеней сложности. Индекс = ступень.
-    [Export] public Godot.Collections.Array<float> DifficultyHpMultipliers { get; set; } = new() { 1f, 1.15f, 1.35f };
-    [Export] public Godot.Collections.Array<float> DifficultyDamageMultipliers { get; set; } = new() { 1f, 1.15f, 1.35f };
+    // ── Сложности (диздок 6.1: 5 уровней по образцу Heat из Hades; шаг
+    // множителей — датамайн Brotato Danger 1.00/1.06/1.12/1.26/1.40) ───────
+    /// Множители HP/урона для уровней сложности. Индекс = уровень 0..4.
+    [Export] public Godot.Collections.Array<float> DifficultyHpMultipliers { get; set; } = new() { 1f, 1.06f, 1.12f, 1.26f, 1.40f };
+    [Export] public Godot.Collections.Array<float> DifficultyDamageMultipliers { get; set; } = new() { 1f, 1.06f, 1.12f, 1.26f, 1.40f };
     /// Текущая ступень сложности (0..2). Пока без UI — поле модели.
     [Export] public int DifficultyIndex { get; set; } = 0;
 

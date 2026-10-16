@@ -49,8 +49,8 @@ public partial class EnrageTimeline : Control
         if (_flow == null) _flow = GameManager.Instance?.LevelFlow;
 
         double now = GameManager.Instance != null ? GameManager.Instance.GameTime : 0;
-        // Баланс 16.10: на уровнях без эскалации (1–2 в блоке) шкала
-        // не показывается вообще — не отрисовываем несбыточный обратный отсчёт.
+        // Баланс 16.10: на сложностях без эскалации (1–2) шкала не
+        // показывается вообще — не рисуем несбыточный обратный отсчёт.
         bool enrageStarted = _model != null && EnrageStart < double.MaxValue && now >= EnrageStart;
         if (Visible != enrageStarted) Visible = enrageStarted;
         if (Visible) QueueRedraw(); // курсор времени идёт по физтикам, как весь геймплей
@@ -58,11 +58,11 @@ public partial class EnrageTimeline : Control
 
     private float SpanSec => _model != null ? _model.LevelDurationSec + 60f : 360f;
 
-    /// Старт enrage текущего уровня (по уровню в блоке). MaxValue = на этом
-    /// уровне эскалации нет — шкала скрыта, в _Draw защита не нужна, но
-    /// оставляем ранний выход на случай рефакторов видимости.
+    /// Старт enrage текущей сложности (выбрана перед забегом). MaxValue =
+    /// эскалации на этой сложности нет — шкала не показывается, ранний
+    /// выход в _Draw на случай рефакторов видимости оставляем.
     private double EnrageStart => _model != null
-        ? _model.EnrageStartSecFor(RunState.LevelIndex % 5)
+        ? _model.EnrageStartSecFor(_model.DifficultyIndex)
         : double.MaxValue;
 
     public override void _Draw()

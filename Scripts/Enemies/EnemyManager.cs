@@ -184,10 +184,10 @@ internal class EnemyManager
     /// 4-й почти недостижим по ramp-у, тюнинг — по телеметрии).
     public bool ShouldSpawnEnrageMiniBoss(double levelTimeSec)
     {
-        // Баланс 16.10: старт enrage зависит от уровня в блоке (1–2 — без
-        // эскалации). Геймерскупер гейтится на EnrageStage > 0, но и здесь
+        // Баланс 16.10: старт enrage зависит от УРОВНЯ СЛОЖНОСТИ (1–2 — без
+        // эскалации). Снаружи гейтится на EnrageStage > 0, но и здесь
         // считаем честно, чтобы расписание не зависело от порядка вызовов.
-        double start = _model.EnrageStartSecFor(LevelInBlock);
+        double start = _model.EnrageStartSecFor(_model.DifficultyIndex);
         if (start >= double.MaxValue) return false;
         return IsDue(levelTimeSec, start + _model.EnrageMiniBossEverySec,
             _model.EnrageMiniBossEverySec, ref _nextEnrageMiniBossAt);
