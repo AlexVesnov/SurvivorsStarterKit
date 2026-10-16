@@ -39,8 +39,8 @@ public partial class Ricochet : AutoWeapon
         bullet.GlobalPosition = startPos;
         bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
 
-        int bouncesLeft = level.Bounces;
-        int pierceLeft = level.Pierce;
+        int bouncesLeft = TotalBounces;
+        int pierceLeft = TotalPierce;
         var hit = new HashSet<Enemy>();
 
         // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,

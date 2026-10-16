@@ -36,7 +36,7 @@ public partial class Shooting : AutoWeapon
         bullet.GlobalPosition = startPos;
         bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
 
-        int pierceLeft = level.Pierce;
+        int pierceLeft = TotalPierce;
         var hit = new HashSet<Enemy>();
         // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,
         // физического столкновения нет — пробивание летит сквозь врага.

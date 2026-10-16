@@ -96,27 +96,32 @@ public abstract partial class Ability : Node3D
         targets.AddRange(sorted);
     }
 
-    /// Полный путь урона способности: база × урон героя. Крита у
-    /// способностей нет (криты — внутренняя механика авто-оружия и
-    /// будущего статуса Marked). Статусы — по шансу из конфига.
+    /// Полный путь урона способности: база × (1 + % урона героя, M8.2).
+    /// Крита у способностей нет (криты — внутренняя механика авто-оружия
+    /// и будущего статуса Marked). Статусы — по шансу из конфига,
+    /// длительность масштабируется % продолжительности героя.
     protected void DealDamage(Enemy enemy, float baseAmount)
     {
         if (enemy == null || !GodotObject.IsInstanceValid(enemy) || Owner == null) return;
 
-        float amount = baseAmount * Owner.Stats.Final(StatType.Damage);
+        float amount = baseAmount * (1f + Owner.Stats.Final(StatType.Damage));
         var info = DamageInfo.Ability(AbilityId, amount, Config.DamageType, _castId);
 
         if (Config.StatusApplications.Count > 0)
         {
+            float durationPct = Owner.Stats.Final(StatType.DurationPercent);
             var applied = new List<StatusApplication>();
             foreach (var spec in Config.StatusApplications)
             {
                 if (GD.Randf() < spec.Chance)
-                    applied.Add(spec.ToCore());
+                    applied.Add(new StatusApplication(spec.Type,
+                        HeroMath.StatusDuration(spec.DurationSec, durationPct), spec.Stacks));
             }
             if (applied.Count > 0) info = info.WithStatuses(applied);
         }
 
+        float hpBefore = enemy.Lifepoints;
         enemy.TakeDamages(info);
+        Owner.ApplyLifesteal(Mathf.Min(info.Amount, Mathf.Max(0f, hpBefore)));
     }
 }

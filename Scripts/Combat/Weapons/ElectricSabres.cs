@@ -17,7 +17,7 @@ public partial class ElectricSabres : AutoWeapon
         if (first == null) return;
 
         var level = Current;
-        int jumps = 1 + level.Bounces;
+        int jumps = 1 + TotalBounces;
         float seekRadius = Mathf.Max(level.SeekRadius * AreaScale(), 0.01f);
 
         var exclude = new HashSet<Enemy> { first };

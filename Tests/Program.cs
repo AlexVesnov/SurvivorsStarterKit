@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Tests;
@@ -55,6 +56,9 @@ internal static class Program
 
         Console.WriteLine("GameFeelMath (hit-stop/тряска, M7):");
         TestGameFeelMath();
+
+        Console.WriteLine("DefenseMath/HeroMath (карточки сущностей, M8.2):");
+        TestHeroDefenseMath();
 
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
@@ -478,6 +482,69 @@ internal static class Program
         var o2 = GameFeelMath.ShakeOffset(0.2f, 9.1);
         Check("тряска: разное время — разное смещение",
             Math.Abs(o.X - o2.X) > 1e-6 || Math.Abs(o.Z - o2.Z) > 1e-6);
+    }
+
+    private static void TestHeroDefenseMath()
+    {
+        // Броня: обратная прогрессия, кап 50 % (решение владельца 16.10).
+        // Шаги: 8, 6, 4, 4, 4, 3, 3, 3, 3, далее 2.
+        Check("броня: 0 единиц = без снижения", Eq(DefenseMath.ArmorReduction(0), 0f));
+        Check("броня: 1 единица = −8 %", Eq(DefenseMath.ArmorReduction(1), 0.08f));
+        Check("броня: 2 единицы = −14 %", Eq(DefenseMath.ArmorReduction(2), 0.14f));
+        Check("броня: 5 единиц = −26 %", Eq(DefenseMath.ArmorReduction(5), 0.26f));
+        Check("броня: 9 единиц = −38 %", Eq(DefenseMath.ArmorReduction(9), 0.38f));
+        Check("броня: 15 единиц = кап −50 %", Eq(DefenseMath.ArmorReduction(15), 0.50f));
+        Check("броня: 30 единиц — кап держится", Eq(DefenseMath.ArmorReduction(30), 0.50f));
+        Check("броня: отрицательные единицы = 0", Eq(DefenseMath.ArmorReduction(-5), 0f));
+
+        // Уклонение: кап 80 %, отрицательное — 0.
+        Check("уклонение: кап 80 %", Eq(DefenseMath.EffectiveDodge(0.95f), 0.8f));
+        Check("уклонение: отрицательное = 0", Eq(DefenseMath.EffectiveDodge(-0.1f), 0f));
+        Check("уклонение: 30 % проходит", Eq(DefenseMath.EffectiveDodge(0.3f), 0.3f));
+
+        // Митигация: снижение в долях, минимум 1 за удар.
+        Check("урон после брони: 100 × (1 − 0.14) = 86",
+            Eq(DefenseMath.Mitigate(100f, 0.14f), 86f));
+        Check("урон после брони: нулевое снижение — полная сумма",
+            Eq(DefenseMath.Mitigate(50f, 0f), 50f));
+        Check("урон после брони: минимум 1 даже при полном снижении",
+            Eq(DefenseMath.Mitigate(0.5f, 0.95f), 1f));
+
+        // Флэт-шкалы урона: выбор по шкале оружия (DamageScale).
+        Check("флэт: мили-шкала берёт MeleeDamage",
+            Eq(HeroMath.FlatBonusFor(DamageScale.Melee, 3f, 5f, 7f, 9f), 3f));
+        Check("флэт: дальняя шкала берёт RangedDamage",
+            Eq(HeroMath.FlatBonusFor(DamageScale.Ranged, 3f, 5f, 7f, 9f), 5f));
+        Check("флэт: стихийная шкала берёт ElementalDamage",
+            Eq(HeroMath.FlatBonusFor(DamageScale.Elemental, 3f, 5f, 7f, 9f), 7f));
+        Check("флэт: командование берёт CommandDamage",
+            Eq(HeroMath.FlatBonusFor(DamageScale.Command, 3f, 5f, 7f, 9f), 9f));
+
+        // Конвейер: (база + флэт) × (1 + % урона), взрыв × (1 + % взрыва).
+        Check("урон: (10 + 2) × 1.10 = 13.2",
+            Eq(HeroMath.AttackDamage(10f, 2f, 0.10f, 0f, false), 13.2f));
+        Check("урон: без бонусов — база как есть",
+            Eq(HeroMath.AttackDamage(10f, 0f, 0f, 0f, false), 10f));
+        Check("урон: взрывной × (1 + % взрыва)",
+            Eq(HeroMath.AttackDamage(10f, 0f, 0.10f, 0.20f, true), 13.2f));
+        Check("урон: % взрыва не трогает не-взрывное",
+            Eq(HeroMath.AttackDamage(10f, 0f, 0f, 0.50f, false), 10f));
+        Check("урон: отрицательный % урона не уводит ниже базы+флэта",
+            Eq(HeroMath.AttackDamage(10f, 0f, -0.5f, 0f, false), 10f));
+
+        // Продолжительность эффектов и коэффициенты дальности.
+        Check("длительность: 4 с × 1.25 = 5 с",
+            Eq(HeroMath.StatusDuration(4f, 0.25f), 5f));
+        Check("длительность: без бонусов — база",
+            Eq(HeroMath.StatusDuration(4f, 0f), 4f));
+        Check("дальность: мили ×0.5", Eq(HeroMath.RangeCoeff(DamageScale.Melee), 0.5f));
+        Check("дальность: командование ×0.75", Eq(HeroMath.RangeCoeff(DamageScale.Command), 0.75f));
+        Check("дальность: дальняя ×1.0", Eq(HeroMath.RangeCoeff(DamageScale.Ranged), 1f));
+        Check("дальность: стихийная ×1.0", Eq(HeroMath.RangeCoeff(DamageScale.Elemental), 1f));
+
+        // Взрывное оружие — носитель DamageType Fire (Кувалда, Залп).
+        Check("взрыв: Fire — взрывной", HeroMath.IsExplosive(DamageType.Fire));
+        Check("взрыв: Kinetic — не взрывной", !HeroMath.IsExplosive(DamageType.Kinetic));
     }
 
     private static void TestDamageInfo()

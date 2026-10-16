@@ -1,15 +1,22 @@
 using Godot;
 using System;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Progression;
 
 public partial class Player : CharacterBody3D
 {
+    /// Конфиг героя (M8.2): базовые характеристики — данные, не код.
+    /// Путь выбранного героя; выбор перед забегом — с UI (позже),
+    /// пока один герой — константа. Все новые герои = новый .tres.
+    public const string HeroConfigPath = "res://Resources/Progression/hero_one_man_army.tres";
+
     [Export]
-    public float Speed { get; private set; } = 5.0f;
+    public float Speed { get; private set; } = 5.0f; // запасной, если конфиг не загрузился
 
     public StatBlock Stats { get; } = new();
 
     private float _lifepoints;
+    private float _regenAccum; // M8.2: накопитель интервала регенерации (5 с)
 
     private GameManager _gameManager;
     private Node3D _visual;
@@ -54,21 +61,36 @@ public partial class Player : CharacterBody3D
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _gameManager.Player = this;
 
-        // 100 HP: цель баланса M3 — удар элиты (~35–45) ощутим, мини-босс
-        // (50+) убивает за 2–3 удара, вампиризм — подушка против чип-урона
-        // орды, а не неуязвимость (плейтест M3: 200 HP + 100% вампиризма
-        // позволяли танчить всё).
-        Stats.SetBase(StatType.MaxHealth, 100f);
-        Stats.SetBase(StatType.Armor, 0f);
-        Stats.SetBase(StatType.MoveSpeed, Speed);
-        Stats.SetBase(StatType.Damage, 1f);
-        Stats.SetBase(StatType.MeleeDamage, 1f);
-        Stats.SetBase(StatType.RangedDamage, 1f);
-        Stats.SetBase(StatType.AttackSpeed, 1f);
-        Stats.SetBase(StatType.CritChance, 0.05f);
-        Stats.SetBase(StatType.CritMultiplier, 2f);
-        Stats.SetBase(StatType.PickupRadius, 2.5f);
-        Stats.SetBase(StatType.AreaScale, 1f);
+        // M8.2: базовые характеристики — из конфига героя (карточка).
+        // Одна точка истины для всех героев; модификаторы билда (RunState
+        // применяет их следом) кладутся поверх этих баз.
+        var config = GD.Load<HeroConfig>(HeroConfigPath);
+        Stats.SetBase(StatType.MaxHealth, config?.MaxHealth ?? 100f);
+        Stats.SetBase(StatType.Armor, config?.Armor ?? 0f);
+        Stats.SetBase(StatType.HealthRegen, config?.HealthRegen ?? 0f);
+        Stats.SetBase(StatType.ShieldRegen, config?.ShieldRegen ?? 0f);
+        Stats.SetBase(StatType.Dodge, config?.Dodge ?? 0f);
+        Stats.SetBase(StatType.Lifesteal, config?.Lifesteal ?? 0f);
+        Stats.SetBase(StatType.MoveSpeed, config?.MoveSpeed ?? Speed);
+        Stats.SetBase(StatType.SpeedPercent, config?.SpeedPercent ?? 0f);
+        Stats.SetBase(StatType.ExperiencePercent, config?.ExperiencePercent ?? 0f);
+        Stats.SetBase(StatType.PickupRadius, config?.PickupRadius ?? 2.5f);
+        Stats.SetBase(StatType.DurationPercent, config?.DurationPercent ?? 0f);
+        Stats.SetBase(StatType.Damage, config?.Damage ?? 0f);
+        Stats.SetBase(StatType.MeleeDamage, config?.MeleeDamage ?? 0f);
+        Stats.SetBase(StatType.RangedDamage, config?.RangedDamage ?? 0f);
+        Stats.SetBase(StatType.ElementalDamage, config?.ElementalDamage ?? 0f);
+        Stats.SetBase(StatType.CommandDamage, config?.CommandDamage ?? 0f);
+        Stats.SetBase(StatType.AttackSpeed, config?.AttackSpeed ?? 1f);
+        Stats.SetBase(StatType.CritChance, config?.CritChance ?? 0f);
+        Stats.SetBase(StatType.CritMultiplier, config?.CritMultiplier ?? 2f);
+        Stats.SetBase(StatType.RangeBonus, config?.RangeBonus ?? 0f);
+        Stats.SetBase(StatType.ExplosionDamage, config?.ExplosionDamage ?? 0f);
+        Stats.SetBase(StatType.ExplosionRadius, config?.ExplosionRadius ?? 0f);
+        Stats.SetBase(StatType.KnockbackBonus, config?.KnockbackBonus ?? 0f);
+        Stats.SetBase(StatType.BounceBonus, config?.BounceBonus ?? 0f);
+        Stats.SetBase(StatType.PierceBonus, config?.PierceBonus ?? 0f);
+        Stats.SetBase(StatType.AreaScale, config?.AreaScale ?? 1f);
         _lifepoints = Stats.Final(StatType.MaxHealth);
         _gameManager.UpdateLifeBar();
 
@@ -85,7 +107,18 @@ public partial class Player : CharacterBody3D
 
         Vector2 inputDir = Input.GetVector("left", "right", "up", "down");
         Vector3 direction = (Transform.Basis * new Vector3(inputDir.X, 0, inputDir.Y)).Normalized();
-        float speed = Stats.Final(StatType.MoveSpeed);
+        // M8.2: абсолютная база × (1 + % скорости) — обе величины статы.
+        float speed = Stats.Final(StatType.MoveSpeed)
+                      * (1f + Stats.Final(StatType.SpeedPercent));
+
+        // M8.2: регенерация ОЗ — интервал 5 с (карточка героя).
+        _regenAccum += (float)delta;
+        if (_regenAccum >= 5f)
+        {
+            _regenAccum = 0f;
+            float regen = Stats.Final(StatType.HealthRegen);
+            if (regen > 0f) Heal(regen);
+        }
 
         if (ExternalVelocity != Vector3.Zero)
         {
@@ -118,7 +151,13 @@ public partial class Player : CharacterBody3D
     {
         if (Invulnerable) return; // рывок: супергерой проходит сквозь орду
 
-        float damage = Math.Max(1f, info.Amount - Stats.Final(StatType.Armor));
+        // M8.2: уклонение (кап 80 %) → броня (% по таблице, кап 50 %)
+        // → щит → HP. Порядок зафиксирован с владельцем 16.10.
+        if (GD.Randf() < DefenseMath.EffectiveDodge(Stats.Final(StatType.Dodge)))
+            return;
+
+        float reduction = DefenseMath.ArmorReduction((int)Stats.Final(StatType.Armor));
+        float damage = DefenseMath.Mitigate(info.Amount, reduction);
 
         // Щит «Эгиды» ест урон первым (сгоревший по времени заряд не считается).
         if (HasActiveShield)
@@ -133,6 +172,17 @@ public partial class Player : CharacterBody3D
 
         if (_lifepoints <= 0)
             Die();
+    }
+
+    /// M8.2: кража жизни героя — % от ФАКТИЧЕСКИ нанесённого урона
+    /// (перебор не лечит). Зовётся из точек нанесения личного урона
+    /// (авто-оружие, способности); урон призванных сюда не приходит —
+    /// юниты героя не лечат (решение владельца 16.10).
+    public void ApplyLifesteal(float dealtDamage)
+    {
+        float pct = Stats.Final(StatType.Lifesteal);
+        if (pct > 0f && dealtDamage > 0f)
+            Heal(dealtDamage * pct);
     }
 
     public void Heal(float amount)

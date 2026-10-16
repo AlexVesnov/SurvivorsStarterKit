@@ -259,7 +259,9 @@ public partial class GameManager : Node
     {
         // Опыт (M4, правка по плейтесту): начисляем сразу за убийство —
         // подбираемых гемов XP больше нет, по полю остаются только монетки.
-        _levelUp?.AddXp(enemy.Experience);
+        // M8.2: ×(1 + % опыта героя) — модификатор из карточки/билда.
+        float xpMult = Player != null ? 1f + Player.Stats.Final(StatType.ExperiencePercent) : 1f;
+        _levelUp?.AddXp(enemy.Experience * xpMult);
 
         var main = GetNodeOrNull("/root/MainScene");
         if (main == null) return;

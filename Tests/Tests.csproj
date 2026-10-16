@@ -31,6 +31,9 @@
     <Compile Include="..\Scripts\Core\ShopMath.cs" Link="Core\ShopMath.cs" />
     <Compile Include="..\Scripts\Core\RunState.cs" Link="Core\RunState.cs" />
     <Compile Include="..\Scripts\Core\GameFeelMath.cs" Link="Core\GameFeelMath.cs" />
+    <Compile Include="..\Scripts\Core\DefenseMath.cs" Link="Core\DefenseMath.cs" />
+    <Compile Include="..\Scripts\Core\HeroMath.cs" Link="Core\HeroMath.cs" />
+    <Compile Include="..\Scripts\Combat\DamageScale.cs" Link="Combat\DamageScale.cs" />
   </ItemGroup>
 
 </Project>

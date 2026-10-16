@@ -123,18 +123,22 @@ public abstract partial class AutoWeapon : Node3D
     /// эффективная дальность, что и у автоатаки оружия.
     public float AbilityRange => EffectiveRange();
 
-    /// Эффективная дальность поражения: радиус атаки уровня, урезанный
-    /// дальностью полёта снаряда (скорость × время жизни). Снарядные
-    /// оружия стреляют только по целям внутри неё — иначе пуля умирает
-    /// в пути (плейтест 12.10). Мгновенное оружие (скорость 0) — полный
-    /// радиус атаки.
+    /// Эффективная дальность поражения: радиус атаки уровня + флэт-бонус
+    /// героя (коэффициент по шкале урона, M8.2), урезанный дальностью
+    /// полёта снаряда (скорость × время жизни). Снарядные оружия стреляют
+    /// только по целям внутри неё — иначе пуля умирает в пути (плейтест
+    /// 12.10). Мгновенное оружие (скорость 0) — полный радиус атаки.
     protected float EffectiveRange()
     {
         var level = Current;
         float projectileRange = level.ProjectileSpeed > 0f
             ? level.ProjectileSpeed * level.Lifetime
             : float.MaxValue;
-        return Mathf.Min(Mathf.Max(level.AttackRange, 0.001f), projectileRange);
+        // Флэт-бонус дальности: мили получает ×0,5, призванные ×0,75
+        // (HeroMath.RangeCoeff) — решение владельца 16.10.
+        float attackRange = level.AttackRange
+            + Owner.Stats.Final(StatType.RangeBonus) * HeroMath.RangeCoeff(Config.DamageScale);
+        return Mathf.Min(Mathf.Max(attackRange, 0.001f), projectileRange);
     }
 
     /// Ближайший враг в пределах эффективной дальности поражения.
@@ -146,9 +150,29 @@ public abstract partial class AutoWeapon : Node3D
         return enemy.GlobalPosition.DistanceSquaredTo(GlobalPosition) <= range * range ? enemy : null;
     }
 
+    /// M8.2: отскоки снаряда = база уровня + бонус героя (Ricochet,
+    /// Электросабли). Наследники читают это вместо level.Bounces.
+    protected int TotalBounces
+        => Current.Bounces + (int)Owner.Stats.Final(StatType.BounceBonus);
+
+    /// M8.2: пробиваемые цели = база уровня + бонус героя (Ricochet,
+    /// Shooting). Бонус одновременно — бронебойность (карточка героя).
+    protected int TotalPierce
+        => Current.Pierce + (int)Owner.Stats.Final(StatType.PierceBonus);
+
+    /// M8.2: взрывное ли оружие (DamageType Fire) — на него действуют
+    /// % взрывного урона/радиуса из статы героя.
+    protected bool IsExplosiveWeapon => HeroMath.IsExplosive(Config.DamageType);
+
+    /// M8.2: множитель радиуса взрыва (1 + % радиуса взрыва героя).
+    /// Не-взрывное оружие — всегда 1 (их площади бонус не касается).
+    protected float ExplosionRadiusMult()
+        => IsExplosiveWeapon ? 1f + Owner.Stats.Final(StatType.ExplosionRadius) : 1f;
+
     /// Полный путь урона: статы героя × модификаторы оружия, крит,
     /// заявки на статусы, вампиризм, отталкивание. Вызывать только
     /// из _PhysicsProcess (тайминги и RNG — игровые, не рендерные).
+    /// M8.2: флэт-шкала → % урона → % взрывного → крит (конвейер HeroMath).
     protected void DealDamage(Enemy enemy, float baseAmount)
     {
         if (enemy == null || !GodotObject.IsInstanceValid(enemy) || Owner == null) return;
@@ -156,8 +180,12 @@ public abstract partial class AutoWeapon : Node3D
         var stats = Owner.Stats;
         var level = Current;
 
-        float styleMult = stats.Final(Config.Style == AttackStyle.Melee ? StatType.MeleeDamage : StatType.RangedDamage);
-        float amount = baseAmount * stats.Final(StatType.Damage) * styleMult;
+        float flat = HeroMath.FlatBonusFor(Config.DamageScale,
+            stats.Final(StatType.MeleeDamage), stats.Final(StatType.RangedDamage),
+            stats.Final(StatType.ElementalDamage), stats.Final(StatType.CommandDamage));
+        float amount = HeroMath.AttackDamage(baseAmount, flat,
+            stats.Final(StatType.Damage), stats.Final(StatType.ExplosionDamage),
+            IsExplosiveWeapon);
         var info = DamageInfo.Auto(WeaponId, amount, Config.DamageType);
 
         if (GD.Randf() < stats.Final(StatType.CritChance) + level.CritChanceBonus)
@@ -168,26 +196,34 @@ public abstract partial class AutoWeapon : Node3D
 
         if (level.StatusApplications.Count > 0)
         {
+            float durationPct = stats.Final(StatType.DurationPercent);
             var applied = new List<StatusApplication>();
             foreach (var spec in level.StatusApplications)
             {
                 if (GD.Randf() < spec.Chance)
-                    applied.Add(spec.ToCore());
+                    applied.Add(new StatusApplication(spec.Type,
+                        HeroMath.StatusDuration(spec.DurationSec, durationPct), spec.Stacks));
             }
             if (applied.Count > 0) info = info.WithStatuses(applied);
         }
 
+        float hpBefore = enemy.Lifepoints;
         enemy.TakeDamages(info);
 
+        // M8.2: кража жизни — оружейный % (данные уровня) + общая стата
+        // героя, считается по ФАКТИЧЕСКИ снятому HP (перебор не лечит).
+        float dealt = Mathf.Min(info.Amount, Mathf.Max(0f, hpBefore));
         if (level.LifestealPercent > 0f)
-            Owner.Heal(info.Amount * level.LifestealPercent);
+            Owner.Heal(dealt * level.LifestealPercent);
+        Owner.ApplyLifesteal(dealt);
 
-        if (level.Knockback > 0f)
+        float knockback = level.Knockback + stats.Final(StatType.KnockbackBonus);
+        if (knockback > 0f)
         {
             var dir = enemy.GlobalPosition - GlobalPosition;
             dir.Y = 0f;
             if (dir.LengthSquared() > 0.0001f)
-                enemy.ApplyKnockback(dir.Normalized() * level.Knockback);
+                enemy.ApplyKnockback(dir.Normalized() * knockback);
         }
     }
 

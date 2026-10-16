@@ -76,12 +76,14 @@ public static class ComboFinisher
         return result;
     }
 
-    /// Полный путь урона способности: база × урон героя. Без крита
-    /// (как у Ability.DealDamage), без статусов — финишер чистый.
+    /// Полный путь урона способности: база × (1 + % урона героя, M8.2).
+    /// Без крита (как у Ability.DealDamage), без статусов — финишер чистый.
     private static void Hit(Enemy enemy, float baseAmount, DamageType type, Player player)
     {
         if (enemy == null || !GodotObject.IsInstanceValid(enemy)) return;
-        float amount = baseAmount * player.Stats.Final(StatType.Damage);
+        float amount = baseAmount * (1f + player.Stats.Final(StatType.Damage));
+        float hpBefore = enemy.Lifepoints;
         enemy.TakeDamages(DamageInfo.Ability("combo_finisher", amount, type));
+        player.ApplyLifesteal(Mathf.Min(amount, Mathf.Max(0f, hpBefore)));
     }
 }

@@ -24,7 +24,7 @@ public partial class MeleeSweep : AutoWeapon
         facing.Y = 0;
         facing = facing.Normalized();
 
-        float range = level.AttackRange;
+        float range = EffectiveRange(); // M8.2: + флэт-бонус дальности (мили ×0,5)
         float halfArc = Mathf.DegToRad(level.ArcAngle) * 0.5f;
 
         foreach (var enemy in GameManager.Instance.Enemies)

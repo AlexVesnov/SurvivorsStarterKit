@@ -30,12 +30,16 @@ public static class UpgradePool
             // --- Статовые опции (потребители: Player, AutoWeapon, GoldCoin) ---
             StatOption(player, "Здоровье +25", "Максимальное здоровье +25 и мгновенное лечение на 25.",
                 StatType.MaxHealth, additive: 25f, healAfter: 25f),
-            StatOption(player, "Броня +2", "Герой получает на 2 меньше урона от каждого удара.",
+            // M8.2: броня — единицы под таблицу обратной прогрессии
+            // (DefenseMath): 2 единицы ≈ −14 % получаемого урона.
+            StatOption(player, "Броня +2", "Броня +2 единицы: заметно меньше урона от каждого удара.",
                 StatType.Armor, additive: 2f),
             StatOption(player, "Скорость +8%", "Герой двигается на 8% быстрее.",
                 StatType.MoveSpeed, multiplicative: 1.08f),
+            // M8.2: Damage — % аддитивный (база 0, итог ×(1 + v));
+            // мультипликатор при нулевой базе обнулил бы урон навсегда.
             StatOption(player, "Урон +10%", "Всё оружие наносит на 10% больше урона.",
-                StatType.Damage, multiplicative: 1.10f),
+                StatType.Damage, additive: 0.10f),
             StatOption(player, "Крит +5%", "Шанс критического удара +5%. Крит наносит двойной урон.",
                 StatType.CritChance, additive: 0.05f),
             StatOption(player, "Радиус подбора +25%", "Монетки притягиваются с большего расстояния.",

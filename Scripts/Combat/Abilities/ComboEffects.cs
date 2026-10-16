@@ -248,8 +248,11 @@ public static class ComboEffects
     private static void Hit(Player player, Enemy enemy, float baseAmount, DamageType type)
     {
         if (enemy == null || !GodotObject.IsInstanceValid(enemy) || player == null) return;
-        float amount = baseAmount * player.Stats.Final(StatType.Damage);
+        // M8.2: % урона героя — аддитивный (×(1 + v)), не множитель.
+        float amount = baseAmount * (1f + player.Stats.Final(StatType.Damage));
+        float hpBefore = enemy.Lifepoints;
         enemy.TakeDamages(DamageInfo.Ability("combo_effect", amount, type));
+        player.ApplyLifesteal(Mathf.Min(amount, Mathf.Max(0f, hpBefore)));
     }
 
     private static void Announce(AbilityConfig cfg, Player player, Color tint)

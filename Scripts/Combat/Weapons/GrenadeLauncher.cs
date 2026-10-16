@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
+using SuperheroSurvivors.Core;
 
 /// Авто-оружие (M6, «Кувалда»): граната по навесной траектории в
 /// ближайшую цель, взрыв по площади в точке прилёта. Снаряд — не
@@ -77,7 +78,8 @@ public partial class GrenadeLauncher : AutoWeapon
     private void Explode(Vector3 blastPos)
     {
         var level = Current;
-        float radius = Mathf.Max(level.AreaRadius * AreaScale(), 0.1f);
+        // M8.2: радиус взрыва = база × масштаб зон × (1 + % радиуса взрыва).
+        float radius = Mathf.Max(level.AreaRadius * AreaScale() * ExplosionRadiusMult(), 0.1f);
         float radiusSq = radius * radius;
 
         foreach (var enemy in GameManager.Instance.Enemies)
