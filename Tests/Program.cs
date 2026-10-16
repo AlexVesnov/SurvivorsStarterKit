@@ -474,6 +474,16 @@ internal static class Program
         Check("enrage по уровням: пустой массив — fallback",
             ScalingMath.EnrageStartForLevel(null, 0, 150.0) == 150.0);
 
+        // Резист отброса (плейтест 16.10): элита/боссы не улетают от дроби.
+        Check("отброс: без резиста — импульс как есть",
+            Eq(ScalingMath.ResistedKnockback(3f, 0f), 3f));
+        Check("отброс: резист 0.6 режет до 40 %",
+            Eq(ScalingMath.ResistedKnockback(3f, 0.6f), 1.2f));
+        Check("отброс: резист 0.9 у босса — треть импульса",
+            Eq(ScalingMath.ResistedKnockback(3f, 0.9f), 0.3f));
+        Check("отброс: резист капается на 95 % — не ноль",
+            Eq(ScalingMath.ResistedKnockback(3f, 1.5f), 0.15f));
+
         // Смещение: амплитуда не превышает заявленную (|sin| ≤ 1, Y занижен)
         var o = GameFeelMath.ShakeOffset(0.2f, 3.7);
         Check("тряска: |x| ≤ амплитуды", Math.Abs(o.X) <= 0.2f + 1e-5);

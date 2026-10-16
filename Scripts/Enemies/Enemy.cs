@@ -330,7 +330,22 @@ public partial class Enemy : AnimatableBody3D
         return _phaseThresholds;
     }
 
-    public void ApplyKnockback(Vector3 impulse) => _knockback += impulse;
+    /// Потолок суммарной скорости отброса, м/с (плейтест 16.10: дробь
+    /// Мясорубки копила импульс по ~3 м/с за пеллету — десять попаданий
+    /// волей уносили врага на десятки метров). Потолок держит «пинок»
+    /// читаемым; тяжёлые классы дополнительно резистят (ScalingModel).
+    public const float KnockbackSpeedMax = 8f;
+
+    public void ApplyKnockback(Vector3 impulse)
+    {
+        if (impulse.LengthSquared() < 0.0001f) return;
+        float resist = _gameManager?.Scaling != null
+            ? _gameManager.Scaling.KnockbackResistFor(Class)
+            : 0f;
+        _knockback += impulse.Normalized()
+            * ScalingMath.ResistedKnockback(impulse.Length(), resist);
+        _knockback = _knockback.LimitLength(KnockbackSpeedMax);
+    }
 
     /// Статусы из DamageInfo. Запросы HasStatus/ConsumeStatus — для
     /// комбо-детектора (M2): он читает состояние ДО удара способностью
