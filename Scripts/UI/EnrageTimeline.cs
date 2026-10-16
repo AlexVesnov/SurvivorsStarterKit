@@ -49,16 +49,25 @@ public partial class EnrageTimeline : Control
         if (_flow == null) _flow = GameManager.Instance?.LevelFlow;
 
         double now = GameManager.Instance != null ? GameManager.Instance.GameTime : 0;
-        bool enrageStarted = _model != null && now >= _model.EnrageStartSec;
+        // Баланс 16.10: на уровнях без эскалации (1–2 в блоке) шкала
+        // не показывается вообще — не отрисовываем несбыточный обратный отсчёт.
+        bool enrageStarted = _model != null && EnrageStart < double.MaxValue && now >= EnrageStart;
         if (Visible != enrageStarted) Visible = enrageStarted;
         if (Visible) QueueRedraw(); // курсор времени идёт по физтикам, как весь геймплей
     }
 
     private float SpanSec => _model != null ? _model.LevelDurationSec + 60f : 360f;
 
+    /// Старт enrage текущего уровня (по уровню в блоке). MaxValue = на этом
+    /// уровне эскалации нет — шкала скрыта, в _Draw защита не нужна, но
+    /// оставляем ранний выход на случай рефакторов видимости.
+    private double EnrageStart => _model != null
+        ? _model.EnrageStartSecFor(RunState.LevelIndex % 5)
+        : double.MaxValue;
+
     public override void _Draw()
     {
-        if (_model == null || _font == null) return;
+        if (_model == null || _font == null || EnrageStart >= double.MaxValue) return;
 
         float x(float sec) => sec / SpanSec * BarWidth;
         float yTop = MarkAbove;
@@ -66,7 +75,7 @@ public partial class EnrageTimeline : Control
 
         // Фон и «мирная» зона до enrage.
         DrawRect(barRect, new Color(0.1f, 0.1f, 0.12f, 0.85f));
-        float enrageStart = (float)_model.EnrageStartSec;
+        float enrageStart = (float)EnrageStart;
         DrawRect(new Rect2(0, yTop, x(enrageStart), BarHeight), new Color(0.25f, 0.6f, 0.35f, 0.9f));
 
         // Enrage-зона: краснеет ступенями — «повышение сложности видно».

@@ -189,7 +189,10 @@ public partial class GameManager : Node
 
         // Enrage (M3): ускорение кривой после порога. Ступень считаем здесь —
         // спавнер, телеграф и телеметрия читают одно число.
-        int stage = ScalingMath.EnrageStage(GameTime, _enemyManager.Model.EnrageStartSec, _enemyManager.Model.EnrageStageSec);
+        // Баланс 16.10: старт enrage зависит от уровня в блоке (1–2 без
+        // эскалации, 3-й — позже, 4–5 — полный темп; решение владельца).
+        int stage = ScalingMath.EnrageStage(GameTime,
+            _enemyManager.Model.EnrageStartSecFor(RunState.LevelIndex % 5), _enemyManager.Model.EnrageStageSec);
         if (stage != EnrageStage)
         {
             EnrageStage = stage;

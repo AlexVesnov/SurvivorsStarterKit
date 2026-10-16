@@ -449,6 +449,27 @@ internal static class Program
         Check("рендж-кап: блок 3 = база+2", ScalingMath.RangedAliveCap(2, 4, 1) == 6);
         Check("рендж-кап: отрицательный блок не ломает", ScalingMath.RangedAliveCap(-3, 4, 1) == 4);
 
+        // Баланс 16.10: кривая по уровням в блоке + гейтинг enrage
+        Check("уровневая кривая: значение по индексу",
+            Eq(ScalingMath.LevelAt(new List<float> { 0.5f, 0.65f, 1f }, 1, 1f), 0.65f));
+        Check("уровневая кривая: за пределами — крайний элемент",
+            Eq(ScalingMath.LevelAt(new List<float> { 0.5f, 0.65f }, 9, 1f), 0.65f));
+        Check("уровневая кривая: пустой массив — fallback",
+            Eq(ScalingMath.LevelAt(null, 0, 1f), 1f));
+        Check("уровневая кривая: работает для int",
+            ScalingMath.LevelAt(new List<int> { 2, 3 }, 0, 8) == 2);
+        var starts = new List<float> { 0f, 0f, 210f, 150f, 150f };
+        Check("enrage по уровням: 0 в массиве = без эскалации",
+            ScalingMath.EnrageStartForLevel(starts, 0, 150.0) == double.MaxValue);
+        Check("enrage по уровням: уровень 3 стартует позже",
+            ScalingMath.EnrageStartForLevel(starts, 2, 150.0) == 210.0);
+        Check("enrage по уровням: уровень 4 — полный темп",
+            ScalingMath.EnrageStartForLevel(starts, 3, 150.0) == 150.0);
+        Check("enrage по уровням: за пределами массива — fallback",
+            ScalingMath.EnrageStartForLevel(starts, 7, 150.0) == 150.0);
+        Check("enrage по уровням: пустой массив — fallback",
+            ScalingMath.EnrageStartForLevel(null, 0, 150.0) == 150.0);
+
         // Смещение: амплитуда не превышает заявленную (|sin| ≤ 1, Y занижен)
         var o = GameFeelMath.ShakeOffset(0.2f, 3.7);
         Check("тряска: |x| ≤ амплитуды", Math.Abs(o.X) <= 0.2f + 1e-5);

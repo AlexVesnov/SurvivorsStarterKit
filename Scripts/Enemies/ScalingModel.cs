@@ -1,4 +1,5 @@
 using Godot;
+using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Enemies;
 
@@ -25,6 +26,19 @@ public partial class ScalingModel : Resource
     /// со второй минуты). Потолок — SpawnBatchMax.
     [Export] public float SpawnBatchPerMinute { get; set; } = 1f;
     [Export] public int SpawnBatchMax { get; set; } = 4;
+
+    // ── Баланс 16.10 (плейтест): кривая по уровням внутри блока ───────────
+    // Индекс массивов = уровень в блоке (0..4; блок = 5 уровней, M6.5).
+    // Решение владельца: первые уровни — «втягивающие», атакующая мощь
+    // персонажа на 1–2-м уровне не справлялась с полным темпом кривой.
+    /// Делитель интервала спавна по уровню в блоке: 0.5 = вдвое реже,
+    /// 1 = полный темп. Менее 0.01 — без изменений (защита от нуля).
+    [Export] public Godot.Collections.Array<float> SpawnRateByLevel { get; set; } = new() { 0.5f, 0.65f, 0.8f, 1f, 1f };
+    /// Потолок пачки спавна по уровню в блоке.
+    [Export] public Godot.Collections.Array<int> SpawnBatchMaxByLevel { get; set; } = new() { 2, 3, 5, 8, 8 };
+    /// Множитель HP орды по уровню в блоке: ранняя орда «тоньше» — билд
+    /// ещё не собран, а кривая HP уже удвоила врага ко 2-й минуте.
+    [Export] public Godot.Collections.Array<float> HordeHpFactorByLevel { get; set; } = new() { 0.75f, 0.85f, 1f, 1f, 1f };
 
     // ── Ростер орды: пороги появления классов ────────────────────────────
     /// Обычная орда (плейтест 12.10): все типы должны быть на поле ЗАДОЛГО
@@ -78,6 +92,10 @@ public partial class ScalingModel : Resource
     [Export] public float EnrageDamageBonusPerStage { get; set; } = 0.2f;
     /// Интервал спавна × это за ступень (<1 = чаще, 0.85 ≈ ×1.18 темпа).
     [Export] public float EnrageIntervalFactor { get; set; } = 0.85f;
+    /// Старт enrage по уровню внутри блока (индекс 0..4), секунды уровня.
+    /// 0 = эскалации на этом уровне нет (решение владельца 16.10: уровни
+    /// 1–2 — без эскалации, 3-й — позже и потому мягче, 4–5 — полный темп).
+    [Export] public Godot.Collections.Array<float> EnrageStartSecByLevel { get; set; } = new() { 0f, 0f, 210f, 150f, 150f };
 
     // ── M4: разносчики сундуков в enrage ────────────────────────────────
     /// Первый — через столько секунд после НАЧАЛА enrage (3:45 при enrage
@@ -134,8 +152,14 @@ public partial class ScalingModel : Resource
     [Export] public float ChestStrongChanceMiniBoss { get; set; } = 0.25f;
     [Export] public float ChestSuperChance { get; set; } = 0f;
 
-    /// Порог enrage в секундах уровня.
+    /// Порог enrage «полного контакта» (уровни 4–5) — запасной вариант для
+    /// индексов за пределами EnrageStartSecByLevel.
     public double EnrageStartSec => LevelDurationSec - EnrageLeadSec;
+
+    /// Старт enrage для конкретного уровня в блоке: 0 в массиве = «без
+    /// эскалации» (double.MaxValue — ступень никогда не наступит).
+    public double EnrageStartSecFor(int levelInBlock)
+        => ScalingMath.EnrageStartForLevel(EnrageStartSecByLevel, levelInBlock, EnrageStartSec);
 
     // ── Сложности (релиз: 3 ступени ~1.00/1.15/1.35, решение №8) ─────────
     /// Множители HP/урона для ступеней сложности. Индекс = ступень.

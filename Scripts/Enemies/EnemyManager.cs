@@ -61,14 +61,28 @@ internal class EnemyManager
         };
     }
 
-    /// Интервал спавна — ScalingMath: гипербола к минимуму, enrage учащает.
-    public float SpawnInterval(double levelTimeSec, int enrageStage)
-        => ScalingMath.SpawnInterval(levelTimeSec, _model.SpawnIntervalStart, _model.SpawnIntervalMin,
-            _model.SpawnIntervalHalvingSec, enrageStage, _model.EnrageIntervalFactor);
+    /// Уровень внутри блока (блок = 5 уровней, M6.5) — индекс кривых
+    /// «по уровням» баланса 16.10.
+    private static int LevelInBlock => RunState.LevelIndex % 5;
 
-    /// Сколько врагов за один тик спавна.
+    /// Интервал спавна — ScalingMath: гипербола к минимуму, enrage учащает.
+    /// Баланс 16.10: на ранних уровнях блока темп ниже (SpawnRateByLevel —
+    /// делитель интервала: 0.5 = вдвое реже).
+    public float SpawnInterval(double levelTimeSec, int enrageStage)
+    {
+        float interval = ScalingMath.SpawnInterval(levelTimeSec, _model.SpawnIntervalStart, _model.SpawnIntervalMin,
+            _model.SpawnIntervalHalvingSec, enrageStage, _model.EnrageIntervalFactor);
+        float rate = ScalingMath.LevelAt(_model.SpawnRateByLevel, LevelInBlock, 1f);
+        return rate > 0.01f ? interval / rate : interval;
+    }
+
+    /// Сколько врагов за один тик спавна. Баланс 16.10: потолок пачки
+    /// по уровню в блоке (SpawnBatchMaxByLevel).
     public int SpawnBatch(double levelTimeSec)
-        => ScalingMath.SpawnBatch(levelTimeSec, _model.SpawnBatchPerMinute, _model.SpawnBatchMax);
+    {
+        int max = ScalingMath.LevelAt(_model.SpawnBatchMaxByLevel, LevelInBlock, _model.SpawnBatchMax);
+        return ScalingMath.SpawnBatch(levelTimeSec, _model.SpawnBatchPerMinute, System.Math.Min(max, _model.SpawnBatchMax));
+    }
 
     /// Пора ли спавнить очередную элиту (M3): первая — по модели, дальше с интервалом.
     public bool ShouldSpawnElite(double levelTimeSec)
@@ -169,8 +183,15 @@ internal class EnemyManager
     /// далее каждые EnrageMiniBossEverySec, БЕЗ потолка (решение владельца:
     /// 4-й почти недостижим по ramp-у, тюнинг — по телеметрии).
     public bool ShouldSpawnEnrageMiniBoss(double levelTimeSec)
-        => IsDue(levelTimeSec, _model.EnrageStartSec + _model.EnrageMiniBossEverySec,
+    {
+        // Баланс 16.10: старт enrage зависит от уровня в блоке (1–2 — без
+        // эскалации). Геймерскупер гейтится на EnrageStage > 0, но и здесь
+        // считаем честно, чтобы расписание не зависело от порядка вызовов.
+        double start = _model.EnrageStartSecFor(LevelInBlock);
+        if (start >= double.MaxValue) return false;
+        return IsDue(levelTimeSec, start + _model.EnrageMiniBossEverySec,
             _model.EnrageMiniBossEverySec, ref _nextEnrageMiniBossAt);
+    }
 
     /// Разносчик: тот же мини-босс (HP/урон — VS-автобаланс), но спавнится
     /// дальше от героя, чем орда/элиты (путь к нему = выбор риска), сундук 100%.
@@ -281,7 +302,9 @@ internal class EnemyManager
         var enemy = _enemyPrefabs[enemyClass].Instantiate<Enemy>();
         enemy.Name = enemyClass.ToString();
         enemy.Class = enemyClass; // приоритет для комбо (боссы/элиты первыми)
+        // Баланс 16.10: ранняя орда «тоньше» — HordeHpFactorByLevel.
         float hpMul = ScalingMath.HordeHpMultiplier(levelTimeSec, _model.HordeHpPerMinute, enrageStage, _model.EnrageHpBonusPerStage)
+                      * ScalingMath.LevelAt(_model.HordeHpFactorByLevel, LevelInBlock, 1f)
                       * _model.DifficultyHpMultiplier;
         float dmgMul = ScalingMath.HordeDamageMultiplier(levelTimeSec, _model.HordeDamagePerMinute, enrageStage, _model.EnrageDamageBonusPerStage)
                        * _model.DifficultyDamageMultiplier;

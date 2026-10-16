@@ -107,5 +107,24 @@ public static class ScalingMath
     public static int RangedAliveCap(int blockIndex, int baseCap, int perBlock)
         => System.Math.Max(0, baseCap + System.Math.Max(0, blockIndex) * perBlock);
 
+    /// Баланс 16.10 (плейтест): значение массива «по уровню в блоке».
+    /// Индекс за пределами массива — крайний элемент; пустой массив —
+    /// запасное значение fallback.
+    public static T LevelAt<T>(IReadOnlyList<T> values, int levelInBlock, T fallback)
+    {
+        if (values == null || values.Count == 0) return fallback;
+        return values[System.Math.Clamp(levelInBlock, 0, values.Count - 1)];
+    }
+
+    /// Баланс 16.10 (плейтест, решение владельца): старт enrage с учётом
+    /// уровня в блоке. 0 в массиве = «эскалации на этом уровне нет»
+    /// (double.MaxValue — ступень никогда не наступит). Пустой массив —
+    /// fallback «полного контакта».
+    public static double EnrageStartForLevel(IReadOnlyList<float> starts, int levelInBlock, double fallback)
+    {
+        float v = LevelAt(starts, levelInBlock, (float)fallback);
+        return v <= 0f ? double.MaxValue : v;
+    }
+
     private static int CeilingToInt(float v) => (int)System.Math.Ceiling(v);
 }
