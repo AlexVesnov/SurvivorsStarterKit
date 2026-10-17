@@ -31,16 +31,17 @@ internal class EnemyManager
     /// Матмодель прогрессии — читают GameManager (enrage) и телеметрия.
     public ScalingModel Model => _model;
 
-    /// Ростер орды по времени — пороги из ScalingModel (плейтест 12.10:
-    /// раньше были захардкожены и стояли у самого enrage). Шаг 45 с:
-    /// миньоны → воины → лучники → маги. Авторский, как решено в день 6
-    /// (кредитный директор не делаем).
+    /// Ростер орды — гейт по УРОВНЯМ ЗАБЕГА (плейтест 17.10, владелец):
+    /// уровни 1–2 — только миньоны; с 3-го — воины + первый рендж
+    /// (лучники); с 4-го — маги. Старые секундные пороги модели
+    /// (WarriorFromSec/ArcherFromSec/MageFromSec) больше не используются.
     private EnemyClass PickClass(double levelTimeSec)
     {
+        int runLevel = RunState.LevelIndex + 1;
         float roll = GD.Randf();
-        if (levelTimeSec > _model.MageFromSec && roll < 0.15f) return EnemyClass.Mage;
-        if (levelTimeSec > _model.ArcherFromSec && roll < 0.25f) return EnemyClass.Archer;
-        if (levelTimeSec > _model.WarriorFromSec && roll < 0.35f) return EnemyClass.Warrior;
+        if (runLevel >= 4 && roll < 0.15f) return EnemyClass.Mage;
+        if (runLevel >= 3 && roll < 0.25f) return EnemyClass.Archer;
+        if (runLevel >= 3 && roll < 0.35f) return EnemyClass.Warrior;
         return EnemyClass.Minion;
     }
 
@@ -88,8 +89,9 @@ internal class EnemyManager
     }
 
     /// Пора ли спавнить очередную элиту (M3): первая — по модели, дальше с интервалом.
+    /// Плейтест 17.10 (владелец): элиты — только со 2-го блока, с 6-го уровня.
     public bool ShouldSpawnElite(double levelTimeSec)
-        => IsDue(levelTimeSec, _model.EliteFirstAtSec, _model.EliteIntervalSec, ref _nextEliteAt);
+        => RunState.LevelIndex + 1 >= 6 && IsDue(levelTimeSec, _model.EliteFirstAtSec, _model.EliteIntervalSec, ref _nextEliteAt);
 
     /// Пора ли спавнить очередного мини-босса (M3).
     public bool ShouldSpawnMiniBoss(double levelTimeSec)

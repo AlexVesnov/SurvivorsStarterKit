@@ -191,8 +191,13 @@ public partial class GameManager : Node
         // спавнер, телеграф и телеметрия читают одно число.
         // Баланс 16.10: старт enrage зависит от УРОВНЯ СЛОЖНОСТИ (1–2 без
         // эскалации, 3-я — позже, 4–5 — полный темп; решение владельца).
-        int stage = ScalingMath.EnrageStage(GameTime,
-            _enemyManager.Model.EnrageStartSecFor(_enemyManager.Model.DifficultyIndex), _enemyManager.Model.EnrageStageSec);
+        // Плейтест 17.10 (владелец): эскалация 3-й сложности — только со
+        // 2-го блока (с 6-го уровня): на уровнях 1–5 её нет совсем, даже
+        // в затянувшемся бою с боссом.
+        double enrageStart = _enemyManager.Model.EnrageStartSecFor(_enemyManager.Model.DifficultyIndex);
+        if (_enemyManager.Model.DifficultyIndex == 2 && RunState.LevelIndex < 5)
+            enrageStart = double.MaxValue;
+        int stage = ScalingMath.EnrageStage(GameTime, enrageStart, _enemyManager.Model.EnrageStageSec);
         if (stage != EnrageStage)
         {
             EnrageStage = stage;
