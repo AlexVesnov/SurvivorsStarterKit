@@ -281,28 +281,50 @@ public partial class ShopView : Control
             : config.DisplayName;
     }
 
-    // ── Тир-апы (M6.4) ───────────────────────────────────────────────────
+    // ── Грейд-апы (дизайн v2.1, раздел 4в; заменили тир-апы M6.4) ────────
 
-    /// Карточки покупки 5-го уровня: экипированные оружия на 4-м без
-    /// купленного тир-апа. Цена растёт с каждой покупкой в забеге.
+    /// Карточки апгрейда грейда: экипированные оружия на границах 5/10/15
+    /// (гейт качения) и на 20-м («мастерство» до оранжевого). Цены фиксированы
+    /// по уровню: 100/200/350/550.
     private void RebuildTierUps()
     {
         foreach (var child in _tierUpRow.GetChildren()) { _tierUpRow.RemoveChild(child); child.QueueFree(); }
 
-        int price = ShopMath.TierUpPrice(RunState.TierUpsBought);
         bool any = false;
         foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
         {
-            if (weapon.Config == null || !weapon.NeedsTierUp) continue;
+            if (weapon.Config == null) continue;
+            bool gate = weapon.NeedsTierUp;
+            bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
+            if (!gate && !master) continue;
             any = true;
+
+            int price = WeaponGrade.TierUpCost(weapon.Level);
+            int nextGrade = weapon.Grade + 1;
+            string label = master
+                ? $"{WeaponGrade.Name(nextGrade)} ×{WeaponGrade.Mult(nextGrade):0.00} — усиление эффекта"
+                : $"{WeaponGrade.Name(nextGrade)} ×{WeaponGrade.Mult(nextGrade):0.00} — уровни {weapon.Level + 1}–{weapon.Level + 5}";
 
             var card = new Button { CustomMinimumSize = new Vector2(230, 96) };
             card.ClipText = true;
-            card.Text = $"★ ТИР-АП\n{weapon.Config.Symbol} {weapon.Config.DisplayName} ({weapon.SlotLabel})\n" +
-                        $"уровень 5 — {price} золота";
+            card.Text = $"★ ГРЕЙД-АП\n{weapon.Config.Symbol} {weapon.Config.DisplayName} ({weapon.SlotLabel})\n" +
+                        $"{label} — {price} золота";
             card.AddThemeFontSizeOverride("font_size", 15);
             card.TooltipText = TooltipFor(weapon.Config, weapon.MaxLevel);
             card.Disabled = RunState.Gold < price;
+
+            // Рамка карточки — цветом грейда, который откроет покупка.
+            var style = new StyleBoxFlat
+            {
+                BorderColor = GradeColor(nextGrade),
+                BgColor = new Color(0.08f, 0.09f, 0.12f, 0.9f),
+                CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8,
+                CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8,
+            };
+            style.SetBorderWidthAll(3);
+            card.AddThemeStyleboxOverride("normal", style);
+            card.AddThemeStyleboxOverride("hover", style);
+            card.AddThemeStyleboxOverride("pressed", style);
 
             var captured = weapon;
             card.Pressed += () => BuyTierUp(captured);
@@ -311,27 +333,37 @@ public partial class ShopView : Control
 
         if (!any)
         {
-            var hint = new Label { Text = RunState.TierUpsBought > 0
-                ? "Нет оружий на 4-м уровне — качай в бою или покупай новые."
-                : "Оружия на 4-м уровне пока нет: сначала качай в бою, потом тир-ап сюда." };
+            var hint = new Label { Text =
+                "Грейд-апы появятся на границах уровней оружия 5/10/15/20 (качай оружие в бою)." };
             hint.AddThemeFontSizeOverride("font_size", 13);
             hint.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.35f));
             _tierUpRow.AddChild(hint);
         }
     }
 
+    private static Color GradeColor(int grade) => grade switch
+    {
+        1 => new Color(0.30f, 0.75f, 0.35f),
+        2 => new Color(0.30f, 0.55f, 0.95f),
+        3 => new Color(0.65f, 0.40f, 0.90f),
+        4 => new Color(0.95f, 0.60f, 0.15f),
+        _ => new Color(0.55f, 0.57f, 0.62f),
+    };
+
     private void BuyTierUp(AutoWeapon weapon)
     {
-        if (weapon == null || !GodotObject.IsInstanceValid(weapon) || !weapon.NeedsTierUp) return;
-        int price = ShopMath.TierUpPrice(RunState.TierUpsBought);
+        if (weapon == null || !GodotObject.IsInstanceValid(weapon)) return;
+        bool gate = weapon.NeedsTierUp;
+        bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
+        if (!gate && !master) return;
+        int price = WeaponGrade.TierUpCost(weapon.Level);
         if (RunState.Gold < price) return;
 
         RunState.Gold -= price;
-        RunState.TierUpsBought++;
         GameEvents.RaiseGoldChanged(RunState.Gold);
 
-        weapon.SetTieredUp(true);
-        weapon.Upgrade(); // 4 → 5: флаг снял гейт
+        weapon.BuyGradeUp();
+        weapon.Upgrade(); // гейт 5/10/15: покупка открыла следующий уровень
 
         Rebuild();
     }
@@ -389,8 +421,9 @@ public partial class ShopView : Control
                     var weapon = weapons[i];
                     // SlotLabel (M8.4): при дублях в одном слоте «рука 1»/
                     // «рука 2» различают экземпляры с раздельной прокачкой.
-                    var nameLabel = new Label { Text = $"{weapon.Config.Symbol}  {weapon.Config.DisplayName} ({weapon.SlotLabel})\nур. {weapon.Level}" };
+                    var nameLabel = new Label { Text = $"{weapon.Config.Symbol}  {weapon.Config.DisplayName} ({weapon.SlotLabel})\nур. {weapon.Level} · {WeaponGrade.Name(weapon.Grade)}" };
                     nameLabel.AddThemeFontSizeOverride("font_size", 14);
+                    nameLabel.AddThemeColorOverride("font_color", GradeColor(weapon.Grade).Lightened(0.25f));
                     vbox.AddChild(nameLabel);
                     card.TooltipText = TooltipFor(weapon.Config, weapon.Level);
                 }

@@ -348,7 +348,7 @@ public partial class GameManager : Node
                 NodeName = weapon.Name,
                 ConfigPath = weapon.Config?.ResourcePath ?? "",
                 Level = weapon.Level,
-                TieredUp = weapon.TieredUp,
+                Grade = weapon.Grade,
             });
         }
 
@@ -416,12 +416,12 @@ public partial class GameManager : Node
                 Player.AddChild(weapon);
             }
 
-            // M6.4: флаг тир-апа ДО цикла — иначе гейт 4 → 5 остановит
-            // восстановление оружия 5-го уровня на 4-м.
-            weapon.SetTieredUp(build.TieredUp);
+            // Дизайн v2.1: грейд ДО цикла — иначе гейты 5/10/15 остановят
+            // восстановление оружия за границами.
+            weapon.SetGrade(build.Grade);
 
             int guard = 0; // защита от рассинхрона данных: не крутим вечно
-            while (weapon.Level < build.Level && guard++ < 20)
+            while (weapon.Level < build.Level && guard++ < 25)
                 weapon.Upgrade();
         }
 

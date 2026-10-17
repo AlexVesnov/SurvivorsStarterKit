@@ -165,20 +165,16 @@ public static class UpgradePool
         }
 
         // --- Апгрейды оружий — из конфигов (потребитель: AutoWeapon.Upgrade) ---
-        // M6.4: 4-й уровень без купленного тир-апа — мёртвая опция (гейт
-        // 4 → 5), в витрину не попадает; тир-ап покупается в магазине.
+        // Дизайн v2.1: на границах 5/10/15 без купленного грейд-апа опция
+        // мёртва (гейт качения); ап на 20-м — «мастерство» до оранжевого.
         foreach (var weapon in player.GetChildren().OfType<AutoWeapon>())
         {
             if (weapon.Config == null || weapon.Level >= weapon.MaxLevel || weapon.NeedsTierUp) continue;
 
             var nextLevel = weapon.Config.Levels[weapon.Level]; // Level 1-based → индекс следующего
-            bool isEvolution = weapon.Level + 1 >= weapon.MaxLevel
-                               && !string.IsNullOrEmpty(nextLevel.EvolvesTo);
             // SlotLabel (M8.4): при дублях «Мясорубка (рука 1)»/«(рука 2)» —
             // экземпляры качаются раздельно, опции должны их различать.
-            string title = isEvolution
-                ? $"{weapon.Config.DisplayName} ({weapon.SlotLabel}): эволюция!"
-                : $"{weapon.Config.DisplayName} ({weapon.SlotLabel}) — уровень {weapon.Level + 1}";
+            string title = $"{weapon.Config.DisplayName} ({weapon.SlotLabel}) — уровень {weapon.Level + 1}";
             string note = string.IsNullOrEmpty(nextLevel.Note)
                 ? weapon.Config.Description
                 : nextLevel.Note;

@@ -51,8 +51,8 @@ internal static class Program
         Console.WriteLine("ShopMath (магазин между уровнями, M5):");
         TestShopMath();
 
-        Console.WriteLine("TierUp (тир-ап 4→5 за золото, M6.4):");
-        TestTierUp();
+        Console.WriteLine("WeaponGrade (грейды оружия 1–20, M9.1в):");
+        TestWeaponGrade();
 
         Console.WriteLine("GameFeelMath (hit-stop/тряска, M7):");
         TestGameFeelMath();
@@ -146,18 +146,49 @@ internal static class Program
         Check("Рука: порог 0 — всегда полный капс", ShopMath.HandCap(2, 0, 0) == 2);
     }
 
-    private static void TestTierUp()
+    private static void TestWeaponGrade()
     {
-        // Цена фиксированная (плейтест 15.10): несколько тир-апов за визит —
-        // условие всегда «ур. 4 + 100 золота».
-        Check("Цена: первый тир-ап = 100", ShopMath.TierUpPrice(0) == 100);
-        Check("Цена: второй тоже = 100", ShopMath.TierUpPrice(1) == 100);
-        Check("Цена: после пяти — всё ещё 100", ShopMath.TierUpPrice(5) == 100);
+        // Грейд по уровню: 1–5 серый, 6–10 зелёный, 11–15 синий, 16–20 фиолетовый
+        Check("Grade: ур.1 = серый", WeaponGrade.GradeForLevel(1) == 0);
+        Check("Grade: ур.5 = серый", WeaponGrade.GradeForLevel(5) == 0);
+        Check("Grade: ур.6 = зелёный", WeaponGrade.GradeForLevel(6) == 1);
+        Check("Grade: ур.10 = зелёный", WeaponGrade.GradeForLevel(10) == 1);
+        Check("Grade: ур.11 = синий", WeaponGrade.GradeForLevel(11) == 2);
+        Check("Grade: ур.15 = синий", WeaponGrade.GradeForLevel(15) == 2);
+        Check("Grade: ур.16 = фиолетовый", WeaponGrade.GradeForLevel(16) == 3);
+        Check("Grade: ур.20 = фиолетовый (не оранжевый!)", WeaponGrade.GradeForLevel(20) == 3);
 
-        // Счётчик покупок — состояние забега: Reset() обнуляет.
-        RunState.TierUpsBought = 3;
-        RunState.Reset();
-        Check("Reset: счётчик тир-апов обнуляется", RunState.TierUpsBought == 0);
+        // Множители грейдов
+        Check("Mult: серый = 1.0", Eq(WeaponGrade.Mult(0), 1.00f));
+        Check("Mult: зелёный = 1.1", Eq(WeaponGrade.Mult(1), 1.10f));
+        Check("Mult: синий = 1.25", Eq(WeaponGrade.Mult(2), 1.25f));
+        Check("Mult: фиолетовый = 1.4", Eq(WeaponGrade.Mult(3), 1.40f));
+        Check("Mult: оранжевый = 1.6", Eq(WeaponGrade.Mult(4), 1.60f));
+
+        // Гейты: следующий уровень закрыт, пока грейд не куплен
+        Check("Гейт: ур.5 при сером — нужен ап", WeaponGrade.NeedsTierUp(5, 0));
+        Check("Гейт: ур.5 при зелёном — не нужен", !WeaponGrade.NeedsTierUp(5, 1));
+        Check("Гейт: ур.10 при зелёном — нужен ап", WeaponGrade.NeedsTierUp(10, 1));
+        Check("Гейт: ур.15 при синем — нужен ап", WeaponGrade.NeedsTierUp(15, 2));
+        Check("Гейт: не гейт — никогда не блокирует", !WeaponGrade.NeedsTierUp(7, 1));
+
+        // Цены апов (первичная калибровка 17.10)
+        Check("Цена: ап на 5 = 100", WeaponGrade.TierUpCost(5) == 100);
+        Check("Цена: ап на 10 = 200", WeaponGrade.TierUpCost(10) == 200);
+        Check("Цена: ап на 15 = 350", WeaponGrade.TierUpCost(15) == 350);
+        Check("Цена: ап на 20 = 550", WeaponGrade.TierUpCost(20) == 550);
+        Check("Цена: не гейт = 0", WeaponGrade.TierUpCost(7) == 0);
+
+        // Мастер-ап: только 20-й уровень + фиолетовый грейд
+        Check("Мастер: ур.20 фиолетовый — можно", WeaponGrade.CanMasterUp(20, 3));
+        Check("Мастер: ур.20 синий — нельзя", !WeaponGrade.CanMasterUp(20, 2));
+        Check("Мастер: ур.19 фиолетовый — нельзя", !WeaponGrade.CanMasterUp(19, 3));
+
+        // Эффекты грейдов: фиолетовый открывает, оранжевый усиливает
+        Check("Эффект: серый/синий — нет", !WeaponGrade.EffectActive(2));
+        Check("Эффект: фиолетовый — есть", WeaponGrade.EffectActive(3));
+        Check("Эффект: оранжевый — усилен", WeaponGrade.EffectEnhanced(4));
+        Check("Эффект: фиолетовый — не усилен", !WeaponGrade.EffectEnhanced(3));
     }
 
     private static void TestChannelMath()

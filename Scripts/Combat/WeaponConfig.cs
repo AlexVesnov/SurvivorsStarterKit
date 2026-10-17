@@ -37,7 +37,7 @@ public partial class WeaponConfig : Resource
     [Export] public DamageScale DamageScale { get; set; } = DamageScale.Melee;
     /// Путь к сцене оружия — строкой, не ссылкой: PackedScene здесь
     /// дал бы цикл «сцена → конфиг → сцена» (ResourceLoader отказывается).
-    /// Грузится в момент эволюции (EvolutionSystem).
+    /// Грузится при создании экземпляра оружия из конфига.
     [Export] public string WeaponScenePath { get; set; } = "";
     [Export] public Godot.Collections.Array<WeaponLevelData> Levels { get; set; } = new();
 }

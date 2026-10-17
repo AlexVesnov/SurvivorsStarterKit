@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=23 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -8,56 +8,201 @@ script = ExtResource("1_lvl")
 Damage = 7.0
 CooldownSec = 0.4
 AttackRange = 15.0
-Amount = 2
+Amount = 1
 ProjectileSpeed = 30.0
 Lifetime = 0.8
 Knockback = 0.5
-Note = "Два автопистолета: высокий темп, низкий урон за попадание."
-
+Note = "Один автопистолет: высокий темп, низкий урон за попадание."
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
 Damage = 9.0
 CooldownSec = 0.4
 AttackRange = 15.0
-Amount = 2
+Amount = 1
 ProjectileSpeed = 30.0
 Lifetime = 0.8
 Knockback = 0.5
 Note = "Больше урон."
-
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
 Damage = 9.0
 CooldownSec = 0.4
 AttackRange = 15.0
-Amount = 3
+Amount = 1
 ProjectileSpeed = 30.0
 Lifetime = 0.8
 Knockback = 0.5
 Note = "Три пули за очередь — в разные цели."
-
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
 Damage = 11.0
 CooldownSec = 0.32
 AttackRange = 15.0
-Amount = 3
+Amount = 1
 ProjectileSpeed = 30.0
 Lifetime = 0.8
 Knockback = 0.5
 Note = "Ещё выше темп."
-
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
 Damage = 13.0
 CooldownSec = 0.32
 AttackRange = 15.0
-Amount = 4
+Amount = 1
 ProjectileSpeed = 30.0
 Lifetime = 0.8
 Knockback = 0.5
 Note = "Четыре пули за очередь, выше урон."
-
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 14.5
+CooldownSec = 0.3
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 16.0
+CooldownSec = 0.29
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 17.5
+CooldownSec = 0.27
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 19.0
+CooldownSec = 0.26
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 20.5
+CooldownSec = 0.24
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl11"]
+script = ExtResource("1_lvl")
+Damage = 22.0
+CooldownSec = 0.23
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl12"]
+script = ExtResource("1_lvl")
+Damage = 23.5
+CooldownSec = 0.22
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl13"]
+script = ExtResource("1_lvl")
+Damage = 25.0
+CooldownSec = 0.2
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl14"]
+script = ExtResource("1_lvl")
+Damage = 26.5
+CooldownSec = 0.19
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl15"]
+script = ExtResource("1_lvl")
+Damage = 28.0
+CooldownSec = 0.18
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl16"]
+script = ExtResource("1_lvl")
+Damage = 29.5
+CooldownSec = 0.17
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl17"]
+script = ExtResource("1_lvl")
+Damage = 31.0
+CooldownSec = 0.16
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl18"]
+script = ExtResource("1_lvl")
+Damage = 32.5
+CooldownSec = 0.15
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl19"]
+script = ExtResource("1_lvl")
+Damage = 34.0
+CooldownSec = 0.15
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
+[sub_resource type="Resource" id="lvl20"]
+script = ExtResource("1_lvl")
+Damage = 35.5
+CooldownSec = 0.14
+AttackRange = 15.0
+Amount = 1
+ProjectileSpeed = 30.0
+Lifetime = 0.8
+Knockback = 0.5
+Note = ""
 
 [resource]
 script = ExtResource("1_cfg")
@@ -72,6 +217,6 @@ Style = 1
 DamageScale = 1
 Tint = Color(1, 0.85, 0.3, 1)
 WeaponScenePath = "res://Prefabs/Powerups/grom.tscn"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
 Branch = 0
 AbilityConfigPath = "res://Resources/Abilities/grom.tres"

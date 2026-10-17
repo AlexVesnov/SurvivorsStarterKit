@@ -18,14 +18,13 @@ public abstract partial class AutoWeapon : Node3D
     public int MaxLevel => Config.Levels.Count;
     public WeaponLevelData Current => Config.Levels[Mathf.Clamp(Level, 1, MaxLevel) - 1];
     public string WeaponId => Config != null ? Config.WeaponId : GetType().Name;
-    public bool CanEvolve => Level >= MaxLevel && !string.IsNullOrEmpty(Current.EvolvesTo);
 
-    /// M6.4: переход 4 → 5 — только тир-ап за золото в магазине (раздел 6
-    /// дизайн-документа, решение владельца 14.10). Levels 1–4 берутся на
-    /// левел-апах, 5-й — покупкой. Флаг переживает уровень через RunState.
-    public const int TierGate = 4;
-    public bool TieredUp { get; private set; }
-    public bool NeedsTierUp => Level >= TierGate && Level < MaxLevel && !TieredUp;
+    /// Грейд оружия (дизайн v2.1, раздел 4в): 0 серый … 4 оранжевый.
+    /// Множит характеристики уровня; фиолетовый открывает доп. эффект,
+    /// оранжевый усиливает. Флаг переживает уровень через RunState.
+    public int Grade { get; private set; }
+    public float GradeMult => WeaponGrade.Mult(Grade);
+    public bool NeedsTierUp => WeaponGrade.NeedsTierUp(Level, Grade);
 
     protected new Player Owner => GameManager.Instance?.Player;
 
@@ -159,9 +158,11 @@ public abstract partial class AutoWeapon : Node3D
             ? level.ProjectileSpeed * level.Lifetime
             : float.MaxValue;
         // Флэт-бонус дальности: мили получает ×0,5, призванные ×0,75
-        // (HeroMath.RangeCoeff) — решение владельца 16.10.
-        float attackRange = level.AttackRange
-            + Owner.Stats.Final(StatType.RangeBonus) * HeroMath.RangeCoeff(Config.DamageScale);
+        // (HeroMath.RangeCoeff) — решение владельца 16.10. Грейд оружия
+        // множит итог (дизайн v2.1, раздел 4в).
+        float attackRange = (level.AttackRange
+            + Owner.Stats.Final(StatType.RangeBonus) * HeroMath.RangeCoeff(Config.DamageScale))
+            * GradeMult;
         return Mathf.Min(Mathf.Max(attackRange, 0.001f), projectileRange);
     }
 
@@ -207,7 +208,7 @@ public abstract partial class AutoWeapon : Node3D
         float flat = HeroMath.FlatBonusFor(Config.DamageScale,
             stats.Final(StatType.MeleeDamage), stats.Final(StatType.RangedDamage),
             stats.Final(StatType.ElementalDamage), stats.Final(StatType.CommandDamage));
-        float amount = HeroMath.AttackDamage(baseAmount, flat,
+        float amount = HeroMath.AttackDamage(baseAmount * GradeMult, flat,
             stats.Final(StatType.Damage), stats.Final(StatType.ExplosionDamage),
             IsExplosiveWeapon);
         var info = DamageInfo.Auto(WeaponId, amount, Config.DamageType);
@@ -241,7 +242,8 @@ public abstract partial class AutoWeapon : Node3D
             Owner.Heal(dealt * level.LifestealPercent);
         Owner.ApplyLifesteal(dealt);
 
-        float knockback = level.Knockback + stats.Final(StatType.KnockbackBonus);
+        // Грейд оружия множит и отброс (дизайн v2.1, раздел 4в).
+        float knockback = (level.Knockback + stats.Final(StatType.KnockbackBonus)) * GradeMult;
         if (knockback > 0f)
         {
             var dir = enemy.GlobalPosition - GlobalPosition;
@@ -251,32 +253,44 @@ public abstract partial class AutoWeapon : Node3D
         }
     }
 
-    /// Поднять уровень (выбор в витрине левел-апа). На максимуме с
-    /// заполненным EvolvesTo — эволюция меняет оружие на новый конфиг.
-    /// M6.4: на TierGate-м без купленного тир-апа не апает — переход
-    /// на максимум возможен только после SetTieredUp (магазин/восстановление).
+    /// Поднять уровень (выбор в витрине левел-апа). На границах 5/10/15
+    /// без купленного апгрейда грейда не апает (дизайн v2.1: апы в магазине
+    /// за 100/200/350; на 20-м — «мастерство» до оранжевого за 550).
     public void Upgrade()
     {
         if (Level >= MaxLevel || NeedsTierUp) return;
         Level++;
+        Grade = Mathf.Max(Grade, WeaponGrade.GradeForLevel(Level));
         OnLeveledUp();
-        if (CanEvolve) EvolutionSystem.Evolve(this);
     }
 
-    internal void SetLevel(int level) => Level = Mathf.Clamp(level, 1, MaxLevel);
+    /// Покупка апгрейда грейда (магазин): на 5/10/15 открывает дальнейшую
+    /// прокачку, на 20-м — оранжевый грейд. Уровень сам НЕ поднимает —
+    /// за гейтами магазин зовёт Upgrade() следом. RunState ставит грейд
+    /// до цикла восстановления, чтобы повтор Upgrade() дошёл дальше.
+    public bool BuyGradeUp()
+    {
+        if (NeedsTierUp) { Grade++; return true; }
+        if (WeaponGrade.CanMasterUp(Level, Grade)) { Grade++; return true; }
+        return false;
+    }
 
-    /// Отметить купленный тир-ап. Сам по себе уровень НЕ поднимает —
-    /// магазин зовёт Upgrade() следом (4 → 5). RunState ставит флаг до
-    /// цикла восстановления, чтобы повтор Upgrade() дошёл до 5-го.
-    internal void SetTieredUp(bool value) => TieredUp = value;
+    internal void SetLevel(int level)
+    {
+        Level = Mathf.Clamp(level, 1, MaxLevel);
+        Grade = Mathf.Max(Grade, WeaponGrade.GradeForLevel(Level));
+    }
+
+    internal void SetGrade(int grade) => Grade = Mathf.Clamp(grade, 0, WeaponGrade.MaxGrade);
 
     /// Хук наследника: перестроить сферы, пересчитать радиус зоны и т.п.
     protected virtual void OnLeveledUp() { }
 
     /// Итоговый кулдаун в секундах: база конфига, ускоряется AttackSpeed
-    /// героя. Нижний предел — один физический тик: без деления на ноль
+    /// героя и грейдом оружия (дизайн v2.1: кулдаун ÷ множитель грейда).
+    /// Нижний предел — один физический тик: без деления на ноль
     /// и без нескольких атак внутри одного тика. virtual: «Циклон»
     /// перекрывает множителем спин-апа.
     protected virtual float CurrentCooldown()
-        => Mathf.Max(1f / 60f, Current.CooldownSec / Mathf.Max(0.05f, Owner.Stats.Final(StatType.AttackSpeed)));
+        => Mathf.Max(1f / 60f, Current.CooldownSec / GradeMult / Mathf.Max(0.05f, Owner.Stats.Final(StatType.AttackSpeed)));
 }

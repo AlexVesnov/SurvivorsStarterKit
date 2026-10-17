@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=23 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -13,7 +13,6 @@ Amount = 2
 OrbitSpeed = 3.2
 Knockback = 4.0
 Note = "Два цепных меча вращаются вокруг героя, бьют по касанию."
-
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
 Damage = 14.0
@@ -24,7 +23,6 @@ Amount = 3
 OrbitSpeed = 3.2
 Knockback = 4.0
 Note = "Третий меч."
-
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
 Damage = 18.0
@@ -35,7 +33,6 @@ Amount = 3
 OrbitSpeed = 3.2
 Knockback = 4.0
 Note = "Больше урон."
-
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
 Damage = 18.0
@@ -46,7 +43,6 @@ Amount = 4
 OrbitSpeed = 3.8
 Knockback = 4.0
 Note = "Четвёртый меч, орбита шире и быстрее."
-
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
 Damage = 18.0
@@ -57,7 +53,156 @@ Amount = 5
 OrbitSpeed = 4.2
 Knockback = 4.0
 Note = "Пятый меч, орбита ещё быстрее."
-
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 19.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 5
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 20.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 5
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 21.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 5
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 22.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 5
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 23.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 6
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl11"]
+script = ExtResource("1_lvl")
+Damage = 24.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 6
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl12"]
+script = ExtResource("1_lvl")
+Damage = 25.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 6
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl13"]
+script = ExtResource("1_lvl")
+Damage = 26.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 6
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl14"]
+script = ExtResource("1_lvl")
+Damage = 27.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 6
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl15"]
+script = ExtResource("1_lvl")
+Damage = 28.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 7
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl16"]
+script = ExtResource("1_lvl")
+Damage = 29.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 7
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl17"]
+script = ExtResource("1_lvl")
+Damage = 30.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 7
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl18"]
+script = ExtResource("1_lvl")
+Damage = 31.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 7
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl19"]
+script = ExtResource("1_lvl")
+Damage = 32.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 7
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
+[sub_resource type="Resource" id="lvl20"]
+script = ExtResource("1_lvl")
+Damage = 33.0
+CooldownSec = 999.0
+AttackRange = 2.0
+AreaRadius = 4.0
+Amount = 8
+OrbitSpeed = 4.2
+Knockback = 4.0
+Note = ""
 
 [resource]
 script = ExtResource("1_cfg")
@@ -72,6 +217,6 @@ Style = 0
 DamageScale = 0
 Tint = Color(0.8, 0.75, 0.6, 1)
 WeaponScenePath = "res://Prefabs/Powerups/chain_blades.tscn"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5")])
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
 Branch = 1
 AbilityConfigPath = "res://Resources/Abilities/chain_blades.tres"
