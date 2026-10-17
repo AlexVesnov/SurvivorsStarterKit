@@ -2,6 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Enemies;
 
 /// Базовый класс авто-оружия. Цикл атаки — строго на _PhysicsProcess
 /// (тик 60 Гц, фундамент честных таймингов из дизайн-документа): база
@@ -208,6 +209,8 @@ public abstract partial class AutoWeapon : Node3D
         float flat = HeroMath.FlatBonusFor(Config.DamageScale,
             stats.Final(StatType.MeleeDamage), stats.Final(StatType.RangedDamage),
             stats.Final(StatType.ElementalDamage), stats.Final(StatType.CommandDamage));
+        // 1г: флэт уважает скорость оружия — sqrt(кулдаун), кламп 0,4–1,0.
+        flat *= HeroMath.FlatDamageSpeedCoeff(level.CooldownSec);
         float amount = HeroMath.AttackDamage(baseAmount * GradeMult, flat,
             stats.Final(StatType.Damage), stats.Final(StatType.ExplosionDamage),
             IsExplosiveWeapon);
@@ -217,6 +220,20 @@ public abstract partial class AutoWeapon : Node3D
         {
             float critMult = stats.Final(StatType.CritMultiplier) * Mathf.Max(level.CritMultiplier, 0.01f);
             info = info.WithAmount(amount * critMult).AsCrit();
+        }
+
+        // 1д: добивание «Самосовершенствованием» (дизайн 4б) — враг с ОЗ
+        // ниже порога (% от базовых ОЗ = стату, кап 20 %) погибает от любого
+        // попадания. Детерминированно; действует на орду, элиту и
+        // мини-боссов, супербоссы иммунны (решение владельца). Срабатывает
+        // после крита: добивание доводит урон ровно до остатка ОЗ —
+        // kill-once и лут не ломаются.
+        float selfImp = stats.Final(StatType.SelfImprovement);
+        if (selfImp > 0f && enemy.Class != EnemyClass.Boss && enemy.MaxLifepoints > 0)
+        {
+            float thresholdHp = enemy.MaxLifepoints * HeroMath.ExecuteThresholdPercent(selfImp);
+            if (enemy.Lifepoints <= thresholdHp)
+                info = info.WithAmount(Mathf.Max(info.Amount, enemy.Lifepoints));
         }
 
         if (level.StatusApplications.Count > 0)

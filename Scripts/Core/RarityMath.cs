@@ -107,6 +107,26 @@ public static class RarityMath
         return values[Math.Min((int)rank, values.Length - 1)];
     }
 
+    /// Ранг награды сундука (M9.1е, дизайн 4а) — взвешенный ролл внутри
+    /// диапазона блока забега, НЕ ниже синего: блок 1 — синий; блок 2 —
+    /// синий/фиолетовый; блок 3 — все три; блок 4 — фиолетовый/оранжевый
+    /// приоритетно, синий редко. rng — [0, 1).
+    public static RarityRank RollChestRank(int runLevel, float rng)
+    {
+        int block = Math.Clamp((runLevel - 1) / 5, 0, 3);
+        var (blue, purple, orange) = block switch
+        {
+            0 => (100f, 0f, 0f),
+            1 => (60f, 40f, 0f),
+            2 => (40f, 35f, 25f),
+            _ => (10f, 45f, 45f),
+        };
+        float roll = rng * (blue + purple + orange);
+        if (roll < blue) return RarityRank.Blue;
+        if (roll < blue + purple) return RarityRank.Purple;
+        return RarityRank.Orange;
+    }
+
     /// Отладка/телеметрия: шанс ранга на уровне, %.
     public static float ChancePercent(int effectiveLevel, RarityRank rank)
     {

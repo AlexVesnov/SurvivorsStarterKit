@@ -63,6 +63,9 @@ internal static class Program
         Console.WriteLine("RarityMath (редкость левел-апа 4 ранга, M9.1а):");
         TestRarityMath();
 
+        Console.WriteLine("M9.1г–ж: скорость флэт-урона, добивание, ранги сундуков:");
+        TestGradeBlock();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
@@ -617,6 +620,42 @@ internal static class Program
             Eq(EnemyMath.IncomingDamage(10f, -0.5f, 0f, 0, 0f, false), 10f));
         Check("враг: кап резиста автоаток 95 %",
             Eq(EnemyMath.IncomingDamage(100f, 0f, 0f, 0, 0.99f, false), 5f));
+    }
+
+    private static void TestGradeBlock()
+    {
+        // 1г: коэффициент скорости оружия для флэт-урона — sqrt(кулдаун),
+        // кламп 0,4–1,0 (кулдаун 1 с = полный флэт).
+        Check("флэт-скорость: кулдаун 1 с = 1.0", Eq(HeroMath.FlatDamageSpeedCoeff(1f), 1f));
+        Check("флэт-скорость: кулдаун 4 с = 1.0 (верхний кламп)",
+            Eq(HeroMath.FlatDamageSpeedCoeff(4f), 1f));
+        Check("флэт-скорость: кулдаун 0,25 с = 0.5", Eq(HeroMath.FlatDamageSpeedCoeff(0.25f), 0.5f));
+        Check("флэт-скорость: кулдаун 0,04 с = 0.4 (нижний кламп)",
+            Eq(HeroMath.FlatDamageSpeedCoeff(0.04f), 0.4f));
+        Check("флэт-скорость: кулдаун 0 = 0.4 (защита от края)",
+            Eq(HeroMath.FlatDamageSpeedCoeff(0f), 0.4f));
+
+        // 1д: порог добивания — 1 ед. стата = 1 %, кап 20 %.
+        Check("добивание: 0 статов = 0 %", Eq(HeroMath.ExecuteThresholdPercent(0f), 0f));
+        Check("добивание: 5 статов = 5 %", Eq(HeroMath.ExecuteThresholdPercent(5f), 0.05f));
+        Check("добивание: 20 статов = 20 % (кап)", Eq(HeroMath.ExecuteThresholdPercent(20f), 0.20f));
+        Check("добивание: 50 статов = 20 % (кап держит)", Eq(HeroMath.ExecuteThresholdPercent(50f), 0.20f));
+
+        // 1е: ранг сундука по блоку — не ниже синего.
+        Check("сундук: блок 1 — всегда синий",
+            RarityMath.RollChestRank(1, 0.99f) == RarityRank.Blue);
+        Check("сундук: блок 1 (ур.5) — всё ещё синий",
+            RarityMath.RollChestRank(5, 0.99f) == RarityRank.Blue);
+        Check("сундук: блок 2 — низ ролла синий",
+            RarityMath.RollChestRank(6, 0.01f) == RarityRank.Blue);
+        Check("сундук: блок 2 — верх ролла фиолетовый (оранжевого нет)",
+            RarityMath.RollChestRank(7, 0.99f) == RarityRank.Purple);
+        Check("сундук: блок 3 — верх ролла оранжевый",
+            RarityMath.RollChestRank(12, 0.99f) == RarityRank.Orange);
+        Check("сундук: блок 4 — низ ролла редкий синий",
+            RarityMath.RollChestRank(16, 0.01f) == RarityRank.Blue);
+        Check("сундук: блок 4 — середина фиолетовый",
+            RarityMath.RollChestRank(20, 0.3f) == RarityRank.Purple);
     }
 
     private static void TestRarityMath()

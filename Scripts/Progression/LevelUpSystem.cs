@@ -63,13 +63,33 @@ public class LevelUpSystem
             _ = StartLevelUp();
     }
 
+    /// M9.1ж: реролл витрины за золото (калибровка первичная): до 2 раз
+    /// за левел-ап, цена растёт 15 → 25. Сброс на каждом новом левел-апе.
+    private const int RerollMaxPerLevelUp = 2;
+    private const int RerollBaseCost = 15;
+    private const int RerollCostStep = 10;
+
     private async Task StartLevelUp()
     {
         _gameManager.IsLevelUpActive = true;
         _gameManager.GetTree().Paused = true;
 
-        var options = UpgradePool.Roll(_gameManager.Player, 4);
-        var picked = await _view.WaitChoiceAsync(options);
+        // Реролл (1ж): цикл «показать → выбрать/рероллнуть», списание золота.
+        int rerollsLeft = RerollMaxPerLevelUp;
+        int rerollCost = RerollBaseCost;
+        LevelUpOption picked;
+        List<LevelUpOption> options;
+        while (true)
+        {
+            options = UpgradePool.Roll(_gameManager.Player, 4);
+            var result = await _view.WaitChoiceAsync(options, rerollsLeft, rerollCost);
+            if (!result.RerollRequested) { picked = result.Option; break; }
+            if (rerollsLeft <= 0 || RunState.Gold < rerollCost) continue;
+            RunState.Gold -= rerollCost;
+            GameEvents.RaiseGoldChanged(RunState.Gold);
+            rerollsLeft--;
+            rerollCost += RerollCostStep;
+        }
 
         // Телеметрия витрины (M4): что предложили, что взяли — калибровка пула.
         GameEvents.RaiseLevelUpChoice(

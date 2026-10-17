@@ -5,21 +5,47 @@ using SuperheroSurvivors.Core;
 
 /// Экран выбора при левел-апе: 4 карточки, модель Brotato.
 /// Класс и путь сохранены для совместимости с HUD.tscn (UpgradeContainer).
+/// M9.1ж: поддержка реролла витрины за золото — результат выбора либо
+/// карточка, либо запрос реролла (выбор делает LevelUpSystem).
 public partial class UpgradeView : Control
 {
+    /// Результат ожидания выбора: карточка ИЛИ запрос реролла.
+    public sealed class ChoiceResult
+    {
+        public LevelUpOption Option;
+        public bool RerollRequested;
+    }
+
     private PackedScene _choicePanel;
+    private Button _rerollButton;
 
     public override void _Ready()
     {
         _choicePanel = GD.Load<PackedScene>("res://Prefabs/UI/powerup_block.tscn");
         ProcessMode = ProcessModeEnum.Always;
+
+        _rerollButton = new Button { ProcessMode = ProcessModeEnum.Always, Visible = false };
+        AddChild(_rerollButton);
+        _rerollButton.Pressed += () =>
+            _pendingTcs?.TrySetResult(new ChoiceResult { RerollRequested = true });
+
         ClearChoices();
     }
 
-    public Task<LevelUpOption> WaitChoiceAsync(List<LevelUpOption> options)
+    private TaskCompletionSource<ChoiceResult> _pendingTcs;
+
+    /// Показать опции и ждать выбора. rerollsLeft/rerollCost > 0 —
+    /// показать кнопку реролла (состояние золота проверяет вызывающий).
+    public Task<ChoiceResult> WaitChoiceAsync(List<LevelUpOption> options,
+        int rerollsLeft = 0, int rerollCost = 0)
     {
-        var tcs = new TaskCompletionSource<LevelUpOption>();
+        var tcs = new TaskCompletionSource<ChoiceResult>();
+        _pendingTcs = tcs;
         ClearChoices();
+
+        _rerollButton.Visible = rerollsLeft > 0;
+        if (_rerollButton.Visible)
+            _rerollButton.Text = $"Реролл ({rerollCost} з) · осталось {rerollsLeft}";
 
         foreach (var option in options)
         {
@@ -36,7 +62,7 @@ public partial class UpgradeView : Control
             {
                 foreach (var child in GetChildren())
                     if (child is Button button) button.Disabled = true;
-                tcs.TrySetResult(captured);
+                tcs.TrySetResult(new ChoiceResult { Option = captured });
             };
             AddChild(panel);
         }
@@ -48,6 +74,7 @@ public partial class UpgradeView : Control
     {
         foreach (var child in GetChildren())
         {
+            if (child == _rerollButton) continue;
             RemoveChild(child);
             child.QueueFree();
         }

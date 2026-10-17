@@ -2,9 +2,8 @@ using Godot;
 using SuperheroSurvivors.Core;
 
 /// Сундук с картой усиления (M4, гемблинг enrage): подбор = пауза + выбор
-/// 1 из 3 из пула левел-апа (решение владельца: как Brotato). Редкость
-/// награды — данные ScalingModel (сильный/супер-апгрейд: шансы заложены,
-/// содержимое прорабатывается отдельно — в JSON уходит факт редкости).
+/// 1 из 3 из пула сундуков (M9.1е, дизайн 4а): только оружие и механики
+/// оружия, ранг не ниже синего. Рулетка — отдельной задачей позже.
 /// Визуал из кода (урок дня 5).
 public partial class ChestPickup : Node3D
 {
@@ -75,7 +74,7 @@ public partial class ChestPickup : Node3D
         var gameManager = GameManager.Instance;
         gameManager.GetTree().Paused = true;
 
-        var options = UpgradePool.Roll(gameManager.Player, 3);
+        var options = ChestPool.Roll(gameManager.Player, 3);
         if (options.Count == 0) // пул пуст (всё на максимуме) — пустой сундук
         {
             gameManager.GetTree().Paused = false;
@@ -83,7 +82,8 @@ public partial class ChestPickup : Node3D
             return;
         }
 
-        var picked = await gameManager.UpgradeView.WaitChoiceAsync(options);
+        var result = await gameManager.UpgradeView.WaitChoiceAsync(options);
+        var picked = result.Option;
         picked.Apply(gameManager.Player);
         gameManager.UpgradeView.ClearChoices();
         GameEvents.RaiseChestOpened(picked.Title);

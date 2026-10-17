@@ -25,6 +25,20 @@ public static class HeroMath
         => (baseAmount + flat) * (1f + System.Math.Max(0f, pctDamage))
              * (isExplosive ? 1f + System.Math.Max(0f, pctExplosion) : 1f);
 
+    /// Коэффициент скорости оружия для флэт-бонуса (дизайн v2.1, 1г):
+    /// быстрые оружия получают меньше от «+N к урону» — иначе скорострельное
+    /// оружие с флэтом обгоняет медленное в разы (плейтест-аргументация
+    /// владельца 17.10; пример из Brotato: SMG получает меньше, чем пистолет).
+    /// sqrt от базового кулдауна (сек), кламп 0,4–1,0: кулдаун ≥ 1 с —
+    /// полный флэт, 0,16 с и быстрее — нижний кламп 0,4.
+    public static float FlatDamageSpeedCoeff(float baseCooldownSec)
+        => System.Math.Clamp(System.MathF.Sqrt(System.MathF.Max(baseCooldownSec, 0f)), 0.4f, 1.0f);
+
+    /// Порог добивания «Самосовершенствованием» (дизайн 4б, 1д): доля
+    /// от базовых ОЗ = стату (1 ед. = 1 %), кап 20 % на обычных врагах.
+    public static float ExecuteThresholdPercent(float selfImprovement)
+        => System.Math.Clamp(selfImprovement * 0.01f, 0f, 0.20f);
+
     /// Длительность эффекта с учётом % продолжительности героя.
     public static float StatusDuration(float baseSec, float pctDuration)
         => baseSec * (1f + System.Math.Max(0f, pctDuration));
