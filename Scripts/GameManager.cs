@@ -490,6 +490,10 @@ public partial class GameManager : Node
     /// Уровень героя (диагностика чеков пейсинга).
     public int DebugPlayerLevel => PlayerLevel;
 
+    /// Начислить опыт напрямую (мост для headless-чеков витрины левел-апа:
+    /// шаг 2, регресс «витрина — только характеристики героя»).
+    public void DebugAddXp(float value) => _levelUp?.AddXp(value);
+
     /// Форсировать спавн супербосса (связка смерти → конец блока/победа).
     public Enemy DebugSpawnFinalBoss() => _enemyManager.SpawnFinalBoss(_levelUp?.Level ?? 1);
 

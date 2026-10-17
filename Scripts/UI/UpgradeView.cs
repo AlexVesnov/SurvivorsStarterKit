@@ -84,7 +84,7 @@ public partial class UpgradeView : Control
     }
 
     // ── Рамка редкости (дизайн v2.1): цвет = ТОЛЬКО ранг апгрейда ────────
-    // Безранговые опции (апгрейды оружий) — дефолтная тема кнопки.
+    // Безранговых опций нет (шаг 2, 18.10): null — дефолтная тема кнопки.
     private static Color RarityColor(RarityRank rank) => rank switch
     {
         RarityRank.Green => new Color(0.30f, 0.75f, 0.35f),

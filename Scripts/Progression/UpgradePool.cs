@@ -1,14 +1,16 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using SuperheroSurvivors.Core;
 
 /// Витрина левел-апа (M9.1а, дизайн v2.1): 4 опции. Статовые опции имеют
 /// РАНГ РЕДКОСТИ (зелёный/синий/фиолетовый/оранжевый) — таблица 20×4 по
 /// уровню забега, правило жалости, сдвиг ступенью сложности и статом
 /// «Самосовершенствование». Цвет = только редкость (ветка оружия — иконкой).
-/// Апгрейды оружий — безранговые (ранги оружейных улучшений придут в сундуках, 1е).
+/// Шаг 2 (решение владельца 18.10): витрина — ТОЛЬКО характеристики героя.
+/// Прокачка оружия из левел-апа убрана: уровни 1–20 покупаются за золото
+/// в витрине магазина (25/50/100/175 по сегментам), грейд-апы 5/10/15/20 —
+/// на месте оружия в ряду экипировки; сундуки — второй источник уровней.
 /// Пул шкал — дизайн v2.1 (16 характеристик): регенерация ОЗ/щита — «в
 /// секунду», тик восстановления 1 с (1б). Опции щита гейтятся наличием
 /// щита у героя (редкая механика). Фильтра по шкалам урона НЕТ — задача
@@ -28,12 +30,12 @@ public static class UpgradePool
         var candidates = BuildCandidates(player);
         var picked = PickWeightedDistinct(candidates, count);
 
-        // Ранги по очереди достаются только статовым опциям.
+        // Ранги по очереди достаются всем опциям (после шага 2 — все статовые).
         var options = new List<LevelUpOption>(picked.Count);
         int rankIndex = 0;
         foreach (var candidate in picked)
         {
-            RarityRank? rank = candidate is StatCandidate ? ranks[Math.Min(rankIndex++, ranks.Length - 1)] : null;
+            RarityRank? rank = ranks[Math.Min(rankIndex++, ranks.Length - 1)];
             options.Add(candidate.Build(rank));
         }
         return options;
@@ -157,43 +159,16 @@ public static class UpgradePool
 
     private static List<Candidate> BuildCandidates(Player player)
     {
+        // Шаг 2 (18.10): витрина левел-апа — только характеристики героя.
+        // Оружейные опции убраны: прокачка оружия живёт в магазине (уровни
+        // за золото в витрине, грейд-апы на месте оружия) и в сундуках.
         var candidates = new List<Candidate>();
         foreach (var def in StatDefs)
         {
             if (def.Available != null && !def.Available(player)) continue;
             candidates.Add(new StatCandidate(player, def));
         }
-
-        // --- Апгрейды оружий — из конфигов (потребитель: AutoWeapon.Upgrade) ---
-        // Дизайн v2.1: на границах 5/10/15 без купленного грейд-апа опция
-        // мёртва (гейт качения); ап на 20-м — «мастерство» до оранжевого.
-        foreach (var weapon in player.GetChildren().OfType<AutoWeapon>())
-        {
-            if (weapon.Config == null || weapon.Level >= weapon.MaxLevel || weapon.NeedsTierUp) continue;
-
-            var nextLevel = weapon.Config.Levels[weapon.Level]; // Level 1-based → индекс следующего
-            // SlotLabel (M8.4): при дублях «Мясорубка (рука 1)»/«(рука 2)» —
-            // экземпляры качаются раздельно, опции должны их различать.
-            string title = $"{weapon.Config.DisplayName} ({weapon.SlotLabel}) — уровень {weapon.Level + 1}";
-            string note = string.IsNullOrEmpty(nextLevel.Note)
-                ? weapon.Config.Description
-                : nextLevel.Note;
-
-            var w = weapon;
-            candidates.Add(new SimpleCandidate(1f, () => new LevelUpOption(title, note, _ => w.Upgrade())));
-        }
         return candidates;
-    }
-
-    private sealed class SimpleCandidate : Candidate
-    {
-        private readonly Func<LevelUpOption> _build;
-        public SimpleCandidate(float weight, Func<LevelUpOption> build)
-        {
-            Weight = weight;
-            _build = build;
-        }
-        public override LevelUpOption Build(RarityRank? rank) => _build();
     }
 
     /// Взвешенный выбор count РАЗЛИЧНЫХ кандидатов (вес ×0,5 у
