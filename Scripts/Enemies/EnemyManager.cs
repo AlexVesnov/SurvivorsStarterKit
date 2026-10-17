@@ -11,8 +11,11 @@ using System.Collections.Generic;
 internal class EnemyManager
 {
     /// Кольцо спавна: не ближе 5 клеток (20 м) и не дальше 8,5 клеток (34 м) от героя.
-    public const float EnemySpawnMinRange = 20f;
-    public const float EnemySpawnMaxRange = 34f;
+    /// Спавн ближе к герою (плейтест 17.10: первые 30 с приходилось бегать
+    /// к врагам при дистанции 20–34). 12–22 — враги в зоне досягаемости
+    /// стартовых авто-оружий, но не вплотную.
+    public const float EnemySpawnMinRange = 12f;
+    public const float EnemySpawnMaxRange = 22f;
     public const int MaxEnemies = 200;
     private const float SeparationRadius = 1.4f;
     private const float SeparationForce = 2.5f;

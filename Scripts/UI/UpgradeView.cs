@@ -78,6 +78,9 @@ public partial class UpgradeView : Control
             RemoveChild(child);
             child.QueueFree();
         }
+        // Баг плейтеста 17.10: кнопка реролла оставалась по центру экрана
+        // после выбора — прячем её вместе с карточками.
+        _rerollButton.Visible = false;
     }
 
     // ── Рамка редкости (дизайн v2.1): цвет = ТОЛЬКО ранг апгрейда ────────

@@ -36,7 +36,7 @@ metadata/_edit_use_anchors_ = true
 
 [node name="Name" type="Label" parent="MarginContainer/VBoxContainer/VBoxPlayer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 30
 text = "Plus de sphères"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -44,7 +44,7 @@ autowrap_mode = 2
 
 [node name="Description" type="Label" parent="MarginContainer/VBoxContainer/VBoxPlayer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 16
 text = "Ajoute une sphère supplémentaire qui tournoie autour du joueur.
 "
 horizontal_alignment = 1
@@ -66,7 +66,7 @@ metadata/_edit_use_anchors_ = true
 
 [node name="Name" type="Label" parent="MarginContainer/VBoxContainer/VBoxEnemy"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 30
 text = "Monstres PV+"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -74,7 +74,7 @@ autowrap_mode = 2
 
 [node name="Description" type="Label" parent="MarginContainer/VBoxContainer/VBoxEnemy"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 16
 text = "Les points de vie des monstres augmentent de 2."
 horizontal_alignment = 1
 autowrap_mode = 2
