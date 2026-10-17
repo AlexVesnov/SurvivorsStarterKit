@@ -163,10 +163,10 @@ internal static class Program
 
         // Множители грейдов
         Check("Mult: серый = 1.0", Eq(WeaponGrade.Mult(0), 1.00f));
-        Check("Mult: зелёный = 1.1", Eq(WeaponGrade.Mult(1), 1.10f));
-        Check("Mult: синий = 1.25", Eq(WeaponGrade.Mult(2), 1.25f));
-        Check("Mult: фиолетовый = 1.4", Eq(WeaponGrade.Mult(3), 1.40f));
-        Check("Mult: оранжевый = 1.6", Eq(WeaponGrade.Mult(4), 1.60f));
+        Check("Mult: зелёный = 1.15", Eq(WeaponGrade.Mult(1), 1.15f));
+        Check("Mult: синий = 1.35", Eq(WeaponGrade.Mult(2), 1.35f));
+        Check("Mult: фиолетовый = 1.6", Eq(WeaponGrade.Mult(3), 1.60f));
+        Check("Mult: оранжевый = 2.0", Eq(WeaponGrade.Mult(4), 2.00f));
 
         // Гейты: следующий уровень закрыт, пока грейд не куплен
         Check("Гейт: ур.5 при сером — нужен ап", WeaponGrade.NeedsTierUp(5, 0));
