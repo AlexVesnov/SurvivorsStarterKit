@@ -34,7 +34,7 @@
     <Compile Include="..\Scripts\Core\DefenseMath.cs" Link="Core\DefenseMath.cs" />
     <Compile Include="..\Scripts\Core\HeroMath.cs" Link="Core\HeroMath.cs" />
     <Compile Include="..\Scripts\Core\EnemyMath.cs" Link="Core\EnemyMath.cs" />
-    <Compile Include="..\Scripts\Core\UpgradeMath.cs" Link="Core\UpgradeMath.cs" />
+    <Compile Include="..\Scripts\Core\RarityMath.cs" Link="Core\RarityMath.cs" />
     <Compile Include="..\Scripts\Combat\DamageScale.cs" Link="Combat\DamageScale.cs" />
   </ItemGroup>
 

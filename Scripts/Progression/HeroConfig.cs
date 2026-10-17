@@ -45,4 +45,6 @@ public partial class HeroConfig : Resource
     [Export] public float BounceBonus { get; set; } = 0f;
     [Export] public float PierceBonus { get; set; } = 0f;
     [Export] public float AreaScale { get; set; } = 1f;
+    /// Самосовершенствование (дизайн 4б): редкость апгрейдов + добивание.
+    [Export] public float SelfImprovement { get; set; } = 0f;
 }

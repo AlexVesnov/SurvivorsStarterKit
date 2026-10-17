@@ -91,6 +91,7 @@ public partial class Player : CharacterBody3D
         Stats.SetBase(StatType.BounceBonus, config?.BounceBonus ?? 0f);
         Stats.SetBase(StatType.PierceBonus, config?.PierceBonus ?? 0f);
         Stats.SetBase(StatType.AreaScale, config?.AreaScale ?? 1f);
+        Stats.SetBase(StatType.SelfImprovement, config?.SelfImprovement ?? 0f);
         _lifepoints = Stats.Final(StatType.MaxHealth);
         _gameManager.UpdateLifeBar();
 

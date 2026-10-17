@@ -28,4 +28,5 @@ public enum StatType
     KnockbackBonus,  // M8.2: флэт-бонус отталкивания, м
     BounceBonus,     // M8.2: + переходов отскока снаряда
     PierceBonus,     // M8.2: + пробиваемых целей (и бронебойность)
+    SelfImprovement, // M9.1а (дизайн 4б): редкость апгрейдов + добивание (1д)
 }

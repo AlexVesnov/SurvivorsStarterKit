@@ -60,8 +60,8 @@ internal static class Program
         Console.WriteLine("DefenseMath/HeroMath (карточки сущностей, M8.2):");
         TestHeroDefenseMath();
 
-        Console.WriteLine("UpgradeMath (тиры апгрейдов левел-апа, M9.1):");
-        TestUpgradeMath();
+        Console.WriteLine("RarityMath (редкость левел-апа 4 ранга, M9.1а):");
+        TestRarityMath();
 
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
@@ -588,25 +588,56 @@ internal static class Program
             Eq(EnemyMath.IncomingDamage(100f, 0f, 0f, 0, 0.99f, false), 5f));
     }
 
-    private static void TestUpgradeMath()
+    private static void TestRarityMath()
     {
-        // Тир по уровню героя: { 4, 8 } = тир II с 4-го уровня, III с 8-го.
-        int[] thresholds = { 4, 8 };
-        Check("тир: 1 уровень — тир I", UpgradeMath.TierForLevel(1, thresholds) == 1);
-        Check("тир: 3 уровень — ещё тир I", UpgradeMath.TierForLevel(3, thresholds) == 1);
-        Check("тир: 4 уровень — тир II", UpgradeMath.TierForLevel(4, thresholds) == 2);
-        Check("тир: 7 уровень — тир II держится", UpgradeMath.TierForLevel(7, thresholds) == 2);
-        Check("тир: 8 уровень — тир III", UpgradeMath.TierForLevel(8, thresholds) == 3);
-        Check("тир: 20 уровень — тир III потолок", UpgradeMath.TierForLevel(20, thresholds) == 3);
-        Check("тир: пустые пороги — всегда тир I", UpgradeMath.TierForLevel(99, null) == 1);
+        // Таблица 20×4 (дизайн v2.1): каждая строка — ровно 100 %.
+        for (int level = 1; level <= RarityMath.MaxRunLevel; level++)
+        {
+            float sum = 0f;
+            for (int rank = 0; rank < 4; rank++)
+                sum += RarityMath.ChancePercent(level, (RarityRank)rank);
+            Check($"таблица: уровень {level} — сумма 100 %", Eq(sum, 100f));
+        }
 
-        // Значение бонуса: values[0] — тир I; кламп по краям массива.
-        float[] hp = { 15f, 25f, 40f };
-        Check("тир-значение: тир I = первый элемент", Eq(UpgradeMath.TierValue(hp, 1), 15f));
-        Check("тир-значение: тир II = второй элемент", Eq(UpgradeMath.TierValue(hp, 2), 25f));
-        Check("тир-значение: тир III = третий элемент", Eq(UpgradeMath.TierValue(hp, 3), 40f));
-        Check("тир-значение: тир 99 — последний элемент", Eq(UpgradeMath.TierValue(hp, 99), 40f));
-        Check("тир-значение: пустая шкала = 0", Eq(UpgradeMath.TierValue(null, 1), 0f));
+        // Эффективный уровень: сдвиг сложности и Самосовершенствования, кламп.
+        Check("эфф. уровень: база без сдвигов", RarityMath.EffectiveRunLevel(5, 0, 0f) == 5);
+        Check("эфф. уровень: сложность 5 даёт +4", RarityMath.EffectiveRunLevel(5, 4, 0f) == 9);
+        Check("эфф. уровень: самосовершенствование +2", RarityMath.EffectiveRunLevel(5, 0, 2.9f) == 7);
+        Check("эфф. уровень: кап 20", RarityMath.EffectiveRunLevel(19, 4, 5f) == 20);
+        Check("эфф. уровень: 1-й — не ниже 1", RarityMath.EffectiveRunLevel(1, 0, 0f) == 1);
+
+        // Максимально доступный ранг (для правила жалости).
+        Check("макс. ранг: 1 уровень — зелёный", RarityMath.MaxRankAt(1) == RarityRank.Green);
+        Check("макс. ранг: 5 уровень — фиолетовый (тизер)", RarityMath.MaxRankAt(5) == RarityRank.Purple);
+        Check("макс. ранг: 13 уровень — фиолетовый", RarityMath.MaxRankAt(13) == RarityRank.Purple);
+        Check("макс. ранг: 14 уровень — оранжевый", RarityMath.MaxRankAt(14) == RarityRank.Orange);
+        Check("макс. ранг: 20 уровень — оранжевый", RarityMath.MaxRankAt(20) == RarityRank.Orange);
+
+        // Ролл ранга (rng инжектируется): уровень 5 = 50/40/10/0.
+        Check("ролл: 5 ур., rng 0.4 — зелёный", RarityMath.RollRank(5, () => 0.4f) == RarityRank.Green);
+        Check("ролл: 5 ур., rng 0.6 — синий", RarityMath.RollRank(5, () => 0.6f) == RarityRank.Blue);
+        Check("ролл: 5 ур., rng 0.95 — фиолетовый", RarityMath.RollRank(5, () => 0.95f) == RarityRank.Purple);
+        Check("ролл: 1 ур. — всегда зелёный", RarityMath.RollRank(1, () => 0.999f) == RarityRank.Green);
+        // Уровень 20 = 0/10/50/40.
+        Check("ролл: 20 ур., rng 0.05 — синий", RarityMath.RollRank(20, () => 0.05f) == RarityRank.Blue);
+        Check("ролл: 20 ур., rng 0.5 — фиолетовый", RarityMath.RollRank(20, () => 0.5f) == RarityRank.Purple);
+        Check("ролл: 20 ур., rng 0.9 — оранжевый", RarityMath.RollRank(20, () => 0.9f) == RarityRank.Orange);
+
+        // Правило жалости: всегда минимум одна опция максимального ранга.
+        var allGreen = RarityMath.RollRanks(5, 4, () => 0.0f);
+        Check("жалость: все-зелёный ролл на 5 ур. — первая опция фиолетовая",
+            allGreen[0] == RarityRank.Purple);
+        var mixed = RarityMath.RollRanks(20, 4, () => 0.95f);
+        bool hasOrange = false;
+        foreach (var r in mixed) hasOrange |= r == RarityRank.Orange;
+        Check("жалость: ролл на 20 ур. содержит оранжевый", hasOrange);
+
+        // Значение шкалы по рангу: броня (3 значения) клампится с оранжевого.
+        float[] armor = { 1f, 2f, 3f };
+        Check("ранг-значение: зелёный = первый", Eq(RarityMath.RankValue(armor, RarityRank.Green), 1f));
+        Check("ранг-значение: фиолетовый = третий", Eq(RarityMath.RankValue(armor, RarityRank.Purple), 3f));
+        Check("ранг-значение: оранжевый кламп к фиолетовому", Eq(RarityMath.RankValue(armor, RarityRank.Orange), 3f));
+        Check("ранг-значение: пустая шкала = 0", Eq(RarityMath.RankValue(null, RarityRank.Green), 0f));
     }
 
     private static void TestDamageInfo()

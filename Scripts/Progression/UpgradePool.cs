@@ -4,67 +4,157 @@ using System.Collections.Generic;
 using System.Linq;
 using SuperheroSurvivors.Core;
 
-/// Витрина левел-апа: 4 случайных различных варианта из пула.
-/// Апгрейды оружий — данные: для каждого оружия героя опция «уровень N+1»
-/// с текстом из конфига (Note уровня). Каждая опция имеет ПОТРЕБИТЕЛЯ —
-/// не предлагаем то, что ничего не делает.
+/// Витрина левел-апа (M9.1а, дизайн v2.1): 4 опции. Статовые опции имеют
+/// РАНГ РЕДКОСТИ (зелёный/синий/фиолетовый/оранжевый) — таблица 20×4 по
+/// уровню забега, правило жалости, сдвиг ступенью сложности и статом
+/// «Самосовершенствование». Цвет = только редкость (ветка оружия — иконкой).
+/// Апгрейды оружий — безранговые (ранги оружейных улучшений придут в сундуках, 1е).
+///
+/// Регенерация ОЗ/щита в пуле появятся в 1б (вместе с тиком регенерации
+/// раз в секунду); опции щита гейтятся наличием щита у героя (редкая
+/// механика, дизайн v2.1). Фильтра по шкалам урона НЕТ — задача игрока.
 public static class UpgradePool
 {
     public static List<LevelUpOption> Roll(Player player, int count)
     {
-        var pool = BuildPool(player);
-        var picked = new List<LevelUpOption>();
-        while (picked.Count < count && pool.Count > 0)
+        // Ось — уровень ЗАБЕГА (1–20 = индекс цепочки + 1), НЕ уровень
+        // героя: тиры M9.1 по уровню героя заменены решением 17.10.
+        int runLevel = RunState.LevelIndex + 1;
+        int difficulty = GameManager.Instance?.Scaling?.DifficultyIndex ?? 0;
+        float selfImp = player.Stats.Final(StatType.SelfImprovement);
+        int effectiveLevel = RarityMath.EffectiveRunLevel(runLevel, difficulty, selfImp);
+        var ranks = RarityMath.RollRanks(effectiveLevel, count, () => GD.Randf());
+
+        var candidates = BuildCandidates(player);
+        var picked = PickWeightedDistinct(candidates, count);
+
+        // Ранги по очереди достаются только статовым опциям.
+        var options = new List<LevelUpOption>(picked.Count);
+        int rankIndex = 0;
+        foreach (var candidate in picked)
         {
-            int i = GD.RandRange(0, pool.Count - 1);
-            picked.Add(pool[i]);
-            pool.RemoveAt(i);
+            RarityRank? rank = candidate is StatCandidate ? ranks[Math.Min(rankIndex++, ranks.Length - 1)] : null;
+            options.Add(candidate.Build(rank));
         }
-        return picked;
+        return options;
     }
 
-    // ── Статовые опции: тиры по уровню героя (M9.1) ─────────────────────
-    // Тиров 3 (кривая XP даёт ~10–15 уровней за забег); пороги —
-    // тир II с 4-го уровня, III с 8-го. Детерминировано, без Luck.
-    private static readonly int[] TierThresholds = { 4, 8 };
-
-    private static List<LevelUpOption> BuildPool(Player player)
+    // ── Статовые опции: шкалы по рангам (дизайн v2.1) ────────────────────
+    private sealed class StatDef
     {
-        int heroLevel = GameManager.Instance?.HeroLevel ?? 1;
-        int tier = UpgradeMath.TierForLevel(heroLevel, TierThresholds);
-        string tierMark = $" · тир {tier}";
-        float hp = UpgradeMath.TierValue(new[] { 15f, 25f, 40f }, tier);
-        float armor = UpgradeMath.TierValue(new[] { 1f, 2f, 3f }, tier);
-        float speedPct = UpgradeMath.TierValue(new[] { 0.05f, 0.08f, 0.12f }, tier);
-        float dmgPct = UpgradeMath.TierValue(new[] { 0.06f, 0.10f, 0.16f }, tier);
-        float critPct = UpgradeMath.TierValue(new[] { 0.03f, 0.05f, 0.08f }, tier);
-        float pickupPct = UpgradeMath.TierValue(new[] { 0.15f, 0.25f, 0.40f }, tier);
+        public string Name;           // «Здоровье»
+        public string Desc;           // описание (value подставляется при сборке)
+        public StatType Stat;
+        public float[] Values;        // зелёный…оранжевый; короткие шкалы клампятся
+        public bool Percent;          // вывод ×100 %
+        public bool Multiplicative;   // модификатор (1 + v) вместо аддитивного
+        public bool HealOnTake;       // мгновенное лечение на величину бонуса
+        public Func<Player, bool> Available; // фильтр (броня у капа и т.п.)
+        public float Weight = 1f;     // «Самосовершенствование» ×0,5 (дизайн 4б)
+    }
 
-        var options = new List<LevelUpOption>
+    private static readonly StatDef[] StatDefs =
+    {
+        new() { Name = "Здоровье", Stat = StatType.MaxHealth, Values = new[] { 10f, 15f, 20f, 30f },
+                HealOnTake = true,
+                Desc = "Максимальное здоровье +{0} и мгновенное лечение на {0}." },
+        new() { Name = "Броня", Stat = StatType.Armor, Values = new[] { 1f, 2f, 3f },
+                Available = p => DefenseMath.ArmorReduction((int)p.Stats.Final(StatType.Armor)) < 0.5f,
+                Desc = "Броня +{0} ед.: меньше урона от каждого удара (таблица, кап 50 %)." },
+        new() { Name = "Скорость", Stat = StatType.SpeedPercent, Values = new[] { 0.02f, 0.03f, 0.05f, 0.08f },
+                Percent = true, Multiplicative = true,
+                Desc = "Герой двигается на {0} быстрее." },
+        new() { Name = "Урон", Stat = StatType.Damage, Values = new[] { 0.04f, 0.06f, 0.10f, 0.16f },
+                Percent = true,
+                Desc = "Всё оружие наносит на {0} больше урона." },
+        new() { Name = "Крит", Stat = StatType.CritChance, Values = new[] { 0.03f, 0.05f, 0.07f, 0.10f },
+                Percent = true,
+                Desc = "Шанс критического удара +{0}. Крит наносит ×2 урона." },
+        new() { Name = "Дальность сбора", Stat = StatType.PickupRadius, Values = new[] { 0.10f, 0.15f, 0.20f, 0.30f },
+                Percent = true, Multiplicative = true,
+                Desc = "Монетки и сундуки притягиваются с большего расстояния (+{0})." },
+        new() { Name = "Уклонение", Stat = StatType.Dodge, Values = new[] { 0.03f, 0.05f, 0.07f, 0.10f },
+                Percent = true,
+                Desc = "Шанс полностью увернуться от атаки +{0} (кап 80 %)." },
+        new() { Name = "Кража жизни", Stat = StatType.Lifesteal, Values = new[] { 0.01f, 0.02f, 0.03f, 0.05f },
+                Percent = true,
+                Desc = "{0} нанесённого личного урона возвращается здоровьем." },
+        new() { Name = "Скорость атаки", Stat = StatType.AttackSpeed, Values = new[] { 0.05f, 0.10f, 0.15f, 0.25f },
+                Percent = true, Multiplicative = true,
+                Desc = "Всё оружие атакует на {0} чаще." },
+        new() { Name = "Дальность атаки", Stat = StatType.RangeBonus, Values = new[] { 6f, 10f, 16f, 24f },
+                Desc = "Дальность атаки всего оружия +{0} м (множитель по типу оружия)." },
+        new() { Name = "Урон ближнего боя", Stat = StatType.MeleeDamage, Values = new[] { 3f, 5f, 8f, 12f },
+                Desc = "+{0} к урону за попадание оружием ближнего боя." },
+        new() { Name = "Урон дальнего боя", Stat = StatType.RangedDamage, Values = new[] { 2f, 3f, 5f, 8f },
+                Desc = "+{0} к урону за попадание оружием дальнего боя." },
+        new() { Name = "Стихийный урон", Stat = StatType.ElementalDamage, Values = new[] { 2f, 3f, 5f, 8f },
+                Desc = "+{0} к стихийному урону за попадание." },
+        new() { Name = "Командование", Stat = StatType.CommandDamage, Values = new[] { 2f, 3f, 5f, 8f },
+                Desc = "+{0} к урону призванных боевых единиц (шкала «командование»)." },
+        // Дизайн 4б: стат редкости; вес ×0,5 — иначе сам себя разгонит.
+        new() { Name = "Самосовершенствование", Stat = StatType.SelfImprovement, Values = new[] { 1f, 2f, 3f, 5f },
+                Weight = 0.5f,
+                Desc = "+{0} к «Самосовершенствованию»: более редкие апгрейды в витринах." },
+    };
+
+    private abstract class Candidate
+    {
+        public float Weight;
+        public abstract LevelUpOption Build(RarityRank? rank);
+    }
+
+    private sealed class StatCandidate : Candidate
+    {
+        private readonly Player _player;
+        private readonly StatDef _def;
+
+        public StatCandidate(Player player, StatDef def)
         {
-            StatOption(player, $"Здоровье +{hp:0}{tierMark}",
-                $"Максимальное здоровье +{hp:0} и мгновенное лечение на {hp:0}.",
-                StatType.MaxHealth, additive: hp, healAfter: hp),
-            // M8.2: броня — единицы под таблицу обратной прогрессии
-            // (DefenseMath): 2 единицы ≈ −14 % получаемого урона, кап 50 %.
-            StatOption(player, $"Броня +{armor:0}{tierMark}",
-                $"Броня +{armor:0} ед.: меньше урона от каждого удара (таблица, кап 50 %).",
-                StatType.Armor, additive: armor),
-            StatOption(player, $"Скорость +{speedPct * 100f:0}%{tierMark}",
-                $"Герой двигается на {speedPct * 100f:0}% быстрее.",
-                StatType.MoveSpeed, multiplicative: 1f + speedPct),
-            // M8.2: Damage — % аддитивный (база 0, итог ×(1 + v));
-            // мультипликатор при нулевой базе обнулил бы урон навсегда.
-            StatOption(player, $"Урон +{dmgPct * 100f:0}%{tierMark}",
-                $"Всё оружие наносит на {dmgPct * 100f:0}% больше урона.",
-                StatType.Damage, additive: dmgPct),
-            StatOption(player, $"Крит +{critPct * 100f:0}%{tierMark}",
-                $"Шанс критического удара +{critPct * 100f:0}%. Крит наносит ×2 урона.",
-                StatType.CritChance, additive: critPct),
-            StatOption(player, $"Радиус подбора +{pickupPct * 100f:0}%{tierMark}",
-                "Монетки притягиваются с большего расстояния.",
-                StatType.PickupRadius, multiplicative: 1f + pickupPct),
+            _player = player;
+            _def = def;
+            Weight = def.Weight;
+        }
+
+        public override LevelUpOption Build(RarityRank? rank)
+        {
+            float value = RarityMath.RankValue(_def.Values, rank ?? RarityRank.Green);
+            string shown = _def.Percent ? $"{value * 100f:0}%" : $"{value:0}";
+            string rankSuffix = rank.HasValue ? $" · {RankName(rank.Value)}" : "";
+            var def = _def;
+            var player = _player;
+            return new LevelUpOption(
+                $"{def.Name} +{shown}{rankSuffix}",
+                string.Format(def.Desc, shown),
+                p =>
+                {
+                    p.Stats.AddModifier(def.Stat, new StatModifier(
+                        Guid.NewGuid().ToString("N")[..8],
+                        def.Multiplicative ? 0f : value,
+                        def.Multiplicative ? 1f + value : 1f));
+                    if (def.HealOnTake) p.Heal(value);
+                    GameManager.Instance.UpdateLifeBar();
+                },
+                rank);
+        }
+
+        private static string RankName(RarityRank rank) => rank switch
+        {
+            RarityRank.Green => "зелёный",
+            RarityRank.Blue => "синий",
+            RarityRank.Purple => "фиолетовый",
+            _ => "оранжевый",
         };
+    }
+
+    private static List<Candidate> BuildCandidates(Player player)
+    {
+        var candidates = new List<Candidate>();
+        foreach (var def in StatDefs)
+        {
+            if (def.Available != null && !def.Available(player)) continue;
+            candidates.Add(new StatCandidate(player, def));
+        }
 
         // --- Апгрейды оружий — из конфигов (потребитель: AutoWeapon.Upgrade) ---
         // M6.4: 4-й уровень без купленного тир-апа — мёртвая опция (гейт
@@ -86,18 +176,43 @@ public static class UpgradePool
                 : nextLevel.Note;
 
             var w = weapon;
-            options.Add(new LevelUpOption(title, note, _ => w.Upgrade()));
+            candidates.Add(new SimpleCandidate(1f, () => new LevelUpOption(title, note, _ => w.Upgrade())));
         }
-
-        return options;
+        return candidates;
     }
 
-    private static LevelUpOption StatOption(Player player, string title, string description,
-        StatType stat, float additive = 0f, float multiplicative = 1f, float healAfter = 0f)
-        => new(title, description, _ =>
+    private sealed class SimpleCandidate : Candidate
+    {
+        private readonly Func<LevelUpOption> _build;
+        public SimpleCandidate(float weight, Func<LevelUpOption> build)
         {
-            player.Stats.AddModifier(stat, new StatModifier(Guid.NewGuid().ToString("N")[..8], additive, multiplicative));
-            if (healAfter > 0f) player.Heal(healAfter);
-            GameManager.Instance.UpdateLifeBar();
-        });
+            Weight = weight;
+            _build = build;
+        }
+        public override LevelUpOption Build(RarityRank? rank) => _build();
+    }
+
+    /// Взвешенный выбор count РАЗЛИЧНЫХ кандидатов (вес ×0,5 у
+    /// «Самосовершенствования» работает именно здесь).
+    private static List<Candidate> PickWeightedDistinct(List<Candidate> pool, int count)
+    {
+        var picked = new List<Candidate>();
+        var available = new List<Candidate>(pool);
+        while (picked.Count < count && available.Count > 0)
+        {
+            float total = 0f;
+            foreach (var c in available) total += c.Weight;
+            float roll = GD.Randf() * total;
+            float acc = 0f;
+            int chosen = available.Count - 1;
+            for (int i = 0; i < available.Count; i++)
+            {
+                acc += available[i].Weight;
+                if (roll < acc) { chosen = i; break; }
+            }
+            picked.Add(available[chosen]);
+            available.RemoveAt(chosen);
+        }
+        return picked;
+    }
 }
