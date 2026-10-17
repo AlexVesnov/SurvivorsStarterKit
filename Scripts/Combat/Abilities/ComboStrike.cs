@@ -39,7 +39,10 @@ public partial class ComboStrike : Ability
         var tuning = gm?.ComboTuning;
         if (gm == null || Weapon == null || tuning == null) return false;
 
-        var target = gm.NearestEnemy(Weapon.GlobalPosition);
+        // Цель — по приоритету класса (17.10): супербосс > мини-босс >
+        // элита > орда — комбо бьёт в старшую цель в рендже, а не в
+        // ближайшего миньона («босс тонет в орде»).
+        var target = gm.NearestEnemyForCombo(Weapon.GlobalPosition);
         float range = Weapon.AbilityRange;
         if (target == null
             || target.GlobalPosition.DistanceSquaredTo(Weapon.GlobalPosition) > range * range)

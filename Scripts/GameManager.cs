@@ -520,6 +520,10 @@ public partial class GameManager : Node
 
     public Enemy NearestEnemy(Vector3 from) => _enemyManager.Nearest(from);
 
+    /// Приоритетный таргет комбо-способностей: супербосс > мини-босс >
+    /// элита > орда (плейтест 17.10).
+    public Enemy NearestEnemyForCombo(Vector3 from) => _enemyManager.NearestForCombo(from);
+
     /// Регистрация внешнего врага (манекен стенда test_arena) — попадает
     /// в списки таргетинга авто-оружия и комбо.
     public void AdoptEnemy(Enemy enemy) => _enemyManager.TrackExternal(enemy);

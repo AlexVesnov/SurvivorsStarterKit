@@ -406,4 +406,37 @@ internal class EnemyManager
         }
         return best;
     }
+
+    /// Приоритетный таргет для прожимаемых способностей комбо (плейтест
+    /// 17.10, владелец): супербосс > мини-босс > элита > орда; внутри
+    /// класса — ближайший. Частично решает «босс тонет в орде»: комбо
+    /// бьёт в старшую цель в радиуже, а не в ближайшего миньона.
+    public Enemy NearestForCombo(Vector3 from)
+    {
+        Enemy bestBoss = null, bestMini = null, bestElite = null, bestAny = null;
+        float bossSq = float.MaxValue, miniSq = float.MaxValue,
+              eliteSq = float.MaxValue, anySq = float.MaxValue;
+        foreach (var enemy in _enemies)
+        {
+            if (!GodotObject.IsInstanceValid(enemy)) continue;
+            float distSq = (enemy.GlobalPosition - from).LengthSquared();
+            switch (enemy.Class)
+            {
+                case EnemyClass.Boss:
+                    if (distSq < bossSq) { bossSq = distSq; bestBoss = enemy; }
+                    break;
+                case EnemyClass.MiniBoss:
+                    if (distSq < miniSq) { miniSq = distSq; bestMini = enemy; }
+                    break;
+                case EnemyClass.Elite:
+                    if (distSq < eliteSq) { eliteSq = distSq; bestElite = enemy; }
+                    break;
+                default:
+                    if (distSq < anySq) { anySq = distSq; bestAny = enemy; }
+                    break;
+            }
+        }
+        return bestBoss ?? bestMini ?? bestElite ?? bestAny;
+    }
+
 }
