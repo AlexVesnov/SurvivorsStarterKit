@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
+using SuperheroSurvivors.Core;
 
 /// Авто-оружие (M6, «Мясорубка»): конус дроби в ближайшую цель. Amount
 /// дробин летит веером (ArcAngle уровня) вокруг направления на цель,
@@ -37,13 +38,25 @@ public partial class Shotgun : AutoWeapon
             bullet.GlobalPosition = startPos;
             bullet.LinearVelocity = speed * dir;
 
-            int pierceLeft = level.Pierce; // M6.4: тир-ап 5-го ур — дробь пробивает
+            // M8.2 + грейд-эффект (4в): пробивание = уровень + герой + бонус
+            // грейда (фиолетовый Param1, оранжевый Param2); попадания
+            // замедляют врагов на 20% (2 стака × 10%) на 2 с.
+            int pierceLeft = TotalPierce;
+            bool slowOnHit = false;
+            if (HasGradeEffect(WeaponGradeEffect.PierceSlow))
+            {
+                pierceLeft += (int)Config.GradeEffectParam1;
+                if (GradeEffectEnhanced) pierceLeft += (int)Config.GradeEffectParam2;
+                slowOnHit = true;
+            }
             var hit = new HashSet<Enemy>();
             bullet.GetNode<Area3D>("HitBox").BodyEntered += body =>
             {
                 if (body is not Enemy enemy || hit.Contains(enemy)) return;
                 hit.Add(enemy);
                 DealDamage(enemy, level.Damage);
+                if (slowOnHit)
+                    enemy.ApplyStatus(new StatusApplication(StatusType.Slowed, 2f, 2));
                 if (pierceLeft > 0) { pierceLeft--; return; }
                 bullet.QueueFree();
             };

@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
+using SuperheroSurvivors.Core;
 
 /// Авто-оружие (M6, «Циклон»): миниган со спин-апом — идея владельца
 /// (день 10): стоишь — темп стрельбы растёт до капа, двигаешься — падает
@@ -63,11 +64,21 @@ public partial class SpinUpMinigun : AutoWeapon
         bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
 
         var hit = new HashSet<Enemy>();
+        // Грейд-эффект (4в): на полном спин-апе пули пробивают (Param1)
+        // и с оранжевого наносят +Param2 к урону.
+        int pierceLeft = 0;
+        float damageMult = 1f;
+        if (HasGradeEffect(WeaponGradeEffect.RampagePierce) && _spin >= 1f - 0.001f)
+        {
+            pierceLeft = (int)Config.GradeEffectParam1;
+            if (GradeEffectEnhanced) damageMult = 1f + Config.GradeEffectParam2;
+        }
         bullet.GetNode<Area3D>("HitBox").BodyEntered += body =>
         {
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);
-            DealDamage(enemy, level.Damage);
+            DealDamage(enemy, level.Damage * damageMult);
+            if (pierceLeft > 0) { pierceLeft--; return; }
             bullet.QueueFree();
         };
 

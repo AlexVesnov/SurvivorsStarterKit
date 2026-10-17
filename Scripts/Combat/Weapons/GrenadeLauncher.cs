@@ -21,10 +21,25 @@ public partial class GrenadeLauncher : AutoWeapon
         public float PeakY;
     }
 
+    /// Огненная зона (грейд-эффект Кувалды, 4в): тикает, пока живёт.
+    private class FireZone
+    {
+        public MeshInstance3D Node;
+        public Vector3 Pos;
+        public double Until;
+        public float TickLeft;
+    }
+
     private const float BlastRingSec = 0.25f;
+    /// Тик зоны: раз в 0,5 с, урон тика — доля урона уровня (калибровка
+    /// первичная — владелец балансит плейтестом).
+    private const float FireZoneTickSec = 0.5f;
+    private const float FireZoneTickDamage = 0.3f;
 
     private readonly List<Grenade> _grenades = new();
+    private readonly List<FireZone> _zones = new();
     private MeshInstance3D _grenadeVisual;
+    private MeshInstance3D _zoneVisual;
 
     protected override void OnTick(double delta)
     {
@@ -46,6 +61,45 @@ public partial class GrenadeLauncher : AutoWeapon
             Vector3 pos = grenade.From.Lerp(grenade.To, t);
             pos.Y += Mathf.Sin(t * Mathf.Pi) * grenade.PeakY;
             grenade.Node.GlobalPosition = pos;
+        }
+
+        TickFireZones(delta);
+    }
+
+    /// Огненные зоны (грейд-эффект Кувалды): тик урона + поджог, пока
+    /// не истекла длительность (Param1 фиолетовый / Param2 оранжевый, с).
+    private void TickFireZones(double delta)
+    {
+        if (_zones.Count == 0) return;
+        var level = Current;
+        double now = GameManager.Instance.GameTime;
+
+        for (int i = _zones.Count - 1; i >= 0; i--)
+        {
+            var zone = _zones[i];
+            if (now >= zone.Until)
+            {
+                zone.Node.QueueFree();
+                _zones.RemoveAt(i);
+                continue;
+            }
+
+            zone.TickLeft -= (float)delta;
+            if (zone.TickLeft > 0f) continue;
+            zone.TickLeft += FireZoneTickSec;
+
+            float radius = Mathf.Max(level.AreaRadius * 0.5f * AreaScale(), 0.1f);
+            float radiusSq = radius * radius;
+            float burnLeft = (float)(zone.Until - now);
+            foreach (var enemy in GameManager.Instance.Enemies)
+            {
+                if (!GodotObject.IsInstanceValid(enemy)) continue;
+                Vector3 to = enemy.GlobalPosition - zone.Pos;
+                to.Y = 0;
+                if (to.LengthSquared() > radiusSq) continue;
+                DealDamage(enemy, level.Damage * FireZoneTickDamage);
+                enemy.ApplyStatus(new StatusApplication(StatusType.Burning, burnLeft, 1));
+            }
         }
     }
 
@@ -98,6 +152,48 @@ public partial class GrenadeLauncher : AutoWeapon
         }
 
         FxRibbon.Ring(this, blastPos, radius, 0.3f, Config.Tint, BlastRingSec);
+
+        // Грейд-эффект (4в): огненная зона в точке взрыва.
+        if (HasGradeEffect(WeaponGradeEffect.FireZone))
+        {
+            float duration = GradeEffectEnhanced
+                ? Config.GradeEffectParam2
+                : Config.GradeEffectParam1;
+            _zoneVisual ??= CreateZoneVisual();
+            var node = (MeshInstance3D)_zoneVisual.Duplicate();
+            GetTree().CurrentScene.AddChild(node);
+            node.GlobalPosition = blastPos;
+            _zones.Add(new FireZone
+            {
+                Node = node,
+                Pos = blastPos,
+                Until = GameManager.Instance.GameTime + duration,
+                TickLeft = 0f,
+            });
+        }
+    }
+
+    private MeshInstance3D CreateZoneVisual()
+    {
+        var level = Current;
+        float radius = Mathf.Max(level.AreaRadius * 0.5f * AreaScale(), 0.1f);
+        return new MeshInstance3D
+        {
+            Mesh = new CylinderMesh
+            {
+                TopRadius = radius,
+                BottomRadius = radius,
+                Height = 0.12f,
+            },
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                AlbedoColor = new Color(Config.Tint, 0.35f),
+                EmissionEnabled = true,
+                Emission = Config.Tint,
+            },
+        };
     }
 
     private MeshInstance3D CreateGrenadeVisual()

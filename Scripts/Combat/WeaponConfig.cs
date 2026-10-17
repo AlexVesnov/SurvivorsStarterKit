@@ -39,5 +39,12 @@ public partial class WeaponConfig : Resource
     /// дал бы цикл «сцена → конфиг → сцена» (ResourceLoader отказывается).
     /// Грузится при создании экземпляра оружия из конфига.
     [Export] public string WeaponScenePath { get; set; } = "";
+    /// Доп. эффект с фиолетового грейда (дизайн v2.1, раздел 4в) — какой;
+    /// оранжевый усиливает. Интерпретация параметров — в классе оружия.
+    [Export] public WeaponGradeEffect GradeEffect { get; set; } = WeaponGradeEffect.None;
+    /// Значение эффекта на фиолетовом грейде.
+    [Export] public float GradeEffectParam1 { get; set; }
+    /// Значение эффекта на оранжевом грейде (усиление).
+    [Export] public float GradeEffectParam2 { get; set; }
     [Export] public Godot.Collections.Array<WeaponLevelData> Levels { get; set; } = new();
 }

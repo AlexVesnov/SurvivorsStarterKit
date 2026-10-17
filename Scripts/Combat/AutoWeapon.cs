@@ -275,6 +275,13 @@ public abstract partial class AutoWeapon : Node3D
         return false;
     }
 
+    /// Доп. эффект грейда (дизайн v2.1, раздел 4в): активен с фиолетового,
+    /// оранжевый усиливает. Конфиг оружия задаёт тип и параметры.
+    protected bool GradeEffectActive => WeaponGrade.EffectActive(Grade);
+    protected bool GradeEffectEnhanced => WeaponGrade.EffectEnhanced(Grade);
+    protected bool HasGradeEffect(WeaponGradeEffect effect)
+        => Config != null && Config.GradeEffect == effect && GradeEffectActive;
+
     internal void SetLevel(int level)
     {
         Level = Mathf.Clamp(level, 1, MaxLevel);

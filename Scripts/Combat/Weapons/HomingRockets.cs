@@ -118,7 +118,29 @@ public partial class HomingRockets : AutoWeapon
         }
 
         FxRibbon.Ring(this, blastPos, radius, 0.25f, Config.Tint, 0.2f);
+
+        // Грейд-эффект (4в): осколки взрыва — Param ближайших врагов
+        // (фиол Param1, оранж Param2) в удвоенном радиусе получают
+        // половину урона уровня.
+        if (HasGradeEffect(WeaponGradeEffect.ExtraShrapnel))
+        {
+            int count = (int)(GradeEffectEnhanced
+                ? Config.GradeEffectParam2
+                : Config.GradeEffectParam1);
+            var exclude = new HashSet<Enemy>();
+            for (int i = 0; i < count; i++)
+            {
+                var shardTarget = Targeting.NextTarget(blastPos, exclude, radius * 2f);
+                if (shardTarget == null) break;
+                exclude.Add(shardTarget);
+                DealDamage(shardTarget, level.Damage * ShrapnelDamage);
+            }
+            FxRibbon.Ring(this, blastPos, radius * 2f, 0.15f, Config.Tint, 0.15f);
+        }
     }
+
+    /// Доля урона уровня за осколок взрыва (калибровка первичная).
+    private const float ShrapnelDamage = 0.5f;
 
     private MeshInstance3D CreateRocketVisual()
     {

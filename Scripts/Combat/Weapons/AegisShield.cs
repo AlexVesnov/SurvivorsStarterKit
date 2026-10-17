@@ -1,5 +1,6 @@
 using Godot;
 using SuperheroSurvivors.Combat;
+using SuperheroSurvivors.Core;
 
 /// Авто-оружие (M6, «Эгида»): генератор щита — каждые CooldownSec секунд
 /// полностью перезаряжает щит героя до величины Damage уровня (реестр:
@@ -36,6 +37,40 @@ public partial class AegisShield : AutoWeapon
         // Слабая пульсация, пока щит держится.
         if (_bubble.Visible)
             _bubble.Scale = Vector3.One * (1f + 0.03f * Mathf.Sin((float)Time.GetTicksMsec() / 200f));
+
+        // Грейд-эффект (4в): при пробитии щита — волна отброса вокруг
+        // героя (Param1 — радиус, Param2 — импульс); с оранжевого волна
+        // ещё и наносит урон щита уровня.
+        bool up = Owner.ShieldPoints > 0.05f;
+        if (_shieldUp && !up)
+            Nova();
+        _shieldUp = up;
+    }
+
+    private bool _shieldUp;
+
+    private void Nova()
+    {
+        if (!HasGradeEffect(WeaponGradeEffect.ShieldNova)) return;
+
+        float radius = Mathf.Max(Config.GradeEffectParam1, 0.1f);
+        float radiusSq = radius * radius;
+        float knock = Config.GradeEffectParam2;
+        Vector3 origin = GlobalPosition;
+
+        foreach (var enemy in GameManager.Instance.Enemies)
+        {
+            if (!GodotObject.IsInstanceValid(enemy)) continue;
+            Vector3 to = enemy.GlobalPosition - origin;
+            to.Y = 0;
+            if (to.LengthSquared() > radiusSq) continue;
+            if (to.LengthSquared() > 0.0001f)
+                enemy.ApplyKnockback(to.Normalized() * knock);
+            if (GradeEffectEnhanced)
+                DealDamage(enemy, Current.Damage);
+        }
+
+        FxRibbon.Ring(this, origin, radius, 0.4f, Config.Tint, 0.3f);
     }
 
     protected override void OnAttackReady()

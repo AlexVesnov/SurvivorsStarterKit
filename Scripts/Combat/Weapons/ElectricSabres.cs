@@ -18,6 +18,11 @@ public partial class ElectricSabres : AutoWeapon
 
         var level = Current;
         int jumps = 1 + TotalBounces;
+        // Грейд-эффект (4в): +Param1 переход цепи; с оранжевого каждый
+        // поражённый оглушается на Param2 с.
+        if (HasGradeEffect(WeaponGradeEffect.ChainStun))
+            jumps += (int)Config.GradeEffectParam1;
+        bool stunOnHit = HasGradeEffect(WeaponGradeEffect.ChainStun) && GradeEffectEnhanced;
         float seekRadius = Mathf.Max(level.SeekRadius * AreaScale(), 0.01f);
 
         var exclude = new HashSet<Enemy> { first };
@@ -30,6 +35,9 @@ public partial class ElectricSabres : AutoWeapon
             float damage = level.Damage * TargetingMath.ChainMultiplier(
                 level.DamageFalloff, level.FalloffFloor, i);
             DealDamage(current, damage);
+            if (stunOnHit)
+                current.ApplyStatus(new StatusApplication(
+                    StatusType.Stunned, Config.GradeEffectParam2, 1));
 
             var next = Targeting.NextTarget(current.GlobalPosition, exclude, seekRadius);
             if (next == null) break;
