@@ -84,6 +84,13 @@ public partial class GameManager : Node
     /// кривая ускоряется — спавнер получает готовое число.
     public int EnrageStage { get; private set; }
 
+    /// Плейтест 17.10 (владелец): эскалационный контент 3-й сложности —
+    /// только со 2-го блока (с 6-го уровня). Гейт общий: без enrage-стадий,
+    /// без разносчиков и без мини-босса по расписанию на уровнях 1–5,
+    /// иначе мини-босс в 165 с падает «из ниоткуда» без телеграфа шкалы.
+    private bool EscalationGatedOff => _enemyManager.Model.DifficultyIndex == 2
+        && RunState.LevelIndex < 5;
+
     private int PlayerLevel => _levelUp?.Level ?? 1;
 
     public override void _Ready()
@@ -195,7 +202,7 @@ public partial class GameManager : Node
         // 2-го блока (с 6-го уровня): на уровнях 1–5 её нет совсем, даже
         // в затянувшемся бою с боссом.
         double enrageStart = _enemyManager.Model.EnrageStartSecFor(_enemyManager.Model.DifficultyIndex);
-        if (_enemyManager.Model.DifficultyIndex == 2 && RunState.LevelIndex < 5)
+        if (EscalationGatedOff)
             enrageStart = double.MaxValue;
         int stage = ScalingMath.EnrageStage(GameTime, enrageStart, _enemyManager.Model.EnrageStageSec);
         if (stage != EnrageStage)
@@ -227,7 +234,8 @@ public partial class GameManager : Node
         {
             if (_enemyManager.ShouldSpawnElite(GameTime))
                 _enemyManager.SpawnElite(GameTime, PlayerLevel, EnrageStage);
-            if ((_levelFlow == null || !_levelFlow.IsFinal) && _enemyManager.ShouldSpawnMiniBoss(GameTime))
+            if ((_levelFlow == null || !_levelFlow.IsFinal) && !EscalationGatedOff
+                && _enemyManager.ShouldSpawnMiniBoss(GameTime))
                 _enemyManager.SpawnMiniBoss(PlayerLevel);
             // M4: разносчики сундуков — только внутри enrage-стадии, без потолка.
             if (EnrageStage > 0 && _enemyManager.ShouldSpawnEnrageMiniBoss(GameTime))
