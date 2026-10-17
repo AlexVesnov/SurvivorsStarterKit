@@ -33,11 +33,12 @@ public partial class ScalingModel : Resource
     // персонажа на 1–2-м уровне не справлялась с полным темпом кривой.
     /// Делитель интервала спавна по уровню в блоке: 0.5 = вдвое реже,
     /// 1 = полный темп. Менее 0.01 — без изменений (защита от нуля).
-    /// Плейтест 16.10: 5-й уровень мягче пика 4-го (0.85) — это уровень
-    /// супербосса, к бою с ним поле должно оставаться проходимым.
-    [Export] public Godot.Collections.Array<float> SpawnRateByLevel { get; set; } = new() { 0.5f, 0.65f, 0.8f, 1f, 0.85f };
-    /// Потолок пачки спавна по уровню в блоке (на 5-м — ниже пика 4-го).
-    [Export] public Godot.Collections.Array<int> SpawnBatchMaxByLevel { get; set; } = new() { 2, 3, 5, 8, 6 };
+    /// Плейтест 17.10 (владелец): кривые ниже — на 1/3 уровнях незначительно,
+    /// на 2/4 (боссы, открывающие портал) сильнее, чтобы босс не тонул в орде.
+    [Export] public Godot.Collections.Array<float> SpawnRateByLevel { get; set; } = new() { 0.5f, 0.4f, 0.68f, 0.68f, 0.78f };
+    /// Потолок пачки спавна по уровню в блоке (на 5-м — ниже пика 4-го;
+    /// 2-й и 4-й — минимальные: это босс-уровни).
+    [Export] public Godot.Collections.Array<int> SpawnBatchMaxByLevel { get; set; } = new() { 2, 2, 3, 3, 4 };
     /// Множитель HP орды по уровню в блоке: ранняя орда «тоньше» — билд
     /// ещё не собран, а кривая HP уже удвоила врага ко 2-й минуте.
     [Export] public Godot.Collections.Array<float> HordeHpFactorByLevel { get; set; } = new() { 0.75f, 0.85f, 1f, 1f, 1f };
