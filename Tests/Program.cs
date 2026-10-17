@@ -671,7 +671,10 @@ internal static class Program
 
         // Эффективный уровень: сдвиг сложности и Самосовершенствования, кламп.
         Check("эфф. уровень: база без сдвигов", RarityMath.EffectiveRunLevel(5, 0, 0f) == 5);
-        Check("эфф. уровень: сложность 5 даёт +4", RarityMath.EffectiveRunLevel(5, 4, 0f) == 9);
+        Check("эфф. уровень: 3-я сложность даёт +1", RarityMath.EffectiveRunLevel(3, 2, 0f) == 4);
+        Check("эфф. уровень: сложность 5 даёт +3", RarityMath.EffectiveRunLevel(5, 4, 0f) == 8);
+        Check("эфф. уровень: 3 ур. 3-й сложности — без фиолетового",
+            RarityMath.MaxRankAt(RarityMath.EffectiveRunLevel(3, 2, 0f)) == RarityRank.Blue);
         Check("эфф. уровень: самосовершенствование +2", RarityMath.EffectiveRunLevel(5, 0, 2.9f) == 7);
         Check("эфф. уровень: кап 20", RarityMath.EffectiveRunLevel(19, 4, 5f) == 20);
         Check("эфф. уровень: 1-й — не ниже 1", RarityMath.EffectiveRunLevel(1, 0, 0f) == 1);

@@ -50,11 +50,12 @@ public static class RarityMath
     };
 
     /// Эффективный уровень для таблицы: сдвиг ступенью сложности
-    /// (1–5 → 0…4) и «Самосовершенствованием» (+1 за целую единицу),
+    /// (DifficultyIndex − 1: первая ступень без сдвига, пятая — +3, дизайн
+    /// v2.1 раздел 4) и «Самосовершенствованием» (+1 за целую единицу),
     /// кламп 1…20 (кап: последняя строка таблицы).
     public static int EffectiveRunLevel(int runLevel, int difficultyIndex, float selfImprovement)
     {
-        int shift = Math.Max(0, difficultyIndex) + (int)MathF.Max(0f, selfImprovement);
+        int shift = Math.Max(0, difficultyIndex - 1) + (int)MathF.Max(0f, selfImprovement);
         return Math.Clamp(runLevel + shift, 1, MaxRunLevel);
     }
 
