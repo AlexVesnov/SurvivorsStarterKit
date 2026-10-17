@@ -19,8 +19,8 @@ public partial class HeroConfig : Resource
     [Export] public float MaxHealth { get; set; } = 100f;
     /// Единицы брони → % снижения по таблице DefenseMath (кап 50 %).
     [Export] public float Armor { get; set; } = 2f;
-    [Export] public float HealthRegen { get; set; } = 0f;   // HP за 5 с
-    [Export] public float ShieldRegen { get; set; } = 0f;   // щит за 5 с (редкая механика)
+    [Export] public float HealthRegen { get; set; } = 0f;   // HP за 1 с (дизайн v2.1)
+    [Export] public float ShieldRegen { get; set; } = 0f;   // щит за 1 с (редкая механика)
     [Export] public float Dodge { get; set; } = 0f;         // доля, кап 0.8
     [Export] public float Lifesteal { get; set; } = 0f;     // доля урона → лечение
     [Export] public float MoveSpeed { get; set; } = 9f;     // м/с

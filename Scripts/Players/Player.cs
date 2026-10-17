@@ -16,7 +16,7 @@ public partial class Player : CharacterBody3D
     public StatBlock Stats { get; } = new();
 
     private float _lifepoints;
-    private float _regenAccum; // M8.2: накопитель интервала регенерации (5 с)
+    private float _regenAccum; // накопитель интервала восстановления (1 с, дизайн v2.1)
 
     private GameManager _gameManager;
     private Node3D _visual;
@@ -34,6 +34,10 @@ public partial class Player : CharacterBody3D
     /// «Стена» (M6.3) даёт большой щит с ограничением по времени.
     private double _shieldUntil;
 
+    /// Потолок восстановления щита (1б, дизайн v2.1): последний заданный
+    /// заряд — ShieldRegen докачивает щит до него, не выше.
+    private float _shieldMax;
+
     /// Щит жив, только если есть заряд и не вышел срок.
     public bool HasActiveShield
         => ShieldPoints > 0f
@@ -43,7 +47,8 @@ public partial class Player : CharacterBody3D
     /// durationSec > 0 — заряд сгорает через это время (способность «Стена»).
     public void SetShield(float charge, double durationSec = 0.0)
     {
-        ShieldPoints = Mathf.Max(0f, charge);
+        _shieldMax = Mathf.Max(0f, charge);
+        ShieldPoints = _shieldMax;
         double now = GameManager.Instance?.GameTime ?? 0.0;
         _shieldUntil = durationSec > 0.0 ? now + durationSec : 0.0;
     }
@@ -112,13 +117,22 @@ public partial class Player : CharacterBody3D
         float speed = Stats.Final(StatType.MoveSpeed)
                       * (1f + Stats.Final(StatType.SpeedPercent));
 
-        // M8.2: регенерация ОЗ — интервал 5 с (карточка героя).
+        // Дизайн v2.1 (решение владельца 17.10): тик восстановления 1 с
+        // (было 5 с) — проще считать, значения шкал «в секунду» честные.
         _regenAccum += (float)delta;
-        if (_regenAccum >= 5f)
+        if (_regenAccum >= 1f)
         {
             _regenAccum = 0f;
             float regen = Stats.Final(StatType.HealthRegen);
             if (regen > 0f) Heal(regen);
+
+            // 1б: восстановление щита — до потолка последнего заряда,
+            // только пока заряд не сгорел по времени.
+            float shieldRegen = Stats.Final(StatType.ShieldRegen);
+            bool shieldAlive = _shieldMax > 0f
+                && (_shieldUntil <= 0.0 || GameManager.Instance.GameTime < _shieldUntil);
+            if (shieldRegen > 0f && shieldAlive && ShieldPoints < _shieldMax)
+                ShieldPoints = Mathf.Min(_shieldMax, ShieldPoints + shieldRegen);
         }
 
         if (ExternalVelocity != Vector3.Zero)
