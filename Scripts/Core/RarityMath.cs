@@ -136,4 +136,17 @@ public static class RarityMath
         int row = Math.Clamp(effectiveLevel, 1, MaxRunLevel) - 1;
         return Table[row, (int)rank];
     }
+
+    /// Веса рангов на уровне — строка таблицы, индекс = (int)RarityRank.
+    /// Шаг 2-5: взвешенный пул предметов магазина — карточки предметов
+    /// падают с этими весами (по эффективному уровню забега), оружейные
+    /// карточки весов не используют.
+    public static float[] RankWeights(int effectiveLevel)
+    {
+        int row = Math.Clamp(effectiveLevel, 1, MaxRunLevel) - 1;
+        var weights = new float[4];
+        for (int rank = 0; rank < 4; rank++)
+            weights[rank] = Table[row, rank];
+        return weights;
+    }
 }

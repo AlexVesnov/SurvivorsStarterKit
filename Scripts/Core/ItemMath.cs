@@ -19,12 +19,15 @@ public static class ItemMath
     /// которому можно купить уровень (не максимум, не гейт грейд-апа);
     /// catalog — пул предметов; ownedCopies — ItemId → число купленных
     /// копий (лимиты MaxCopies); runLevel — текущий уровень забега
-    /// (гейтинг MinRunLevel). Детерминировано при seeded Random.
+    /// (гейтинг MinRunLevel); rankWeights — веса рангов (RarityMath.
+    /// RankWeights): предметы падают взвешенно, нулевой вес ранг не
+    /// выпадает вовсе. Детерминировано при seeded Random.
     public static List<ShowcaseCard> RollShowcase(
         IReadOnlyList<int> eligibleWeapons,
         IReadOnlyList<ItemEntry> catalog,
         IReadOnlyDictionary<string, int> ownedCopies,
         int runLevel,
+        IReadOnlyList<float> rankWeights,
         int count,
         float firstSlotWeaponChance,
         Random rng)
@@ -32,14 +35,27 @@ public static class ItemMath
         var result = new List<ShowcaseCard>(count);
         for (int i = 0; i < count; i++) result.Add(ShowcaseCard.Empty());
 
-        // Пулы кандидатов (без возврата внутри одного ролла).
+        // Пулы кандидатов (без возврата внутри одного ролла). Веса предметов
+        // — по фиксированному рангу и строке уровня; недоступные (гейт,
+        // копии, нулевой вес) не попадают в пул.
         var weapons = new List<int>();      // индексы eligibleWeapons
         if (eligibleWeapons != null)
             for (int i = 0; i < eligibleWeapons.Count; i++) weapons.Add(i);
         var items = new List<int>();        // индексы catalog
+        var itemWeights = new List<float>();
         if (catalog != null)
+        {
             for (int i = 0; i < catalog.Count; i++)
-                if (catalog[i].IsAvailable(runLevel, ownedCopies)) items.Add(i);
+            {
+                if (!catalog[i].IsAvailable(runLevel, ownedCopies)) continue;
+                float weight = rankWeights != null && catalog[i].Rank < rankWeights.Count
+                    ? rankWeights[catalog[i].Rank]
+                    : 0f;
+                if (weight <= 0f) continue;
+                items.Add(i);
+                itemWeights.Add(weight);
+            }
+        }
 
         if (count == 0 || (weapons.Count == 0 && items.Count == 0)) return result;
 
@@ -47,9 +63,10 @@ public static class ItemMath
         if (weapons.Count > 0 && rng.NextDouble() < firstSlotWeaponChance)
             result[0] = DrawWeapon(weapons, rng);
 
-        // Остальные слоты (и промах слота 0) — общий равновесный пул.
+        // Остальные слоты (и промах слота 0) — общий пул: оружие и предметы
+        // в одной корзине, у предметов вес ранга, без возврата.
         for (int i = result[0].IsEmpty ? 0 : 1; i < count && (weapons.Count > 0 || items.Count > 0); i++)
-            result[i] = DrawMixed(weapons, items, rng);
+            result[i] = DrawMixed(weapons, items, itemWeights, rng);
 
         return result;
     }
@@ -62,16 +79,32 @@ public static class ItemMath
         return ShowcaseCard.Weapon(index);
     }
 
-    /// Розыгрыш одной карточки из объединённого пула: равные веса, без
-    /// возврата. Предметы и оружие в одной корзине — «как повезёт».
-    private static ShowcaseCard DrawMixed(List<int> weapons, List<int> items, Random rng)
+    /// Розыгрыш одной карточки из объединённого пула: предметы взвешены
+    /// (вес ранга по уровню забега), оружие — вес 1, без возврата.
+    private static ShowcaseCard DrawMixed(List<int> weapons, List<int> items, List<float> itemWeights, Random rng)
     {
-        int total = weapons.Count + items.Count;
-        int k = rng.Next(total);
-        if (k < weapons.Count) return DrawWeapon(weapons, rng);
-        int index = items[k - weapons.Count];
-        items.RemoveAt(k - weapons.Count);
-        return ShowcaseCard.Item(index);
+        float total = weapons.Count;
+        foreach (float w in itemWeights) total += w;
+        float roll = (float)rng.NextDouble() * total;
+        if (roll < weapons.Count) return DrawWeapon(weapons, rng);
+
+        float acc = weapons.Count;
+        for (int i = 0; i < items.Count; i++)
+        {
+            acc += itemWeights[i];
+            if (roll < acc)
+            {
+                int index = items[i];
+                items.RemoveAt(i);
+                itemWeights.RemoveAt(i);
+                return ShowcaseCard.Item(index);
+            }
+        }
+        // Защита от края с плавающей точкой: забираем последний.
+        int last = items[^1];
+        items.RemoveAt(items.Count - 1);
+        itemWeights.RemoveAt(itemWeights.Count - 1);
+        return ShowcaseCard.Item(last);
     }
 
     /// PAP-стек шансов проков (решение владельца 18.10, дизайн 7.2):

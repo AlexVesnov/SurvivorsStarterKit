@@ -222,11 +222,13 @@ internal static class Program
             new("cap", 1, 55, maxCopies: 2),
         };
         var ownedCopies = new Dictionary<string, int> { { "cap", 1 } };
+        // Равные веса рангов для базовых проверок (веса по уровню — ниже).
+        float[] WEQ = { 25f, 25f, 25f, 25f };
 
         // Витрина: детерминированность, размер, валидность ссылок.
         var weapons = new List<int> { 7, 8 }; // индексы экипированного оружия
-        var s1 = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, 5, 0.75f, new Random(42));
-        var s2 = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, 5, 0.75f, new Random(42));
+        var s1 = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, WEQ, 5, 0.75f, new Random(42));
+        var s2 = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, WEQ, 5, 0.75f, new Random(42));
         Check("Showcase: seeded Random детерминирован",
             s1.Select(c => (c.WeaponIndex, c.ItemIndex)).SequenceEqual(s2.Select(c => (c.WeaponIndex, c.ItemIndex))));
         Check("Showcase: ровно count карточек", s1.Count == 5);
@@ -244,38 +246,57 @@ internal static class Program
         Check("Showcase: оружие без повторов", weaponsDrawn.Distinct().Count() == weaponsDrawn.Count);
 
         // Слот 0: шанс 1.0 — всегда карточка уровня оружия.
-        var alwaysW = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, 5, 1.0f, new Random(7));
+        var alwaysW = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, WEQ, 5, 1.0f, new Random(7));
         Check("Showcase: шанс 1.0 — слот 0 оружие", alwaysW[0].IsWeapon);
 
         // Шанс 0.0 без предметов: слот 0 всё равно может взять оружие
         // из общего пула (промах слота 0 = обычный розыгрыш).
-        var noItems = ItemMath.RollShowcase(weapons, new List<ItemEntry>(), null, 3, 5, 0.0f, new Random(7));
+        var noItems = ItemMath.RollShowcase(weapons, new List<ItemEntry>(), null, 3, WEQ, 5, 0.0f, new Random(7));
         Check("Showcase: без предметов — только оружие/пусто",
             noItems.All(c => c.IsEmpty || c.IsWeapon) && noItems[0].IsWeapon);
 
         // Без оружия: шанс слота 0 ни на что не влияет — только предметы.
-        var noWeapons = ItemMath.RollShowcase(new List<int>(), catalog, ownedCopies, 3, 5, 1.0f, new Random(7));
+        var noWeapons = ItemMath.RollShowcase(new List<int>(), catalog, ownedCopies, 3, WEQ, 5, 1.0f, new Random(7));
         Check("Showcase: без оружия — ни одной карточки уровня",
             noWeapons.All(c => c.IsEmpty || c.IsItem));
 
         // Истощение пула: на 3-м уровне доступны g1, g2, cap (1 из 2 копий),
         // «late» под гейтом — ровно 3 непустые карточки, хвост пустой.
-        var starved = ItemMath.RollShowcase(new List<int>(), catalog, ownedCopies, 3, 5, 0.75f, new Random(9));
+        var starved = ItemMath.RollShowcase(new List<int>(), catalog, ownedCopies, 3, WEQ, 5, 0.75f, new Random(9));
         Check("Showcase: истощение пула = пустые хвосты",
             starved.Count(c => !c.IsEmpty) == 3 && starved.Count == 5);
 
         // Гейтинг по уровню забега: на 1-м уровне «late» (с 6-го) не падает.
-        var early = ItemMath.RollShowcase(new List<int>(), catalog, null, 1, 5, 0.75f, new Random(11));
+        var early = ItemMath.RollShowcase(new List<int>(), catalog, null, 1, WEQ, 5, 0.75f, new Random(11));
         Check("Showcase: MinRunLevel отсекает ранние предметы",
             early.All(c => !c.IsItem || catalog[c.ItemIndex].ItemId != "late"));
-        var late = ItemMath.RollShowcase(new List<int>(), catalog, null, 6, 5, 0.75f, new Random(11));
+        var late = ItemMath.RollShowcase(new List<int>(), catalog, null, 6, WEQ, 5, 0.75f, new Random(11));
         Check("Showcase: на уровне гейта предмет доступен", late.Any(c => c.IsItem && catalog[c.ItemIndex].ItemId == "late"));
 
         // Полностью пустые пулы и count 0.
-        var allEmpty = ItemMath.RollShowcase(new List<int>(), new List<ItemEntry>(), null, 1, 5, 0.75f, new Random(1));
+        var allEmpty = ItemMath.RollShowcase(new List<int>(), new List<ItemEntry>(), null, 1, WEQ, 5, 0.75f, new Random(1));
         Check("Showcase: пустые пулы = все слоты пустые", allEmpty.All(c => c.IsEmpty));
-        var zero = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, 0, 0.75f, new Random(1));
+        var zero = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, WEQ, 0, 0.75f, new Random(1));
         Check("Showcase: count 0 = пустой результат", zero.Count == 0);
+
+        // ── Веса рангов по уровню забега (решение владельца 18.10) ─────
+        // Нулевой вес ранг не выпадает вовсе: синий cap отсекаем.
+        float[] wNoBlue = { 25f, 0f, 25f, 25f };
+        var noBlue = ItemMath.RollShowcase(new List<int>(), catalog, null, 3, wNoBlue, 5, 0.75f, new Random(5));
+        Check("Веса: нулевой вес ранга — предмет ранга не падает",
+            noBlue.All(c => !c.IsItem || catalog[c.ItemIndex].Rank != 1));
+        // Ранг со 100 % весом забирает все слоты (здесь — только зелёные).
+        float[] wGreenOnly = { 100f, 0f, 0f, 0f };
+        var greenOnly = ItemMath.RollShowcase(new List<int>(), catalog, null, 3, wGreenOnly, 5, 0.75f, new Random(5));
+        Check("Веса: 100 % на зелёный — только зелёные",
+            greenOnly.All(c => !c.IsItem || catalog[c.ItemIndex].Rank == 0));
+        // RarityMath.RankWeights отдаёт строку таблицы 20×4.
+        var wRow1 = RarityMath.RankWeights(1);
+        Check("Веса: уровень 1 — 100/0/0/0",
+            wRow1[0] == 100f && wRow1[1] == 0f && wRow1[2] == 0f && wRow1[3] == 0f);
+        var wRow14 = RarityMath.RankWeights(14);
+        Check("Веса: уровень 14 — оранжевый появился (10 %)",
+            Eq(wRow14[3], 10f) && Eq(wRow14[0] + wRow14[1] + wRow14[2] + wRow14[3], 100f));
 
         // PAP-стек шансов проков: 1 − Π(1−pᵢ).
         Check("PAP: пустой список = 0", Eq(ItemMath.ProcChanceCombined(new List<float>()), 0f));

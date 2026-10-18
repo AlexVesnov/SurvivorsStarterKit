@@ -387,6 +387,25 @@ public partial class ShopView : Control
                         gradeButton.Pressed += () => BuyTierUp(captured);
                         vbox.AddChild(gradeButton);
                     }
+
+                    // Продажа (шаг 2-6, решение владельца 18.10): только
+                    // оружие, возврат 50 % от цены покупки (в Brotato 25 %
+                    // — сочтено слишком жёстким). Предметы не продаются.
+                    int sellPrice = weapon.Config.Price / 2;
+                    if (sellPrice > 0)
+                    {
+                        var sell = new Button
+                        {
+                            Text = $"Продать: +{sellPrice} з.",
+                            ClipText = true,
+                        };
+                        sell.AddThemeFontSizeOverride("font_size", 13);
+                        sell.AddThemeColorOverride("font_color", new Color(0.95f, 0.75f, 0.35f));
+                        sell.TooltipText = "Вернуть 50 % от цены оружия. Предметы не продаются.";
+                        var capturedForSell = weapon;
+                        sell.Pressed += () => SellWeapon(capturedForSell);
+                        vbox.AddChild(sell);
+                    }
                 }
                 else if (!unlocked.Contains(slot))
                 {
@@ -625,11 +644,19 @@ public partial class ShopView : Control
         _showcasePossible = _eligibleWeapons.Count > 0
             || _itemEntries.Any(e => e.IsAvailable(runLevel, RunState.ItemCopies));
 
+        // Веса рангов предметов — строка таблицы 20×4 (M9.1а) по
+        // эффективному уровню забега (решение владельца 18.10: витрина
+        // предметов падает с теми же шансами рангов, что и левел-ап).
+        int difficulty = _gm.Scaling?.DifficultyIndex ?? 0;
+        float selfImp = _gm.Player?.Stats.Final(StatType.SelfImprovement) ?? 0f;
+        var rankWeights = RarityMath.RankWeights(
+            RarityMath.EffectiveRunLevel(runLevel, difficulty, selfImp));
+
         var weaponIndices = Enumerable.Range(0, _eligibleWeapons.Count).ToList();
         _showcase.Clear();
         _showcase.AddRange(ItemMath.RollShowcase(
             weaponIndices, _itemEntries, RunState.ItemCopies,
-            runLevel, _data.OfferCount, _data.FirstSlotWeaponChance, _rng));
+            runLevel, rankWeights, _data.OfferCount, _data.FirstSlotWeaponChance, _rng));
     }
 
     private Dictionary<int, List<AutoWeapon>> WeaponsBySlot()
@@ -734,6 +761,32 @@ public partial class ShopView : Control
         ItemDynamics.Refresh(player);
         GameManager.Instance.UpdateLifeBar();
 
+        RollShowcase();
+        Rebuild();
+    }
+
+    /// Продажа экипированного оружия (шаг 2-6): возврат 50 % от цены
+    /// конфига, оружие удаляется из экипировки. Комбо-план приводится
+    /// к новой экипировке, предложения ячеек и витрина пересчитываются.
+    private void SellWeapon(AutoWeapon weapon)
+    {
+        if (weapon == null || !GodotObject.IsInstanceValid(weapon)) return;
+        int sellPrice = weapon.Config?.Price / 2 ?? 0;
+        if (sellPrice <= 0) return;
+
+        RunState.Gold += sellPrice;
+        GameEvents.RaiseGoldChanged(RunState.Gold);
+
+        var player = _gm.Player;
+        // Сначала убираем из дерева синхронно: QueueFree отложен, а
+        // пересборка ниже читает GetChildren() в том же кадре.
+        weapon.GetParent()?.RemoveChild(weapon);
+        weapon.QueueFree();
+        RunState.SyncComboOrder(player.GetChildren().OfType<AutoWeapon>().Select(w => w.WeaponId));
+
+        // Свежая свободная ячейка: новые предложения + карточки под
+        // изменившуюся экипировку (оружие могло быть единственным).
+        RollEquipmentOffers();
         RollShowcase();
         Rebuild();
     }
