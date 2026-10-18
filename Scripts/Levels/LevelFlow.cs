@@ -115,7 +115,7 @@ public class LevelFlow
         }
     }
 
-    private void OnEnemyDied(Enemy enemy)
+    private void OnEnemyDied(Enemy enemy, DamageInfo info)
     {
         if (_done || !GodotObject.IsInstanceValid(enemy)) return;
         if (enemy.Class != EnemyClass.Boss) return; // только супербосс (имя ноды = класс)

@@ -9,8 +9,9 @@ public static class GameEvents
 {
     // Бой
     public static event Action<Enemy, DamageInfo> EnemyDamaged;
-    public static event Action<Enemy> EnemyDied;
+    public static event Action<Enemy, DamageInfo> EnemyDied;  // последний удар (M3/2-7: контекст для проков)
     public static event Action<Enemy> EnemySpawned;        // M3: телеметрия TTK
+    public static event Action PlayerDodged;               // 2-7: проки на уклонении
     public static event Action<float> PlayerDamaged;   // фактический урон после брони
     public static event Action<float> PlayerHealed;
     public static event Action PlayerDied;                 // M3: телеметрия минуты смерти
@@ -20,6 +21,7 @@ public static class GameEvents
     public static event Action<int> LevelChanged;           // новый уровень
     public static event Action<int> GoldChanged;            // всего золота (M4: экономика подбора)
     public static event Action<string> WeaponEvolved;       // id конфига нового оружия
+    public static event Action CoinPicked;                  // 2-7: проки на подборе монеты
 
     // M4: структура забега — задача этажа, портал, цепочка уровней, победа
     public static event Action<int, string> LevelStarted;               // (индекс в цепочке, имя)
@@ -43,14 +45,16 @@ public static class GameEvents
     public static event Action<int> EnrageStageChanged;
 
     public static void RaiseEnemyDamaged(Enemy enemy, DamageInfo info) => EnemyDamaged?.Invoke(enemy, info);
-    public static void RaiseEnemyDied(Enemy enemy) => EnemyDied?.Invoke(enemy);
+    public static void RaiseEnemyDied(Enemy enemy, DamageInfo info) => EnemyDied?.Invoke(enemy, info);
     public static void RaiseEnemySpawned(Enemy enemy) => EnemySpawned?.Invoke(enemy);
     public static void RaisePlayerDamaged(float amount) => PlayerDamaged?.Invoke(amount);
+    public static void RaisePlayerDodged() => PlayerDodged?.Invoke();
     public static void RaisePlayerHealed(float amount) => PlayerHealed?.Invoke(amount);
     public static void RaisePlayerDied() => PlayerDied?.Invoke();
     public static void RaiseXpChanged(float current, float needed) => XpChanged?.Invoke(current, needed);
     public static void RaiseLevelChanged(int level) => LevelChanged?.Invoke(level);
     public static void RaiseGoldChanged(int gold) => GoldChanged?.Invoke(gold);
+    public static void RaiseCoinPicked() => CoinPicked?.Invoke();
     public static void RaiseWeaponEvolved(string weaponId) => WeaponEvolved?.Invoke(weaponId);
     public static void RaiseLevelStarted(int levelIndex, string levelName) => LevelStarted?.Invoke(levelIndex, levelName);
     public static void RaiseObjectiveCompleted(string objectiveType, double levelTimeSec) => ObjectiveCompleted?.Invoke(objectiveType, levelTimeSec);

@@ -118,6 +118,7 @@ public partial class GameManager : Node
         GameEvents.PlayerDied += OnPlayerDied;
 
         RunTelemetry.Initialize();
+        ItemProcs.Initialize(); // 2-7: проки предметов на шине GameEvents
 
         ResolveHud();
     }

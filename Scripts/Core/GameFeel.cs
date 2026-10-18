@@ -103,7 +103,7 @@ public partial class GameFeel : Node
         Shake(Mathf.Min(info.Amount * 0.006f, 0.15f));
     }
 
-    private void OnEnemyDied(Enemy enemy)
+    private void OnEnemyDied(Enemy enemy, DamageInfo info)
     {
         switch (enemy.Class)
         {

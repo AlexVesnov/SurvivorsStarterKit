@@ -179,7 +179,10 @@ public partial class Player : CharacterBody3D
         // M8.2: уклонение (кап 80 %) → броня (% по таблице, кап 50 %)
         // → щит → HP. Порядок зафиксирован с владельцем 16.10.
         if (GD.Randf() < DefenseMath.EffectiveDodge(Stats.Final(StatType.Dodge)))
+        {
+            GameEvents.RaisePlayerDodged(); // 2-7: проки на уклонении
             return;
+        }
 
         float reduction = DefenseMath.ArmorReduction((int)Stats.Final(StatType.Armor));
         float damage = DefenseMath.Mitigate(info.Amount, reduction);

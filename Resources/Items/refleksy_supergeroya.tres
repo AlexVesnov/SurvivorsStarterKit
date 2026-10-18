@@ -1,23 +1,34 @@
-[gd_resource type="Resource" script_class="ItemConfig" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
 [ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemProc.cs" id="3_prc"]
 
 [sub_resource type="Resource" id="eff1"]
 script = ExtResource("2_eff")
 Stat = 14
 Value = 0.05
 Multiplicative = false
+
+[sub_resource type="Resource" id="prc1"]
+script = ExtResource("3_prc")
+Trigger = 0
+Chance = 0.5
+Effect = 0
+Param1 = 4
+Param2 = 0
+HealthBelow = 0
+OncePerLevel = false
 [resource]
 script = ExtResource("1_cfg")
 ItemId = "refleksy_supergeroya"
 DisplayName = "Рефлексы супергероя"
-Description = "Тело реагирует раньше мысли. +5 % уклонения. Прок (шаг 2-7): шанс исцелиться при уклонении."
+Description = "Тело реагирует раньше мысли. +5 % уклонения. Прок: 50 % исцелиться на 4 ОЗ при уклонении (за каждую копию, PAP)."
 Symbol = "↯"
 Rank = 1
 Price = 65
 MaxCopies = 0
 MinRunLevel = 3
 Effects = Array[ItemEffect]([SubResource("eff1")])
-Procs = Array[ItemProc]([])
+Procs = Array[ItemProc]([SubResource("prc1")])
 Dynamic = 0

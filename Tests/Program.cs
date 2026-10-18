@@ -328,6 +328,13 @@ internal static class Program
             Eq(ItemMath.ProcChanceCombined(new List<float> { 1.0f, 0.5f }), 1.0f));
         Check("PAP: шансы клампятся в [0,1]",
             Eq(ItemMath.ProcChanceCombined(new List<float> { 1.5f, -0.5f }), 1.0f));
+
+        // 2-7: развёртка копий прока → PAP. 3 копии по 25 % ≈ 57,8 %.
+        var copies3 = ItemMath.ProcChances(0.25f, 3);
+        Check("Проки: развёртка 3 копий по 25 %", copies3.Count == 3 && copies3.TrueForAll(c => Eq(c, 0.25f)));
+        Check("Проки: 3×25 % комбинированно ≈ 57,8 %",
+            Eq(ItemMath.ProcChanceCombined(copies3), 0.578125f));
+        Check("Проки: 0 копий — пустой список", ItemMath.ProcChances(0.5f, 0).Count == 0);
     }
 
     private static void TestWeaponGrade()

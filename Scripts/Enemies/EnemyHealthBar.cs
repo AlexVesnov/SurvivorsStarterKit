@@ -38,7 +38,7 @@ public partial class EnemyHealthBar : Node3D
         _bar.Value = Mathf.Max(0, _enemy.Lifepoints);
     }
 
-    private void OnEnemyDied(Enemy enemy)
+    private void OnEnemyDied(Enemy enemy, DamageInfo info)
     {
         if (enemy != _enemy) return;
         Unsubscribe();

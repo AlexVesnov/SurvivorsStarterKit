@@ -189,7 +189,7 @@ public static class RunTelemetry
         DamageByClass[cls] = DamageByClass.TryGetValue(cls, out float v) ? v + info.Amount : info.Amount;
     }
 
-    private static void OnEnemyDied(Enemy enemy)
+    private static void OnEnemyDied(Enemy enemy, DamageInfo info)
     {
         if (!GodotObject.IsInstanceValid(enemy)) return;
         string cls = enemy.Class.ToString();

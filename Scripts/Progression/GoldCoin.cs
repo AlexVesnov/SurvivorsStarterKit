@@ -68,6 +68,7 @@ public partial class GoldCoin : Node3D
             RunState.Gold += Value;
             RunTelemetry.GoldCollected(Value);
             GameEvents.RaiseGoldChanged(RunState.Gold);
+            GameEvents.RaiseCoinPicked(); // 2-7: проки на подборе монеты
             QueueFree();
         }
     }

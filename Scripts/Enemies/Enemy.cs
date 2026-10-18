@@ -457,7 +457,7 @@ public partial class Enemy : AnimatableBody3D
         }
 
         GameEvents.RaiseEnemyDamaged(this, dealt);
-        GameEvents.RaiseEnemyDied(this);
+        GameEvents.RaiseEnemyDied(this, dealt);
         _gameManager.OnEnemyKilled(this);
         _dead = true;
         QueueFree();

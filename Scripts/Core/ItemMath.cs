@@ -115,6 +115,15 @@ public static class ItemMath
         return ShowcaseCard.Item(last);
     }
 
+    /// Развёртка копий прока в список шансов (шаг 2-7): copies копий предмета,
+    /// каждая несёт chance прока. Дальше список идёт в ProcChanceCombined.
+    public static List<float> ProcChances(float chance, int copies)
+    {
+        var list = new List<float>(Math.Max(0, copies));
+        for (int i = 0; i < copies; i++) list.Add(chance);
+        return list;
+    }
+
     /// PAP-стек шансов проков (решение владельца 18.10, дизайн 7.2):
     /// итог = 1 − Π(1−pᵢ). Копии предмета стекаются по этой формуле —
     /// 4 копии по 25 % ≈ 68 %, не 100 %. Шансы клампятся в [0, 1].
