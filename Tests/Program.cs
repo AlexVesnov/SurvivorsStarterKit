@@ -335,6 +335,40 @@ internal static class Program
         Check("Проки: 3×25 % комбинированно ≈ 57,8 %",
             Eq(ItemMath.ProcChanceCombined(copies3), 0.578125f));
         Check("Проки: 0 копий — пустой список", ItemMath.ProcChances(0.5f, 0).Count == 0);
+
+        // 2-8: продажа — 50 % от всех вложений, вниз.
+        Check("Продажа: 50 % от 25 = 12", ShopMath.SellPrice(25) == 12);
+        Check("Продажа: 50 % от вложений 275 = 137",
+            ShopMath.SellPrice(25 + 25 + 50 + 100 + 75) == 137);
+        Check("Продажа: 0 вложений — не продаётся", ShopMath.SellPrice(0) == 0);
+
+        // 2-9: заблокированные слоты (preset) встают как есть, из пула
+        // исключены (excludeItems), свободные слоты роллятся.
+        var lockCatalog = new List<ItemEntry>
+        {
+            new("locked_item", 0, 20), new("a", 0, 20), new("b", 0, 20), new("c", 0, 20),
+        };
+        var preset = new List<ShowcaseCard>
+        {
+            ShowcaseCard.Item(0), ShowcaseCard.Empty(), ShowcaseCard.Empty(),
+        };
+        var exclude = new HashSet<int> { 0 };
+        for (int t = 0; t < 200; t++)
+        {
+            var rolled = ItemMath.RollShowcase(
+                new List<int>(), lockCatalog, null, 1,
+                new[] { 1f, 0f, 0f, 0f }, 3, 0.0f, new Random(t), preset, exclude);
+            if (!rolled[0].IsItem || rolled[0].ItemIndex != 0
+                || rolled.Select((c, i) => (c, i)).Any(x => x.i > 0 && x.c.IsItem && x.c.ItemIndex == 0))
+            {
+                Check("Блокировка: preset на месте + нет дубля в свободных", false);
+                break;
+            }
+            if (t == 199) Check("Блокировка: preset на месте + нет дубля в свободных", true);
+        }
+        Check("Блокировка: без preset поведение прежнее",
+            ItemMath.RollShowcase(new List<int>(), lockCatalog, null, 1,
+                new[] { 1f, 0f, 0f, 0f }, 3, 0.0f, new Random(1))[0].IsItem);
     }
 
     private static void TestWeaponGrade()

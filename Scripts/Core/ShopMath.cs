@@ -123,4 +123,9 @@ public static class ShopMath
         }
         return result;
     }
+
+    /// Продажа оружия (шаг 2-8, решение владельца 18.10): возврат 50 %
+    /// от ВСЕХ вложений в экземпляр — покупка + лвл-апы + грейд-апы —
+    /// округление вниз (в Brotato 25 % от покупки — сочтено жёстким).
+    public static int SellPrice(int investedGold) => System.Math.Max(0, investedGold) / 2;
 }

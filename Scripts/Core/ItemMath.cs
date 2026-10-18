@@ -22,6 +22,11 @@ public static class ItemMath
     /// (гейтинг MinRunLevel); rankWeights — веса рангов (RarityMath.
     /// RankWeights): предметы падают взвешенно, нулевой вес ранг не
     /// выпадает вовсе. Детерминировано при seeded Random.
+    ///
+    /// preset (2-9): заблокированные карточки — непустые ShowcaseCard
+    /// встают на свои слоты как есть и из розыгрыша не участвуют;
+    /// excludeItems — индексы каталога, исключённые из пула (чтобы
+    /// заблокированный предмет не выпал дублем в свободный слот).
     public static List<ShowcaseCard> RollShowcase(
         IReadOnlyList<int> eligibleWeapons,
         IReadOnlyList<ItemEntry> catalog,
@@ -30,14 +35,19 @@ public static class ItemMath
         IReadOnlyList<float> rankWeights,
         int count,
         float firstSlotWeaponChance,
-        Random rng)
+        Random rng,
+        IReadOnlyList<ShowcaseCard> preset = null,
+        IReadOnlySet<int> excludeItems = null)
     {
         var result = new List<ShowcaseCard>(count);
-        for (int i = 0; i < count; i++) result.Add(ShowcaseCard.Empty());
+        for (int i = 0; i < count; i++)
+            result.Add(preset != null && i < preset.Count && !preset[i].IsEmpty
+                ? preset[i]
+                : ShowcaseCard.Empty());
 
         // Пулы кандидатов (без возврата внутри одного ролла). Веса предметов
         // — по фиксированному рангу и строке уровня; недоступные (гейт,
-        // копии, нулевой вес) не попадают в пул.
+        // копии, нулевой вес, исключение блокировкой) не попадают в пул.
         var weapons = new List<int>();      // индексы eligibleWeapons
         if (eligibleWeapons != null)
             for (int i = 0; i < eligibleWeapons.Count; i++) weapons.Add(i);
@@ -47,6 +57,7 @@ public static class ItemMath
         {
             for (int i = 0; i < catalog.Count; i++)
             {
+                if (excludeItems != null && excludeItems.Contains(i)) continue;
                 if (!catalog[i].IsAvailable(runLevel, ownedCopies)) continue;
                 float weight = rankWeights != null && catalog[i].Rank < rankWeights.Count
                     ? rankWeights[catalog[i].Rank]
@@ -59,14 +70,19 @@ public static class ItemMath
 
         if (count == 0 || (weapons.Count == 0 && items.Count == 0)) return result;
 
-        // Слот 0: шанс карточки уровня оружия.
-        if (weapons.Count > 0 && rng.NextDouble() < firstSlotWeaponChance)
+        // Слот 0: шанс карточки уровня оружия (заблокированный слот 0
+        // пропускаем).
+        if (result[0].IsEmpty && weapons.Count > 0 && rng.NextDouble() < firstSlotWeaponChance)
             result[0] = DrawWeapon(weapons, rng);
 
         // Остальные слоты (и промах слота 0) — общий пул: оружие и предметы
-        // в одной корзине, у предметов вес ранга, без возврата.
+        // в одной корзине, у предметов вес ранга, без возврата. preset-
+        // слоты пропускаются.
         for (int i = result[0].IsEmpty ? 0 : 1; i < count && (weapons.Count > 0 || items.Count > 0); i++)
+        {
+            if (!result[i].IsEmpty) continue; // заблокированная карточка
             result[i] = DrawMixed(weapons, items, itemWeights, rng);
+        }
 
         return result;
     }

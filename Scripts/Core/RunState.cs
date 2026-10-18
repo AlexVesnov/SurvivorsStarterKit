@@ -17,6 +17,9 @@ public static class RunState
         public string ConfigPath; // ожидаемый WeaponId после восстановления
         public int Level;
         public int Grade; // дизайн v2.1: грейд ставим ДО цикла Upgrade() при восстановлении
+        /// Всего вложено золота в экземпляр (шаг 2-8): покупка + лвл-апы +
+        /// грейд-апы. Продажа — 50 % от этого (ShopMath.SellPrice).
+        public int InvestedGold;
     }
 
     public class StatBuild
@@ -47,6 +50,12 @@ public static class RunState
     /// переносятся между уровнями как обычные модификаторы StatBlock.
     public static readonly Dictionary<string, int> ItemCopies = new();
 
+    /// Заблокированные карточки витрины (шаг 2-9, решение владельца
+    /// 18.10): индекс слота витрины → ItemId. Не рероллится ни платным
+    /// рероллом, ни при переходе на следующий уровень (живёт между
+    /// магазинами в течение забега).
+    public static readonly Dictionary<int, string> LockedShowcase = new();
+
     /// Привести план к экипировке: сохранить порядок уже стоящих,
     /// докинуть новые в конец, выкинуть снятые.
     public static void SyncComboOrder(IEnumerable<string> equippedIds)
@@ -75,5 +84,6 @@ public static class RunState
         Stats.Clear();
         ComboOrder.Clear();
         ItemCopies.Clear();
+        LockedShowcase.Clear();
     }
 }

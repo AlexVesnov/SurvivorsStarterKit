@@ -363,6 +363,7 @@ public partial class GameManager : Node
                 ConfigPath = weapon.Config?.ResourcePath ?? "",
                 Level = weapon.Level,
                 Grade = weapon.Grade,
+                InvestedGold = weapon.InvestedGold,
             });
         }
 
@@ -433,6 +434,7 @@ public partial class GameManager : Node
             // Дизайн v2.1: грейд ДО цикла — иначе гейты 5/10/15 остановят
             // восстановление оружия за границами.
             weapon.SetGrade(build.Grade);
+            weapon.InvestedGold = build.InvestedGold; // 2-8: вложения переживают уровень
 
             int guard = 0; // защита от рассинхрона данных: не крутим вечно
             while (weapon.Level < build.Level && guard++ < 25)

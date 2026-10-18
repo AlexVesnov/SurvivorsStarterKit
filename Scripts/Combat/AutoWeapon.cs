@@ -27,6 +27,12 @@ public abstract partial class AutoWeapon : Node3D
     public float GradeMult => WeaponGrade.Mult(Grade);
     public bool NeedsTierUp => WeaponGrade.NeedsTierUp(Level, Grade);
 
+    /// Всего вложено золота в экземпляр (шаг 2-8): покупка + лвл-апы +
+    /// грейд-апы. Магазин инкрементирует при каждой покупке; продажа —
+    /// ShopMath.SellPrice(InvestedGold). Переживает уровень через RunState
+    /// (WeaponBuild.InvestedGold). Стартовое оружие героя — 0 (не продаётся).
+    public int InvestedGold { get; set; }
+
     protected new Player Owner => GameManager.Instance?.Player;
 
     private float _cooldownLeft;
