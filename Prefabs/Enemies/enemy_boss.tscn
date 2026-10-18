@@ -54,13 +54,10 @@ material = SubResource("StandardMaterial3D_hp047")
 radial_segments = 8
 rings = 8
 
-[node name="EnemyBoss" type="AnimatableBody3D" unique_id=1491868939]
+[node name="EnemyBoss" type="CharacterBody3D" unique_id=1491868939]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 collision_layer = 2
 collision_mask = 15
-axis_lock_linear_y = true
-axis_lock_angular_x = true
-axis_lock_angular_z = true
 script = ExtResource("1_gq7vj")
 Lifepoints = 300
 Damages = 30

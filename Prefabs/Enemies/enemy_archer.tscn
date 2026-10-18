@@ -24,12 +24,9 @@ advance_mode = 2
 states/Start/position = Vector2(162, 100)
 transitions = ["Start", "KayKit Animated Character|Idle", SubResource("AnimationNodeStateMachineTransition_gor3g"), "KayKit Animated Character|Idle", "End", SubResource("AnimationNodeStateMachineTransition_xywv6")]
 
-[node name="EnemyArcher" type="AnimatableBody3D" unique_id=821544287]
+[node name="EnemyArcher" type="CharacterBody3D" unique_id=821544287]
 collision_layer = 2
 collision_mask = 15
-axis_lock_linear_y = true
-axis_lock_angular_x = true
-axis_lock_angular_z = true
 script = ExtResource("1_10l82")
 KeepMinMeters = 8.0
 KeepMaxMeters = 12.0

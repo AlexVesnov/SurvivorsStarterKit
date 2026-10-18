@@ -8,22 +8,17 @@
 [sub_resource type="SphereShape3D" id="SphereShape3D_gkcq5"]
 radius = 1.0
 
-[node name="EnemyWarrior" type="AnimatableBody3D" unique_id=1303418898]
+[node name="EnemyWarrior" type="CharacterBody3D" unique_id=1303418898]
 collision_layer = 2
 collision_mask = 15
-axis_lock_linear_y = true
-axis_lock_angular_x = true
-axis_lock_angular_z = true
 script = ExtResource("1_do72q")
 Lifepoints = 12
 Damages = 8
 Experience = 3
 
-[node name="Visual" type="Node3D" parent="."]
-script = ExtResource("3_anim")
-
-[node name="BruteModel" parent="Visual" instance=ExtResource("2_brute")]
+[node name="Visual" parent="." instance=ExtResource("2_brute")]
 transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 0, 0, 0)
+script = ExtResource("3_anim")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)

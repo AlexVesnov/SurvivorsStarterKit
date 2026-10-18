@@ -8,22 +8,15 @@
 [sub_resource type="SphereShape3D" id="SphereShape3D_k4uh5"]
 radius = 1.0
 
-[node name="EnemyMinion" type="AnimatableBody3D" unique_id=149613043]
-disable_mode = 2
+[node name="EnemyMinion" type="CharacterBody3D" unique_id=149613043]
 collision_layer = 2
 collision_mask = 15
-axis_lock_linear_y = true
-axis_lock_angular_x = true
-axis_lock_angular_z = true
-sync_to_physics = false
 script = ExtResource("1_dkaj2")
 Lifepoints = 10
 
-[node name="Visual" type="Node3D" parent="." unique_id=230189133]
-script = ExtResource("3_anim")
-
-[node name="ThugModel" parent="Visual" instance=ExtResource("2_thug")]
+[node name="Visual" parent="." instance=ExtResource("2_thug")]
 transform = Transform3D(2.45, 0, 0, 0, 2.45, 0, 0, 0, 2.45, 0, 0, 0)
+script = ExtResource("3_anim")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2042726396]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)

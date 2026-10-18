@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SuperheroSurvivors.Core;
 using SuperheroSurvivors.Enemies;
 
-public partial class Enemy : AnimatableBody3D
+public partial class Enemy : CharacterBody3D
 {
     /// Класс назначает EnemyManager при спавне. Нужен врагу для
     /// приоритета комбо: боссы получают урон комбо в первую очередь.
@@ -200,12 +200,6 @@ public partial class Enemy : AnimatableBody3D
         _damageParticles = GetNode<GpuParticles3D>("DamageParticles");
         _attackCooldown = GetNode<Timer>("AttackCooldown");
         _baseAttackWait = Mathf.Max(0.05f, (float)_attackCooldown.WaitTime);
-        // AnimatableBody3D по умолчанию sync_to_physics=true: физсервер
-        // перекрывает правки позиции из _PhysicsProcess — враг замирает.
-        // Явный false был только в префабе миньона (остаток кита), остальные
-        // префабы потеряли — плейтест M3: воины/лучники/маги/боссы стояли.
-        // Ставим из кода: гарантия для всех префабов, включая будущие.
-        SyncToPhysics = false;
         AddToGroup("enemies");
         // Визуал (18.10): либо контроллер клипов (модели Tripo с ригом),
         // либо процедурный аниматор (безриговые: Рой, дрон, Голиаф), либо
@@ -268,11 +262,11 @@ public partial class Enemy : AnimatableBody3D
         // Stunned: заморожены движение и атака. Горение и затухание отброса
         // продолжаются — стан не отменяет уже висящие эффекты.
         bool stunned = IsStunned();
+        Vector3 planar = Vector3.Zero;
         if (!stunned)
         {
             Vector3 toPlayer = _gameManager.Player.GlobalPosition - GlobalPosition;
-            Vector3 velocity = MovementSpeed * EnrageSpeedMultiplier(delta) * SlowFactor() * GetMoveDirection(toPlayer) + SeparationPush;
-            GlobalPosition += (float)delta * velocity;
+            planar = MovementSpeed * EnrageSpeedMultiplier(delta) * SlowFactor() * GetMoveDirection(toPlayer) + SeparationPush;
 
             if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
             {
@@ -289,9 +283,16 @@ public partial class Enemy : AnimatableBody3D
         // Отброс от оружия: импульс движения с затуханием, не стакается бесконечно.
         if (_knockback.LengthSquared() > 0.0004f)
         {
-            GlobalPosition += _knockback * (float)delta;
+            planar += _knockback;
             _knockback = _knockback.MoveToward(Vector3.Zero, 10f * (float)delta);
         }
+
+        // Транспорт движения — как у героя (19.10): CharacterBody3D +
+        // Velocity + MoveAndSlide. Телепорт GlobalPosition из AnimatableBody3D
+        // у скиннинговых Tripo-моделей давал «полупрозрачный силуэт-дубль»:
+        // корень прыгал в физтике, скелет/рендер жили по своим тикам.
+        Velocity = new Vector3(planar.X, 0f, planar.Z);
+        MoveAndSlide();
 
         // Горение: тикает пока _burnUntil в будущем; реапликей берётся
         // максимум стаков и продлевается время.
