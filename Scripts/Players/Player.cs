@@ -28,12 +28,13 @@ public partial class Player : CharacterBody3D
     private float _animTime;
 
     // Частота/амплитуда боба (рад/с и метры в локальной шкале модели),
-    // крен корпуса в бег (радианы), дыхание стоя.
-    private const float BobFrequency = 9.0f;
-    private const float BobAmplitude = 0.05f;
+    // крен корпуса в бег (радианы), дыхание стоя. Подобраны так, чтобы
+    // живость читалась с игровой камеры (заметно, не карикатурно).
+    private const float BobFrequency = 8.0f;
+    private const float BobAmplitude = 0.08f;
     private const float IdleFrequency = 2.0f;
-    private const float IdleAmplitude = 0.008f;
-    private const float LeanAngle = 0.1f;
+    private const float IdleAmplitude = 0.012f;
+    private const float LeanAngle = 0.14f;
 
     public float CurrentHealth => _lifepoints;
 
