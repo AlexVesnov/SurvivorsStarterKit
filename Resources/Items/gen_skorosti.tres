@@ -12,14 +12,14 @@ Multiplicative = true
 
 [sub_resource type="Resource" id="eff2"]
 script = ExtResource("2_eff")
-Stat = 20
-Value = -6
+Stat = 27
+Value = -0.15
 Multiplicative = false
 [resource]
 script = ExtResource("1_cfg")
 ItemId = "gen_skorosti"
 DisplayName = "Ген скорости"
-Description = "Мутация на беговой дорожке (намёк 🥚). +2 % скорости передвижения. −6 м дальности атаки."
+Description = "Мутация на беговой дорожке (намёк 🥚). +2 % скорости передвижения. −15 % дальности атаки."
 Symbol = "≫"
 Rank = 0
 Price = 32

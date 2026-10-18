@@ -52,6 +52,12 @@ public static class HeroMath
         _ => 1f,
     };
 
+    /// Множитель дальности от % статов предметов/апгрейдов (доля,
+    /// 0.15 = +15 %). Кламп 0,2: стопка штрафов не выключает оружие
+    /// (баг плейтеста 18.10 — флэт-метры уводили дальность в ноль).
+    public static float RangePercentMult(float pctRange)
+        => System.Math.Max(0.2f, 1f + pctRange);
+
     /// Взрывное оружие — носитель DamageType Fire (гранатомёт «Кувалда»,
     /// ракетница «Залп»): на него действуют % взрывного урона/радиуса.
     public static bool IsExplosive(DamageType type) => type == DamageType.Fire;

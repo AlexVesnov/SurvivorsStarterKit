@@ -863,6 +863,16 @@ internal static class Program
         Check("добивание: 20 статов = 20 % (кап)", Eq(HeroMath.ExecuteThresholdPercent(20f), 0.20f));
         Check("добивание: 50 статов = 20 % (кап держит)", Eq(HeroMath.ExecuteThresholdPercent(50f), 0.20f));
 
+        // 18.10: % дальности предметов — кламп 20 %: стопка штрафов не
+        // выключает оружие (флэт-метры уводили дальность в ноль).
+        Check("дальность %: без статов = 1.0", Eq(HeroMath.RangePercentMult(0f), 1f));
+        Check("дальность %: +25 % = 1.25", Eq(HeroMath.RangePercentMult(0.25f), 1.25f));
+        Check("дальность %: −45 % = 0.55", Eq(HeroMath.RangePercentMult(-0.45f), 0.55f));
+        Check("дальность %: −100 % = 0.2 (нижний кламп)",
+            Eq(HeroMath.RangePercentMult(-1f), 0.2f));
+        Check("дальность %: −300 % = 0.2 (кап держит)",
+            Eq(HeroMath.RangePercentMult(-3f), 0.2f));
+
         // 1е: ранг сундука по блоку — не ниже синего.
         Check("сундук: блок 1 — всегда синий",
             RarityMath.RollChestRank(1, 0.99f) == RarityRank.Blue);

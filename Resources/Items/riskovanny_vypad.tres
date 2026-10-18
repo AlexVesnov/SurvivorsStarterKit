@@ -12,14 +12,14 @@ Multiplicative = false
 
 [sub_resource type="Resource" id="eff2"]
 script = ExtResource("2_eff")
-Stat = 20
-Value = -8
+Stat = 27
+Value = -0.25
 Multiplicative = false
 [resource]
 script = ExtResource("1_cfg")
 ItemId = "riskovanny_vypad"
 DisplayName = "Рискованный выпад"
-Description = "Ближе к врагу — больнее врагу. +6 % ко всему урону. −8 м дальности атаки."
+Description = "Ближе к врагу — больнее врагу. +6 % ко всему урону. −25 % дальности атаки."
 Symbol = "✜"
 Rank = 0
 Price = 35

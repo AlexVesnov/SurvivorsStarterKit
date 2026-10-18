@@ -12,14 +12,14 @@ Multiplicative = false
 
 [sub_resource type="Resource" id="eff2"]
 script = ExtResource("2_eff")
-Stat = 20
-Value = -8
+Stat = 27
+Value = -0.2
 Multiplicative = false
 [resource]
 script = ExtResource("1_cfg")
 ItemId = "shram_trenirovok"
 DisplayName = "Шрам тренировок"
-Description = "Каждый шрам — урок. +25 % к получаемому опыту. −8 м дальности атаки."
+Description = "Каждый шрам — урок. +25 % к получаемому опыту. −20 % дальности атаки."
 Symbol = "❖"
 Rank = 0
 Price = 30

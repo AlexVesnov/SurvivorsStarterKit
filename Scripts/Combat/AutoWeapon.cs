@@ -170,7 +170,12 @@ public abstract partial class AutoWeapon : Node3D
         float attackRange = (level.AttackRange
             + Owner.Stats.Final(StatType.RangeBonus) * HeroMath.RangeCoeff(Config.DamageScale))
             * GradeMult;
-        return Mathf.Min(Mathf.Max(attackRange, 0.001f), projectileRange);
+        // % дальности (предметы/апгрейды): множит и радиус атаки, и кап
+        // полёта снаряда. Кламп 20 % в HeroMath.RangePercentMult — стопка
+        // штрафов не выключает оружие (баг плейтеста 18.10: флэт-метры
+        // уводили дальность в ноль, и оружие «молчало»).
+        float rangeMult = HeroMath.RangePercentMult(Owner.Stats.Final(StatType.RangePercent));
+        return Mathf.Min(Mathf.Max(attackRange, 0.001f), projectileRange) * rangeMult;
     }
 
     /// Ближайший враг в пределах эффективной дальности поражения.
