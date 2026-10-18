@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2jbjy5euswdv"
-path.s3tc="res://.godot/imported/tripo_image_1211f3ef-6058-49f8-9b92-6df527abbaa7_0_0.jpg-440e464ebd40e8e89181f9ce21046ff6.s3tc.ctex"
+uid="uid://bshiedbavnfpr"
+path.s3tc="res://.godot/imported/tripo_image_80ee08b5-6146-480f-8a5a-8765c42e0212_0_0.jpg-b6c76f9e461efb2db878e518e5ec3aad.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Objects/Models/Enemies/Bandits/tripo_convert_1211f3ef-6058-49f8-9b92-6df527abbaa7.fbm/tripo_image_1211f3ef-6058-49f8-9b92-6df527abbaa7_0_0.jpg"
-dest_files=["res://.godot/imported/tripo_image_1211f3ef-6058-49f8-9b92-6df527abbaa7_0_0.jpg-440e464ebd40e8e89181f9ce21046ff6.s3tc.ctex"]
+source_file="res://Objects/Models/Enemies/Bandits/tripo_convert_80ee08b5-6146-480f-8a5a-8765c42e0212.fbm/tripo_image_80ee08b5-6146-480f-8a5a-8765c42e0212_0_0.jpg"
+dest_files=["res://.godot/imported/tripo_image_80ee08b5-6146-480f-8a5a-8765c42e0212_0_0.jpg-b6c76f9e461efb2db878e518e5ec3aad.s3tc.ctex"]
 
 [params]
 

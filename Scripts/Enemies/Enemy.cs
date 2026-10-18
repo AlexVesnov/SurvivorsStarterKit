@@ -178,6 +178,7 @@ public partial class Enemy : AnimatableBody3D
     private GpuParticles3D _damageParticles;
     protected Timer _attackCooldown;
     private EnemyVisualAnimator _visualAnimator;
+    private EnemyAnimationController _animController;
 
     /// Дальность атаки. Базовая — контактный удар; плейтест 12.10: 2 м
     /// центр-к-центру читались как «урон без касания» (модели ещё не
@@ -206,9 +207,11 @@ public partial class Enemy : AnimatableBody3D
         // Ставим из кода: гарантия для всех префабов, включая будущие.
         SyncToPhysics = false;
         AddToGroup("enemies");
-        // Процедурная анимация (18.10): ноды Visual может не быть у
-        // служебных/старых префабов — аниматор опционален, не падаем.
+        // Визуал (18.10): либо контроллер клипов (модели Tripo с ригом),
+        // либо процедурный аниматор (безриговые: Рой, дрон, Голиаф), либо
+        // ничего (старые KayKit-префабы). Оба опциональны, не падаем.
         _visualAnimator = GetNodeOrNull<EnemyVisualAnimator>("Visual");
+        _animController = GetNodeOrNull<EnemyAnimationController>("Visual");
     }
 
     /// Текущий множитель скорости: до enrage — всегда 1. В enrage все враги
@@ -240,8 +243,10 @@ public partial class Enemy : AnimatableBody3D
         // Ослабление (M6.3, «Перекрестие»): на −% меньше урона игроку.
         float damage = Damages * OutgoingDamageMultiplier * WeakenFactor;
         _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", damage, DamageType.Kinetic));
-        // Выпад вперёд — только контактники; RangedEnemy не зовёт базу.
-        _visualAnimator?.OnParentAttack();
+        // Визуал атаки: клип у ригованных, кодовый выпад у безриговых;
+        // RangedEnemy базу не зовёт и не выпадает.
+        if (_animController != null) _animController.PlayAttack();
+        else _visualAnimator?.OnParentAttack();
     }
 
     public override void _PhysicsProcess(double delta)
@@ -463,6 +468,10 @@ public partial class Enemy : AnimatableBody3D
         if (Lifepoints > 0)
         {
             GameEvents.RaiseEnemyDamaged(this, dealt);
+            // Реакция на урон: клип Hit у ригованных (не перебивает атаку —
+            // решает контроллер), безриговые дергаются процедурным твином
+            // отдельных эффектов. Спам дроби фильтруется _oneShotPlaying.
+            _animController?.PlayHit();
             return;
         }
 
@@ -479,27 +488,44 @@ public partial class Enemy : AnimatableBody3D
     private const float DeathSinkSec = 0.6f;
     private const float DeathSinkDepth = 1.6f;
 
-    /// Смерть (18.10): вместо мгновенного QueueFree враг «утонул» — твин
-    /// опускает Visual вниз, корпус слегка сжимается, затем free. Коллизии
-    /// в ноль СРАЗУ: снаряды и сепарация орды труп не замечают, добивать
-    /// нечего (TakeDamages закрыт флагом _dead выше по стеку). События лута
-    /// подняты до вызова — тайминг дропа/опыта не меняется.
+    /// Смерть (18.10): ригованные играют клип падения, затем «утонул» —
+    /// твин опускает Visual вниз, корпус слегка сжимается, затем free.
+    /// Безриговые тонут сразу, без клипа. Коллизии в ноль СРАЗУ: снаряды и
+    /// сепарация орды труп не замечают, добивать нечего (TakeDamages закрыт
+    /// флагом _dead выше по стеку). События лута подняты до вызова — тайминг
+    /// дропа/опыта не меняется.
     private void StartDeathAndFree()
     {
         CollisionLayer = 0;
         CollisionMask = 0;
+
+        float fallSec = 0f;
+        if (_animController != null)
+        {
+            _animController.PlayDeath();
+            fallSec = _animController.DeathClipLength;
+        }
+
         var animator = _visualAnimator;
-        if (animator == null)
+        if (animator == null && _animController == null)
         {
             QueueFree();
             return;
         }
-        animator.Dying = true; // скрипт отпускает Position — его двигает твин
+        if (animator != null)
+            animator.Dying = true; // скрипт отпускает Position — её двигает твин
+
+        var target = (Node3D)_animController ?? (Node3D)_visualAnimator;
         var tween = CreateTween();
+        if (fallSec > 0.05f)
+        {
+            // Сначала клип падения, потом провал в пол.
+            tween.TweenInterval(fallSec);
+        }
         tween.SetParallel(true);
-        tween.TweenProperty(animator, "position:y", -DeathSinkDepth, DeathSinkSec)
+        tween.TweenProperty(target, "position:y", -DeathSinkDepth, DeathSinkSec)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-        tween.TweenProperty(animator, "scale", animator.Scale * 0.9f, DeathSinkSec);
+        tween.TweenProperty(target, "scale", target.Scale * 0.9f, DeathSinkSec);
         tween.Chain().TweenCallback(Callable.From(QueueFree));
     }
 }
