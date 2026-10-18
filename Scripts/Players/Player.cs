@@ -20,8 +20,20 @@ public partial class Player : CharacterBody3D
 
     private GameManager _gameManager;
     private Node3D _visual;
-    private AnimationTree _animationTree;
     public float gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
+
+    /// Процедурная анимация героя (18.10): KayKit-AnimationTree снят —
+    /// модель Tripo пришла без клипов (риг Mixamo на будущий ретаргет).
+    /// Пока живность даём кодом: боб в беге, дыхание на месте, крен корпуса.
+    private float _animTime;
+
+    // Частота/амплитуда боба (рад/с и метры в локальной шкале модели),
+    // крен корпуса в бег (радианы), дыхание стоя.
+    private const float BobFrequency = 9.0f;
+    private const float BobAmplitude = 0.05f;
+    private const float IdleFrequency = 2.0f;
+    private const float IdleAmplitude = 0.008f;
+    private const float LeanAngle = 0.1f;
 
     public float CurrentHealth => _lifepoints;
 
@@ -106,7 +118,6 @@ public partial class Player : CharacterBody3D
         _gameManager.UpdateLifeBar();
 
         _visual = GetNode<Node3D>("Visual");
-        _animationTree = GetNode<AnimationTree>("AnimationTree");
     }
 
     public override void _PhysicsProcess(double delta)
@@ -166,10 +177,20 @@ public partial class Player : CharacterBody3D
         MoveAndSlide();
 
         velocity.Y = 0;
-        _animationTree.Set("parameters/walking/blend_amount", velocity.LimitLength(1).Length());
+        float speedFactor = velocity.LimitLength(1).Length();
+        _animTime += (float)delta;
+
+        // Боб в беге + дыхание на месте. Пивот модели — в ступнях (y=0),
+        // поэтому ноду можно двигать целиком, не отрывая от земли.
+        float bob = Mathf.Abs(Mathf.Sin(_animTime * BobFrequency)) * BobAmplitude * speedFactor;
+        float idle = Mathf.Sin(_animTime * IdleFrequency) * IdleAmplitude * (1f - speedFactor);
+        _visual.Position = new Vector3(0f, bob + idle, 0f);
         if (Mathf.IsZeroApprox(velocity.Length())) return;
 
         _visual.LookAt(Position + 10 * velocity, Vector3.Up, true);
+        // Крен корпуса по направлению бега (LookAt полностью задаёт
+        // ориентацию каждый тик, поэтому крен не накапливается).
+        _visual.RotateObjectLocal(Vector3.Right, LeanAngle * speedFactor);
     }
 
     public void TakeDamages(DamageInfo info)
