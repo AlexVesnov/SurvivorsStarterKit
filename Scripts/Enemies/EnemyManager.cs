@@ -82,32 +82,32 @@ internal class EnemyManager
     }
 
     /// Сколько врагов за один тик спавна. Баланс 16.10: потолок пачки
-    /// по уровню в блоке (SpawnBatchMaxByLevel). Ужатие пейсинга 18.10
-    /// (решение владельца): первые 30 с уровня — пачками, чтобы старт
-    /// был мясорубкой, а не «прогулкой в парке». Правка плейтеста 18.10:
-    /// старт оказался лихим — плато по 2 врага на все первые 30 с
-    /// (пик «3» на 15–30 с убран), темп первого уровня смягчён
-    /// SpawnRateByLevel[0] = 0.4.
+    /// по уровню в блоке (SpawnBatchMaxByLevel). Ранняя орда — ОДИН враг
+    /// за тик (формула SpawnBatchPerMinute), плотность крутится интервалом
+    /// (SpawnRateByLevel): плейтесты 18.10 — пачки 2–3 в первые 30 с давали
+    /// 10–20 живых врагов к 30-й секунде, а на 1-м уровне у героя только
+    /// одно оружие. Рост пачки: SpawnBatchPerMinute 0.6/мин — вторая
+    /// половина 70-с уровня идёт пачками по 2.
     public int SpawnBatch(double levelTimeSec)
     {
         int max = ScalingMath.LevelAt(_model.SpawnBatchMaxByLevel, LevelInBlock, _model.SpawnBatchMax);
-        if (levelTimeSec < 30.0)
-            return System.Math.Min(2, max);
         return ScalingMath.SpawnBatch(levelTimeSec, _model.SpawnBatchPerMinute, System.Math.Min(max, _model.SpawnBatchMax));
     }
 
     /// Пора ли спавнить очередную элиту (M3): первая — по модели, дальше с интервалом.
     /// Плейтест 17.10 (владелец): элиты — только со 2-го блока, с 6-го уровня.
-    /// Элита (M3). Баланс 18.10 (ужатие пейсинга, решение владельца):
-    /// элита с любого уровня — первая на EliteFirstAtSec (20 с), далее
+    /// Элита (M3). Баланс 18.10: первая — на EliteFirstAtSec (20 с), далее
     /// каждые EliteIntervalSec (10 с), аффиксы утончены под частый спавн.
-    /// Гейт «с 6-го уровня» снят: 1–2 элитника за уровень — скучно.
+    /// Гейт «с 6-го уровня забега» плейтест 18.10 вернул: на 1-м уровне
+    /// у героя одно оружие — элита в первые минуты это перебор.
     public bool ShouldSpawnElite(double levelTimeSec)
-        => IsDue(levelTimeSec, _model.EliteFirstAtSec, _model.EliteIntervalSec, ref _nextEliteAt);
+        => RunState.LevelIndex + 1 >= 6 && IsDue(levelTimeSec, _model.EliteFirstAtSec, _model.EliteIntervalSec, ref _nextEliteAt);
 
-    /// Пора ли спавнить очередного мини-босса (M3).
+    /// Пора ли спавнить очередного мини-босса (M3). Гейт «с 6-го уровня»
+    /// — как у элиты (плейтест 18.10): ранний забег с одним оружием не
+    /// тянет две мини-боссовые встречи за уровень.
     public bool ShouldSpawnMiniBoss(double levelTimeSec)
-        => IsDue(levelTimeSec, _model.MiniBossFirstAtSec, _model.MiniBossIntervalSec, ref _nextMiniBossAt);
+        => RunState.LevelIndex + 1 >= 6 && IsDue(levelTimeSec, _model.MiniBossFirstAtSec, _model.MiniBossIntervalSec, ref _nextMiniBossAt);
 
     private double _nextEliteAt = -1;
     private double _nextMiniBossAt = -1;
