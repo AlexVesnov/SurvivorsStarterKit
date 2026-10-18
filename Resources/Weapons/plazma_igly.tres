@@ -1,0 +1,273 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=26 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[ext_resource type="PackedScene" uid="uid://be0fj2ysqm1a4" path="res://Prefabs/Powerups/bullet.tscn" id="1_blt"]
+
+[sub_resource type="Resource" id="burn"]
+script = ExtResource("1_sta")
+Type = 0
+Chance = 0.35
+DurationSec = 3
+Stacks = 1
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 3.5
+CooldownSec = 0.18
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = "Рой плазменных игл: шанс поджога при попадании."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 4.0
+CooldownSec = 0.17
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 4.5
+CooldownSec = 0.16
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 5.0
+CooldownSec = 0.16
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 5.5
+CooldownSec = 0.15
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 6.2
+CooldownSec = 0.14
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 6.9
+CooldownSec = 0.13
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 7.6
+CooldownSec = 0.13
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 8.3
+CooldownSec = 0.12
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 9.0
+CooldownSec = 0.11
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = "Темп игл заметно выше."
+
+[sub_resource type="Resource" id="lvl11"]
+script = ExtResource("1_lvl")
+Damage = 9.8
+CooldownSec = 0.11
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl12"]
+script = ExtResource("1_lvl")
+Damage = 10.6
+CooldownSec = 0.1
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl13"]
+script = ExtResource("1_lvl")
+Damage = 11.4
+CooldownSec = 0.1
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl14"]
+script = ExtResource("1_lvl")
+Damage = 12.2
+CooldownSec = 0.09
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl15"]
+script = ExtResource("1_lvl")
+Damage = 13.0
+CooldownSec = 0.09
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl16"]
+script = ExtResource("1_lvl")
+Damage = 13.6
+CooldownSec = 0.09
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl17"]
+script = ExtResource("1_lvl")
+Damage = 14.2
+CooldownSec = 0.08
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl18"]
+script = ExtResource("1_lvl")
+Damage = 14.8
+CooldownSec = 0.08
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl19"]
+script = ExtResource("1_lvl")
+Damage = 15.4
+CooldownSec = 0.07
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl20"]
+script = ExtResource("1_lvl")
+Damage = 16.0
+CooldownSec = 0.07
+AttackRange = 12
+Amount = 1
+ProjectileSpeed = 34
+Lifetime = 0.6
+Knockback = 0.3
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = "Перегрев в каждую цель."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "plazma_igly"
+DisplayName = "Плазменные иглы"
+Symbol = "⁂"
+Slot = 0
+Price = 30
+Description = "Очень высокий темп, низкий урон; попадания оставляют дот «перегрев»."
+DamageType = 2
+Style = 1
+DamageScale = 2
+Tint = Color(0.3, 1.0, 0.6, 1)
+GradeEffect = 1
+GradeEffectParam1 = 0.3
+GradeEffectParam2 = 0.5
+WeaponScenePath = "res://Prefabs/Powerups/plazma_igly.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Branch = 2
+AbilityConfigPath = "res://Resources/Abilities/plazma_igly.tres"

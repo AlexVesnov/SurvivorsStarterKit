@@ -1,0 +1,265 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=24 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="PackedScene" uid="uid://be0fj2ysqm1a4" path="res://Prefabs/Powerups/bullet.tscn" id="1_blt"]
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 24.0
+CooldownSec = 2.6
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = "Болт рельсотрона пробивает всю линию."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 26.5
+CooldownSec = 2.55
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 29.0
+CooldownSec = 2.51
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 31.5
+CooldownSec = 2.46
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 34.0
+CooldownSec = 2.41
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 37.2
+CooldownSec = 2.36
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 40.4
+CooldownSec = 2.32
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 43.6
+CooldownSec = 2.27
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 46.8
+CooldownSec = 2.22
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 50.0
+CooldownSec = 2.17
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = "Больше урон, короче перезарядка."
+
+[sub_resource type="Resource" id="lvl11"]
+script = ExtResource("1_lvl")
+Damage = 53.6
+CooldownSec = 2.13
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl12"]
+script = ExtResource("1_lvl")
+Damage = 57.2
+CooldownSec = 2.08
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl13"]
+script = ExtResource("1_lvl")
+Damage = 60.8
+CooldownSec = 2.03
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl14"]
+script = ExtResource("1_lvl")
+Damage = 64.4
+CooldownSec = 1.98
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl15"]
+script = ExtResource("1_lvl")
+Damage = 68.0
+CooldownSec = 1.94
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl16"]
+script = ExtResource("1_lvl")
+Damage = 72.0
+CooldownSec = 1.89
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl17"]
+script = ExtResource("1_lvl")
+Damage = 76.0
+CooldownSec = 1.84
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl18"]
+script = ExtResource("1_lvl")
+Damage = 80.0
+CooldownSec = 1.79
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl19"]
+script = ExtResource("1_lvl")
+Damage = 84.0
+CooldownSec = 1.75
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = ""
+
+[sub_resource type="Resource" id="lvl20"]
+script = ExtResource("1_lvl")
+Damage = 88.0
+CooldownSec = 1.7
+AttackRange = 20
+Amount = 1
+ProjectileSpeed = 45
+Lifetime = 0.5
+Knockback = 2
+Pierce = 8
+Note = "Пробой насквозь."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "relsotron"
+DisplayName = "Рельсотрон"
+Symbol = "↯"
+Slot = 1
+Price = 60
+Description = "Редкий болт, пробивает линию врагов насквозь."
+DamageType = 2
+Style = 1
+DamageScale = 2
+Tint = Color(0.8, 0.5, 1.0, 1)
+GradeEffect = 1
+GradeEffectParam1 = 0.7
+GradeEffectParam2 = 1
+WeaponScenePath = "res://Prefabs/Powerups/relsotron.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Branch = 2
+AbilityConfigPath = "res://Resources/Abilities/relsotron.tres"

@@ -66,8 +66,9 @@ public partial class GrenadeLauncher : AutoWeapon
         TickFireZones(delta);
     }
 
-    /// Огненные зоны (грейд-эффект Кувалды): тик урона + поджог, пока
-    /// не истекла длительность (Param1 фиолетовый / Param2 оранжевый, с).
+    /// Зоны в точке взрыва (грейд-эффект Кувалды/Плазмагана — огонь,
+    /// ЭМИ-мортира — замедление): тик урона + статус, пока не истекла
+    /// длительность (Param1 фиолетовый / Param2 оранжевый, с).
     private void TickFireZones(double delta)
     {
         if (_zones.Count == 0) return;
@@ -90,7 +91,11 @@ public partial class GrenadeLauncher : AutoWeapon
 
             float radius = Mathf.Max(level.AreaRadius * 0.5f * AreaScale(), 0.1f);
             float radiusSq = radius * radius;
-            float burnLeft = (float)(zone.Until - now);
+            float zoneLeft = (float)(zone.Until - now);
+            // ЭМИ-поле (ЭМИ-мортира): тикает замедление вместо поджога.
+            var zoneStatus = HasGradeEffect(WeaponGradeEffect.EmiZone)
+                ? new StatusApplication(StatusType.Slowed, zoneLeft, 2)
+                : new StatusApplication(StatusType.Burning, zoneLeft, 1);
             foreach (var enemy in GameManager.Instance.Enemies)
             {
                 if (!GodotObject.IsInstanceValid(enemy)) continue;
@@ -98,7 +103,7 @@ public partial class GrenadeLauncher : AutoWeapon
                 to.Y = 0;
                 if (to.LengthSquared() > radiusSq) continue;
                 DealDamage(enemy, level.Damage * FireZoneTickDamage);
-                enemy.ApplyStatus(new StatusApplication(StatusType.Burning, burnLeft, 1));
+                enemy.ApplyStatus(zoneStatus);
             }
         }
     }

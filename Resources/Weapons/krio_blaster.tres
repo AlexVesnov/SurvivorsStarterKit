@@ -1,0 +1,273 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=26 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[ext_resource type="PackedScene" uid="uid://be0fj2ysqm1a4" path="res://Prefabs/Powerups/bullet.tscn" id="1_blt"]
+
+[sub_resource type="Resource" id="slow"]
+script = ExtResource("1_sta")
+Type = 3
+Chance = 0.6
+DurationSec = 3
+Stacks = 2
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 14.0
+CooldownSec = 1.15
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Крио-импульс: урон и замедление цели."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 15.5
+CooldownSec = 1.13
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 17.0
+CooldownSec = 1.11
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 18.5
+CooldownSec = 1.09
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 20.0
+CooldownSec = 1.08
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 22.0
+CooldownSec = 1.06
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 24.0
+CooldownSec = 1.04
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 26.0
+CooldownSec = 1.02
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 28.0
+CooldownSec = 1
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 30.0
+CooldownSec = 0.98
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Лучи крепче, темп выше."
+
+[sub_resource type="Resource" id="lvl11"]
+script = ExtResource("1_lvl")
+Damage = 32.4
+CooldownSec = 0.97
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl12"]
+script = ExtResource("1_lvl")
+Damage = 34.8
+CooldownSec = 0.95
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl13"]
+script = ExtResource("1_lvl")
+Damage = 37.2
+CooldownSec = 0.93
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl14"]
+script = ExtResource("1_lvl")
+Damage = 39.6
+CooldownSec = 0.91
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl15"]
+script = ExtResource("1_lvl")
+Damage = 42.0
+CooldownSec = 0.89
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl16"]
+script = ExtResource("1_lvl")
+Damage = 44.6
+CooldownSec = 0.87
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl17"]
+script = ExtResource("1_lvl")
+Damage = 47.2
+CooldownSec = 0.86
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl18"]
+script = ExtResource("1_lvl")
+Damage = 49.8
+CooldownSec = 0.84
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl19"]
+script = ExtResource("1_lvl")
+Damage = 52.4
+CooldownSec = 0.82
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl20"]
+script = ExtResource("1_lvl")
+Damage = 55.0
+CooldownSec = 0.8
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 26
+Lifetime = 0.7
+Knockback = 1
+StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
+Note = "Полное криогенное подавление."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "krio_blaster"
+DisplayName = "Крио-бластер"
+Symbol = "❆"
+Slot = 1
+Price = 50
+Description = "Лучевые импульсы: урон и замедление целей."
+DamageType = 2
+Style = 1
+DamageScale = 2
+Tint = Color(0.55, 0.9, 1.0, 1)
+GradeEffect = 2
+GradeEffectParam1 = 1
+GradeEffectParam2 = 1
+WeaponScenePath = "res://Prefabs/Powerups/krio_blaster.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Branch = 2
+AbilityConfigPath = "res://Resources/Abilities/krio_blaster.tres"

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShopData" load_steps=74 format=3]
+[gd_resource type="Resource" script_class="ShopData" load_steps=80 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Progression/ShopData.cs" id="1_shop"]
 [ext_resource type="Resource" path="res://Resources/Weapons/grom.tres" id="2_grom"]
@@ -13,6 +13,12 @@
 [ext_resource type="Resource" path="res://Resources/Weapons/chain_blades.tres" id="11_chain"]
 [ext_resource type="Resource" path="res://Resources/Weapons/aegis.tres" id="12_aegis"]
 [ext_resource type="Resource" path="res://Resources/Weapons/tolchok.tres" id="13_tolch"]
+[ext_resource type="Resource" path="res://Resources/Weapons/repulsory.tres" id="14_rep"]
+[ext_resource type="Resource" path="res://Resources/Weapons/plazma_igly.tres" id="15_igly"]
+[ext_resource type="Resource" path="res://Resources/Weapons/krio_blaster.tres" id="16_krio"]
+[ext_resource type="Resource" path="res://Resources/Weapons/relsotron.tres" id="17_rels"]
+[ext_resource type="Resource" path="res://Resources/Weapons/plazmagan.tres" id="18_plgm"]
+[ext_resource type="Resource" path="res://Resources/Weapons/emi_morta.tres" id="19_emi"]
 
 [ext_resource type="Resource" path="res://Resources/Items/pirozhnoe.tres" id="it1"]
 [ext_resource type="Resource" path="res://Resources/Items/kostyum_udaroprochny.tres" id="it2"]
@@ -76,7 +82,7 @@
 [ext_resource type="Resource" path="res://Resources/Items/gravitatsionnaya_anomaliya.tres" id="it60"]
 [resource]
 script = ExtResource("1_shop")
-Catalog = Array[WeaponConfig]([ExtResource("2_grom"), ExtResource("3_meat"), ExtResource("4_daln"), ExtResource("5_kuva"), ExtResource("6_zalp"), ExtResource("7_cycl"), ExtResource("8_titan"), ExtResource("9_elect"), ExtResource("10_nagi"), ExtResource("11_chain"), ExtResource("12_aegis"), ExtResource("13_tolch")])
+Catalog = Array[WeaponConfig]([ExtResource("2_grom"), ExtResource("3_meat"), ExtResource("4_daln"), ExtResource("5_kuva"), ExtResource("6_zalp"), ExtResource("7_cycl"), ExtResource("8_titan"), ExtResource("9_elect"), ExtResource("10_nagi"), ExtResource("11_chain"), ExtResource("12_aegis"), ExtResource("13_tolch"), ExtResource("14_rep"), ExtResource("15_igly"), ExtResource("16_krio"), ExtResource("17_rels"), ExtResource("18_plgm"), ExtResource("19_emi")])
 ItemCatalog = Array[ItemConfig]([ExtResource("it1"), ExtResource("it2"), ExtResource("it3"), ExtResource("it4"), ExtResource("it5"), ExtResource("it6"), ExtResource("it7"), ExtResource("it8"), ExtResource("it9"), ExtResource("it10"), ExtResource("it11"), ExtResource("it12"), ExtResource("it13"), ExtResource("it14"), ExtResource("it15"), ExtResource("it16"), ExtResource("it17"), ExtResource("it18"), ExtResource("it19"), ExtResource("it20"), ExtResource("it21"), ExtResource("it22"), ExtResource("it23"), ExtResource("it24"), ExtResource("it25"), ExtResource("it26"), ExtResource("it27"), ExtResource("it28"), ExtResource("it29"), ExtResource("it30"), ExtResource("it31"), ExtResource("it32"), ExtResource("it33"), ExtResource("it34"), ExtResource("it35"), ExtResource("it36"), ExtResource("it37"), ExtResource("it38"), ExtResource("it39"), ExtResource("it40"), ExtResource("it41"), ExtResource("it42"), ExtResource("it43"), ExtResource("it44"), ExtResource("it45"), ExtResource("it46"), ExtResource("it47"), ExtResource("it48"), ExtResource("it49"), ExtResource("it50"), ExtResource("it51"), ExtResource("it52"), ExtResource("it53"), ExtResource("it54"), ExtResource("it55"), ExtResource("it56"), ExtResource("it57"), ExtResource("it58"), ExtResource("it59"), ExtResource("it60")])
 MaxHand = 2
 MaxShoulder = 2

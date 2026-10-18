@@ -7,7 +7,8 @@ using SuperheroSurvivors.Progression;
 namespace SuperheroSurvivors.Combat;
 
 /// Эффекты финишеров коротких связок (2–3 удара) — реестр 5.4 дизайн-
-/// документа, 12 способностей MVP-набора. Диспетчер по WeaponId последнего
+/// документа: 12 способностей MVP-набора + 6 Технологичной ветки (M10).
+/// Диспетчер по WeaponId последнего
 /// удара связки; числа силы/длительности/радиуса — в конфиге способности
 /// (.tres), множители урона эффектов — здесь (калибровка по телеметрии).
 /// Длинные связки (4–5) эффект не применяют — там большой урон (ComboFinisher).
@@ -119,6 +120,52 @@ public static class ComboEffects
                 Announce(cfg, player, tint);
                 return true;
 
+            // ── Технологичная ветка (M10, шаг «Технологичная») ──
+
+            case "tech_impulse": // Репульсоры — «Импульс»: сильный отброс + стан
+                Hit(player, target, baseDamage, weapon.Config.DamageType);
+                Knockback(target, player.GlobalPosition, 18f);
+                target.ApplyStatus(new StatusApplication(StatusType.Stunned,
+                    cfg.EffectDurationSec > 0f ? cfg.EffectDurationSec : 1f, 1));
+                Announce(cfg, player, tint);
+                FxRibbon.Ring(player, target.GlobalPosition, 2.5f, 0.16f, tint, 0.25f);
+                return true;
+
+            case "tech_overheat": // Плазменные иглы — «Перегрев»: 3 стака дота
+                Hit(player, target, baseDamage * 0.5f, weapon.Config.DamageType);
+                target.ApplyStatus(new StatusApplication(StatusType.Burning,
+                    cfg.EffectDurationSec > 0f ? cfg.EffectDurationSec : 4f, 3));
+                Announce(cfg, player, tint);
+                FxRibbon.Ring(player, target.GlobalPosition, 2f, 0.14f, tint, 0.25f);
+                return true;
+
+            case "tech_cryo": // Крио-бластер — «Криогенная граната»: зона + сильное замедление
+                ZoneDamage(player, target.GlobalPosition, cfg.EffectRadius,
+                    baseDamage, weapon.Config.DamageType, Slow(cfg, stacks: 5));
+                Announce(cfg, player, tint);
+                return true;
+
+            case "tech_pierce": // Рельсотрон — «Пробой»: урон по линии сквозь цель
+                Hit(player, target, baseDamage, weapon.Config.DamageType);
+                LineDamage(player, target.GlobalPosition, 18f, 1.2f,
+                    baseDamage, weapon.Config.DamageType);
+                Announce(cfg, player, tint);
+                return true;
+
+            case "tech_plasma": // Плазмаган — «Плазменный взрыв»: всплеск + поджог
+                ZoneDamage(player, target.GlobalPosition, cfg.EffectRadius,
+                    baseDamage * 1.5f, weapon.Config.DamageType,
+                    new StatusApplication(StatusType.Burning, cfg.EffectDurationSec, 2));
+                Announce(cfg, player, tint);
+                return true;
+
+            case "tech_emi": // ЭМИ-мортира — «ЭМИ-удар»: −скорость атаки + урон по зоне
+                target.ApplyAttackSlow(cfg.EffectPercent, cfg.EffectDurationSec);
+                ZoneDamage(player, target.GlobalPosition, cfg.EffectRadius,
+                    baseDamage * 0.75f, weapon.Config.DamageType, null);
+                Announce(cfg, player, tint);
+                return true;
+
             default:
                 // Неизвестный/будущий эффект — общая «Уязвимость» (заглушка M6.2).
                 target.ApplyVulnerable((float)(tuning.VulnerablePct * Mathf.Max(mult, 0.3)),
@@ -212,6 +259,29 @@ public static class ComboEffects
             Hit(player, next, amount, type);
             hitSet.Add(next);
             from = next;
+        }
+    }
+
+    /// Урон по линии от игрока сквозь цель (Рельсотрон, «Пробой»):
+    /// все враги в узком коридоре за целью по направлению выстрела.
+    private static void LineDamage(Player player, Vector3 through, float length,
+        float halfWidth, float amount, DamageType type)
+    {
+        var dir = through - player.GlobalPosition;
+        dir.Y = 0f;
+        if (dir.LengthSquared() < 0.0001f) return;
+        dir = dir.Normalized();
+
+        foreach (var enemy in GameManager.Instance.Enemies)
+        {
+            if (!GodotObject.IsInstanceValid(enemy)) continue;
+            var rel = enemy.GlobalPosition - player.GlobalPosition;
+            rel.Y = 0f;
+            float along = rel.Dot(dir);
+            if (along < 0f || along > length) continue;
+            var perp = rel - dir * along;
+            if (perp.LengthSquared() > halfWidth * halfWidth) continue;
+            Hit(player, enemy, amount, type);
         }
     }
 

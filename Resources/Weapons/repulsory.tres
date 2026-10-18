@@ -1,0 +1,245 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=24 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="PackedScene" uid="uid://be0fj2ysqm1a4" path="res://Prefabs/Powerups/bullet.tscn" id="1_blt"]
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 6.0
+CooldownSec = 0.38
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = "Импульсные заряды из ладоней: высокий темп и отброс."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 7.0
+CooldownSec = 0.36
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 8.0
+CooldownSec = 0.35
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 9.0
+CooldownSec = 0.34
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 10.0
+CooldownSec = 0.32
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = "Заряды мощнее, темп выше."
+
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 11.6
+CooldownSec = 0.3
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 13.2
+CooldownSec = 0.29
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 14.8
+CooldownSec = 0.27
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 16.4
+CooldownSec = 0.26
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 18.0
+CooldownSec = 0.24
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = "Очереди зарядов — по разным целям."
+
+[sub_resource type="Resource" id="lvl11"]
+script = ExtResource("1_lvl")
+Damage = 19.6
+CooldownSec = 0.23
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl12"]
+script = ExtResource("1_lvl")
+Damage = 21.2
+CooldownSec = 0.21
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl13"]
+script = ExtResource("1_lvl")
+Damage = 22.8
+CooldownSec = 0.2
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl14"]
+script = ExtResource("1_lvl")
+Damage = 24.4
+CooldownSec = 0.18
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl15"]
+script = ExtResource("1_lvl")
+Damage = 26.0
+CooldownSec = 0.17
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = "Ещё плотнее темп."
+
+[sub_resource type="Resource" id="lvl16"]
+script = ExtResource("1_lvl")
+Damage = 27.2
+CooldownSec = 0.16
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl17"]
+script = ExtResource("1_lvl")
+Damage = 28.4
+CooldownSec = 0.15
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl18"]
+script = ExtResource("1_lvl")
+Damage = 29.6
+CooldownSec = 0.14
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl19"]
+script = ExtResource("1_lvl")
+Damage = 30.8
+CooldownSec = 0.13
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = ""
+
+[sub_resource type="Resource" id="lvl20"]
+script = ExtResource("1_lvl")
+Damage = 32.0
+CooldownSec = 0.12
+AttackRange = 14
+Amount = 1
+ProjectileSpeed = 30
+Lifetime = 0.7
+Knockback = 3
+Note = "Мастерство репульсоров."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "repulsory"
+DisplayName = "Репульсоры"
+Symbol = "⌾"
+Slot = 0
+Price = 25
+Description = "Быстрые энергозаряды из ладоней по ближним целям, сильный отброс."
+DamageType = 2
+Style = 1
+DamageScale = 2
+Tint = Color(0.4, 0.8, 1.0, 1)
+GradeEffect = 2
+GradeEffectParam1 = 1
+GradeEffectParam2 = 1
+WeaponScenePath = "res://Prefabs/Powerups/repulsory.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Branch = 2
+AbilityConfigPath = "res://Resources/Abilities/repulsory.tres"

@@ -1,0 +1,292 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=25 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+
+[sub_resource type="Resource" id="burn"]
+script = ExtResource("1_sta")
+Type = 0
+Chance = 0.4
+DurationSec = 3
+Stacks = 1
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 25.0
+CooldownSec = 2.2
+AttackRange = 18
+AreaRadius = 3.5
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = "Плазменный сгусток: всплеск по площади и поджог."
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 26.8
+CooldownSec = 2.16
+AttackRange = 18
+AreaRadius = 3.6
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 28.5
+CooldownSec = 2.13
+AttackRange = 18
+AreaRadius = 3.7
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 30.2
+CooldownSec = 2.09
+AttackRange = 18
+AreaRadius = 3.8
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 32.0
+CooldownSec = 2.05
+AttackRange = 18
+AreaRadius = 3.9
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 34.4
+CooldownSec = 2.02
+AttackRange = 18
+AreaRadius = 4.1
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 36.8
+CooldownSec = 1.98
+AttackRange = 18
+AreaRadius = 4.2
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 39.2
+CooldownSec = 1.94
+AttackRange = 18
+AreaRadius = 4.3
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 41.6
+CooldownSec = 1.91
+AttackRange = 18
+AreaRadius = 4.4
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 44.0
+CooldownSec = 1.87
+AttackRange = 18
+AreaRadius = 4.5
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = "Шире всплеск, выше урон."
+
+[sub_resource type="Resource" id="lvl11"]
+script = ExtResource("1_lvl")
+Damage = 46.8
+CooldownSec = 1.83
+AttackRange = 18
+AreaRadius = 4.5
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl12"]
+script = ExtResource("1_lvl")
+Damage = 49.6
+CooldownSec = 1.79
+AttackRange = 18
+AreaRadius = 4.6
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl13"]
+script = ExtResource("1_lvl")
+Damage = 52.4
+CooldownSec = 1.76
+AttackRange = 18
+AreaRadius = 4.7
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl14"]
+script = ExtResource("1_lvl")
+Damage = 55.2
+CooldownSec = 1.72
+AttackRange = 18
+AreaRadius = 4.7
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl15"]
+script = ExtResource("1_lvl")
+Damage = 58.0
+CooldownSec = 1.68
+AttackRange = 18
+AreaRadius = 4.8
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl16"]
+script = ExtResource("1_lvl")
+Damage = 60.8
+CooldownSec = 1.65
+AttackRange = 18
+AreaRadius = 4.8
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl17"]
+script = ExtResource("1_lvl")
+Damage = 63.6
+CooldownSec = 1.61
+AttackRange = 18
+AreaRadius = 4.8
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl18"]
+script = ExtResource("1_lvl")
+Damage = 66.4
+CooldownSec = 1.57
+AttackRange = 18
+AreaRadius = 4.9
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl19"]
+script = ExtResource("1_lvl")
+Damage = 69.2
+CooldownSec = 1.54
+AttackRange = 18
+AreaRadius = 5
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = ""
+
+[sub_resource type="Resource" id="lvl20"]
+script = ExtResource("1_lvl")
+Damage = 72.0
+CooldownSec = 1.5
+AttackRange = 18
+AreaRadius = 5
+Amount = 1
+ProjectileSpeed = 14
+Lifetime = 1
+Knockback = 6
+StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
+Note = "Тяжёлый плазменный артиллерийский режим."
+
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "plazmagan"
+DisplayName = "Плазмаган"
+Symbol = "◉"
+Slot = 2
+Price = 80
+Description = "Тяжёлые плазменные сгустки со всплеском по площади и поджогом."
+DamageType = 2
+Style = 1
+DamageScale = 2
+Tint = Color(0.7, 0.3, 1.0, 1)
+GradeEffect = 3
+GradeEffectParam1 = 2
+GradeEffectParam2 = 4
+WeaponScenePath = "res://Prefabs/Powerups/plazmagan.tscn"
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Branch = 2
+AbilityConfigPath = "res://Resources/Abilities/plazmagan.tres"
