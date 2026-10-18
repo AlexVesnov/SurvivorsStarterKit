@@ -83,14 +83,16 @@ internal class EnemyManager
 
     /// Сколько врагов за один тик спавна. Баланс 16.10: потолок пачки
     /// по уровню в блоке (SpawnBatchMaxByLevel). Ужатие пейсинга 18.10
-    /// (решение владельца): первые 30 с уровня — пачками по 2–3, чтобы
-    /// старт был мясорубкой, а не «прогулкой в парке» (одиночный спавн
-    /// на пустой арене давал 60–90 с простоя).
+    /// (решение владельца): первые 30 с уровня — пачками, чтобы старт
+    /// был мясорубкой, а не «прогулкой в парке». Правка плейтеста 18.10:
+    /// старт оказался лихим — плато по 2 врага на все первые 30 с
+    /// (пик «3» на 15–30 с убран), темп первого уровня смягчён
+    /// SpawnRateByLevel[0] = 0.4.
     public int SpawnBatch(double levelTimeSec)
     {
         int max = ScalingMath.LevelAt(_model.SpawnBatchMaxByLevel, LevelInBlock, _model.SpawnBatchMax);
         if (levelTimeSec < 30.0)
-            return System.Math.Min(levelTimeSec < 15.0 ? 2 : 3, max);
+            return System.Math.Min(2, max);
         return ScalingMath.SpawnBatch(levelTimeSec, _model.SpawnBatchPerMinute, System.Math.Min(max, _model.SpawnBatchMax));
     }
 
