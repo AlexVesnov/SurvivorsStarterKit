@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b3g2cd3vr815u"]
 
 [ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1_dkaj2"]
-[ext_resource type="PackedScene" uid="uid://dslx7efl46kvt" path="res://Objects/Models/Enemies/Bandits/enemy_thug.fbx" id="2_thug"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/enemy_thug.glb" id="2_thug"]
 [ext_resource type="Script" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3_anim"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4_sivra"]
 
