@@ -79,16 +79,24 @@ public static class ItemMath
         return ShowcaseCard.Weapon(index);
     }
 
+    /// Вес карточки уровня оружия в общем пуле слотов 2–5 (решение
+    /// владельца 18.10): 2 — удвоение относительно базового 1. Это НЕ
+    /// новое оружие, а покупка уровня экипированного. С 1 стволом и 60
+    /// предметами: 2/62 ≈ 3,2 % на слот; со 2 стволами: 4/64 ≈ 6,25 %.
+    public const float WeaponCardWeight = 2f;
+
     /// Розыгрыш одной карточки из объединённого пула: предметы взвешены
-    /// (вес ранга по уровню забега), оружие — вес 1, без возврата.
+    /// (вес ранга по уровню забега), оружие — WeaponCardWeight, без
+    /// возврата.
     private static ShowcaseCard DrawMixed(List<int> weapons, List<int> items, List<float> itemWeights, Random rng)
     {
-        float total = weapons.Count;
+        float weaponWeight = weapons.Count * WeaponCardWeight;
+        float total = weaponWeight;
         foreach (float w in itemWeights) total += w;
         float roll = (float)rng.NextDouble() * total;
-        if (roll < weapons.Count) return DrawWeapon(weapons, rng);
+        if (roll < weaponWeight) return DrawWeapon(weapons, rng);
 
-        float acc = weapons.Count;
+        float acc = weaponWeight;
         for (int i = 0; i < items.Count; i++)
         {
             acc += itemWeights[i];

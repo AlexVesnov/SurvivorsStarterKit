@@ -298,6 +298,27 @@ internal static class Program
         Check("Веса: уровень 14 — оранжевый появился (10 %)",
             Eq(wRow14[3], 10f) && Eq(wRow14[0] + wRow14[1] + wRow14[2] + wRow14[3], 100f));
 
+        // Карточка уровня оружия в слотах 2–5 удвоена (решение владельца
+        // 18.10): вес 2 на ствол против суммы весов предметов. Статистика
+        // по 10 000 розыгрышей: 1 ствол (вес 2) против 60 предметов
+        // (сумма весов 60) — доля оружия ≈ 2/62 ≈ 3,2 %.
+        Check("Веса: WeaponCardWeight = 2 (удвоение)", Eq(ItemMath.WeaponCardWeight, 2f));
+        var statCatalog = new List<ItemEntry>();
+        for (int i = 0; i < 60; i++) statCatalog.Add(new ItemEntry($"s{i}", 0, 20));
+        var statWeights = new[] { 1f, 0f, 0f, 0f }; // 60 предметов суммарным весом 60
+        int weaponHits = 0, draws = 10000;
+        var statRng = new Random(2026);
+        for (int d = 0; d < draws; d++)
+        {
+            // Каждый розыгрыш — свежий пул (без возврата не влияет на одну карточку).
+            var one = ItemMath.RollShowcase(new List<int> { 0 }, statCatalog, null,
+                1, statWeights, 1, 0.0f, statRng);
+            if (one[0].IsWeapon) weaponHits++;
+        }
+        float frac = weaponHits / (float)draws;
+        Check($"Веса: доля карточек уровня ≈ 3,2 % (факт {frac * 100f:0.0} %)",
+            frac > 0.026f && frac < 0.040f);
+
         // PAP-стек шансов проков: 1 − Π(1−pᵢ).
         Check("PAP: пустой список = 0", Eq(ItemMath.ProcChanceCombined(new List<float>()), 0f));
         Check("PAP: один шанс = он сам", Eq(ItemMath.ProcChanceCombined(new List<float> { 0.25f }), 0.25f));
