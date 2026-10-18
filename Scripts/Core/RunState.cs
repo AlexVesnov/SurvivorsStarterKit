@@ -41,6 +41,12 @@ public static class RunState
     /// показа в HUD/магазине; кнопки в бою по-прежнему свободные.
     public static readonly List<string> ComboOrder = new();
 
+    /// Инвентарь предметов магазина (шаг 2-5): ItemId → число купленных
+    /// копий. Источник для лимитов MaxCopies на витрине (ItemMath) и для
+    /// динамических эффектов (ItemDynamics). Эффекты предметов сами
+    /// переносятся между уровнями как обычные модификаторы StatBlock.
+    public static readonly Dictionary<string, int> ItemCopies = new();
+
     /// Привести план к экипировке: сохранить порядок уже стоящих,
     /// докинуть новые в конец, выкинуть снятые.
     public static void SyncComboOrder(IEnumerable<string> equippedIds)
@@ -68,5 +74,6 @@ public static class RunState
         Weapons.Clear();
         Stats.Clear();
         ComboOrder.Clear();
+        ItemCopies.Clear();
     }
 }

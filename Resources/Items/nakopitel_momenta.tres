@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+
+[resource]
+script = ExtResource("1_cfg")
+ItemId = "nakopitel_momenta"
+DisplayName = "Накопитель момента"
+Description = "Каждый удар отбрасывает — и заряжает: +1 % ко всему урону за каждые 5 ед. отброса (пересчёт каждую секунду)."
+Symbol = "↻"
+Rank = 2
+Price = 90
+MaxCopies = 0
+MinRunLevel = 6
+Effects = Array[ItemEffect]([])
+Procs = Array[ItemProc]([])
+Dynamic = 1

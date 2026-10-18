@@ -26,6 +26,9 @@ public partial class ItemConfig : Resource
     [Export] public Array<ItemEffect> Effects = new();
     /// Проки (7.5) — реализация в подэтапе 2-7, массив уже в конфиге.
     [Export] public Array<ItemProc> Procs = new();
+    /// Динамический эффект (шаг 2-5) — пересчёт по тику, а не статичный
+    /// модификатор: см. ItemDynamic. У большинства предметов — None.
+    [Export] public ItemDynamic Dynamic = ItemDynamic.None;
 
     /// Плоская Godot-free обёртка для ItemMath (Core) — аналог Entries()
     /// в ShopData. Эффекты/проки роллу витрины не нужны — только мета.

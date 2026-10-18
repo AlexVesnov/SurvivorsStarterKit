@@ -29,6 +29,11 @@ public partial class ShopData : Resource
     /// уровни 2–5 / 6–10 / 11–15 / 16–20. Первичная калибровка 18.10.
     [Export] public Godot.Collections.Array<int> LevelPrices { get; set; } = new() { 25, 50, 100, 175 };
 
+    /// Пул предметов магазина (шаг 2-5): 60 конфигов по дизайн-предметы
+    /// 7.3. Витрина миксует их с карточками уровней оружия через
+    /// ItemMath.RollShowcase (фильтр MinRunLevel и лимитов копий).
+    [Export] public Godot.Collections.Array<ItemConfig> ItemCatalog { get; set; } = new();
+
     // ── Гейтинг слотов по прогрессу (плейтест M6.1, решение владельца):
     // руки доступны сразу, плечи — после сдачи N уровней (витрина перед
     // входом на уровень N+1), спина — после сдачи блока. Пороги в СДАННЫХ

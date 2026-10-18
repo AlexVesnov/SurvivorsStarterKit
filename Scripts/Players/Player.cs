@@ -61,6 +61,11 @@ public partial class Player : CharacterBody3D
     /// Неуязвимость: рывок проходит сквозь врагов без получения урона.
     public bool Invulnerable { get; set; }
 
+    /// «Железная воля» (шаг 2-5): текущие ОЗ зафиксированы — лечение и
+    /// регенерация не работают (урон по-прежнему проходит). Взводится
+    /// покупкой предмета, сбрасывается пересборкой сцены (новый забег).
+    public bool HealthFrozen { get; set; }
+
     public override void _Ready()
     {
         _gameManager = GetNode<GameManager>("/root/GameManager");
@@ -124,7 +129,12 @@ public partial class Player : CharacterBody3D
         {
             _regenAccum = 0f;
             float regen = Stats.Final(StatType.HealthRegen);
-            if (regen > 0f) Heal(regen);
+            // «Железная воля»: замороженные ОЗ реген не качает.
+            if (regen > 0f && !HealthFrozen) Heal(regen);
+
+            // Шаг 2-5: динамические предметы («Накопитель момента» и др.)
+            // пересчитываются на том же 1-с тике, что и реген.
+            ItemDynamics.Refresh(this);
 
             // 1б: восстановление щита — до потолка последнего заряда,
             // только пока заряд не сгорел по времени.
@@ -202,8 +212,19 @@ public partial class Player : CharacterBody3D
 
     public void Heal(float amount)
     {
+        // «Железная воля»: зафиксированные ОЗ лечение не поднимает.
+        if (HealthFrozen) return;
         _lifepoints = Math.Clamp(_lifepoints + amount, 0, Stats.Final(StatType.MaxHealth));
         GameEvents.RaisePlayerHealed(amount);
+    }
+
+    /// «Хищный инстинкт» (шаг 2-5): урон себе по тику, ИГНОРИРУЕТ
+    /// неуязвимость, щит и уклонение. Не убивает: пол не ниже 1 ОЗ
+    /// (допущение, фиксируется на плейтесте владельца).
+    public void SelfDamageNoInvuln(float amount)
+    {
+        _lifepoints = Math.Clamp(_lifepoints - amount, 1f, Stats.Final(StatType.MaxHealth));
+        _gameManager?.UpdateLifeBar();
     }
 
     /// Прямая установка HP (M4): RunState переносит здоровье между уровнями

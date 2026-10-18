@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+
+[sub_resource type="Resource" id="eff1"]
+script = ExtResource("2_eff")
+Stat = 25
+Value = 1
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff2"]
+script = ExtResource("2_eff")
+Stat = 4
+Value = -0.05
+Multiplicative = false
+[resource]
+script = ExtResource("1_cfg")
+ItemId = "broneboyny_serdechnik"
+DisplayName = "Бронебойный сердечник"
+Description = "Сердечник пробивает строй. +1 пробивание целей. −5 % ко всему урону."
+Symbol = "➹"
+Rank = 2
+Price = 110
+MaxCopies = 0
+MinRunLevel = 6
+Effects = Array[ItemEffect]([SubResource("eff1"), SubResource("eff2")])
+Procs = Array[ItemProc]([])
+Dynamic = 0

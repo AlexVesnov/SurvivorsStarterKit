@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+
+[resource]
+script = ExtResource("1_cfg")
+ItemId = "taktichesky_geniy"
+DisplayName = "Тактический гений"
+Description = "Шаг назад — план на три хода вперёд: +1 % ко всему урону за каждые 4 ед. «Командования» (пересчёт каждую секунду)."
+Symbol = "♞"
+Rank = 3
+Price = 155
+MaxCopies = 0
+MinRunLevel = 11
+Effects = Array[ItemEffect]([])
+Procs = Array[ItemProc]([])
+Dynamic = 2

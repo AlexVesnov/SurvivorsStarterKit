@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+
+[sub_resource type="Resource" id="eff1"]
+script = ExtResource("2_eff")
+Stat = 5
+Value = 10
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff2"]
+script = ExtResource("2_eff")
+Stat = 23
+Value = 3
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff3"]
+script = ExtResource("2_eff")
+Stat = 4
+Value = -0.08
+Multiplicative = false
+[resource]
+script = ExtResource("1_cfg")
+ItemId = "molot_gromoverzhca"
+DisplayName = "Молот громовержца"
+Description = "С небес — прямо в руку (намёк 🥚). +10 к ближнему урону, +3 к отбросу. −8 % ко всему урону."
+Symbol = "⚒"
+Rank = 3
+Price = 172
+MaxCopies = 0
+MinRunLevel = 11
+Effects = Array[ItemEffect]([SubResource("eff1"), SubResource("eff2"), SubResource("eff3")])
+Procs = Array[ItemProc]([])
+Dynamic = 0

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+
+[sub_resource type="Resource" id="eff1"]
+script = ExtResource("2_eff")
+Stat = 0
+Value = 2
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff2"]
+script = ExtResource("2_eff")
+Stat = 5
+Value = 2
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff3"]
+script = ExtResource("2_eff")
+Stat = 9
+Value = -0.03
+Multiplicative = true
+[resource]
+script = ExtResource("1_cfg")
+ItemId = "eksperimentalnaya_syvorotka"
+DisplayName = "Экспериментальная сыворотка"
+Description = "Эффективность проверена на себе. +2 к максимуму ОЗ и лечение на 2, +2 к ближнему урону. −3 % скорости атаки."
+Symbol = "⚗"
+Rank = 1
+Price = 45
+MaxCopies = 0
+MinRunLevel = 3
+Effects = Array[ItemEffect]([SubResource("eff1"), SubResource("eff2"), SubResource("eff3")])
+Procs = Array[ItemProc]([])
+Dynamic = 0

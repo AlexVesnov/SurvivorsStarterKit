@@ -35,10 +35,19 @@ public partial class ShopView : Control
     private readonly Dictionary<int, WeaponConfig> _equipmentOffers = new();
     private int _freeCellCount;
 
-    /// Витрина: индексы _eligibleWeapons (экипированное оружие, которому
-    /// можно купить уровень), −1 — пустая карточка (под будущие предметы).
+    /// Витрина: экипированное оружие, которому можно купить уровень (не
+    /// максимум, не гейт грейд-апа), — индексы этого списка идут в
+    /// ShowcaseCard.WeaponIndex. Карточки собираются ItemMath.RollShowcase
+    /// (шаг 2-5): смесь уровней оружия и предметов, пустые слоты возможны.
     private readonly List<AutoWeapon> _eligibleWeapons = new();
-    private readonly List<int> _levelCards = new();
+    private readonly List<ShowcaseCard> _showcase = new();
+
+    /// Пул предметов плоскими элементами (параллельно _data.ItemCatalog) —
+    /// для ItemMath с фильтром MinRunLevel и лимитами копий.
+    private readonly List<ItemEntry> _itemEntries = new();
+
+    /// Есть ли вообще что рероллить (оружие или доступные предметы).
+    private bool _showcasePossible;
 
     private Label _goldLabel;
     private HBoxContainer _equippedRow;
@@ -200,7 +209,7 @@ public partial class ShopView : Control
         _rerollEquipmentButton.Text = $"Реролл экипировки ({_data.EquipmentRerollCost} з)";
         _rerollEquipmentButton.Disabled = RunState.Gold < _data.EquipmentRerollCost || _freeCellCount == 0;
         _rerollShowcaseButton.Text = $"Реролл витрины ({_data.RerollCost} з)";
-        _rerollShowcaseButton.Disabled = RunState.Gold < _data.RerollCost || _eligibleWeapons.Count == 0;
+        _rerollShowcaseButton.Disabled = RunState.Gold < _data.RerollCost || !_showcasePossible;
     }
 
     // ── Комбо-план ───────────────────────────────────────────────────────
@@ -432,43 +441,88 @@ public partial class ShopView : Control
         return ordinal + instance;
     }
 
-    /// Пять карточек витрины: уровни экипированного оружия (цена по
-    /// сегменту следующего уровня) и плейсхолдеры под предметы (2-5).
+    /// Пять карточек витрины (шаг 2-5): смесь уровней экипированного
+    /// оружия (цена по сегменту следующего уровня) и предметов из пула
+    /// (раскраска рамки — фиксированный ранг). Пустые слоты — заглушки.
     private void RebuildShowcase()
     {
         foreach (var child in _offersRow.GetChildren()) { _offersRow.RemoveChild(child); child.QueueFree(); }
 
-        for (int i = 0; i < _levelCards.Count; i++)
+        foreach (var cardInfo in _showcase)
         {
-            if (_levelCards[i] < 0 || _levelCards[i] >= _eligibleWeapons.Count)
+            if (cardInfo.IsWeapon && cardInfo.WeaponIndex < _eligibleWeapons.Count)
             {
-                var placeholder = new Button
-                {
-                    CustomMinimumSize = new Vector2(212, 150),
-                    Disabled = true,
-                    Text = "?\n\nПредметы — скоро\n(шаг 2-5)",
-                };
-                placeholder.AddThemeFontSizeOverride("font_size", 15);
-                _offersRow.AddChild(placeholder);
+                var weapon = _eligibleWeapons[cardInfo.WeaponIndex];
+                int price = ShopMath.WeaponLevelPrice(weapon.Level + 1, _data.LevelPrices);
+                var card = new Button { CustomMinimumSize = new Vector2(212, 150) };
+                card.ClipText = true;
+                card.Text = $"{weapon.Config.Symbol}\n\n{weapon.Config.DisplayName} ({weapon.SlotLabel})\n" +
+                            $"уровень {weapon.Level + 1} · {price} золота";
+                card.AddThemeFontSizeOverride("font_size", 16);
+                card.TooltipText = TooltipFor(weapon.Config, weapon.Level + 1);
+                card.Disabled = price <= 0 || RunState.Gold < price;
+                var captured = weapon;
+                card.Pressed += () => BuyWeaponLevel(captured);
+                _offersRow.AddChild(card);
                 continue;
             }
 
-            var weapon = _eligibleWeapons[_levelCards[i]];
-            int price = ShopMath.WeaponLevelPrice(weapon.Level + 1, _data.LevelPrices);
-            var card = new Button { CustomMinimumSize = new Vector2(212, 150) };
-            card.ClipText = true;
-            card.Text = $"{weapon.Config.Symbol}\n\n{weapon.Config.DisplayName} ({weapon.SlotLabel})\n" +
-                        $"уровень {weapon.Level + 1} · {price} золота";
-            card.AddThemeFontSizeOverride("font_size", 16);
-            card.TooltipText = TooltipFor(weapon.Config, weapon.Level + 1);
-            card.Disabled = price <= 0 || RunState.Gold < price;
-            var captured = weapon;
-            card.Pressed += () => BuyWeaponLevel(captured);
-            _offersRow.AddChild(card);
+            if (cardInfo.IsItem && cardInfo.ItemIndex < _data.ItemCatalog.Count)
+            {
+                var config = _data.ItemCatalog[cardInfo.ItemIndex];
+                if (config == null) { AddPlaceholder(); continue; }
+                var card = new Button { CustomMinimumSize = new Vector2(212, 150) };
+                card.ClipText = true;
+                card.Text = $"{config.Symbol}\n\n{config.DisplayName}\n" +
+                            $"{RankName(config.Rank)} · {config.Price} золота";
+                card.AddThemeFontSizeOverride("font_size", 15);
+                var style = CardStyle(new Color(RarityColor(config.Rank), 0.16f));
+                style.BorderColor = new Color(RarityColor(config.Rank), 0.55f);
+                card.AddThemeStyleboxOverride("normal", style);
+                card.TooltipText = string.IsNullOrEmpty(config.Description)
+                    ? config.DisplayName
+                    : config.Description;
+                card.Disabled = RunState.Gold < config.Price;
+                var captured = config;
+                card.Pressed += () => BuyItem(captured);
+                _offersRow.AddChild(card);
+                continue;
+            }
+
+            AddPlaceholder();
         }
 
-        _emptyLabel.Visible = _freeCellCount == 0 && _eligibleWeapons.Count == 0;
+        _emptyLabel.Visible = _freeCellCount == 0 && !_showcasePossible;
     }
+
+    private void AddPlaceholder()
+    {
+        var placeholder = new Button
+        {
+            CustomMinimumSize = new Vector2(212, 150),
+            Disabled = true,
+            Text = "—",
+        };
+        placeholder.AddThemeFontSizeOverride("font_size", 15);
+        _offersRow.AddChild(placeholder);
+    }
+
+    /// Цвет ранга предмета: рамка карточки = редкость (решение 17.10).
+    private static Color RarityColor(RarityRank rank) => rank switch
+    {
+        RarityRank.Blue => new Color(0.30f, 0.55f, 0.95f),
+        RarityRank.Purple => new Color(0.65f, 0.40f, 0.90f),
+        RarityRank.Orange => new Color(0.95f, 0.60f, 0.15f),
+        _ => new Color(0.35f, 0.78f, 0.40f),
+    };
+
+    private static string RankName(RarityRank rank) => rank switch
+    {
+        RarityRank.Blue => "синий",
+        RarityRank.Purple => "фиолетовый",
+        RarityRank.Orange => "оранжевый",
+        _ => "зелёный",
+    };
 
     private static StyleBoxFlat CardStyle(Color bg)
     {
@@ -545,9 +599,11 @@ public partial class ShopView : Control
         }
     }
 
-    /// Ролл витрины: пул экипированного оружия, которому можно купить
-    /// уровень (не максимум, не гейт грейд-апа), и карточки по правилам
-    /// ShopMath.RollLevelCards (слот 1 — FirstSlotWeaponChance).
+    /// Ролл витрины (шаг 2-5): пул экипированного оружия, которому можно
+    /// купить уровень, плюс пул предметов (гейтинг MinRunLevel и лимиты
+    /// копий из RunState.ItemCopies). Карточки — ItemMath.RollShowcase:
+    /// слот 1 — FirstSlotWeaponChance на уровень оружия, остальное —
+    /// равновесный микс без возврата, истощение = пустые слоты.
     private void RollShowcase()
     {
         _eligibleWeapons.Clear();
@@ -558,9 +614,22 @@ public partial class ShopView : Control
             _eligibleWeapons.Add(weapon);
         }
 
-        var indices = Enumerable.Range(0, _eligibleWeapons.Count).ToList();
-        _levelCards.Clear();
-        _levelCards.AddRange(ShopMath.RollLevelCards(indices, _data.OfferCount, _data.FirstSlotWeaponChance, _rng));
+        _itemEntries.Clear();
+        foreach (var config in _data.ItemCatalog)
+        {
+            if (config == null) continue;
+            _itemEntries.Add(config.Entry());
+        }
+
+        int runLevel = RunState.LevelIndex + 1;
+        _showcasePossible = _eligibleWeapons.Count > 0
+            || _itemEntries.Any(e => e.IsAvailable(runLevel, RunState.ItemCopies));
+
+        var weaponIndices = Enumerable.Range(0, _eligibleWeapons.Count).ToList();
+        _showcase.Clear();
+        _showcase.AddRange(ItemMath.RollShowcase(
+            weaponIndices, _itemEntries, RunState.ItemCopies,
+            runLevel, _data.OfferCount, _data.FirstSlotWeaponChance, _rng));
     }
 
     private Dictionary<int, List<AutoWeapon>> WeaponsBySlot()
@@ -626,6 +695,44 @@ public partial class ShopView : Control
         RunState.Gold -= price;
         GameEvents.RaiseGoldChanged(RunState.Gold);
         weapon.Upgrade();
+
+        RollShowcase();
+        Rebuild();
+    }
+
+    /// Покупка предмета витрины (шаг 2-5): эффекты кладутся в StatBlock
+    /// героя с SourceId инстанса `item:<ItemId>:<n>` (копии стекаются
+    /// аддитивно, снятие — RemoveModifiersFrom; дизайн-предметы 7.2).
+    /// MaxHealth с положительным значением лечит сразу (как HealOnTake
+    /// в UpgradePool), динамические эффекты — через ItemDynamics.
+    /// Предметы не продаются (решение владельца 18.10, как в Brotato).
+    private void BuyItem(ItemConfig config)
+    {
+        if (config == null || !GodotObject.IsInstanceValid(_gm.Player)) return;
+        if (RunState.Gold < config.Price) return;
+
+        RunState.Gold -= config.Price;
+        GameEvents.RaiseGoldChanged(RunState.Gold);
+
+        RunState.ItemCopies.TryGetValue(config.ItemId, out int owned);
+        string sourceId = $"item:{config.ItemId}:{owned}";
+        var player = _gm.Player;
+
+        foreach (var effect in config.Effects)
+        {
+            if (effect == null) continue;
+            player.Stats.AddModifier(effect.Stat, new StatModifier(
+                sourceId,
+                effect.Multiplicative ? 0f : effect.Value,
+                effect.Multiplicative ? 1f + effect.Value : 1f));
+            // Положительный бонус к максимуму ОЗ сопровождает лечение.
+            if (effect.Stat == StatType.MaxHealth && effect.Value > 0f)
+                player.Heal(effect.Value);
+        }
+
+        RunState.ItemCopies[config.ItemId] = owned + 1;
+        ItemDynamics.Refresh(player);
+        GameManager.Instance.UpdateLifeBar();
 
         RollShowcase();
         Rebuild();

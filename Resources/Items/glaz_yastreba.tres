@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+
+[sub_resource type="Resource" id="eff1"]
+script = ExtResource("2_eff")
+Stat = 6
+Value = 8
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff2"]
+script = ExtResource("2_eff")
+Stat = 20
+Value = 10
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff3"]
+script = ExtResource("2_eff")
+Stat = 9
+Value = -0.05
+Multiplicative = true
+[resource]
+script = ExtResource("1_cfg")
+ItemId = "glaz_yastreba"
+DisplayName = "Глаз ястреба"
+Description = "Ничто не ускользает от взгляда (намёк 🥚). +8 к дальнему урону, +10 м дальности атаки. −5 % скорости атаки."
+Symbol = "◠"
+Rank = 3
+Price = 148
+MaxCopies = 0
+MinRunLevel = 11
+Effects = Array[ItemEffect]([SubResource("eff1"), SubResource("eff2"), SubResource("eff3")])
+Procs = Array[ItemProc]([])
+Dynamic = 0

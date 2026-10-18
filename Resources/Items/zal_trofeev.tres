@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+
+[sub_resource type="Resource" id="eff1"]
+script = ExtResource("2_eff")
+Stat = 26
+Value = 5
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff2"]
+script = ExtResource("2_eff")
+Stat = 12
+Value = -2
+Multiplicative = false
+[resource]
+script = ExtResource("1_cfg")
+ItemId = "zal_trofeev"
+DisplayName = "Зал трофеев"
+Description = "Каждый кубок — ступень мастерства. +5 к «Самосовершенствованию». −2 регенерации ОЗ/с."
+Symbol = "♜"
+Rank = 2
+Price = 106
+MaxCopies = 0
+MinRunLevel = 6
+Effects = Array[ItemEffect]([SubResource("eff1"), SubResource("eff2")])
+Procs = Array[ItemProc]([])
+Dynamic = 0

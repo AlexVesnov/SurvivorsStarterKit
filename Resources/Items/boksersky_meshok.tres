@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/ItemConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Progression/ItemEffect.cs" id="2_eff"]
+
+[sub_resource type="Resource" id="eff1"]
+script = ExtResource("2_eff")
+Stat = 5
+Value = 3
+Multiplicative = false
+
+[sub_resource type="Resource" id="eff2"]
+script = ExtResource("2_eff")
+Stat = 10
+Value = -0.02
+Multiplicative = false
+[resource]
+script = ExtResource("1_cfg")
+ItemId = "boksersky_meshok"
+DisplayName = "Боксёрский мешок"
+Description = "Годы работы с грушей. +3 к ближнему урону. −2 % шанса крита."
+Symbol = "✊"
+Rank = 0
+Price = 22
+MaxCopies = 0
+MinRunLevel = 1
+Effects = Array[ItemEffect]([SubResource("eff1"), SubResource("eff2")])
+Procs = Array[ItemProc]([])
+Dynamic = 0
