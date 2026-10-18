@@ -31,6 +31,8 @@
     <Compile Include="..\Scripts\Core\WeaponGrade.cs" Link="Core\WeaponGrade.cs" />
     <Compile Include="..\Scripts\Core\WeaponGradeEffect.cs" Link="Core\WeaponGradeEffect.cs" />
     <Compile Include="..\Scripts\Core\ShopMath.cs" Link="Core\ShopMath.cs" />
+    <Compile Include="..\Scripts\Core\ItemEntry.cs" Link="Core\ItemEntry.cs" />
+    <Compile Include="..\Scripts\Core\ItemMath.cs" Link="Core\ItemMath.cs" />
     <Compile Include="..\Scripts\Core\RunState.cs" Link="Core\RunState.cs" />
     <Compile Include="..\Scripts\Core\GameFeelMath.cs" Link="Core\GameFeelMath.cs" />
     <Compile Include="..\Scripts\Core\DefenseMath.cs" Link="Core\DefenseMath.cs" />

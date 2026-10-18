@@ -51,6 +51,9 @@ internal static class Program
         Console.WriteLine("ShopMath (магазин между уровнями, M5):");
         TestShopMath();
 
+        Console.WriteLine("ItemMath (предметы и смешанная витрина, шаг 2-4):");
+        TestItemMath();
+
         Console.WriteLine("WeaponGrade (грейды оружия 1–20, M9.1в):");
         TestWeaponGrade();
 
@@ -192,6 +195,97 @@ internal static class Program
 
         var countZero = ShopMath.RollLevelCards(el, 0, 1.0f, new Random(1));
         Check("Витрина: count 0 = пустой результат", countZero.Count == 0);
+    }
+
+    private static void TestItemMath()
+    {
+        // Доступность предмета: гейтинг MinRunLevel и лимиты копий.
+        var item = new ItemEntry("a", 0, 20, maxCopies: 0, minRunLevel: 3);
+        Check("Предмет: до MinRunLevel — недоступен", !item.IsAvailable(2, null));
+        Check("Предмет: на MinRunLevel — доступен", item.IsAvailable(3, null));
+        Check("Предмет: без лимита — всегда доступен", item.IsAvailable(15, null));
+
+        var limited = new ItemEntry("b", 1, 50, maxCopies: 2, minRunLevel: 1);
+        var owned = new Dictionary<string, int> { { "b", 1 } };
+        Check("Предмет: копий меньше лимита — доступен", limited.IsAvailable(1, owned));
+        owned["b"] = 2;
+        Check("Предмет: лимит копий исчерпан — недоступен", !limited.IsAvailable(1, owned));
+        Check("Предмет: копий нет в словаре — доступен", limited.IsAvailable(1, new Dictionary<string, int>()));
+
+        // Каталог для витрины: два всегда доступных, один с гейтом 6,
+        // один с лимитом 2 копий (одна уже куплена).
+        var catalog = new List<ItemEntry>
+        {
+            new("g1", 0, 20),
+            new("g2", 0, 25),
+            new("late", 2, 90, minRunLevel: 6),
+            new("cap", 1, 55, maxCopies: 2),
+        };
+        var ownedCopies = new Dictionary<string, int> { { "cap", 1 } };
+
+        // Витрина: детерминированность, размер, валидность ссылок.
+        var weapons = new List<int> { 7, 8 }; // индексы экипированного оружия
+        var s1 = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, 5, 0.75f, new Random(42));
+        var s2 = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, 5, 0.75f, new Random(42));
+        Check("Showcase: seeded Random детерминирован",
+            s1.Select(c => (c.WeaponIndex, c.ItemIndex)).SequenceEqual(s2.Select(c => (c.WeaponIndex, c.ItemIndex))));
+        Check("Showcase: ровно count карточек", s1.Count == 5);
+        Check("Showcase: ссылки валидны (оружие)",
+            s1.All(c => !c.IsWeapon || (c.WeaponIndex >= 0 && c.WeaponIndex < weapons.Count)));
+        Check("Showcase: только доступные предметы (гейт/копии)",
+            s1.All(c => !c.IsItem || catalog[c.ItemIndex].IsAvailable(3, ownedCopies)));
+        Check("Showcase: карточка одного типа",
+            s1.All(c => c.IsEmpty || c.IsWeapon || c.IsItem));
+
+        // Без возврата: дубликатов предметов и оружия внутри одной витрины нет.
+        var itemsDrawn = s1.Where(c => c.IsItem).Select(c => c.ItemIndex).ToList();
+        Check("Showcase: предметы без повторов", itemsDrawn.Distinct().Count() == itemsDrawn.Count);
+        var weaponsDrawn = s1.Where(c => c.IsWeapon).Select(c => c.WeaponIndex).ToList();
+        Check("Showcase: оружие без повторов", weaponsDrawn.Distinct().Count() == weaponsDrawn.Count);
+
+        // Слот 0: шанс 1.0 — всегда карточка уровня оружия.
+        var alwaysW = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, 5, 1.0f, new Random(7));
+        Check("Showcase: шанс 1.0 — слот 0 оружие", alwaysW[0].IsWeapon);
+
+        // Шанс 0.0 без предметов: слот 0 всё равно может взять оружие
+        // из общего пула (промах слота 0 = обычный розыгрыш).
+        var noItems = ItemMath.RollShowcase(weapons, new List<ItemEntry>(), null, 3, 5, 0.0f, new Random(7));
+        Check("Showcase: без предметов — только оружие/пусто",
+            noItems.All(c => c.IsEmpty || c.IsWeapon) && noItems[0].IsWeapon);
+
+        // Без оружия: шанс слота 0 ни на что не влияет — только предметы.
+        var noWeapons = ItemMath.RollShowcase(new List<int>(), catalog, ownedCopies, 3, 5, 1.0f, new Random(7));
+        Check("Showcase: без оружия — ни одной карточки уровня",
+            noWeapons.All(c => c.IsEmpty || c.IsItem));
+
+        // Истощение пула: на 3-м уровне доступны g1, g2, cap (1 из 2 копий),
+        // «late» под гейтом — ровно 3 непустые карточки, хвост пустой.
+        var starved = ItemMath.RollShowcase(new List<int>(), catalog, ownedCopies, 3, 5, 0.75f, new Random(9));
+        Check("Showcase: истощение пула = пустые хвосты",
+            starved.Count(c => !c.IsEmpty) == 3 && starved.Count == 5);
+
+        // Гейтинг по уровню забега: на 1-м уровне «late» (с 6-го) не падает.
+        var early = ItemMath.RollShowcase(new List<int>(), catalog, null, 1, 5, 0.75f, new Random(11));
+        Check("Showcase: MinRunLevel отсекает ранние предметы",
+            early.All(c => !c.IsItem || catalog[c.ItemIndex].ItemId != "late"));
+        var late = ItemMath.RollShowcase(new List<int>(), catalog, null, 6, 5, 0.75f, new Random(11));
+        Check("Showcase: на уровне гейта предмет доступен", late.Any(c => c.IsItem && catalog[c.ItemIndex].ItemId == "late"));
+
+        // Полностью пустые пулы и count 0.
+        var allEmpty = ItemMath.RollShowcase(new List<int>(), new List<ItemEntry>(), null, 1, 5, 0.75f, new Random(1));
+        Check("Showcase: пустые пулы = все слоты пустые", allEmpty.All(c => c.IsEmpty));
+        var zero = ItemMath.RollShowcase(weapons, catalog, ownedCopies, 3, 0, 0.75f, new Random(1));
+        Check("Showcase: count 0 = пустой результат", zero.Count == 0);
+
+        // PAP-стек шансов проков: 1 − Π(1−pᵢ).
+        Check("PAP: пустой список = 0", Eq(ItemMath.ProcChanceCombined(new List<float>()), 0f));
+        Check("PAP: один шанс = он сам", Eq(ItemMath.ProcChanceCombined(new List<float> { 0.25f }), 0.25f));
+        Check("PAP: 4×25 % ≈ 68 % (не 100 %)",
+            Eq(ItemMath.ProcChanceCombined(new List<float> { 0.25f, 0.25f, 0.25f, 0.25f }), 0.68359375f));
+        Check("PAP: гарантированный прок поглощает остальные",
+            Eq(ItemMath.ProcChanceCombined(new List<float> { 1.0f, 0.5f }), 1.0f));
+        Check("PAP: шансы клампятся в [0,1]",
+            Eq(ItemMath.ProcChanceCombined(new List<float> { 1.5f, -0.5f }), 1.0f));
     }
 
     private static void TestWeaponGrade()
