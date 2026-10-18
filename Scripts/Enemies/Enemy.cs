@@ -485,7 +485,7 @@ public partial class Enemy : AnimatableBody3D
     /// Длительность/глубина «утонул» — стилистика Brotato: труп проваливается
     /// вниз, вместо ragdoll-физики. Коротко: лут уже выброшен, труп не должен
     /// задерживать чистку экрана.
-    private const float DeathSinkSec = 0.6f;
+    private const float DeathSinkSec = 0.4f;
     private const float DeathSinkDepth = 1.6f;
 
     /// Смерть (18.10): ригованные играют клип падения, затем «утонул» —

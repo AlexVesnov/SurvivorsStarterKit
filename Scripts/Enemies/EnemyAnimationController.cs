@@ -57,26 +57,32 @@ public partial class EnemyAnimationController : Node3D
     /// («…swings the right fist…» = attack, «…torso jerks backward…» = hit).
     private void MapClips()
     {
+        string walkClip = null;
         foreach (var name in _player.GetAnimationList())
         {
             var n = name.ToLowerInvariant();
             if (n.Contains("run")) SetOnce(ref _runClip, name);
-            if (n.Contains("walk") && _runClip == null) SetOnce(ref _runClip, name); // деградация
-            if (n.Contains("idle") || n.Contains("fold")) SetOnce(ref _idleClip, name);
-            if (n.Contains("fall") || n.Contains("death") || n.Contains("die")) SetOnce(ref _deathClip, name);
-            if (n.Contains("swing") || n.Contains("punch") || n.Contains("attack") || n.Contains("haymaker"))
-                SetOnce(ref _attackClip, name);
+            if (n.Contains("walk")) SetOnce(ref walkClip, name);
+            if (n.Contains("idle") || n.Contains("fold") || n.Contains("turn")) SetOnce(ref _idleClip, name);
             if (n.Contains("jerk") || n.Contains("flinch") || n.Contains("hit") || n.Contains("stagger"))
                 SetOnce(ref _hitClip, name);
+            if (n.Contains("defeat") || n.Contains("fall") || n.Contains("death") || n.Contains("die"))
+                SetOnce(ref _deathClip, name);
+            if (n.Contains("swing") || n.Contains("punch") || n.Contains("attack") || n.Contains("haymaker"))
+                SetOnce(ref _attackClip, name);
         }
+
+        if (_runClip == null) _runClip = walkClip; // деградация: бега нет — ходьба
 
         // Зацикливание: FBX приходит без loop-флагов (плейтест 18.10).
         Loop(_runClip);
         Loop(_idleClip);
 
         if (_deathClip != null)
-            DeathClipLength = Mathf.Min((float)_player.GetAnimation(_deathClip).Length, 1.6f);
-        if (_idleClip == null) _idleClip = _runClip; // деградация: всегда бежит
+            // Полная длина fall: провал в пол стартует только после падения,
+            // иначе движения складываются и смерть выглядит двойной (плейтест).
+            DeathClipLength = (float)_player.GetAnimation(_deathClip).Length;
+        if (_idleClip == null) _idleClip = walkClip ?? _runClip; // маршевая стойка лучше, чем бег на месте
     }
 
     private static void SetOnce(ref string slot, string value)

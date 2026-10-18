@@ -33,8 +33,8 @@ internal class EnemyManager
     public ScalingModel Model => _model;
 
     /// Ростер орды — гейт по УРОВНЯМ ЗАБЕГА (плейтест 17.10, владелец):
-    /// уровни 1–2 — только миньоны; с 3-го — воины + первый рендж
-    /// (лучники); с 4-го — маги. Старые секундные пороги модели
+    /// уровни 1–2 — миньоны + воины (с первых секунд, ≈30 % состава);
+    /// с 3-го — лучники; с 4-го — маги. Старые секундные пороги модели
     /// (WarriorFromSec/ArcherFromSec/MageFromSec) больше не используются.
     private EnemyClass PickClass(double levelTimeSec)
     {
@@ -42,7 +42,7 @@ internal class EnemyManager
         float roll = GD.Randf();
         if (runLevel >= 4 && roll < 0.15f) return EnemyClass.Mage;
         if (runLevel >= 3 && roll < 0.25f) return EnemyClass.Archer;
-        if (runLevel >= 3 && roll < 0.35f) return EnemyClass.Warrior;
+        if (roll < 0.30f) return EnemyClass.Warrior;
         return EnemyClass.Minion;
     }
 
