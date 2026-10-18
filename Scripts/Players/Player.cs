@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Players;
 using SuperheroSurvivors.Progression;
 
 public partial class Player : CharacterBody3D
@@ -22,9 +23,11 @@ public partial class Player : CharacterBody3D
     private Node3D _visual;
     public float gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
 
-    /// Процедурная анимация героя (18.10): KayKit-AnimationTree снят —
-    /// модель Tripo пришла без клипов (риг Mixamo на будущий ретаргет).
-    /// Пока живность даём кодом: боб в беге, дыхание на месте, крен корпуса.
+    /// Процедурная анимация героя (18.10) — запасной путь. Основной:
+    /// HeroAnimationController на ноде Visual (ригованная модель Tripo,
+    /// клипы run/turn/defeat в FBX). Пока клипов нет (HasAnimations ==
+    /// false) живность даём кодом: боб в беге, дыхание на месте, крен.
+    private HeroAnimationController _animController;
     private float _animTime;
 
     // Частота/амплитуда боба (рад/с и метры в локальной шкале модели),
@@ -119,6 +122,7 @@ public partial class Player : CharacterBody3D
         _gameManager.UpdateLifeBar();
 
         _visual = GetNode<Node3D>("Visual");
+        _animController = GetNodeOrNull<HeroAnimationController>("Visual");
     }
 
     public override void _PhysicsProcess(double delta)
@@ -180,6 +184,15 @@ public partial class Player : CharacterBody3D
         velocity.Y = 0;
         float speedFactor = velocity.LimitLength(1).Length();
         _animTime += (float)delta;
+
+        if (_animController != null && _animController.HasAnimations)
+        {
+            // Клипы есть: покачка/крен не нужны (есть в анимациях),
+            // ориентацию по направлению бега всё равно задаём кодом.
+            if (!Mathf.IsZeroApprox(velocity.Length()))
+                _visual.LookAt(Position + 10 * velocity, Vector3.Up, true);
+            return;
+        }
 
         // Боб в беге + дыхание на месте. Пивот модели — в ступнях (y=0),
         // поэтому ноду можно двигать целиком, не отрывая от земли.
@@ -263,6 +276,7 @@ public partial class Player : CharacterBody3D
 
     private async void Die()
     {
+        _animController?.PlayDeath(); // defeat играет поверх паузы дерева
         GetTree().Paused = true;
         GD.Print("Герой пал. Перезапуск забега...");
         GameEvents.RaisePlayerDied(); // телеметрия: минута смерти (M3)

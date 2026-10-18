@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://brnj7g14cjd0j"]
+[gd_scene load_steps=7 format=3 uid="uid://brnj7g14cjd0j"]
 
 [ext_resource type="Script" uid="uid://dc3lgw5tx1rvo" path="res://Scripts/Players/Player.cs" id="1_6pgcl"]
+[ext_resource type="Script" path="res://Scripts/Players/HeroAnimationController.cs" id="7_hero_anim"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/fire_wave.tscn" id="8_ab_fw"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/detonation.tscn" id="8_ab_det"]
 [ext_resource type="PackedScene" path="res://Prefabs/Abilities/dash.tscn" id="8_ab_dash"]
-[ext_resource type="PackedScene" path="res://Objects/Models/Heroes/OneManArmy/futuristic robot 3d model.glb" id="8_fob2n"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Heroes/OneManArmy/futuristic_robot_3d_model.fbx" id="8_fob2n"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_adgmg"]
 
@@ -19,7 +20,8 @@ size = 10.0
 far = 100.0
 
 [node name="Visual" parent="." instance=ExtResource("8_fob2n")]
-transform = Transform3D(2.7, 0, 0, 0, 2.7, 0, 0, 0, 2.7, 0, 0, 0)
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+script = ExtResource("7_hero_anim")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

@@ -23,3 +23,6 @@ mono_crash.*.json
 # .NET build artifacts
 [Bb]in/
 [Oo]bj/
+
+# Tripo bridge: staging-экспорт, рабочие копии лежат в Objects/Models
+TripoModels/

@@ -2,20 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyw821ukvvyiw"
-path.s3tc="res://.godot/imported/futuristic robot 3d model_futuristic+robot+3d+model_basecolor.jpg-645a002d4a1f796def8f4851f2338d31.s3tc.ctex"
+uid="uid://bye0ps4ojg3gf"
+path.s3tc="res://.godot/imported/tripo_rgb_afbf67fa-337f-4e97-9786-2b7895f6b0d8.jpg-0e262db72210d72b19dc0243f54df09e.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "36db75ba6dc5ecfdd763ca5320971dd5"
-}
 
 [deps]
 
-source_file="res://Objects/Models/Heroes/OneManArmy/futuristic robot 3d model_futuristic+robot+3d+model_basecolor.jpg"
-dest_files=["res://.godot/imported/futuristic robot 3d model_futuristic+robot+3d+model_basecolor.jpg-645a002d4a1f796def8f4851f2338d31.s3tc.ctex"]
+source_file="res://Objects/Models/Heroes/OneManArmy/tripo_convert_980b85a0-07c8-482d-9ee6-c093f087b42a.fbm/tripo_rgb_afbf67fa-337f-4e97-9786-2b7895f6b0d8.jpg"
+dest_files=["res://.godot/imported/tripo_rgb_afbf67fa-337f-4e97-9786-2b7895f6b0d8.jpg-0e262db72210d72b19dc0243f54df09e.s3tc.ctex"]
 
 [params]
 
