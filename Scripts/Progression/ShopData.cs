@@ -17,6 +17,18 @@ public partial class ShopData : Resource
     [Export] public int OfferCount { get; set; } = 5;
     [Export] public int RerollCost { get; set; } = 15;
 
+    /// Шаг 2-2 (магазин v2, 18.10): реролл ряда экипировки — свой,
+    /// дешевле витрины (покупка в слот подсказана свободной ячейкой).
+    [Export] public int EquipmentRerollCost { get; set; } = 10;
+
+    /// Шанс карточки уровня оружия в слоте 1 витрины (при наличии
+    /// экипированного оружия, которому можно купить уровень).
+    [Export] public float FirstSlotWeaponChance { get; set; } = 0.75f;
+
+    /// Цены обычных уровней оружия по сегментам (ShopMath.WeaponLevelPrice):
+    /// уровни 2–5 / 6–10 / 11–15 / 16–20. Первичная калибровка 18.10.
+    [Export] public Godot.Collections.Array<int> LevelPrices { get; set; } = new() { 25, 50, 100, 175 };
+
     // ── Гейтинг слотов по прогрессу (плейтест M6.1, решение владельца):
     // руки доступны сразу, плечи — после сдачи N уровней (витрина перед
     // входом на уровень N+1), спина — после сдачи блока. Пороги в СДАННЫХ

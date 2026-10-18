@@ -147,6 +147,51 @@ internal static class Program
         Check("Рука: до порога — капс 1", ShopMath.HandCap(2, 0, 1) == 1);
         Check("Рука: после порога — капс 2", ShopMath.HandCap(2, 1, 1) == 2);
         Check("Рука: порог 0 — всегда полный капс", ShopMath.HandCap(2, 0, 0) == 2);
+
+        // ── Шаг 2-2: цены уровней оружия и витрина уровней ──────────────
+
+        // Сегментная шкала 25/50/100/175 (решение владельца 18.10)
+        Check("Цена ур.: 2→25", ShopMath.WeaponLevelPrice(2) == 25);
+        Check("Цена ур.: 5→25", ShopMath.WeaponLevelPrice(5) == 25);
+        Check("Цена ур.: 6→50", ShopMath.WeaponLevelPrice(6) == 50);
+        Check("Цена ур.: 10→50", ShopMath.WeaponLevelPrice(10) == 50);
+        Check("Цена ур.: 11→100", ShopMath.WeaponLevelPrice(11) == 100);
+        Check("Цена ур.: 15→100", ShopMath.WeaponLevelPrice(15) == 100);
+        Check("Цена ур.: 16→175", ShopMath.WeaponLevelPrice(16) == 175);
+        Check("Цена ур.: 20→175", ShopMath.WeaponLevelPrice(20) == 175);
+        Check("Цена ур.: 1 (покупка оружия) = 0", ShopMath.WeaponLevelPrice(1) == 0);
+        Check("Цена ур.: 21 (нет уровней) = 0", ShopMath.WeaponLevelPrice(21) == 0);
+
+        // Своя шкала из ShopData
+        var custom = ShopMath.WeaponLevelPrice(12, new[] { 10, 20, 40, 80 });
+        Check("Цена ур.: своя шкала 12→40", custom == 40);
+
+        // Витрина уровней: слот 0 с шансом оружия, остальное — пул
+        var el = new List<int> { 0, 1, 2, 3, 4 }; // 5 экипированных оружий
+        var c1 = ShopMath.RollLevelCards(el, 5, 0.75f, new Random(42));
+        var c2 = ShopMath.RollLevelCards(el, 5, 0.75f, new Random(42));
+        Check("Витрина: seeded Random детерминирован", c1.SequenceEqual(c2));
+        Check("Витрина: ровно count карточек", c1.Count == 5);
+        Check("Витрина: все значения — индексы пула или −1",
+            c1.All(v => v == -1 || el.Contains(v)));
+        var filled1 = c1.Where(v => v >= 0).ToList();
+        Check("Витрина: без повторов", filled1.Distinct().Count() == filled1.Count);
+
+        var alwaysFirst = ShopMath.RollLevelCards(el, 5, 1.0f, new Random(7));
+        Check("Витрина: шанс 1.0 — слот 0 всегда карточка", alwaysFirst[0] >= 0);
+        var neverFirst = ShopMath.RollLevelCards(el, 5, 0.0f, new Random(7));
+        Check("Витрина: шанс 0.0 — слот 0 пустой", neverFirst[0] == -1);
+
+        var emptyCards = ShopMath.RollLevelCards(new List<int>(), 5, 0.75f, new Random(1));
+        Check("Витрина: пустой пул = все слоты пустые",
+            emptyCards.Count == 5 && emptyCards.All(v => v == -1));
+
+        var starved = ShopMath.RollLevelCards(new List<int> { 3 }, 5, 1.0f, new Random(1));
+        Check("Витрина: пул из 1 — один заполненный слот, хвост −1",
+            starved[0] == 3 && starved.Skip(1).All(v => v == -1));
+
+        var countZero = ShopMath.RollLevelCards(el, 0, 1.0f, new Random(1));
+        Check("Витрина: count 0 = пустой результат", countZero.Count == 0);
     }
 
     private static void TestWeaponGrade()

@@ -6,31 +6,48 @@ using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.UI;
 
-/// Экран магазина между уровнями (M5, решения владельца 11.10):
-/// после канала портала игра паузится, здесь покупаются НОВЫЕ оружия
-/// за золото (апгрейды — за опыт внутри уровня, как и договорились).
-/// Пять слотов снаряжения: две руки, два плеча, спина (WeaponConfig.Slot);
-/// тип заполнен — оружия этого типа в витрине не попадают. Реролл платный.
+/// Экран магазина между уровнями (M5, решения владельца 11.10;
+/// магазин v2 — шаг 2-2, решения владельца 18.10):
+/// после канала портала игра паузится.
 ///
-/// Плейтест 12.10: экран на весь размер окна, крупные карточки, панель
-/// экипировки с уровнями, подсказки с характеристиками при наведении
-/// (нативный TooltipText — работает и на паузе). Весь UI из кода (урок
-/// дня 5); значки оружия — Symbol из конфига, арт потом.
+/// Структура v2:
+/// 1. Ряд ЭКИПИРОВКИ — 5 ячеек (2 руки / 2 плеча / спина, гейтинг прогресса):
+///    свободная открытая ячейка — покупка оружия из каталога ПРЯМО В слот;
+///    занятая — карточка оружия, на границах 5/10/15/20 кнопка ★ грейд-апа
+///    НА МЕСТЕ оружия (100/200/350/550). Свой реролл (EquipmentRerollCost).
+/// 2. Комбо-план (без изменений, M6.3).
+/// 3. Витрина — 5 карточек: уровни экипированного оружия (цены 25/50/100/175
+///    по сегментам; слот 1 — FirstSlotWeaponChance шанс карточки уровня,
+///    без гарантий) + предметы (пул ItemConfig — шаги 2-4/2-5, пока заглушки).
+///    Свой реролл (RerollCost).
+///
+/// Плейтест 12.10: экран на весь размер окна, крупные карточки, подсказки
+/// с характеристиками при наведении (нативный TooltipText — работает и на
+/// паузе). Весь UI из кода (урок дня 5); значки оружия — Symbol из конфига.
 public partial class ShopView : Control
 {
     private GameManager _gm;
     private ShopData _data;
     private readonly System.Random _rng = new();
-    private readonly List<WeaponConfig> _offers = new();
+
+    /// Предложения ряда экипировки: ordinal ячейки (слот × экземпляр) →
+    /// оружие для покупки в этот слот. Роллятся на входе и реролле.
+    private readonly Dictionary<int, WeaponConfig> _equipmentOffers = new();
+    private int _freeCellCount;
+
+    /// Витрина: индексы _eligibleWeapons (экипированное оружие, которому
+    /// можно купить уровень), −1 — пустая карточка (под будущие предметы).
+    private readonly List<AutoWeapon> _eligibleWeapons = new();
+    private readonly List<int> _levelCards = new();
 
     private Label _goldLabel;
     private HBoxContainer _equippedRow;
     private HBoxContainer _comboPlanRow;
     private Label _comboInfoLabel;
-    private HBoxContainer _tierUpRow;
     private HBoxContainer _offersRow;
     private Label _emptyLabel;
-    private Button _rerollButton;
+    private Button _rerollEquipmentButton;
+    private Button _rerollShowcaseButton;
 
     private static readonly string[] SlotNames = { "РУКА", "ПЛЕЧО", "СПИНА" };
 
@@ -48,7 +65,8 @@ public partial class ShopView : Control
 
         BuildUi();
         GameEvents.GoldChanged += OnGoldChanged;
-        RollOffers();
+        RollEquipmentOffers();
+        RollShowcase();
         Rebuild();
     }
 
@@ -90,22 +108,24 @@ public partial class ShopView : Control
 
         var subtitle = new Label
         {
-            Text = $"Уровень {RunState.LevelIndex + 1} пройден. Слоты: рука (сразу), вторая рука (с ур. 2), два плеча (с ур. 3), спина (после блока).",
+            Text = $"Уровень {RunState.LevelIndex + 1} пройден. Слоты: рука (сразу), вторая рука (с ур. 2), два плеча (с ур. 3), спина (после блока). " +
+                   "Уровни оружия — во витрине ниже (25/50/100/175 з. по сегментам), грейд-апы — кнопка ★ на карточке оружия (5/10/15/20).",
         };
         subtitle.AddThemeFontSizeOverride("font_size", 15);
         subtitle.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.55f));
         box.AddChild(subtitle);
 
-        // ── Экипировка ──
-        box.AddChild(SectionLabel("СНАРЯЖЕНИЕ"));
-        _equippedRow = new HBoxContainer();
+        // ── Ряд экипировки (шаг 2-2): ячейки слотов; свободные — покупка
+        // оружия прямо в слот, занятые — карточка с ★ грейд-апом на месте ──
+        box.AddChild(SectionLabel("ЭКИПИРОВКА — свободная ячейка: покупка оружия в слот (наведи — характеристики)"));
+        _equippedRow = new HBoxContainer { Name = "EquipmentRow" };
         _equippedRow.AddThemeConstantOverride("separation", 10);
         box.AddChild(_equippedRow);
 
         // ── Комбо-план (M6.3, решение владельца 15.10): порядок ударов
         // связки — ◀ ▶ меняют местами; мостики честные (ветки оружий).
         box.AddChild(SectionLabel("КОМБО-ПЛАН — порядок ударов связки (◀ ▶ меняют местами; зелёный +7.5% / жёлтый 0 / красный −7.5%)"));
-        _comboPlanRow = new HBoxContainer();
+        _comboPlanRow = new HBoxContainer { Name = "ComboPlanRow" };
         _comboPlanRow.AddThemeConstantOverride("separation", 6);
         box.AddChild(_comboPlanRow);
         _comboInfoLabel = new Label();
@@ -113,47 +133,49 @@ public partial class ShopView : Control
         _comboInfoLabel.AddThemeColorOverride("font_color", new Color(1f, 0.85f, 0.3f));
         box.AddChild(_comboInfoLabel);
 
-        // ── Тир-апы (M6.4): оружия на 4-м уровне — покупка 5-го за золото ──
-        box.AddChild(SectionLabel("ТИР-АПЫ — оружие на 4-м уровне: покупка 5-го (наведи — характеристики)"));
-        _tierUpRow = new HBoxContainer();
-        _tierUpRow.AddThemeConstantOverride("separation", 10);
-        box.AddChild(_tierUpRow);
-
-        // ── Витрина ──
-        box.AddChild(SectionLabel("В ПРОДАЖЕ — наведи курсор для характеристик"));
+        // ── Витрина (шаг 2-2): уровни экипированного оружия; предметы —
+        // шаги 2-4/2-5 (ItemConfig), пока пустые карточки-плейсхолдеры ──
+        box.AddChild(SectionLabel("ВИТРИНА — уровни оружия (предметы — шаг 2-5); наведи курсор для характеристик"));
         var offersScroll = new ScrollContainer
         {
             SizeFlagsVertical = SizeFlags.ExpandFill,
             CustomMinimumSize = new Vector2(0, 200), // иначе VBox может схлопнуть скролл в 0
         };
         box.AddChild(offersScroll);
-        _offersRow = new HBoxContainer();
+        _offersRow = new HBoxContainer { Name = "ShowcaseRow" };
         _offersRow.AddThemeConstantOverride("separation", 10);
         _offersRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         offersScroll.AddChild(_offersRow);
 
         _emptyLabel = new Label
         {
-            Text = "Свободных слотов больше нет — вся экипировка заполнена.",
+            Text = "Покупок нет: все слоты заполнены и оружие на максимуме.",
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         _emptyLabel.AddThemeFontSizeOverride("font_size", 18);
         box.AddChild(_emptyLabel);
 
-        // ── Нижняя панель ──
-        var bottom = new HBoxContainer();
+        // ── Нижняя панель: два раздельных реролла (решение 18.10) ──
+        var bottom = new HBoxContainer { Name = "BottomBar" };
         bottom.AddThemeConstantOverride("separation", 12);
         box.AddChild(bottom);
-        _rerollButton = new Button();
-        _rerollButton.AddThemeFontSizeOverride("font_size", 20);
-        _rerollButton.CustomMinimumSize = new Vector2(220, 54);
-        _rerollButton.Pressed += Reroll;
-        bottom.AddChild(_rerollButton);
+
+        _rerollEquipmentButton = new Button { Name = "RerollEquipment" };
+        _rerollEquipmentButton.AddThemeFontSizeOverride("font_size", 20);
+        _rerollEquipmentButton.CustomMinimumSize = new Vector2(260, 54);
+        _rerollEquipmentButton.Pressed += RerollEquipment;
+        bottom.AddChild(_rerollEquipmentButton);
+
+        _rerollShowcaseButton = new Button { Name = "RerollShowcase" };
+        _rerollShowcaseButton.AddThemeFontSizeOverride("font_size", 20);
+        _rerollShowcaseButton.CustomMinimumSize = new Vector2(240, 54);
+        _rerollShowcaseButton.Pressed += RerollShowcase;
+        bottom.AddChild(_rerollShowcaseButton);
 
         var bottomSpacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         bottom.AddChild(bottomSpacer);
 
-        var next = new Button { Text = "Дальше →" };
+        var next = new Button { Text = "Дальше →", Name = "NextButton" };
         next.AddThemeFontSizeOverride("font_size", 24);
         next.CustomMinimumSize = new Vector2(260, 54);
         next.Pressed += Continue;
@@ -173,12 +195,12 @@ public partial class ShopView : Control
         OnGoldChanged(RunState.Gold);
         RebuildEquipped();
         RebuildComboPlan();
-        RebuildTierUps();
-        RebuildOffers();
+        RebuildShowcase();
 
-        bool canReroll = RunState.Gold >= _data.RerollCost && _offers.Count > 0;
-        _rerollButton.Text = $"Реролл витрины ({_data.RerollCost} з)";
-        _rerollButton.Disabled = !canReroll;
+        _rerollEquipmentButton.Text = $"Реролл экипировки ({_data.EquipmentRerollCost} з)";
+        _rerollEquipmentButton.Disabled = RunState.Gold < _data.EquipmentRerollCost || _freeCellCount == 0;
+        _rerollShowcaseButton.Text = $"Реролл витрины ({_data.RerollCost} з)";
+        _rerollShowcaseButton.Disabled = RunState.Gold < _data.RerollCost || _eligibleWeapons.Count == 0;
     }
 
     // ── Комбо-план ───────────────────────────────────────────────────────
@@ -281,111 +303,22 @@ public partial class ShopView : Control
             : config.DisplayName;
     }
 
-    // ── Грейд-апы (дизайн v2.1, раздел 4в; заменили тир-апы M6.4) ────────
+    // ── Ряд экипировки (шаг 2-2) ─────────────────────────────────────────
 
-    /// Карточки апгрейда грейда: экипированные оружия на границах 5/10/15
-    /// (гейт качения) и на 20-м («мастерство» до оранжевого). Цены фиксированы
-    /// по уровню: 100/200/350/550.
-    private void RebuildTierUps()
-    {
-        foreach (var child in _tierUpRow.GetChildren()) { _tierUpRow.RemoveChild(child); child.QueueFree(); }
-
-        bool any = false;
-        foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
-        {
-            if (weapon.Config == null) continue;
-            bool gate = weapon.NeedsTierUp;
-            bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
-            if (!gate && !master) continue;
-            any = true;
-
-            int price = WeaponGrade.TierUpCost(weapon.Level);
-            int nextGrade = weapon.Grade + 1;
-            string label = master
-                ? $"{WeaponGrade.Name(nextGrade)} ×{WeaponGrade.Mult(nextGrade):0.00} — усиление эффекта"
-                : $"{WeaponGrade.Name(nextGrade)} ×{WeaponGrade.Mult(nextGrade):0.00} — уровни {weapon.Level + 1}–{weapon.Level + 5}";
-
-            var card = new Button { CustomMinimumSize = new Vector2(230, 96) };
-            card.ClipText = true;
-            card.Text = $"★ ГРЕЙД-АП\n{weapon.Config.Symbol} {weapon.Config.DisplayName} ({weapon.SlotLabel})\n" +
-                        $"{label} — {price} золота";
-            card.AddThemeFontSizeOverride("font_size", 15);
-            card.TooltipText = TooltipFor(weapon.Config, weapon.MaxLevel);
-            card.Disabled = RunState.Gold < price;
-
-            // Рамка карточки — цветом грейда, который откроет покупка.
-            var style = new StyleBoxFlat
-            {
-                BorderColor = GradeColor(nextGrade),
-                BgColor = new Color(0.08f, 0.09f, 0.12f, 0.9f),
-                CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8,
-                CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8,
-            };
-            style.SetBorderWidthAll(3);
-            card.AddThemeStyleboxOverride("normal", style);
-            card.AddThemeStyleboxOverride("hover", style);
-            card.AddThemeStyleboxOverride("pressed", style);
-
-            var captured = weapon;
-            card.Pressed += () => BuyTierUp(captured);
-            _tierUpRow.AddChild(card);
-        }
-
-        if (!any)
-        {
-            var hint = new Label { Text =
-                "Грейд-апы появятся на границах уровней оружия 5/10/15/20 (качай оружие в бою)." };
-            hint.AddThemeFontSizeOverride("font_size", 13);
-            hint.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.35f));
-            _tierUpRow.AddChild(hint);
-        }
-    }
-
-    private static Color GradeColor(int grade) => grade switch
-    {
-        1 => new Color(0.30f, 0.75f, 0.35f),
-        2 => new Color(0.30f, 0.55f, 0.95f),
-        3 => new Color(0.65f, 0.40f, 0.90f),
-        4 => new Color(0.95f, 0.60f, 0.15f),
-        _ => new Color(0.55f, 0.57f, 0.62f),
-    };
-
-    private void BuyTierUp(AutoWeapon weapon)
-    {
-        if (weapon == null || !GodotObject.IsInstanceValid(weapon)) return;
-        bool gate = weapon.NeedsTierUp;
-        bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
-        if (!gate && !master) return;
-        int price = WeaponGrade.TierUpCost(weapon.Level);
-        if (RunState.Gold < price) return;
-
-        RunState.Gold -= price;
-        GameEvents.RaiseGoldChanged(RunState.Gold);
-
-        weapon.BuyGradeUp();
-        weapon.Upgrade(); // гейт 5/10/15: покупка открыла следующий уровень
-
-        Rebuild();
-    }
-
-    /// Пять карточек слотов: (0,1) руки, (2,3) плечи, (4) спина. В каждой —
-    /// занятое оружие со значком, именем и уровнем либо «пусто».
+    /// Ячейки слотов: (0,1) руки, (2,3) плечи, (4) спина. Занятая —
+    /// оружие со значком, именем, уровнем и (на границах 5/10/15/20)
+    /// кнопкой ★ грейд-апа НА МЕСТЕ оружия. Свободная открытая — карточка
+    /// покупки оружия из каталога этого типа слота. Закрытая прогрессом —
+    /// подсказка, когда откроется.
     private void RebuildEquipped()
     {
         foreach (var child in _equippedRow.GetChildren()) { _equippedRow.RemoveChild(child); child.QueueFree(); }
 
-        var bySlot = new Dictionary<int, List<AutoWeapon>>();
-        foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
-        {
-            if (weapon.Config == null) continue;
-            int slot = (int)weapon.Config.Slot;
-            if (!bySlot.TryGetValue(slot, out var list)) bySlot[slot] = list = new List<AutoWeapon>();
-            list.Add(weapon);
-        }
-
+        var bySlot = WeaponsBySlot();
         var caps = _data.SlotCaps(); // отрисовываем ПОЛНЫЙ набор слотов
         var unlocked = _data.UnlockedSlots(RunState.LevelIndex);
         bool secondHandLocked = RunState.LevelIndex < _data.SecondHandUnlockAfterLevels;
+
         for (int slot = 0; slot < caps.Count; slot++)
         {
             bySlot.TryGetValue(slot, out var weapons);
@@ -394,7 +327,8 @@ public partial class ShopView : Control
 
             for (int i = 0; i < caps[slot]; i++)
             {
-                var card = new PanelContainer { CustomMinimumSize = new Vector2(220, 118) };
+                int ordinal = CellOrdinal(slot, i, caps);
+                var card = new PanelContainer { CustomMinimumSize = new Vector2(220, 128) };
                 card.AddThemeStyleboxOverride("panel", CardStyle(new Color(0.16f, 0.17f, 0.22f)));
                 var vbox = new VBoxContainer();
                 card.AddChild(vbox);
@@ -408,10 +342,7 @@ public partial class ShopView : Control
                 // (решение владельца 15.10), показываем как плечи/спина.
                 if (slot == (int)WeaponSlot.Hand && i == 1 && secondHandLocked && weapons.Count <= i)
                 {
-                    var locked = new Label { Text = $"🔒 откроется: ур. {_data.SecondHandUnlockAfterLevels + 1}" };
-                    locked.AddThemeFontSizeOverride("font_size", 13);
-                    locked.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.35f));
-                    vbox.AddChild(locked);
+                    AddLockedHint(vbox, $"🔒 откроется: ур. {_data.SecondHandUnlockAfterLevels + 1}");
                     _equippedRow.AddChild(card);
                     continue;
                 }
@@ -426,6 +357,27 @@ public partial class ShopView : Control
                     nameLabel.AddThemeColorOverride("font_color", GradeColor(weapon.Grade).Lightened(0.25f));
                     vbox.AddChild(nameLabel);
                     card.TooltipText = TooltipFor(weapon.Config, weapon.Level);
+
+                    // ★ Грейд-ап НА МЕСТЕ оружия (шаг 2-2, решение 18.10):
+                    // гейт качения 5/10/15 и «мастерство» на 20-м.
+                    bool gate = weapon.NeedsTierUp;
+                    bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
+                    if (gate || master)
+                    {
+                        int price = WeaponGrade.TierUpCost(weapon.Level);
+                        int nextGrade = weapon.Grade + 1;
+                        var gradeButton = new Button
+                        {
+                            Text = $"★ Грейд-ап: {WeaponGrade.Name(nextGrade)} — {price} з.",
+                            ClipText = true,
+                        };
+                        gradeButton.AddThemeFontSizeOverride("font_size", 13);
+                        gradeButton.AddThemeColorOverride("font_color", GradeColor(nextGrade));
+                        gradeButton.Disabled = RunState.Gold < price;
+                        var captured = weapon;
+                        gradeButton.Pressed += () => BuyTierUp(captured);
+                        vbox.AddChild(gradeButton);
+                    }
                 }
                 else if (!unlocked.Contains(slot))
                 {
@@ -434,10 +386,22 @@ public partial class ShopView : Control
                     int opensAtLevel = slot == (int)WeaponSlot.Shoulder
                         ? _data.ShoulderUnlockAfterLevels + 1
                         : _data.BackUnlockAfterLevels + 1;
-                    var locked = new Label { Text = $"🔒 откроется: ур. {opensAtLevel}" };
-                    locked.AddThemeFontSizeOverride("font_size", 13);
-                    locked.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.35f));
-                    vbox.AddChild(locked);
+                    AddLockedHint(vbox, $"🔒 откроется: ур. {opensAtLevel}");
+                }
+                else if (_equipmentOffers.TryGetValue(ordinal, out var offer) && offer != null)
+                {
+                    // Свободная открытая ячейка — покупка оружия в слот.
+                    var buy = new Button
+                    {
+                        Text = $"{offer.Symbol}  {offer.DisplayName}\n{offer.Price} золота",
+                        ClipText = true,
+                    };
+                    buy.AddThemeFontSizeOverride("font_size", 14);
+                    buy.TooltipText = TooltipFor(offer, 1);
+                    buy.Disabled = RunState.Gold < offer.Price;
+                    var captured = offer;
+                    buy.Pressed += () => Buy(captured);
+                    vbox.AddChild(buy);
                 }
                 else
                 {
@@ -451,34 +415,59 @@ public partial class ShopView : Control
         }
     }
 
-    private void RebuildOffers()
+    private static void AddLockedHint(VBoxContainer vbox, string text)
+    {
+        var locked = new Label { Text = text };
+        locked.AddThemeFontSizeOverride("font_size", 13);
+        locked.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.35f));
+        vbox.AddChild(locked);
+    }
+
+    /// Ordinal ячейки ряда экипировки: слот 0..2, экземпляр 0..cap−1
+    /// (отрисовка полного набора слотов). Ключ предложений покупки.
+    private static int CellOrdinal(int slot, int instance, IReadOnlyList<int> caps)
+    {
+        int ordinal = 0;
+        for (int s = 0; s < slot; s++) ordinal += caps[s];
+        return ordinal + instance;
+    }
+
+    /// Пять карточек витрины: уровни экипированного оружия (цена по
+    /// сегменту следующего уровня) и плейсхолдеры под предметы (2-5).
+    private void RebuildShowcase()
     {
         foreach (var child in _offersRow.GetChildren()) { _offersRow.RemoveChild(child); child.QueueFree(); }
-        _emptyLabel.Visible = _offers.Count == 0;
 
-        var occ = Occupied();
-        // Гейтинг второй руки (решение владельца 15.10): пока 1-й уровень
-        // не сдан, ручное оружие в витрину не попадает — слотов рук 1.
-        var caps = _data.SlotCapsFor(RunState.LevelIndex);
-
-        foreach (var config in _offers)
+        for (int i = 0; i < _levelCards.Count; i++)
         {
-            var card = new Button { CustomMinimumSize = new Vector2(212, 300) };
+            if (_levelCards[i] < 0 || _levelCards[i] >= _eligibleWeapons.Count)
+            {
+                var placeholder = new Button
+                {
+                    CustomMinimumSize = new Vector2(212, 150),
+                    Disabled = true,
+                    Text = "?\n\nПредметы — скоро\n(шаг 2-5)",
+                };
+                placeholder.AddThemeFontSizeOverride("font_size", 15);
+                _offersRow.AddChild(placeholder);
+                continue;
+            }
+
+            var weapon = _eligibleWeapons[_levelCards[i]];
+            int price = ShopMath.WeaponLevelPrice(weapon.Level + 1, _data.LevelPrices);
+            var card = new Button { CustomMinimumSize = new Vector2(212, 150) };
             card.ClipText = true;
-            card.Text = $"{config.Symbol}\n\n{config.DisplayName}\n" +
-                        $"{SlotNames[(int)config.Slot]} · {config.Price} золота\n\n" +
-                        "(наведи — характеристики)";
+            card.Text = $"{weapon.Config.Symbol}\n\n{weapon.Config.DisplayName} ({weapon.SlotLabel})\n" +
+                        $"уровень {weapon.Level + 1} · {price} золота";
             card.AddThemeFontSizeOverride("font_size", 16);
-            card.TooltipText = TooltipFor(config, 1);
-
-            bool affordable = RunState.Gold >= config.Price;
-            bool slotFree = ShopMath.CanAccept(occ[(int)config.Slot], caps[(int)config.Slot]);
-            card.Disabled = !affordable || !slotFree;
-
-            var captured = config;
-            card.Pressed += () => Buy(captured);
+            card.TooltipText = TooltipFor(weapon.Config, weapon.Level + 1);
+            card.Disabled = price <= 0 || RunState.Gold < price;
+            var captured = weapon;
+            card.Pressed += () => BuyWeaponLevel(captured);
             _offersRow.AddChild(card);
         }
+
+        _emptyLabel.Visible = _freeCellCount == 0 && _eligibleWeapons.Count == 0;
     }
 
     private static StyleBoxFlat CardStyle(Color bg)
@@ -488,6 +477,15 @@ public partial class ShopView : Control
         style.SetCornerRadiusAll(6);
         return style;
     }
+
+    private static Color GradeColor(int grade) => grade switch
+    {
+        1 => new Color(0.30f, 0.75f, 0.35f),
+        2 => new Color(0.30f, 0.55f, 0.95f),
+        3 => new Color(0.65f, 0.40f, 0.90f),
+        4 => new Color(0.95f, 0.60f, 0.15f),
+        _ => new Color(0.55f, 0.57f, 0.62f),
+    };
 
     /// Подсказка с характеристиками уровня оружия (уровень 1 — для витрины,
     /// текущий — для экипировки). internal: переиспользует StartWeaponView.
@@ -517,16 +515,65 @@ public partial class ShopView : Control
 
     // ── Логика ───────────────────────────────────────────────────────────
 
-    private void RollOffers()
+    /// Ролл предложений ряда экипировки: каждой свободной открытой ячейке —
+    /// случайное оружие из каталога её типа слота (дубли разрешены, M8.4).
+    private void RollEquipmentOffers()
     {
-        var entries = _data.Entries();
-        // M8.4: дубли разрешены — купленное оружие остаётся в пуле
-        // витрины (новый экземпляр — отдельные уровень/тир-ап). Пул
-        // фильтруем только по свободным слотам и гейтингу прогресса.
+        _equipmentOffers.Clear();
+        _freeCellCount = 0;
+
         var unlocked = _data.UnlockedSlots(RunState.LevelIndex);
-        var picked = ShopMath.RollOfferIndices(entries, null, Occupied(), _data.SlotCapsFor(RunState.LevelIndex), _data.OfferCount, _rng, unlocked, excludeOwned: false);
-        _offers.Clear();
-        foreach (int i in picked) _offers.Add(_data.Catalog[i]);
+        var bySlot = WeaponsBySlot();
+        var caps = _data.SlotCaps();
+        bool secondHandLocked = RunState.LevelIndex < _data.SecondHandUnlockAfterLevels;
+
+        for (int slot = 0; slot < caps.Count; slot++)
+        {
+            bySlot.TryGetValue(slot, out var weapons);
+            int occupiedCount = weapons?.Count ?? 0;
+            for (int i = 0; i < caps[slot]; i++)
+            {
+                bool lockedByProgress = !unlocked.Contains(slot)
+                    || (slot == (int)WeaponSlot.Hand && i == 1 && secondHandLocked && occupiedCount <= i);
+                if (lockedByProgress || i < occupiedCount) continue;
+
+                var candidates = _data.Catalog.Where(c => c != null && (int)c.Slot == slot).ToList();
+                if (candidates.Count == 0) continue;
+                _equipmentOffers[CellOrdinal(slot, i, caps)] = candidates[_rng.Next(candidates.Count)];
+                _freeCellCount++;
+            }
+        }
+    }
+
+    /// Ролл витрины: пул экипированного оружия, которому можно купить
+    /// уровень (не максимум, не гейт грейд-апа), и карточки по правилам
+    /// ShopMath.RollLevelCards (слот 1 — FirstSlotWeaponChance).
+    private void RollShowcase()
+    {
+        _eligibleWeapons.Clear();
+        foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
+        {
+            if (weapon.Config == null) continue;
+            if (weapon.Level >= weapon.MaxLevel || weapon.NeedsTierUp) continue;
+            _eligibleWeapons.Add(weapon);
+        }
+
+        var indices = Enumerable.Range(0, _eligibleWeapons.Count).ToList();
+        _levelCards.Clear();
+        _levelCards.AddRange(ShopMath.RollLevelCards(indices, _data.OfferCount, _data.FirstSlotWeaponChance, _rng));
+    }
+
+    private Dictionary<int, List<AutoWeapon>> WeaponsBySlot()
+    {
+        var bySlot = new Dictionary<int, List<AutoWeapon>>();
+        foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
+        {
+            if (weapon.Config == null) continue;
+            int slot = (int)weapon.Config.Slot;
+            if (!bySlot.TryGetValue(slot, out var list)) bySlot[slot] = list = new List<AutoWeapon>();
+            list.Add(weapon);
+        }
+        return bySlot;
     }
 
     private int[] Occupied()
@@ -537,6 +584,7 @@ public partial class ShopView : Control
         return occ;
     }
 
+    /// Покупка оружия в свободный слот (карточка ячейки экипировки).
     private void Buy(WeaponConfig config)
     {
         if (RunState.Gold < config.Price) return;
@@ -558,16 +606,70 @@ public partial class ShopView : Control
             _gm.Player.AddChild(weapon);
         }
 
-        _offers.Remove(config);
+        // Ячейки и витрина пересчитываются: свежие предложения свободных
+        // слотов и карточки под новое оружие.
+        RollEquipmentOffers();
+        RollShowcase();
         Rebuild();
     }
 
-    private void Reroll()
+    /// Покупка обычного уровня экипированного оружия (шаг 2-2): цена по
+    /// сегменту следующего уровня (ShopMath.WeaponLevelPrice). Границы
+    /// 5/10/15/20 отсекает NeedsTierUp — там сначала ★ грейд-ап на месте.
+    private void BuyWeaponLevel(AutoWeapon weapon)
+    {
+        if (weapon == null || !GodotObject.IsInstanceValid(weapon)) return;
+        if (weapon.Level >= weapon.MaxLevel || weapon.NeedsTierUp) return;
+        int price = ShopMath.WeaponLevelPrice(weapon.Level + 1, _data.LevelPrices);
+        if (price <= 0 || RunState.Gold < price) return;
+
+        RunState.Gold -= price;
+        GameEvents.RaiseGoldChanged(RunState.Gold);
+        weapon.Upgrade();
+
+        RollShowcase();
+        Rebuild();
+    }
+
+    /// Покупка грейд-апа на месте оружия (кнопка ★ в ячейке экипировки):
+    /// гейт качения 5/10/15 и «мастерство» 20-го (M9.1в, 100/200/350/550).
+    private void BuyTierUp(AutoWeapon weapon)
+    {
+        if (weapon == null || !GodotObject.IsInstanceValid(weapon)) return;
+        bool gate = weapon.NeedsTierUp;
+        bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
+        if (!gate && !master) return;
+        int price = WeaponGrade.TierUpCost(weapon.Level);
+        if (RunState.Gold < price) return;
+
+        RunState.Gold -= price;
+        GameEvents.RaiseGoldChanged(RunState.Gold);
+
+        weapon.BuyGradeUp();
+        weapon.Upgrade(); // гейт 5/10/15: покупка открыла следующий уровень
+
+        // Грейд-ап меняет пул витрины (оружие снялось с гейта).
+        RollShowcase();
+        Rebuild();
+    }
+
+    /// Реролл ряда экипировки (своя цена, решение 18.10).
+    private void RerollEquipment()
+    {
+        if (RunState.Gold < _data.EquipmentRerollCost) return;
+        RunState.Gold -= _data.EquipmentRerollCost;
+        GameEvents.RaiseGoldChanged(RunState.Gold);
+        RollEquipmentOffers();
+        Rebuild();
+    }
+
+    /// Реролл витрины (карточки уровней оружия; предметы — шаг 2-5).
+    private void RerollShowcase()
     {
         if (RunState.Gold < _data.RerollCost) return;
         RunState.Gold -= _data.RerollCost;
         GameEvents.RaiseGoldChanged(RunState.Gold);
-        RollOffers();
+        RollShowcase();
         Rebuild();
     }
 

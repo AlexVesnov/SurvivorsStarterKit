@@ -75,4 +75,52 @@ public static class ShopMath
         if (eligible.Count > count) eligible.RemoveRange(count, eligible.Count - count);
         return eligible;
     }
+
+    // ── Шаг 2-2 (магазин v2, решения владельца 18.10) ─────────────────────
+
+    /// Цены покупки обычных уровней оружия по сегментам (золото):
+    /// уровни 2–5 / 6–10 / 11–15 / 16–20. Витрина магазина.
+    public static readonly int[] DefaultLevelPrices = { 25, 50, 100, 175 };
+
+    /// Цена покупки уровня `nextLevel` оружия (сегментная шкала; см.
+    /// DefaultLevelPrices / LevelPrices в ShopData). Вне 2..20 — 0
+    /// (покупка недоступна: 1-й уровень — это покупка оружия, выше 20 нет).
+    public static int WeaponLevelPrice(int nextLevel, IReadOnlyList<int> segmentPrices = null)
+    {
+        if (nextLevel < 2 || nextLevel > 20) return 0;
+        segmentPrices ??= DefaultLevelPrices;
+        if (nextLevel <= 5) return segmentPrices[0];
+        if (nextLevel <= 10) return segmentPrices[1];
+        if (nextLevel <= 15) return segmentPrices[2];
+        return segmentPrices[3];
+    }
+
+    /// Витрина уровней оружия: какие карточки попадают в слоты витрины.
+    /// eligible — индексы экипированного оружия, которому можно купить
+    /// уровень (не максимум, не гейт грейд-апа). Слот 0 — с шансом
+    /// firstSlotWeaponChance карточка уровня (при непустом пуле);
+    /// остальные слоты — из оставшегося пула без возврата.
+    /// Результат: count значений, индекс в eligible или −1 (пустой слот —
+    /// позже туда лягут предметы). Детерминировано при seeded Random.
+    public static List<int> RollLevelCards(IReadOnlyList<int> eligible, int count, float firstSlotWeaponChance, Random rng)
+    {
+        var result = new List<int>(count);
+        for (int i = 0; i < count; i++) result.Add(-1);
+        var pool = new List<int>(eligible);
+        if (count == 0 || pool.Count == 0) return result;
+
+        if (rng.NextDouble() < firstSlotWeaponChance)
+        {
+            int idx = rng.Next(pool.Count);
+            result[0] = pool[idx];
+            pool.RemoveAt(idx);
+        }
+        for (int i = 1; i < count && pool.Count > 0; i++)
+        {
+            int idx = rng.Next(pool.Count);
+            result[i] = pool[idx];
+            pool.RemoveAt(idx);
+        }
+        return result;
+    }
 }
