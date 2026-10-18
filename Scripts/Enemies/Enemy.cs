@@ -177,6 +177,7 @@ public partial class Enemy : AnimatableBody3D
     protected GameManager _gameManager;
     private GpuParticles3D _damageParticles;
     protected Timer _attackCooldown;
+    private EnemyVisualAnimator _visualAnimator;
 
     /// Дальность атаки. Базовая — контактный удар; плейтест 12.10: 2 м
     /// центр-к-центру читались как «урон без касания» (модели ещё не
@@ -205,6 +206,9 @@ public partial class Enemy : AnimatableBody3D
         // Ставим из кода: гарантия для всех префабов, включая будущие.
         SyncToPhysics = false;
         AddToGroup("enemies");
+        // Процедурная анимация (18.10): ноды Visual может не быть у
+        // служебных/старых префабов — аниматор опционален, не падаем.
+        _visualAnimator = GetNodeOrNull<EnemyVisualAnimator>("Visual");
     }
 
     /// Текущий множитель скорости: до enrage — всегда 1. В enrage все враги
@@ -236,11 +240,17 @@ public partial class Enemy : AnimatableBody3D
         // Ослабление (M6.3, «Перекрестие»): на −% меньше урона игроку.
         float damage = Damages * OutgoingDamageMultiplier * WeakenFactor;
         _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", damage, DamageType.Kinetic));
+        // Выпад вперёд — только контактники; RangedEnemy не зовёт базу.
+        _visualAnimator?.OnParentAttack();
     }
 
     public override void _PhysicsProcess(double delta)
     {
         if (_gameManager.Player == null) return;
+
+        // Умирает: труп не двигается, не поворачивается и не тикает фазы —
+        // его позицию/scale забирает твин смерти (StartDeathAndFree).
+        if (_dead) return;
 
         // Манекен стенда: принимает урон, не двигается и не атакует.
         // Горение/затухание отброса/фазы тикают как обычно — стенд честный.
@@ -460,6 +470,36 @@ public partial class Enemy : AnimatableBody3D
         GameEvents.RaiseEnemyDied(this, dealt);
         _gameManager.OnEnemyKilled(this);
         _dead = true;
-        QueueFree();
+        StartDeathAndFree();
+    }
+
+    /// Длительность/глубина «утонул» — стилистика Brotato: труп проваливается
+    /// вниз, вместо ragdoll-физики. Коротко: лут уже выброшен, труп не должен
+    /// задерживать чистку экрана.
+    private const float DeathSinkSec = 0.6f;
+    private const float DeathSinkDepth = 1.6f;
+
+    /// Смерть (18.10): вместо мгновенного QueueFree враг «утонул» — твин
+    /// опускает Visual вниз, корпус слегка сжимается, затем free. Коллизии
+    /// в ноль СРАЗУ: снаряды и сепарация орды труп не замечают, добивать
+    /// нечего (TakeDamages закрыт флагом _dead выше по стеку). События лута
+    /// подняты до вызова — тайминг дропа/опыта не меняется.
+    private void StartDeathAndFree()
+    {
+        CollisionLayer = 0;
+        CollisionMask = 0;
+        var animator = _visualAnimator;
+        if (animator == null)
+        {
+            QueueFree();
+            return;
+        }
+        animator.Dying = true; // скрипт отпускает Position — его двигает твин
+        var tween = CreateTween();
+        tween.SetParallel(true);
+        tween.TweenProperty(animator, "position:y", -DeathSinkDepth, DeathSinkSec)
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        tween.TweenProperty(animator, "scale", animator.Scale * 0.9f, DeathSinkSec);
+        tween.Chain().TweenCallback(Callable.From(QueueFree));
     }
 }
