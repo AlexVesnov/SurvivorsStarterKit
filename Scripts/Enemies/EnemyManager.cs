@@ -12,10 +12,11 @@ internal class EnemyManager
 {
     /// Кольцо спавна: не ближе 5 клеток (20 м) и не дальше 8,5 клеток (34 м) от героя.
     /// Спавн ближе к герою (плейтест 17.10: первые 30 с приходилось бегать
-    /// к врагам при дистанции 20–34). 12–22 — враги в зоне досягаемости
-    /// стартовых авто-оружий, но не вплотную.
-    public const float EnemySpawnMinRange = 12f;
-    public const float EnemySpawnMaxRange = 22f;
+    /// к врагам при дистанции 20–34; ужатие пейсинга 18.10 подвинуло кольцо
+    /// ещё ближе — 10–18). Враги в зоне досягаемости стартовых авто-оружий,
+    /// но не вплотную.
+    public const float EnemySpawnMinRange = 10f;
+    public const float EnemySpawnMaxRange = 18f;
     public const int MaxEnemies = 200;
     private const float SeparationRadius = 1.4f;
     private const float SeparationForce = 2.5f;
@@ -81,17 +82,26 @@ internal class EnemyManager
     }
 
     /// Сколько врагов за один тик спавна. Баланс 16.10: потолок пачки
-    /// по уровню в блоке (SpawnBatchMaxByLevel).
+    /// по уровню в блоке (SpawnBatchMaxByLevel). Ужатие пейсинга 18.10
+    /// (решение владельца): первые 30 с уровня — пачками по 2–3, чтобы
+    /// старт был мясорубкой, а не «прогулкой в парке» (одиночный спавн
+    /// на пустой арене давал 60–90 с простоя).
     public int SpawnBatch(double levelTimeSec)
     {
         int max = ScalingMath.LevelAt(_model.SpawnBatchMaxByLevel, LevelInBlock, _model.SpawnBatchMax);
+        if (levelTimeSec < 30.0)
+            return System.Math.Min(levelTimeSec < 15.0 ? 2 : 3, max);
         return ScalingMath.SpawnBatch(levelTimeSec, _model.SpawnBatchPerMinute, System.Math.Min(max, _model.SpawnBatchMax));
     }
 
     /// Пора ли спавнить очередную элиту (M3): первая — по модели, дальше с интервалом.
     /// Плейтест 17.10 (владелец): элиты — только со 2-го блока, с 6-го уровня.
+    /// Элита (M3). Баланс 18.10 (ужатие пейсинга, решение владельца):
+    /// элита с любого уровня — первая на EliteFirstAtSec (20 с), далее
+    /// каждые EliteIntervalSec (10 с), аффиксы утончены под частый спавн.
+    /// Гейт «с 6-го уровня» снят: 1–2 элитника за уровень — скучно.
     public bool ShouldSpawnElite(double levelTimeSec)
-        => RunState.LevelIndex + 1 >= 6 && IsDue(levelTimeSec, _model.EliteFirstAtSec, _model.EliteIntervalSec, ref _nextEliteAt);
+        => IsDue(levelTimeSec, _model.EliteFirstAtSec, _model.EliteIntervalSec, ref _nextEliteAt);
 
     /// Пора ли спавнить очередного мини-босса (M3).
     public bool ShouldSpawnMiniBoss(double levelTimeSec)

@@ -9,16 +9,16 @@
 script = ExtResource("3_points")
 DisplayName = "Точки"
 PointCount = 3
-ChannelSec = 7.0
+ChannelSec = 5.0
 PointRadius = 12.0
 DecayFractionPerSec = 0.1
-ScatterRadius = 90.0
+ScatterRadius = 60.0
 MinDistanceFromStart = 30.0
 
 [sub_resource type="Resource" id="Objective_kill"]
 script = ExtResource("4_kill")
 DisplayName = "Цель"
-TargetAtSec = 150.0
+TargetAtSec = 70.0
 HpPerPlayerLevel = 40.0
 BaseDamage = 15.0
 DamagePerPlayerLevel = 4.0
@@ -29,10 +29,10 @@ Tint = Color(1, 0.8, 0.15, 1)
 script = ExtResource("3_points")
 DisplayName = "Точки"
 PointCount = 4
-ChannelSec = 7.0
+ChannelSec = 5.0
 PointRadius = 12.0
 DecayFractionPerSec = 0.1
-ScatterRadius = 90.0
+ScatterRadius = 60.0
 MinDistanceFromStart = 30.0
 
 [sub_resource type="Resource" id="Level_01"]
@@ -59,7 +59,7 @@ Objective = SubResource("Objective_kill")
 script = ExtResource("2_level")
 DisplayName = "Цитадель"
 IsFinal = true
-FinalBossAtSec = 240.0
+FinalBossAtSec = 120.0
 
 [sub_resource type="Resource" id="Level_06"]
 script = ExtResource("2_level")
@@ -85,7 +85,7 @@ Objective = SubResource("Objective_kill")
 script = ExtResource("2_level")
 DisplayName = "Ядро"
 IsFinal = true
-FinalBossAtSec = 240.0
+FinalBossAtSec = 120.0
 
 [sub_resource type="Resource" id="Level_11"]
 script = ExtResource("2_level")
@@ -111,7 +111,7 @@ Objective = SubResource("Objective_kill")
 script = ExtResource("2_level")
 DisplayName = "Сердце города"
 IsFinal = true
-FinalBossAtSec = 240.0
+FinalBossAtSec = 120.0
 
 [resource]
 script = ExtResource("1_chain")
