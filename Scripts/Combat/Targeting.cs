@@ -14,6 +14,7 @@ public static class Targeting
         foreach (var enemy in GameManager.Instance.Enemies)
         {
             if (!GodotObject.IsInstanceValid(enemy) || exclude.Contains(enemy)) continue;
+            if (enemy.IsDead) continue; // труп в анимации смерти — не цель
             float distSq = (enemy.GlobalPosition - from).LengthSquared();
             if (distSq > radiusSq || distSq >= bestSq) continue;
             bestSq = distSq;
