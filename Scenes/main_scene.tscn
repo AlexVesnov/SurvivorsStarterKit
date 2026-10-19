@@ -1,10 +1,10 @@
-[gd_scene format=3 uid="uid://b2jsscceukix4"]
+[gd_scene format=4 uid="uid://b2jsscceukix4"]
 
 [ext_resource type="PackedScene" uid="uid://brnj7g14cjd0j" path="res://Prefabs/player.tscn" id="1_22blk"]
 [ext_resource type="PackedScene" uid="uid://ccwt5vlfksxqv" path="res://Scenes/HUD.tscn" id="4_4douh"]
 [ext_resource type="MeshLibrary" uid="uid://cc62mitek1vk2" path="res://Objects/Libraries/kaylousberg_dungeon.tres" id="7_3g017"]
 [ext_resource type="Script" uid="uid://c1hx08aqkelif" path="res://Scripts/UI/DamageLabelManager.cs" id="9_hf6p0"]
-[ext_resource type="Script" path="res://Scripts/Core/GameFeel.cs" id="10_feel7"]
+[ext_resource type="Script" uid="uid://bqfeel7h1tsm0" path="res://Scripts/Core/GameFeel.cs" id="10_feel7"]
 
 [sub_resource type="Environment" id="Environment_7aawg"]
 ambient_light_source = 1
@@ -34,9 +34,11 @@ dof_blur_amount = 0.07
 [sub_resource type="BoxShape3D" id="BoxShape3D_3ms7s"]
 size = Vector3(200, 0.2, 200)
 
+
 [node name="MainScene" type="Node3D" unique_id=1327599314]
 
 [node name="Player" parent="." unique_id=1968830489 instance=ExtResource("1_22blk")]
+Speed = null
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1865252665]
 transform = Transform3D(-0.736787, -0.574942, 0.355791, -0.028459, 0.552126, 0.833275, -0.675526, 0.603821, -0.423161, 0, 0, 0)
@@ -64,8 +66,16 @@ camera_attributes = SubResource("CameraAttributesPractical_vfufh")
 [node name="HUD" parent="." unique_id=360526487 instance=ExtResource("4_4douh")]
 script = ExtResource("9_hf6p0")
 
-[node name="GameFeel" type="Node" parent="."]
+[node name="GameFeel" type="Node" parent="." unique_id=1295650294]
 script = ExtResource("10_feel7")
+HitStopDurationSec = null
+HitStopScale = null
+HitStopMinDamage = null
+SlowMoScale = null
+SlowMoDurationSec = null
+ShakeMax = null
+ShakeDecayPerSec = null
+ShakeMaxOffsetMeters = null
 
 [node name="GroundCollider" type="StaticBody3D" parent="." unique_id=1525610499]
 collision_layer = 15
@@ -73,3 +83,4 @@ collision_mask = 15
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundCollider" unique_id=1239877243]
 shape = SubResource("BoxShape3D_3ms7s")
+
