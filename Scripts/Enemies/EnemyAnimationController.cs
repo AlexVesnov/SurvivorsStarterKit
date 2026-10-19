@@ -82,7 +82,10 @@ public partial class EnemyAnimationController : Node3D
             // Полная длина fall: провал в пол стартует только после падения,
             // иначе движения складываются и смерть выглядит двойной (плейтест).
             DeathClipLength = (float)_player.GetAnimation(_deathClip).Length;
-        if (_idleClip == null) _idleClip = walkClip ?? _runClip; // маршевая стойка лучше, чем бег на месте
+        if (_idleClip == null) _idleClip = _runClip; // маршевая стойка лучше, чем бег на месте
+        // NB: walk сознательно НЕ используем как idle (бисект 19.10): walk↔run
+        // на одном скелете даёт полупрозрачный «призрачный» силуэт-дубль при
+        // переключениях — при модели без walk проблемы нет.
     }
 
     private static void SetOnce(ref string slot, string value)
