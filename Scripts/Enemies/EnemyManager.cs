@@ -411,6 +411,7 @@ internal class EnemyManager
         foreach (var enemy in _enemies)
         {
             if (!GodotObject.IsInstanceValid(enemy)) continue;
+            if (enemy.IsDead) continue; // труп в анимации смерти — не цель
             float distSq = (enemy.GlobalPosition - from).LengthSquared();
             if (distSq >= bestSq) continue;
             bestSq = distSq;
@@ -431,6 +432,7 @@ internal class EnemyManager
         foreach (var enemy in _enemies)
         {
             if (!GodotObject.IsInstanceValid(enemy)) continue;
+            if (enemy.IsDead) continue; // труп в анимации смерти — не цель
             float distSq = (enemy.GlobalPosition - from).LengthSquared();
             switch (enemy.Class)
             {

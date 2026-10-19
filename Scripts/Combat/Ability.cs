@@ -72,6 +72,7 @@ public abstract partial class Ability : Node3D
         foreach (var enemy in GameManager.Instance.Enemies)
         {
             if (!GodotObject.IsInstanceValid(enemy)) continue;
+            if (enemy.IsDead) continue; // труп в анимации смерти — не цель
             if (enemy.GlobalPosition.DistanceSquaredTo(center) <= radiusSq)
                 result.Add(enemy);
         }
