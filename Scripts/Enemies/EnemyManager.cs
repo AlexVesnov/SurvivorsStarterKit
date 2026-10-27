@@ -32,50 +32,65 @@ internal class EnemyManager
     /// Матмодель прогрессии — читают GameManager (enrage) и телеметрия.
     public ScalingModel Model => _model;
 
-    /// Ростер орды — гейты по матрице владельца 28.10 (блок (а), орда 14):
+    /// Ростер орды — гейт по матрице владельца 28.10 (блок (а), орда 14):
     /// Головорез — всегда; Громила — с 20 с уровня; Пистолетчик — с 1 с;
-    /// Автоматчик — с 30 с; Скачок — со 2-го уровня; Кремень — с 3-го;
-    /// Таран/Подрывник/Снайпер/Ранец — с 6-го; Неудержимый/Стукач/
-    /// Дубинка/Авторитет — с 11-го. Веса нормируются по РАЗБЛОКИРОВАННЫМ
-    /// типам: ранний забег не разрежен отключёнными врагами.
+    /// Автоматчик — с 30 с; Скачок — со 2-го уровня; Кремень — с 3-го.
+    /// ТЕСТОВЫЙ ПРОГОН 28.10 (решение владельца): типы матрицы «с 6-го»
+    /// (Таран/Подрывник/Снайпер/Летяга) и «с 11-го» (Неудержимый/Стукач/
+    /// Дубинка/Авторитет) стартуют на 3-М УРОВНЕ 1-го блока, по одному
+    /// каждые 5 с (Таран 0 с … Авторитет 35 с). Канон — 6/11 уровни,
+    /// см. «документы/spawn_gates_test.md»: после тестов восстанавливаем.
+    /// Веса нормируются по РАЗБЛОКИРОВАННЫМ типам.
     private EnemyClass PickClass(double levelTimeSec)
     {
         int runLevel = RunState.LevelIndex + 1;
         float roll = GD.Randf() * TotalWeight(levelTimeSec, runLevel);
         float acc = 0f;
-        foreach (var (cls, weight, gateSec, gateLevel) in HordeRoster)
+        foreach (var (cls, weight, gateSec, gateLevel, stagedSec) in HordeRoster)
         {
-            if (levelTimeSec < gateSec || runLevel < gateLevel) continue;
+            if (!Unlocked(gateSec, gateLevel, stagedSec, levelTimeSec, runLevel)) continue;
             acc += weight;
             if (roll < acc) return cls;
         }
         return EnemyClass.Minion;
     }
 
-    /// (класс, вес, гейт по секундам уровня, гейт по уровню забега).
-    private static readonly (EnemyClass, float, double, int)[] HordeRoster =
+    /// Разблокирован ли тип. Ступенчатый старт применяется только на
+    /// уровне гейта (3-й — тестовый), дальше действуют секундные гейты
+    /// как обычно (Громила 20 с, автоматчик 30 с — на каждом уровне).
+    private static bool Unlocked(double gateSec, int gateLevel, double stagedSec,
+        double levelTimeSec, int runLevel)
     {
-        (EnemyClass.Minion,     40f, 0.0,  1),
-        (EnemyClass.Warrior,    15f, 20.0, 1),
-        (EnemyClass.Gunner,     10f, 0.0,  1),
-        (EnemyClass.Rifleman,   10f, 30.0, 1),
-        (EnemyClass.Leaper,     12f, 0.0,  2),
-        (EnemyClass.Bulwark,     8f, 0.0,  3),
-        (EnemyClass.Ram,         8f, 0.0,  6),
-        (EnemyClass.Demolition,  8f, 0.0,  6),
-        (EnemyClass.Sniper,      8f, 0.0,  6),
-        (EnemyClass.Jetpack,     6f, 0.0,  6),
-        (EnemyClass.Juggernaut,  8f, 0.0, 11),
-        (EnemyClass.Warden,      5f, 0.0, 11),
-        (EnemyClass.Zapper,      8f, 0.0, 11),
-        (EnemyClass.Enforcer,    5f, 0.0, 11),
+        if (runLevel < gateLevel) return false;
+        double needSec = System.Math.Max(gateSec, runLevel == gateLevel ? stagedSec : 0.0);
+        return levelTimeSec >= needSec;
+    }
+
+    /// (класс, вес, гейт секунды уровня, гейт уровня забега, ступенчатый
+    /// старт на уровне гейта, сек — 0 = без ступени).
+    private static readonly (EnemyClass, float, double, int, double)[] HordeRoster =
+    {
+        (EnemyClass.Minion,     40f, 0.0,  1, 0.0),
+        (EnemyClass.Warrior,    15f, 20.0, 1, 20.0),
+        (EnemyClass.Gunner,     10f, 0.0,  1, 0.0),
+        (EnemyClass.Rifleman,   10f, 30.0, 1, 30.0),
+        (EnemyClass.Leaper,     12f, 0.0,  2, 0.0),
+        (EnemyClass.Bulwark,     8f, 0.0,  3, 0.0),
+        (EnemyClass.Ram,         8f, 0.0,  3, 0.0),
+        (EnemyClass.Demolition,  8f, 0.0,  3, 5.0),
+        (EnemyClass.Sniper,      8f, 0.0,  3, 10.0),
+        (EnemyClass.Jetpack,     6f, 0.0,  3, 15.0),
+        (EnemyClass.Juggernaut,  8f, 0.0,  3, 20.0),
+        (EnemyClass.Warden,      5f, 0.0,  3, 25.0),
+        (EnemyClass.Zapper,      8f, 0.0,  3, 30.0),
+        (EnemyClass.Enforcer,    5f, 0.0,  3, 35.0),
     };
 
     private static float TotalWeight(double levelTimeSec, int runLevel)
     {
         float total = 0f;
-        foreach (var (_, weight, gateSec, gateLevel) in HordeRoster)
-            if (levelTimeSec >= gateSec && runLevel >= gateLevel) total += weight;
+        foreach (var (_, weight, gateSec, gateLevel, stagedSec) in HordeRoster)
+            if (Unlocked(gateSec, gateLevel, stagedSec, levelTimeSec, runLevel)) total += weight;
         return total;
     }
 
