@@ -26,3 +26,6 @@ mono_crash.*.json
 
 # Tripo bridge: staging-экспорт, рабочие копии лежат в Objects/Models
 TripoModels/
+
+# Python
+__pycache__/

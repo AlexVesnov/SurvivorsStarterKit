@@ -1,0 +1,48 @@
+{
+  "carrier_fbx": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Pistol Run middle.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Animations",
+  "out": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/bandit_gunner.glb",
+  "attach": "pistol_run_6m",
+  "clips": [
+    {
+      "name": "pistol_idle",
+      "file": "Bandit Pistol Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "pistol_run_6m",
+      "file": "Pistol Run 6m.fbx",
+      "loop": true
+    },
+    {
+      "name": "pistol_run_backward_6m",
+      "file": "Pistol Run Backward 6m.fbx",
+      "loop": true
+    },
+    {
+      "name": "pistol_strafe_left_6m",
+      "file": "Pistol run 6m Strafe left.fbx",
+      "loop": true
+    },
+    {
+      "name": "pistol_strafe_right_6m",
+      "file": "Pistol run 6m Strafe right.fbx",
+      "loop": true
+    },
+    {
+      "name": "pistol_hit_stay",
+      "file": "Pistol hit stay.fbx",
+      "loop": false,
+      "trim": [
+        10,
+        28
+      ]
+    },
+    {
+      "name": "death_standing_react",
+      "file": "Standing React Death for buffers.fbx",
+      "loop": false
+    }
+  ]
+}

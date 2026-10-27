@@ -1,0 +1,10 @@
+{
+  "carrier_fbx": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Громила.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Animations",
+  "out": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/enemy_fighter_mixamo.glb",
+  "clips": [
+    {"name": "bandit_run_5m", "file": "Bandit Run 5m.fbx", "loop": true},
+    {"name": "goon_attack", "file": "Goon Attack.fbx", "loop": false}
+  ]
+}

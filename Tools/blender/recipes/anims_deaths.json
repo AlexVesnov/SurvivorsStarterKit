@@ -1,0 +1,28 @@
+{
+ "carrier_fbx": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Bandit-rifleman with skin run forward 5m.fbx",
+ "carrier_clip_name": null,
+ "anim_dir": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Animations",
+ "out": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits\\anims_deaths.glb",
+ "clips": [
+  {
+   "name": "bandit_dying_fall_back",
+   "file": "Bandit Dying Fall back.fbx",
+   "loop": false
+  },
+  {
+   "name": "dying_knee_forward_fast",
+   "file": "Dying knee-forward fast.fbx",
+   "loop": false
+  },
+  {
+   "name": "dying_knee_forward_slow",
+   "file": "Dying knee-forward slow.fbx",
+   "loop": false
+  },
+  {
+   "name": "standing_react_death_for_buffers",
+   "file": "Standing React Death for buffers.fbx",
+   "loop": false
+  }
+ ]
+}

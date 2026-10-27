@@ -1,0 +1,133 @@
+{
+ "carrier_fbx": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Bandit-rifleman with skin run forward 5m.fbx",
+ "carrier_clip_name": null,
+ "anim_dir": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Animations",
+ "out": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits\\anims_rifle.glb",
+ "clips": [
+  {
+   "name": "death_from_front_rifle_knee_back",
+   "file": "Death From Front rifle knee-back.fbx",
+   "loop": false
+  },
+  {
+   "name": "rifle_hit_run_5m",
+   "file": "Rifle Hit run 5m.fbx",
+   "loop": false
+  },
+  {
+   "name": "rifle_hit_run_7m",
+   "file": "Rifle Hit run 7m.fbx",
+   "loop": false
+  },
+  {
+   "name": "rifle_hit_walk_fast",
+   "file": "Rifle Hit walk fast.fbx",
+   "loop": false
+  },
+  {
+   "name": "rifle_hit_walk_slow",
+   "file": "Rifle Hit walk slow.fbx",
+   "loop": false
+  },
+  {
+   "name": "rifle_run_5m_left",
+   "file": "Rifle Run 5m Left.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_5m_right",
+   "file": "Rifle Run 5m Right.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_5m",
+   "file": "Rifle Run 5m.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_6m_left",
+   "file": "Rifle Run 6m Left.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_6m_right",
+   "file": "Rifle Run 6m Right.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_7m_left",
+   "file": "Rifle Run 7m Left.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_7m_right",
+   "file": "Rifle Run 7m Right.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_7m",
+   "file": "Rifle Run 7m.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_backward_5m",
+   "file": "Rifle Run Backward 5m.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_run_backward_7m",
+   "file": "Rifle Run Backward 7m.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_strafe_left_5m",
+   "file": "Rifle Strafe left 5m.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_strafe_right_5m",
+   "file": "Rifle Strafe right 5m.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_walk_backward_fast",
+   "file": "Rifle Walk Backward fast.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_walk_backward_slow",
+   "file": "Rifle Walk Backward slow.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_walk_forward_fast",
+   "file": "Rifle Walk Forward fast.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_walk_forward_slow",
+   "file": "Rifle Walk Forward slow.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_walk_left_fast",
+   "file": "Rifle Walk Left fast.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_walk_left_slow",
+   "file": "Rifle Walk Left slow.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_walk_right_fast",
+   "file": "Rifle Walk Right fast.fbx",
+   "loop": true
+  },
+  {
+   "name": "rifle_walk_right_slow",
+   "file": "Rifle Walk Right slow.fbx",
+   "loop": true
+  }
+ ]
+}

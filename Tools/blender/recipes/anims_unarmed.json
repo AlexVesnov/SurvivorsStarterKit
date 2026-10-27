@@ -1,0 +1,118 @@
+{
+ "carrier_fbx": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Bandit-rifleman with skin run forward 5m.fbx",
+ "carrier_clip_name": null,
+ "anim_dir": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Animations",
+ "out": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits\\anims_unarmed.glb",
+ "clips": [
+  {
+   "name": "bandit_left_strafe_walking_fast",
+   "file": "Bandit Left Strafe Walking fast.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_left_strafe_walking_slow",
+   "file": "Bandit Left Strafe Walking slow.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_left_strafe_run_5m",
+   "file": "Bandit Left Strafe run 5m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_left_strafe_run_6m",
+   "file": "Bandit Left Strafe run 6m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_left_strafe_run_7m",
+   "file": "Bandit Left Strafe run 7m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_right_strafe_walk_fast",
+   "file": "Bandit Right Strafe Walk fast.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_right_strafe_walk_slow",
+   "file": "Bandit Right Strafe Walk slow.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_right_strafe_run_5m",
+   "file": "Bandit Right Strafe run 5m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_right_strafe_run_6m",
+   "file": "Bandit Right Strafe run 6m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_right_strafe_run_7m",
+   "file": "Bandit Right Strafe run 7m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_run_5m",
+   "file": "Bandit Run 5m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_run_6m",
+   "file": "Bandit Run 6m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_run_7m",
+   "file": "Bandit Run 7m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_running_backward_5m",
+   "file": "Bandit Running Backward 5m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_running_backward_6m",
+   "file": "Bandit Running Backward 6m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_running_backward_7m",
+   "file": "Bandit Running Backward 7m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_standard_walk_3m",
+   "file": "Bandit Standard Walk 3m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_standard_walk_4m",
+   "file": "Bandit Standard Walk 4m.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_walking_backwards_fast",
+   "file": "Bandit Walking Backwards fast.fbx",
+   "loop": true
+  },
+  {
+   "name": "bandit_walking_backwards_slow",
+   "file": "Bandit Walking Backwards slow.fbx",
+   "loop": true
+  },
+  {
+   "name": "heavy_bandit_walk_3m",
+   "file": "Heavy bandit walk 3m.fbx",
+   "loop": true
+  },
+  {
+   "name": "heavy_bandit_walk_4m",
+   "file": "Heavy bandit walk 4m.fbx",
+   "loop": true
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+  "carrier_fbx": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Bandit-rifleman with skin run forward 5m.fbx",
+  "carrier_clip_name": "rifle_run_5m",
+  "anim_dir": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Animations",
+  "out": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/bandit_rifleman.glb",
+  "attach": "rifle_run_5m",
+  "clips": [
+    {
+      "name": "rifle_idle",
+      "file": "Bandit Rifle Aiming Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "rifle_run_backward_6m",
+      "file": "Rifle Run Backward 6m.fbx",
+      "loop": true
+    },
+    {
+      "name": "rifle_hit_stay",
+      "file": "Riffle Hit stay.fbx",
+      "loop": false,
+      "trim": [
+        8,
+        25
+      ]
+    },
+    {
+      "name": "rifle_hit_run_6m",
+      "file": "Rifle Hit run 6m.fbx",
+      "loop": false
+    },
+    {
+      "name": "death_rifle_back_foot_up",
+      "file": "Death rifle back foot up.fbx",
+      "loop": false
+    },
+    {
+      "name": "rifle_strafe_left_6m",
+      "file": "Rifle Strafe left 6m.fbx",
+      "loop": true
+    },
+    {
+      "name": "rifle_strafe_right_6m",
+      "file": "Rifle Strafe right 6m.fbx",
+      "loop": true
+    }
+  ]
+}

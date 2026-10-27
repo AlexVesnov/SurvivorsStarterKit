@@ -1,0 +1,291 @@
+"""Universal enemy GLB builder (Mixamo pipeline 26.10).
+Usage: blender.exe -b -P build_enemy_glb.py -- <recipe.json>
+Recipe:
+{
+  "carrier_fbx": "abs path to with-skin FBX (mesh+armature)",
+  "carrier_clip_name": "run_5m",          // optional, null = drop carrier clips
+  "out": "abs output .glb path",
+  "clips": [ {"name": "rifle_run_6m", "file": "Rifle Run 6m.fbx", "loop": true} ],
+           // "trim": [f_start, f_end] — обрезка по кадрам исходника (30fps)
+  "attach": "rifle_run_6m"                // optional: clip for grip ATTACH print
+}
+Перенос клипов: если рест-поза скелета носителя совпадает со скелетом
+клипа (та же Mixamo-риг) — action переносится напрямую. Если костные
+фреймы отличаются (Tripo-риг с повёрнутыми осями костей) — клип
+ПЕРЕПЕКАЕТСЯ через constraints (COPY_ROTATION/COPY_LOCATION в world-
+пространстве + nla.bake visual keying): корректно для любых конвенций
+осей при визуально одинаковых T-позах. Дрейф корня циклов снимается.
+"""
+import bpy
+import json
+import math
+import os
+import sys
+from mathutils import Matrix, Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+recipe = json.load(open(argv[0], encoding="utf-8"))
+ANIM_DIR = recipe.get("anim_dir", os.path.dirname(recipe["carrier_fbx"]))
+
+
+def hips_name(arm):
+    return "mixamorig:Hips" if "mixamorig:Hips" in arm.data.bones else "mixamorig_Hips"
+
+
+def iter_fcurves(act):
+    """Blender 5.x slotted actions: fcurves live in channelbags."""
+    if hasattr(act, "fcurves"):
+        yield from act.fcurves
+        return
+    for slot in act.slots:
+        for layer in act.layers:
+            for strip in layer.strips:
+                cb = strip.channelbag(slot)
+                if cb:
+                    yield from cb.fcurves
+
+
+def clean_scene_extras():
+    for o in list(bpy.data.objects):
+        if o.type in ('LIGHT', 'CAMERA'):
+            bpy.data.objects.remove(o)
+
+
+def same_rest_pose(arm_a, arm_b, hips):
+    """Совпадают ли костные фреймы реста (допуск по углу и масштабу)."""
+    ba = arm_a.data.bones[hips].matrix_local
+    bb = arm_b.data.bones[hips].matrix_local
+    ra = (arm_a.matrix_world.to_3x3() @ ba.to_3x3()).normalized()
+    rb = (arm_b.matrix_world.to_3x3() @ bb.to_3x3()).normalized()
+    diff = (ra.inverted() @ rb).to_euler()
+    if max(abs(diff.x), abs(diff.y), abs(diff.z)) > 0.02:
+        return False
+    sa = arm_a.matrix_world.to_scale().x
+    sb = arm_b.matrix_world.to_scale().x
+    return abs(sa / sb - 1.0) < 0.02
+
+
+def world_hips_pos(arm, pb_name, frame):
+    bpy.context.scene.frame_set(frame)
+    dg = bpy.context.evaluated_depsgraph_get()
+    ae = arm.evaluated_get(dg)
+    return (ae.matrix_world @ ae.pose.bones[pb_name].matrix).translation.copy()
+
+
+def reverse_action(act):
+    """Зеркалить ключи action во времени (f0+f1-t). Сильный клип бега
+    вперёд, развёрнутый, читается как динамичный бег назад — штатные
+    Mixamo «Run Backward» для pistol/rifle бэкпедалят и выглядят
+    застывшими в игре (баг 26.10). Левый/правый хендлы меняются местами."""
+    f0, f1 = float(act.frame_range[0]), float(act.frame_range[1])
+    T = f0 + f1
+    for fc in iter_fcurves(act):
+        data = []
+        for kp in fc.keyframe_points:
+            data.append((T - kp.co.x, kp.co.y,
+                         T - kp.handle_right.x, kp.handle_right.y,
+                         T - kp.handle_left.x, kp.handle_left.y,
+                         kp.interpolation))
+        data.sort(key=lambda d: d[0])
+        for i in range(len(fc.keyframe_points) - 1, -1, -1):
+            fc.keyframe_points.remove(fc.keyframe_points[i])
+        for d in data:
+            kp = fc.keyframe_points.insert(d[0], d[1])
+            kp.handle_left_type = 'FREE'
+            kp.handle_right_type = 'FREE'
+            kp.handle_left = (d[2], d[3])
+            kp.handle_right = (d[4], d[5])
+            kp.interpolation = d[6]
+        fc.update()
+
+
+def trim_action(act, f_start, f_end):
+    """Обрезать action до [f_start, f_end] (кадры исходника) и сдвинуть к 1.
+    Для длинных «реакций» Mixamo (2+ с): берём только окно удара —
+    иначе враг «заморожен» в флинче на всю длину клипа (баг 26.10)."""
+    for fc in iter_fcurves(act):
+        kps = fc.keyframe_points
+        for i in range(len(kps) - 1, -1, -1):
+            if kps[i].co.x < f_start or kps[i].co.x > f_end:
+                kps.remove(kps[i])
+        for kp in kps:
+            kp.co.x -= (f_start - 1)
+        fc.update()
+
+
+def fix_drift(arm, act):
+    """Снять линейный дрейф Hips по XZ у зацикленного клипа (мировой, см)."""
+    pb_name = hips_name(arm)
+    f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+    if f1 <= f0:
+        return 0.0
+    bpy.context.scene.frame_start = f0
+    bpy.context.scene.frame_end = f1
+    arm.animation_data.action = act
+    p0 = world_hips_pos(arm, pb_name, f0)
+    p1 = world_hips_pos(arm, pb_name, f1)
+    d = p1 - p0
+    d.y = 0.0  # вертикаль не трогаем (естественный боб)
+    if d.length < 0.05:
+        return 0.0
+    # мир -> basis hips: t_basis = (arm_world_rot_scale @ hips_rest_rot)^-1 @ D
+    rest_rot = arm.data.bones[pb_name].matrix_local.to_3x3()
+    m = (arm.matrix_world.to_3x3() @ rest_rot).inverted()
+    off = m @ d
+    path = 'pose.bones["%s"].location' % pb_name
+    curves = [fc for fc in iter_fcurves(act) if fc.data_path == path]
+    if not curves:
+        return 0.0
+    for fc in curves:
+        axis = fc.array_index
+        for kp in fc.keyframe_points:
+            u = (kp.co.x - f0) / (f1 - f0)
+            kp.co.y -= u * off[axis]
+        fc.update()
+    return round(d.length * 100, 1)
+
+
+def transfer_clip(arm, fbx_path, clip_name):
+    """Импорт FBX-клипа и перенос action на скелет носителя."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=fbx_path)
+    new_objs = [o for o in bpy.data.objects if o not in before]
+    new_arm = next(o for o in new_objs if o.type == 'ARMATURE')
+    act_c = new_arm.animation_data.action
+    f0, f1 = int(act_c.frame_range[0]), int(act_c.frame_range[1])
+    hips = hips_name(arm)
+
+    if same_rest_pose(arm, new_arm, hips):
+        # Та же конвенция рига — action ложится напрямую.
+        act = act_c
+        act.name = clip_name
+        act.use_fake_user = True
+        for o in new_objs:
+            bpy.data.objects.remove(o)
+        print("CLIP %s DIRECT" % clip_name)
+        return act
+
+    # Разная конвенция осей — ретаргет через constraints + bake.
+    for pb in arm.pose.bones:
+        if pb.name not in new_arm.pose.bones:
+            continue
+        cr = pb.constraints.new('COPY_ROTATION')
+        cr.target = new_arm
+        cr.subtarget = pb.name
+        cr.target_space = 'WORLD'
+        cr.owner_space = 'WORLD'
+    cl = arm.pose.bones[hips].constraints.new('COPY_LOCATION')
+    cl.target = new_arm
+    cl.subtarget = hips
+    cl.target_space = 'WORLD'
+    cl.owner_space = 'WORLD'
+
+    bpy.context.scene.frame_start = f0
+    bpy.context.scene.frame_end = f1
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='POSE')
+    bpy.ops.pose.select_all(action='SELECT')
+    bpy.ops.nla.bake(frame_start=f0, frame_end=f1, step=1,
+                     only_selected=True, visual_keying=True,
+                     clear_constraints=True, use_current_action=False,
+                     bake_types={'POSE'})
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+    act = arm.animation_data.action
+    act.name = clip_name
+    act.use_fake_user = True
+    arm.animation_data.action = None
+    for o in new_objs:
+        bpy.data.objects.remove(o)
+    print("CLIP %s RETARGET" % clip_name)
+    return act
+
+
+def godot_transform(basis3, origin):
+    b = basis3
+    return "Transform3D(%.4f, %.4f, %.4f, %.4f, %.4f, %.4f, %.4f, %.4f, %.4f, %.4f, %.4f, %.4f)" % (
+        b[0][0], b[1][0], b[2][0], b[0][1], b[1][1], b[2][1], b[0][2], b[1][2], b[2][2],
+        origin.x, origin.y, origin.z)
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=recipe["carrier_fbx"])
+arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
+mesh = next(o for o in bpy.data.objects if o.type == 'MESH')
+clean_scene_extras()
+
+# Чистим ВСЕ action носителя: FBX из Tripo тащит стешированные тейки
+# (run/walk/fall «призрачной» эпохи) — в ACTIONS-экспорт уходят все.
+carrier_act = arm.animation_data.action if arm.animation_data else None
+keep_carrier = recipe.get("carrier_clip_name") and carrier_act is not None
+for a in list(bpy.data.actions):
+    if keep_carrier and a is carrier_act:
+        a.name = recipe["carrier_clip_name"]
+        a.use_fake_user = True
+    else:
+        bpy.data.actions.remove(a)
+if arm.animation_data:
+    for tr in list(arm.animation_data.nla_tracks):
+        arm.animation_data.nla_tracks.remove(tr)
+    if not keep_carrier:
+        arm.animation_data.action = None
+
+for spec in recipe["clips"]:
+    act = transfer_clip(arm, os.path.join(ANIM_DIR, spec["file"]), spec["name"])
+    if "trim" in spec:
+        trim_action(act, spec["trim"][0], spec["trim"][1])
+        print("  trimmed to frames %s" % spec["trim"])
+    if spec.get("reverse"):
+        reverse_action(act)
+        print("  reversed in time")
+    drift = fix_drift(arm, act) if spec.get("loop") else 0.0
+    if drift:
+        print("  drift fixed: %.1f cm" % drift)
+
+# Экспорт утаскивает даже осиротевшие action (источники клипов, дубли
+# bake) — оставляем только свои.
+keep_names = {s["name"] for s in recipe["clips"]}
+if keep_carrier:
+    keep_names.add(recipe["carrier_clip_name"])
+for a in list(bpy.data.actions):
+    if a.name not in keep_names:
+        bpy.data.actions.remove(a)
+
+arm.animation_data.action = None
+bpy.ops.object.select_all(action='DESELECT')
+arm.select_set(True)
+mesh.select_set(True)
+bpy.ops.export_scene.gltf(filepath=recipe["out"], use_selection=True,
+                          export_animation_mode='ACTIONS',
+                          export_animations=True,
+                          export_skins=True,
+                          export_yup=True)
+print("EXPORTED %s" % recipe["out"])
+
+# attach transform (optional): hand world at frame 1 of given clip
+if recipe.get("attach"):
+    act = bpy.data.actions[recipe["attach"]]
+    arm.animation_data.action = act
+    bpy.context.scene.frame_start = int(act.frame_range[0])
+    bpy.context.scene.frame_end = int(act.frame_range[1])
+    bpy.context.scene.frame_set(int(act.frame_range[0]))
+    dg = bpy.context.evaluated_depsgraph_get()
+    ae = arm.evaluated_get(dg)
+    Hb = ae.matrix_world @ ae.pose.bones["mixamorig:RightHand"].matrix
+    palm = Hb @ Vector((0, 0.06, 0))
+    L = Hb.inverted() @ Matrix.Translation(palm)
+    loc, rot, scl = L.decompose()
+    C = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))  # blender -> godot axes
+    lg = C @ loc
+    Rg = (C @ rot.to_matrix() @ C.inverted()).to_quaternion()
+    print("ATTACH origin=(%.4f, %.4f, %.4f)" % (lg.x, lg.y, lg.z))
+    print("ATTACH basis_x100=%s" % godot_transform(Rg.to_matrix() * 100, lg))
+    print("ATTACH quat=(%.5f, %.5f, %.5f, %.5f) bone_scale=%.4f" %
+          (Rg.x, Rg.y, Rg.z, Rg.w, Hb.to_scale().x))
+
+# round-trip verify
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=recipe["out"])
+names = sorted(a.name for a in bpy.data.actions)
+print("GLB clips(%d): %s" % (len(names), names))
+print("BUILD DONE")

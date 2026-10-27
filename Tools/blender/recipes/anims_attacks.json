@@ -1,0 +1,53 @@
+{
+ "carrier_fbx": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Bandit-rifleman with skin run forward 5m.fbx",
+ "carrier_clip_name": null,
+ "anim_dir": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits/Animations",
+ "out": "C:/Users/Alex Vesnov/Documents/kimi/Workspaces/Superhero survivors/SurvivorsStarterKit/Objects/Models/Enemies/Bandits\\anims_attacks.glb",
+ "clips": [
+  {
+   "name": "flame_turn_left",
+   "file": "Flame turn left.fbx",
+   "loop": false
+  },
+  {
+   "name": "flame_turn_right",
+   "file": "Flame turn right.fbx",
+   "loop": false
+  },
+  {
+   "name": "flame_walk_backward",
+   "file": "Flame walk backward.fbx",
+   "loop": true
+  },
+  {
+   "name": "flame_walk_forward",
+   "file": "Flame walk forward.fbx",
+   "loop": true
+  },
+  {
+   "name": "goon_attack",
+   "file": "Goon Attack.fbx",
+   "loop": false
+  },
+  {
+   "name": "knife_3_hit_attack",
+   "file": "Knife 3-hit attack.fbx",
+   "loop": false
+  },
+  {
+   "name": "strike_dash",
+   "file": "Strike dash.fbx",
+   "loop": false
+  },
+  {
+   "name": "thug_attack",
+   "file": "Thug Attack.fbx",
+   "loop": false
+  },
+  {
+   "name": "electric_baton_attack",
+   "file": "electric baton attack.fbx",
+   "loop": false
+  }
+ ]
+}
