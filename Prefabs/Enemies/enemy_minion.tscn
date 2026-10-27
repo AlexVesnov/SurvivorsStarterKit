@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b3g2cd3vr815u"]
 
 [ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1_dkaj2"]
-[ext_resource type="PackedScene" path="res://TripoModels/stylized_hooded_full/stylized_hooded_full.fbx" id="2_thug"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/enemy_thug_mixamo.glb" id="2_thug"]
 [ext_resource type="Script" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3_anim"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4_sivra"]
 
@@ -13,6 +13,7 @@ collision_layer = 2
 collision_mask = 15
 script = ExtResource("1_dkaj2")
 Lifepoints = 10
+MovementSpeed = 6.0
 
 [node name="Visual" parent="." instance=ExtResource("2_thug")]
 transform = Transform3D(2.45, 0, 0, 0, 2.45, 0, 0, 0, 2.45, 0, 0, 0)

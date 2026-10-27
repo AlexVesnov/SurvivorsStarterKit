@@ -42,6 +42,12 @@ internal class EnemyManager
         float roll = GD.Randf();
         if (runLevel >= 4 && roll < 0.15f) return EnemyClass.Mage;
         if (runLevel >= 3 && roll < 0.25f) return EnemyClass.Archer;
+        // Бандит с автоматом — с 30-й секунды уровня (матрица владельца),
+        // ~15 % орды после гейта; до гейта ролл доходит до ганнера.
+        if (levelTimeSec >= 30.0 && roll < 0.15f) return EnemyClass.Rifleman;
+        // Бандит с пистолетом — с 1-й секунды (решение владельца 26.10;
+        // в матрице стояло «с 45 с» — не применяем).
+        if (roll < 0.15f) return EnemyClass.Gunner;
         if (roll < 0.30f) return EnemyClass.Warrior;
         return EnemyClass.Minion;
     }
@@ -62,6 +68,8 @@ internal class EnemyManager
             { EnemyClass.Warrior, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_warrior.tscn") },
             { EnemyClass.Archer, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_archer.tscn") },
             { EnemyClass.Mage, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_mage.tscn") },
+            { EnemyClass.Gunner, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_gunner.tscn") },
+            { EnemyClass.Rifleman, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_rifleman.tscn") },
             { EnemyClass.Boss, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_boss.tscn") },
         };
     }
@@ -310,7 +318,7 @@ internal class EnemyManager
         // Баланс 15.10 (плейтест): потолок живых рендж-врагов — база +1 за
         // блок. Лишние лучники/маги «дешевеют» до миньона: меньше снарядов
         // (производительность), мили-орде открывается доступ к герою.
-        if ((enemyClass == EnemyClass.Archer || enemyClass == EnemyClass.Mage)
+        if ((enemyClass == EnemyClass.Archer || enemyClass == EnemyClass.Mage || enemyClass == EnemyClass.Gunner || enemyClass == EnemyClass.Rifleman)
             && CountAliveRanged() >= ScalingMath.RangedAliveCap(
                 RunState.LevelIndex / 5,
                 _model.RangedAliveCapBase, _model.RangedAliveCapPerBlock))
@@ -367,13 +375,13 @@ internal class EnemyManager
     /// и комбо их видели; призывы/планировщик не трогаем.
     internal void TrackExternal(Enemy enemy) => Track(enemy);
 
-    /// Живые лучники/маги — для капа рендж-врагов (баланс 15.10).
+    /// Живые ренджи — для капа рендж-врагов (баланс 15.10).
     private int CountAliveRanged()
     {
         int n = 0;
         foreach (var e in _enemies)
             if (GodotObject.IsInstanceValid(e)
-                && (e.Class == EnemyClass.Archer || e.Class == EnemyClass.Mage))
+                && (e.Class == EnemyClass.Archer || e.Class == EnemyClass.Mage || e.Class == EnemyClass.Gunner || e.Class == EnemyClass.Rifleman))
                 n++;
         return n;
     }

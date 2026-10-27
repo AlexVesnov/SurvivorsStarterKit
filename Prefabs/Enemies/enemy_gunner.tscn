@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://ccjxtxso4w7np"]
+
+[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1_ranged"]
+[ext_resource type="PackedScene" uid="uid://hp5e1t3ne5wf" path="res://Objects/Models/Enemies/Bandits/bandit_gunner.glb" id="2_visual"]
+[ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3_anim"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4_particles"]
+[ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5_proj"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6_follower"]
+[ext_resource type="PackedScene" uid="uid://chwmgk7p5rhqv" path="res://Objects/Models/Enemies/Props/wpn_bandit_pistol.glb" id="7_pistol"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_gunner"]
+radius = 1.0
+
+[node name="EnemyGunner" type="CharacterBody3D" unique_id=361306378]
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1_ranged")
+ProjectileSpeedMps = 12.0
+ProjectilePrefab = ExtResource("5_proj")
+ProjectileColor = Color(0.95, 0.61, 0.07, 1)
+MovementSpeed = 6.0
+
+[node name="Visual" parent="." unique_id=840816014 instance=ExtResource("2_visual")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+script = ExtResource("3_anim")
+RunForwardClip = "pistol_run_6m"
+RunBackwardClip = "pistol_run_backward_6m"
+StrafeLeftClip = "pistol_strafe_left_6m"
+StrafeRightClip = "pistol_strafe_right_6m"
+IdleClip = "pistol_idle"
+HitStayClip = "pistol_hit_stay"
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=1038354922]
+transform = Transform3D(0.0008898511, -0.009886735, -0.0012085532, -0.009019521, -0.001314619, 0.004113392, -0.0042256806, 0.0007240258, -0.009034343, -0.36674684, 0.022633336, 0.79886603)
+script = ExtResource("6_follower")
+
+[node name="Pistol" parent="Visual/BoneFollower3D" unique_id=1884307303 instance=ExtResource("7_pistol")]
+transform = Transform3D(-38.766563, 76.284004, 51.74844, 1.2565656, 56.57051, -82.45118, -92.17146, -31.31323, -22.889044, -1.6313744, 5.724373, 1.8406677)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=533583057]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_gunner")
+
+[node name="DamageParticles" parent="." unique_id=411458185 instance=ExtResource("4_particles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="." unique_id=699342992]
+wait_time = 2.0
+one_shot = true
+autostart = true
