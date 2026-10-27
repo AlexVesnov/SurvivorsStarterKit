@@ -1,0 +1,28 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_leaper.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_leaper.glb",
+  "clips": [
+    {
+      "name": "leaper_idle",
+      "file": "Bandit Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "leaper_run_7m",
+      "file": "Bandit Run 7m.fbx",
+      "loop": true
+    },
+    {
+      "name": "leaper_attack",
+      "file": "Thug Attack.fbx",
+      "loop": false
+    },
+    {
+      "name": "leaper_death",
+      "file": "Standing React Death for buffers.fbx",
+      "loop": false
+    }
+  ]
+}

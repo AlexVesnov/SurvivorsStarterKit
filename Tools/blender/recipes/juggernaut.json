@@ -1,0 +1,28 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_juggernaut.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_juggernaut.glb",
+  "clips": [
+    {
+      "name": "jugg_walk_3m",
+      "file": "Bandit Standard Walk 3m.fbx",
+      "loop": true
+    },
+    {
+      "name": "jugg_run_7m",
+      "file": "Bandit Run 7m.fbx",
+      "loop": true
+    },
+    {
+      "name": "jugg_attack",
+      "file": "Thug Attack.fbx",
+      "loop": false
+    },
+    {
+      "name": "jugg_death",
+      "file": "Bandit Dying Fall back.fbx",
+      "loop": false
+    }
+  ]
+}

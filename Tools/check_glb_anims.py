@@ -72,7 +72,17 @@ def check(path, only=None):
             print("      const: %s%s" % (", ".join(shown), more))
 
 if __name__ == "__main__":
-    base = r"C:\Users\Alex Vesnov\Documents\kimi\Workspaces\Superhero survivors\SurvivorsStarterKit\Objects\Models\Enemies\Bandits"
-    check(base + r"\bandit_gunner.glb")
-    check(base + r"\bandit_rifleman.glb")
-    check(base + r"\enemy_thug_mixamo.glb")
+    import glob, os
+    args = sys.argv[1:]
+    if not args:
+        base = r"C:\Users\Alex Vesnov\Documents\kimi\Workspaces\Superhero survivors\SurvivorsStarterKit\Objects\Models\Enemies\Bandits"
+        args = [base]
+    for a in args:
+        if os.path.isdir(a):
+            for f in sorted(glob.glob(os.path.join(a, "*.glb"))):
+                try:
+                    check(f)
+                except Exception as e:
+                    print("!!! %s: %s" % (f, e))
+        else:
+            check(a)

@@ -1,0 +1,63 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_sniper.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_sniper.glb",
+  "clips": [
+    {
+      "name": "sniper_idle",
+      "file": "Bandit Rifle Aiming Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "sniper_walk_fwd",
+      "file": "Rifle Walk Forward slow.fbx",
+      "loop": true
+    },
+    {
+      "name": "sniper_walk_back",
+      "file": "Rifle Walk Backward slow.fbx",
+      "loop": true
+    },
+    {
+      "name": "sniper_walk_left",
+      "file": "Rifle Walk Left slow.fbx",
+      "loop": true
+    },
+    {
+      "name": "sniper_walk_right",
+      "file": "Rifle Walk Right slow.fbx",
+      "loop": true
+    },
+    {
+      "name": "sniper_turn_left",
+      "file": "Rifle Turning Left 45 Degrees.fbx",
+      "loop": true
+    },
+    {
+      "name": "sniper_turn_right",
+      "file": "Rifle Turning Right 45 Degrees.fbx",
+      "loop": true
+    },
+    {
+      "name": "sniper_hit_stay",
+      "file": "Riffle Hit stay.fbx",
+      "loop": false,
+      "trim": [
+        8,
+        25
+      ]
+    },
+    {
+      "name": "sniper_hit_walk",
+      "file": "Rifle Hit walk slow.fbx",
+      "loop": false
+    },
+    {
+      "name": "sniper_death",
+      "file": "Death From Front rifle knee-back.fbx",
+      "loop": false
+    }
+  ],
+  "attach": "sniper_walk_fwd"
+}

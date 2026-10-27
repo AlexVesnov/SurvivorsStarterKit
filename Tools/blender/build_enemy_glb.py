@@ -262,7 +262,8 @@ bpy.ops.export_scene.gltf(filepath=recipe["out"], use_selection=True,
                           export_yup=True)
 print("EXPORTED %s" % recipe["out"])
 
-# attach transform (optional): hand world at frame 1 of given clip
+# attach transform (optional): hand world at frame 1 of given clip.
+# attach_bone — для левых предметов (щит Тарана): "mixamorig:LeftHand".
 if recipe.get("attach"):
     act = bpy.data.actions[recipe["attach"]]
     arm.animation_data.action = act
@@ -271,7 +272,10 @@ if recipe.get("attach"):
     bpy.context.scene.frame_set(int(act.frame_range[0]))
     dg = bpy.context.evaluated_depsgraph_get()
     ae = arm.evaluated_get(dg)
-    Hb = ae.matrix_world @ ae.pose.bones["mixamorig:RightHand"].matrix
+    bone_name = recipe.get("attach_bone", "mixamorig:RightHand")
+    if bone_name not in ae.pose.bones:
+        bone_name = bone_name.replace(":", "_")
+    Hb = ae.matrix_world @ ae.pose.bones[bone_name].matrix
     palm = Hb @ Vector((0, 0.06, 0))
     L = Hb.inverted() @ Matrix.Translation(palm)
     loc, rot, scl = L.decompose()

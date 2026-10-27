@@ -1,0 +1,38 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_warden.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_warden.glb",
+  "clips": [
+    {
+      "name": "warden_idle",
+      "file": "Bandit Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "warden_walk_4m",
+      "file": "Bandit Standard Walk 4m.fbx",
+      "loop": true
+    },
+    {
+      "name": "warden_walk_back",
+      "file": "Bandit Walking Backwards fast.fbx",
+      "loop": true
+    },
+    {
+      "name": "warden_strafe_left",
+      "file": "Bandit Left Strafe Walking fast.fbx",
+      "loop": true
+    },
+    {
+      "name": "warden_strafe_right",
+      "file": "Bandit Right Strafe Walk fast.fbx",
+      "loop": true
+    },
+    {
+      "name": "warden_death",
+      "file": "Standing React Death for buffers.fbx",
+      "loop": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_brute.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_brute.glb",
+  "clips": [
+    {
+      "name": "brute_run_5m",
+      "file": "Bandit Run 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "brute_attack",
+      "file": "Goon Attack.fbx",
+      "loop": false
+    },
+    {
+      "name": "brute_death",
+      "file": "Bandit Dying Fall back.fbx",
+      "loop": false
+    }
+  ]
+}

@@ -38,8 +38,8 @@ public partial class TestArena : Node3D
         _model = GD.Load<ScalingModel>("res://Resources/Enemies/scaling_model.tres") ?? new ScalingModel();
         _hordePrefabs[0] = GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_minion.tscn");
         _hordePrefabs[1] = GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_warrior.tscn");
-        _hordePrefabs[2] = GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_archer.tscn");
-        _hordePrefabs[3] = GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_mage.tscn");
+        _hordePrefabs[2] = GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_gunner.tscn");
+        _hordePrefabs[3] = GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_rifleman.tscn");
         _bossPrefab = GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_boss.tscn");
 
         _player = GetNode<Player>("Player");

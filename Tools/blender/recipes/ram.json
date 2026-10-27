@@ -1,0 +1,45 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_ram.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_ram.glb",
+  "clips": [
+    {
+      "name": "ram_idle",
+      "file": "Shield Standing Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "ram_walk_fwd",
+      "file": "Bandit with shield Walk Forward.fbx",
+      "loop": true
+    },
+    {
+      "name": "ram_walk_back",
+      "file": "Bandit with shield Walk Backward.fbx",
+      "loop": true
+    },
+    {
+      "name": "ram_walk_left",
+      "file": "Bandit with shield Walk Left.fbx",
+      "loop": true
+    },
+    {
+      "name": "ram_walk_right",
+      "file": "Bandit with shield Walk Right.fbx",
+      "loop": true
+    },
+    {
+      "name": "ram_sprint",
+      "file": "Bandit with shield Sprint Forward.fbx",
+      "loop": true
+    },
+    {
+      "name": "ram_death",
+      "file": "Dying knee-forward slow.fbx",
+      "loop": false
+    }
+  ],
+  "attach": "ram_walk_fwd",
+  "attach_bone": "mixamorig:LeftHand"
+}

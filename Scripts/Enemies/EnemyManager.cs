@@ -32,25 +32,62 @@ internal class EnemyManager
     /// Матмодель прогрессии — читают GameManager (enrage) и телеметрия.
     public ScalingModel Model => _model;
 
-    /// Ростер орды — гейт по УРОВНЯМ ЗАБЕГА (плейтест 17.10, владелец):
-    /// уровни 1–2 — миньоны + воины (с первых секунд, ≈30 % состава);
-    /// с 3-го — лучники; с 4-го — маги. Старые секундные пороги модели
-    /// (WarriorFromSec/ArcherFromSec/MageFromSec) больше не используются.
+    /// Ростер орды — гейты по матрице владельца 28.10 (блок (а), орда 14):
+    /// Головорез — всегда; Громила — с 20 с уровня; Пистолетчик — с 1 с;
+    /// Автоматчик — с 30 с; Скачок — со 2-го уровня; Кремень — с 3-го;
+    /// Таран/Подрывник/Снайпер/Ранец — с 6-го; Неудержимый/Стукач/
+    /// Дубинка/Авторитет — с 11-го. Веса нормируются по РАЗБЛОКИРОВАННЫМ
+    /// типам: ранний забег не разрежен отключёнными врагами.
     private EnemyClass PickClass(double levelTimeSec)
     {
         int runLevel = RunState.LevelIndex + 1;
-        float roll = GD.Randf();
-        if (runLevel >= 4 && roll < 0.15f) return EnemyClass.Mage;
-        if (runLevel >= 3 && roll < 0.25f) return EnemyClass.Archer;
-        // Бандит с автоматом — с 30-й секунды уровня (матрица владельца),
-        // ~15 % орды после гейта; до гейта ролл доходит до ганнера.
-        if (levelTimeSec >= 30.0 && roll < 0.15f) return EnemyClass.Rifleman;
-        // Бандит с пистолетом — с 1-й секунды (решение владельца 26.10;
-        // в матрице стояло «с 45 с» — не применяем).
-        if (roll < 0.15f) return EnemyClass.Gunner;
-        if (roll < 0.30f) return EnemyClass.Warrior;
+        float roll = GD.Randf() * TotalWeight(levelTimeSec, runLevel);
+        float acc = 0f;
+        foreach (var (cls, weight, gateSec, gateLevel) in HordeRoster)
+        {
+            if (levelTimeSec < gateSec || runLevel < gateLevel) continue;
+            acc += weight;
+            if (roll < acc) return cls;
+        }
         return EnemyClass.Minion;
     }
+
+    /// (класс, вес, гейт по секундам уровня, гейт по уровню забега).
+    private static readonly (EnemyClass, float, double, int)[] HordeRoster =
+    {
+        (EnemyClass.Minion,     40f, 0.0,  1),
+        (EnemyClass.Warrior,    15f, 20.0, 1),
+        (EnemyClass.Gunner,     10f, 0.0,  1),
+        (EnemyClass.Rifleman,   10f, 30.0, 1),
+        (EnemyClass.Leaper,     12f, 0.0,  2),
+        (EnemyClass.Bulwark,     8f, 0.0,  3),
+        (EnemyClass.Ram,         8f, 0.0,  6),
+        (EnemyClass.Demolition,  8f, 0.0,  6),
+        (EnemyClass.Sniper,      8f, 0.0,  6),
+        (EnemyClass.Jetpack,     6f, 0.0,  6),
+        (EnemyClass.Juggernaut,  8f, 0.0, 11),
+        (EnemyClass.Warden,      5f, 0.0, 11),
+        (EnemyClass.Zapper,      8f, 0.0, 11),
+        (EnemyClass.Enforcer,    5f, 0.0, 11),
+    };
+
+    private static float TotalWeight(double levelTimeSec, int runLevel)
+    {
+        float total = 0f;
+        foreach (var (_, weight, gateSec, gateLevel) in HordeRoster)
+            if (levelTimeSec >= gateSec && runLevel >= gateLevel) total += weight;
+        return total;
+    }
+
+    /// Капы живых ренджей СВОИ для каждого типа (решение владельца 28.10):
+    /// пистолетчик 3, автоматчик 2, снайпер 2. Лишние «дешевеют» до
+    /// головореза — как раньше лишний лучник.
+    private static readonly System.Collections.Generic.Dictionary<EnemyClass, int> RangedCaps = new()
+    {
+        { EnemyClass.Gunner, 3 },
+        { EnemyClass.Rifleman, 2 },
+        { EnemyClass.Sniper, 2 },
+    };
 
     private int _separationTick;
 
@@ -66,10 +103,18 @@ internal class EnemyManager
         {
             { EnemyClass.Minion, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_minion.tscn") },
             { EnemyClass.Warrior, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_warrior.tscn") },
-            { EnemyClass.Archer, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_archer.tscn") },
-            { EnemyClass.Mage, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_mage.tscn") },
             { EnemyClass.Gunner, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_gunner.tscn") },
             { EnemyClass.Rifleman, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_rifleman.tscn") },
+            { EnemyClass.Leaper, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_leaper.tscn") },
+            { EnemyClass.Bulwark, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_bulwark.tscn") },
+            { EnemyClass.Ram, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_ram.tscn") },
+            { EnemyClass.Demolition, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_demolition.tscn") },
+            { EnemyClass.Sniper, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_sniper.tscn") },
+            { EnemyClass.Juggernaut, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_juggernaut.tscn") },
+            { EnemyClass.Warden, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_warden.tscn") },
+            { EnemyClass.Zapper, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_zapper.tscn") },
+            { EnemyClass.Enforcer, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_enforcer.tscn") },
+            { EnemyClass.Jetpack, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_jetpack.tscn") },
             { EnemyClass.Boss, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_boss.tscn") },
         };
     }
@@ -315,25 +360,34 @@ internal class EnemyManager
 
     private Enemy SpawnHorde(EnemyClass enemyClass, double levelTimeSec, int playerLevel, int enrageStage)
     {
-        // Баланс 15.10 (плейтест): потолок живых рендж-врагов — база +1 за
-        // блок. Лишние лучники/маги «дешевеют» до миньона: меньше снарядов
-        // (производительность), мили-орде открывается доступ к герою.
-        if ((enemyClass == EnemyClass.Archer || enemyClass == EnemyClass.Mage || enemyClass == EnemyClass.Gunner || enemyClass == EnemyClass.Rifleman)
-            && CountAliveRanged() >= ScalingMath.RangedAliveCap(
-                RunState.LevelIndex / 5,
-                _model.RangedAliveCapBase, _model.RangedAliveCapPerBlock))
+        // Капы ренджей — свои для каждого типа (решение владельца 28.10).
+        if (RangedCaps.TryGetValue(enemyClass, out int cap) && CountAliveOfClass(enemyClass) >= cap)
             enemyClass = EnemyClass.Minion;
 
         var enemy = _enemyPrefabs[enemyClass].Instantiate<Enemy>();
         enemy.Name = enemyClass.ToString();
         enemy.Class = enemyClass; // приоритет для комбо (боссы/элиты первыми)
-        // Баланс 16.10: ранняя орда «тоньше» — HordeHpFactorByLevel.
-        float hpMul = ScalingMath.HordeHpMultiplier(levelTimeSec, _model.HordeHpPerMinute, enrageStage, _model.EnrageHpBonusPerStage)
-                      * ScalingMath.LevelAt(_model.HordeHpFactorByLevel, LevelInBlock, 1f)
-                      * _model.DifficultyHpMultiplier;
+        // HP (матрица 28.10): HpPerPlayerLevel >= 0 — формула «база +
+        // коэф × уровень игрока» × сложность × enrage-бонус; −1 — legacy-путь
+        // (HordeHpPerMinute + кривые уровня блока, баланс 16.10).
+        float hp;
+        if (enemy.HpPerPlayerLevel >= 0f)
+        {
+            float enrageHp = 1f + enrageStage * _model.EnrageHpBonusPerStage;
+            hp = (enemy.Lifepoints + enemy.HpPerPlayerLevel * playerLevel)
+                 * _model.DifficultyHpMultiplier * enrageHp;
+        }
+        else
+        {
+            // Баланс 16.10: ранняя орда «тоньше» — HordeHpFactorByLevel.
+            hp = enemy.Lifepoints
+                 * ScalingMath.HordeHpMultiplier(levelTimeSec, _model.HordeHpPerMinute, enrageStage, _model.EnrageHpBonusPerStage)
+                 * ScalingMath.LevelAt(_model.HordeHpFactorByLevel, LevelInBlock, 1f)
+                 * _model.DifficultyHpMultiplier;
+        }
         float dmgMul = ScalingMath.HordeDamageMultiplier(levelTimeSec, _model.HordeDamagePerMinute, enrageStage, _model.EnrageDamageBonusPerStage)
                        * _model.DifficultyDamageMultiplier;
-        enemy.Lifepoints = Mathf.CeilToInt(enemy.Lifepoints * hpMul);
+        enemy.Lifepoints = Mathf.CeilToInt(hp);
         enemy.Damages = (uint)Mathf.Max(1, Mathf.CeilToInt(enemy.Damages * dmgMul));
         enemy.SetupMaxLifepoints();
         Place(enemy);
@@ -375,13 +429,13 @@ internal class EnemyManager
     /// и комбо их видели; призывы/планировщик не трогаем.
     internal void TrackExternal(Enemy enemy) => Track(enemy);
 
-    /// Живые ренджи — для капа рендж-врагов (баланс 15.10).
-    private int CountAliveRanged()
+    /// Живые враги одного класса — для капов ренджей (решение владельца
+    /// 28.10: капы свои у пистолетчика/автоматчика/снайпера).
+    private int CountAliveOfClass(EnemyClass cls)
     {
         int n = 0;
         foreach (var e in _enemies)
-            if (GodotObject.IsInstanceValid(e)
-                && (e.Class == EnemyClass.Archer || e.Class == EnemyClass.Mage || e.Class == EnemyClass.Gunner || e.Class == EnemyClass.Rifleman))
+            if (GodotObject.IsInstanceValid(e) && e.Class == cls)
                 n++;
         return n;
     }

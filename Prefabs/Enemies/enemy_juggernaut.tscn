@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/enemy_juggernaut.glb" id="2"]
+[ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_juggernaut"]
+radius = 1.0
+
+[node name="EnemyJuggernaut" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1")
+Lifepoints = 16
+HpPerPlayerLevel = 1.0
+Damages = 6
+MovementSpeed = 3.0
+Experience = 2
+GoldCoins = 1
+ChestChance = 0.005
+
+[node name="Visual" parent="." instance=ExtResource("2")]
+transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 0, 0, 0)
+script = ExtResource("3")
+RunForwardClip = "jugg_walk_3m"
+IdleClip = "jugg_walk_3m"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_juggernaut")
+
+[node name="DamageParticles" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="."]
+wait_time = 1.0
+one_shot = true
+autostart = true

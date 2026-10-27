@@ -24,13 +24,31 @@ public partial class Enemy : CharacterBody3D
     public const int ComboLimitExemptPriority = 50;
 
     /// С этого приоритета казнь меняется со «смерти» на «доля макс. HP»
-    /// (элита 10+, мини-боссы, боссы — решение дня 6, M3).
-    public const int ExecuteResistPriority = 10;
+    /// (элита 20+, мини-боссы, боссы — решение дня 6, M3). Диапазон элиты
+    /// расширен до 20–49: в орду добавлено 9 новых типов (28.10).
+    public const int ExecuteResistPriority = 20;
 
     public bool IsComboLimitExempt => ComboPriority >= ComboLimitExemptPriority;
 
     [Export]
     public int Lifepoints { get; set; } = 10;
+
+    /// Прирост HP за уровень игрока (матрица владельца 28.10):
+    /// HP = (Lifepoints + HpPerPlayerLevel × уровень) × сложность × enrage.
+    /// −1 = legacy-путь (HordeHpPerMinute + кривые уровня блока).
+    /// Задаёт орда; элита/мини-боссы/боссы считают HP своими формулами.
+    [Export]
+    public float HpPerPlayerLevel { get; set; } = -1f;
+
+    /// Монеты с врага (матрица владельца 28.10): >= 0 — столько монет
+    /// падает всегда; −1 — старая схема ScalingModel (шанс CoinDropChanceHorde).
+    [Export]
+    public int GoldCoins { get; set; } = -1;
+
+    /// Шанс сундука 0..1 (матрица владельца 28.10): >= 0 — свой шанс
+    /// вместо ChestDropChanceHorde/Elite модели. −1 = модель.
+    [Export]
+    public float ChestChance { get; set; } = -1f;
 
     /// Макс. HP на момент спавна: казнь по элите/боссу снимает долю от
     /// максимума (M3), фазы босса считают пороги от максимума.

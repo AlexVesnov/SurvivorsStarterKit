@@ -1,0 +1,24 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_zapper.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_zapper.glb",
+  "clips": [
+    {
+      "name": "zapper_run_6m",
+      "file": "Bandit Run 6m.fbx",
+      "loop": true
+    },
+    {
+      "name": "zapper_attack",
+      "file": "electric baton attack.fbx",
+      "loop": false
+    },
+    {
+      "name": "zapper_death",
+      "file": "Bandit Dying Fall back.fbx",
+      "loop": false
+    }
+  ],
+  "attach": "zapper_attack"
+}

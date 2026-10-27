@@ -1,0 +1,23 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_bulwark.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_bulwark.glb",
+  "clips": [
+    {
+      "name": "bulwark_walk_3m",
+      "file": "Bandit Standard Walk 3m.fbx",
+      "loop": true
+    },
+    {
+      "name": "bulwark_attack",
+      "file": "Thug Attack.fbx",
+      "loop": false
+    },
+    {
+      "name": "bulwark_death",
+      "file": "Death From Front rifle knee-back.fbx",
+      "loop": false
+    }
+  ]
+}

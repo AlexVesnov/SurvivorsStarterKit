@@ -1,0 +1,48 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_enforcer.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_enforcer.glb",
+  "clips": [
+    {
+      "name": "enforcer_idle",
+      "file": "Bandit Pistol Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "enforcer_run_5m",
+      "file": "Pistol Run 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "enforcer_run_back_5m",
+      "file": "Pistol Run Backward 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "enforcer_strafe_left_5m",
+      "file": "Pistol run 5m Strafe left.fbx",
+      "loop": true
+    },
+    {
+      "name": "enforcer_strafe_right_5m",
+      "file": "Pistol run 5m Strafe right.fbx",
+      "loop": true
+    },
+    {
+      "name": "enforcer_hit_stay",
+      "file": "Pistol hit stay.fbx",
+      "loop": false,
+      "trim": [
+        10,
+        28
+      ]
+    },
+    {
+      "name": "enforcer_death",
+      "file": "Bandit Dying Fall back.fbx",
+      "loop": false
+    }
+  ],
+  "attach": "enforcer_run_5m"
+}

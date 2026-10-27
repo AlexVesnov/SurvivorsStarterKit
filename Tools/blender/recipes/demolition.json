@@ -1,0 +1,43 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_demolition.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\enemy_demolition.glb",
+  "clips": [
+    {
+      "name": "demo_idle",
+      "file": "Bandit Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "demo_run_5m",
+      "file": "Bandit Run 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "demo_run_back_5m",
+      "file": "Bandit Running Backward 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "demo_strafe_left_5m",
+      "file": "Bandit Left Strafe run 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "demo_strafe_right_5m",
+      "file": "Bandit Right Strafe run 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "demo_throw",
+      "file": "Throw.fbx",
+      "loop": false
+    },
+    {
+      "name": "demo_death",
+      "file": "Bandit Dying Fall back.fbx",
+      "loop": false
+    }
+  ]
+}

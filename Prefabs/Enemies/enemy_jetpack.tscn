@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/enemy_jetpack.glb" id="2"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_jetpack"]
+radius = 1.0
+
+[node name="EnemyJetpack" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1")
+KeepMinMeters = 6.0
+KeepMaxMeters = 10.0
+TargetDistanceMeters = 8.0
+ProjectileSpeedMps = 10.0
+ProjectilePrefab = ExtResource("5")
+ProjectileColor = Color(0.95, 0.61, 0.07, 1)
+Lifepoints = 10
+HpPerPlayerLevel = 0.5
+Damages = 6
+MovementSpeed = 5.0
+Experience = 2
+GoldCoins = 1
+ChestChance = 0.005
+
+[node name="Visual" parent="." instance=ExtResource("2")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_jetpack")
+
+[node name="DamageParticles" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="."]
+wait_time = 2.2
+one_shot = true
+autostart = true
