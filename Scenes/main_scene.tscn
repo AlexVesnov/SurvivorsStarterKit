@@ -38,7 +38,7 @@ size = Vector3(200, 0.2, 200)
 [node name="MainScene" type="Node3D" unique_id=1327599314]
 
 [node name="Player" parent="." unique_id=1968830489 instance=ExtResource("1_22blk")]
-Speed = null
+Speed = 5.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1865252665]
 transform = Transform3D(-0.736787, -0.574942, 0.355791, -0.028459, 0.552126, 0.833275, -0.675526, 0.603821, -0.423161, 0, 0, 0)
@@ -68,14 +68,14 @@ script = ExtResource("9_hf6p0")
 
 [node name="GameFeel" type="Node" parent="." unique_id=1295650294]
 script = ExtResource("10_feel7")
-HitStopDurationSec = null
-HitStopScale = null
-HitStopMinDamage = null
-SlowMoScale = null
-SlowMoDurationSec = null
-ShakeMax = null
-ShakeDecayPerSec = null
-ShakeMaxOffsetMeters = null
+HitStopDurationSec = 0.045
+HitStopScale = 0.25
+HitStopMinDamage = 12.0
+SlowMoScale = 0.35
+SlowMoDurationSec = 0.28
+ShakeMax = 0.35
+ShakeDecayPerSec = 5.0
+ShakeMaxOffsetMeters = 0.22
 
 [node name="GroundCollider" type="StaticBody3D" parent="." unique_id=1525610499]
 collision_layer = 15

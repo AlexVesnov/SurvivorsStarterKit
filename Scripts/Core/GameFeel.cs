@@ -54,9 +54,14 @@ public partial class GameFeel : Node
     }
 
     /// Публичный API (в т.ч. для headless-чеков): запрос hit-stop/слоу-мо.
+    /// Стражи: нулевой/отрицательный масштаб или длительность игнорируем —
+    /// баг 28.10: экспорты, сохранённые в сцене как null, читались как 0,
+    /// TimeScale вставал в 0 навсегда (восстановление не отрабатывало).
     public void HitStop(float durationSec, float scale)
     {
         if (GetTree().Paused) return;
+        if (durationSec <= 0f || scale <= 0.01f) return;
+        scale = Mathf.Min(scale, 1f);
         var merged = GameFeelMath.MergeRequest(_tsScale, _tsLeftSec, scale, durationSec);
         _tsScale = merged.Scale;
         _tsLeftSec = merged.Duration;
