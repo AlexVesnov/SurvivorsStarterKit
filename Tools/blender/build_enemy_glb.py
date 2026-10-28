@@ -113,6 +113,71 @@ def trim_action(act, f_start, f_end):
         fc.update()
 
 
+def gather_quat_curves(act, bone):
+    """4 fcurve кватерниона вращения кости (array_index -> fcurve)."""
+    path = 'pose.bones["%s"].rotation_quaternion' % bone
+    return {fc.array_index: fc for fc in iter_fcurves(act)
+            if fc.data_path == path and fc.array_index in (0, 1, 2, 3)}
+
+
+def steady_bone_in_action(act, bone, q_ref, factor):
+    """Гасим размах кости к референс-позе: каждый ключ заменяем
+    slerp(ref, key, 1-factor). Ключи 4 каналов должны совпадать по
+    времени (Mixamo/bake так и ключат); иначе кость пропускаем."""
+    from mathutils import Quaternion
+    curves = gather_quat_curves(act, bone)
+    if len(curves) != 4:
+        print("  STEADY skip %s (curves=%d)" % (bone, len(curves)))
+        return False
+    k = [curves[0].keyframe_points, curves[1].keyframe_points,
+         curves[2].keyframe_points, curves[3].keyframe_points]
+    if not (len(k[0]) == len(k[1]) == len(k[2]) == len(k[3])):
+        print("  STEADY skip %s (разное число ключей)" % bone)
+        return False
+    # fcurve-компоненты кватерниона: array_index 0..3 = w,x,y,z
+    # (проверено пробником 28.10: pb.rotation_quaternion == idx0..3).
+    for i in range(len(k[0])):
+        q = Quaternion((k[0][i].co.y, k[1][i].co.y, k[2][i].co.y, k[3][i].co.y))
+        qn = q_ref.slerp(q, 1.0 - factor)
+        qn.normalize()
+        k[0][i].co.y, k[1][i].co.y, k[2][i].co.y, k[3][i].co.y = qn.w, qn.x, qn.y, qn.z
+    for fc in curves.values():
+        fc.update()
+    return True
+
+
+def apply_steady_arm(recipe, arm):
+    """Пост-обработка клипов: левая рука (щит) не размахивает при ходьбе.
+    Референс-поза — первый кадр клипа-эталона (ram_idle). Без этого щит,
+    прибитый BoneFollower3D к левой кисти, дёргался на ходу (баг 28.10)."""
+    spec = recipe.get("steady_arm")
+    if not spec:
+        return
+    from mathutils import Quaternion
+    ref_act = bpy.data.actions[spec["ref"]]
+    f0 = float(ref_act.frame_range[0])
+    factor = float(spec.get("factor", 0.9))
+    ref_quats = {}
+    for b in spec["bones"]:
+        bn = b if b in arm.data.bones else b.replace(":", "_")
+        if bn not in arm.data.bones:
+            print("  STEADY bone missing: %s" % b)
+            continue
+        curves = gather_quat_curves(ref_act, bn)
+        if len(curves) != 4:
+            print("  STEADY ref skip %s (curves=%d)" % (bn, len(curves)))
+            continue
+        ref_quats[bn] = Quaternion((curves[0].evaluate(f0), curves[1].evaluate(f0),
+                                    curves[2].evaluate(f0), curves[3].evaluate(f0)))
+    for clip in spec.get("clips", []):
+        act = bpy.data.actions.get(clip)
+        if act is None:
+            continue
+        done = sum(1 for bn, qref in ref_quats.items()
+                   if steady_bone_in_action(act, bn, qref, factor))
+        print("STEADY %s factor=%.2f bones=%d/%d" % (clip, factor, done, len(ref_quats)))
+
+
 def fix_drift(arm, act):
     """Снять линейный дрейф Hips по XZ у зацикленного клипа (мировой, см)."""
     pb_name = hips_name(arm)
@@ -241,6 +306,8 @@ for spec in recipe["clips"]:
     drift = fix_drift(arm, act) if spec.get("loop") else 0.0
     if drift:
         print("  drift fixed: %.1f cm" % drift)
+
+apply_steady_arm(recipe, arm)
 
 # Экспорт утаскивает даже осиротевшие action (источники клипов, дубли
 # bake) — оставляем только свои.
