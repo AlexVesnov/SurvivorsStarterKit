@@ -1,0 +1,38 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_siege.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_siege.glb",
+  "clips": [
+    {
+      "name": "siege_idle",
+      "file": "Shield Standing Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "siege_walk_fwd",
+      "file": "Bandit with shield Walk Forward.fbx",
+      "loop": true
+    },
+    {
+      "name": "siege_walk_back",
+      "file": "Bandit with shield Walk Backward.fbx",
+      "loop": true
+    },
+    {
+      "name": "siege_walk_left",
+      "file": "Bandit with shield Walk Left.fbx",
+      "loop": true
+    },
+    {
+      "name": "siege_walk_right",
+      "file": "Bandit with shield Walk Right.fbx",
+      "loop": true
+    },
+    {
+      "name": "siege_death",
+      "file": "Dying knee-forward slow.fbx",
+      "loop": false
+    }
+  ]
+}

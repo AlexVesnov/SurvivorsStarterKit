@@ -1,0 +1,45 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\elite_sergeant.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\elite_sergeant.glb",
+  "clips": [
+    {
+      "name": "sergeant_idle",
+      "file": "Bandit Pistol Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "sergeant_run_6m",
+      "file": "Pistol Run 6m.fbx",
+      "loop": true
+    },
+    {
+      "name": "sergeant_run_back",
+      "file": "Pistol Run Backward 6m.fbx",
+      "loop": true
+    },
+    {
+      "name": "sergeant_strafe_left",
+      "file": "Pistol run 6m Strafe left.fbx",
+      "loop": true
+    },
+    {
+      "name": "sergeant_strafe_right",
+      "file": "Pistol run 6m Strafe right.fbx",
+      "loop": true
+    },
+    {
+      "name": "sergeant_hit_stay",
+      "file": "Pistol hit stay.fbx",
+      "loop": false
+    },
+    {
+      "name": "sergeant_death",
+      "file": "Death From Front rifle knee-back.fbx",
+      "loop": false
+    }
+  ],
+  "attach": "sergeant_run_6m",
+  "attach_bone": "mixamorig:RightHand"
+}

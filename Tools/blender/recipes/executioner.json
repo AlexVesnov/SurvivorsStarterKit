@@ -1,0 +1,25 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\elite_executioner.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\elite_executioner.glb",
+  "clips": [
+    {
+      "name": "exec_run_6m",
+      "file": "Bandit Run 6m.fbx",
+      "loop": true
+    },
+    {
+      "name": "exec_attack",
+      "file": "Knife 3-hit attack.fbx",
+      "loop": false
+    },
+    {
+      "name": "exec_death",
+      "file": "Dying knee-forward slow.fbx",
+      "loop": false
+    }
+  ],
+  "attach": "exec_attack",
+  "attach_bone": "mixamorig:RightHand"
+}

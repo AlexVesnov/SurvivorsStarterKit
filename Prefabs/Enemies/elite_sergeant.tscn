@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/elite_sergeant.glb" id="2"]
+[ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_bandit_pistol.glb" id="7"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_elitesergeant"]
+radius = 1.0
+
+[node name="EliteSergeant" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1")
+Class = 20
+KeepMinMeters = 8.0
+KeepMaxMeters = 12.0
+TargetDistanceMeters = 10.0
+ProjectileSpeedMps = 12.0
+ProjectilePrefab = ExtResource("5")
+ProjectileColor = Color(1, 0.9, 0.2, 1)
+Lifepoints = 12
+HpPerPlayerLevel = 6.0
+Damages = 8
+MovementSpeed = 6.0
+Experience = 6
+GoldCoins = 3
+ChestChance = 0.05
+[node name="Visual" parent="." instance=ExtResource("2")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+script = ExtResource("3")
+RunForwardClip = "sergeant_run_6m"
+RunBackwardClip = "sergeant_run_back"
+StrafeLeftClip = "sergeant_strafe_left"
+StrafeRightClip = "sergeant_strafe_right"
+IdleClip = "sergeant_idle"
+HitStayClip = "sergeant_hit_stay"
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual"]
+transform = Transform3D(-8.458714e-06, -0.00999862, -0.00016603668, -0.0099808965, 1.869922e-05, -0.00061753363, 0.0006177588, 0.00016519736, -0.009979532, -0.38249075, 0.04066015, 0.7627013)
+script = ExtResource("6")
+prop_path = NodePath("Pistol")
+
+[node name="Pistol" parent="Visual/BoneFollower3D" instance=ExtResource("7")]
+transform = Transform3D(-38.79075, 76.54443, 51.344162, -5.724929, 53.59748, -84.22904, -91.99187, -35.612488, -16.408796, -1.6313739, 5.724373, 1.8406601)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_elitesergeant")
+
+[node name="DamageParticles" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="."]
+wait_time = 1.5
+one_shot = true
+autostart = true

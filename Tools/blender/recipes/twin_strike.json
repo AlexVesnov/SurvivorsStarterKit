@@ -1,0 +1,23 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_twin_strike.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_twin_strike.glb",
+  "clips": [
+    {
+      "name": "strike_run_5m",
+      "file": "Bandit Run 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "strike_dash",
+      "file": "Strike dash.fbx",
+      "loop": false
+    },
+    {
+      "name": "strike_death",
+      "file": "Bandit Dying Fall back.fbx",
+      "loop": false
+    }
+  ]
+}

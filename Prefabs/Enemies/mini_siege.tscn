@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/mini_siege.glb" id="2"]
+[ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_minisiege"]
+radius = 1.0
+
+[node name="MiniSiege" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1")
+Class = 50
+KeepMinMeters = 8.0
+KeepMaxMeters = 18.0
+TargetDistanceMeters = 16.0
+ProjectileSpeedMps = 9.0
+ProjectilePrefab = ExtResource("5")
+ProjectileColor = Color(1, 0.6, 0.15, 1)
+Lifepoints = 45
+HpPerPlayerLevel = 23.0
+Damages = 7
+MovementSpeed = 4.5
+Experience = 16
+GoldCoins = 8
+ChestChance = 0.5
+[node name="Visual" parent="." instance=ExtResource("2")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+script = ExtResource("3")
+RunForwardClip = "siege_walk_fwd"
+RunBackwardClip = "siege_walk_back"
+StrafeLeftClip = "siege_walk_left"
+StrafeRightClip = "siege_walk_right"
+IdleClip = "siege_idle"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_minisiege")
+
+[node name="DamageParticles" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="."]
+wait_time = 2.5
+one_shot = true
+autostart = true

@@ -1,0 +1,60 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_boss_lord.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_boss_lord.glb",
+  "clips": [
+    {
+      "name": "lord_idle",
+      "file": "Bandit Rifle Aiming Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "lord_run_5m",
+      "file": "Rifle Run 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "lord_run_back",
+      "file": "Rifle Run Backward 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "lord_strafe_left",
+      "file": "Rifle Strafe left 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "lord_strafe_right",
+      "file": "Rifle Strafe right 5m.fbx",
+      "loop": true
+    },
+    {
+      "name": "lord_turn_left",
+      "file": "Rifle Turning Left 45 Degrees.fbx",
+      "loop": true
+    },
+    {
+      "name": "lord_turn_right",
+      "file": "Rifle Turning Right 45 Degrees.fbx",
+      "loop": true
+    },
+    {
+      "name": "lord_hit_stay",
+      "file": "Riffle Hit stay.fbx",
+      "loop": false
+    },
+    {
+      "name": "lord_hit_run",
+      "file": "Rifle Hit run 5m.fbx",
+      "loop": false
+    },
+    {
+      "name": "lord_death",
+      "file": "Death rifle back foot up.fbx",
+      "loop": false
+    }
+  ],
+  "attach": "lord_run_5m",
+  "attach_bone": "mixamorig:RightHand"
+}

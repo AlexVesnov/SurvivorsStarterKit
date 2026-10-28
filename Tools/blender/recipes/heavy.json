@@ -1,0 +1,23 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\elite_heavy.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\elite_heavy.glb",
+  "clips": [
+    {
+      "name": "heavy_walk_4m",
+      "file": "Heavy bandit walk 4m.fbx",
+      "loop": true
+    },
+    {
+      "name": "heavy_attack",
+      "file": "Jump Attack.fbx",
+      "loop": false
+    },
+    {
+      "name": "heavy_death",
+      "file": "Dying knee-forward slow.fbx",
+      "loop": false
+    }
+  ]
+}

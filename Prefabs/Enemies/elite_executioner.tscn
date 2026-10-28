@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/elite_executioner.glb" id="2"]
+[ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_exec_hammer.glb" id="7"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_eliteexecutioner"]
+radius = 1.0
+
+[node name="EliteExecutioner" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1")
+Class = 20
+Lifepoints = 14
+HpPerPlayerLevel = 7.0
+Damages = 8
+MovementSpeed = 5.5
+Experience = 6
+GoldCoins = 3
+ChestChance = 0.05
+[node name="Visual" parent="." instance=ExtResource("2")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+script = ExtResource("3")
+RunForwardClip = "exec_run_6m"
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual"]
+transform = Transform3D(0.00391361, -0.009081157, 0.0014886961, -0.009150583, -0.004011708, -0.00041589473, 0.00097490137, -0.0011994777, -0.009879817, -0.34831095, -0.0037604475, 0.7837398)
+script = ExtResource("6")
+prop_path = NodePath("ExecHammer")
+
+[node name="ExecHammer" parent="Visual/BoneFollower3D" instance=ExtResource("7")]
+transform = Transform3D(2.8239694, -13.231664, 32.279194, -22.332138, 24.193998, 11.871155, -26.801104, -21.553967, -6.4905314, -0.6213827, -5.8914223, -4.609062)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_eliteexecutioner")
+
+[node name="DamageParticles" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="."]
+wait_time = 1.5
+one_shot = true
+autostart = true

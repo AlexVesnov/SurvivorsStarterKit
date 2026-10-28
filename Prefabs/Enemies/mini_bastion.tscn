@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/mini_bastion.glb" id="2"]
+[ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_minibastion"]
+radius = 1.0
+
+[node name="MiniBastion" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1")
+Class = 50
+Lifepoints = 55
+HpPerPlayerLevel = 28.0
+Damages = 10
+MovementSpeed = 4.5
+Experience = 16
+GoldCoins = 8
+ChestChance = 0.5
+[node name="Visual" parent="." instance=ExtResource("2")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+script = ExtResource("3")
+RunForwardClip = "bastion_walk_fwd"
+RunBackwardClip = "bastion_walk_back"
+StrafeLeftClip = "bastion_walk_left"
+StrafeRightClip = "bastion_walk_right"
+IdleClip = "bastion_idle"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_minibastion")
+
+[node name="DamageParticles" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="."]
+wait_time = 1.5
+one_shot = true
+autostart = true

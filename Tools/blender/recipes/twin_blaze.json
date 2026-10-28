@@ -1,0 +1,40 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_twin_blaze.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_twin_blaze.glb",
+  "clips": [
+    {
+      "name": "blaze_idle",
+      "file": "Bandit Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "blaze_walk_fwd",
+      "file": "Flame walk forward.fbx",
+      "loop": true
+    },
+    {
+      "name": "blaze_walk_back",
+      "file": "Bandit Walking Backwards fast.fbx",
+      "loop": true
+    },
+    {
+      "name": "blaze_turn_left",
+      "file": "Flame turn left.fbx",
+      "loop": true
+    },
+    {
+      "name": "blaze_turn_right",
+      "file": "Flame turn right.fbx",
+      "loop": true
+    },
+    {
+      "name": "blaze_death",
+      "file": "Bandit Dying Fall back.fbx",
+      "loop": false
+    }
+  ],
+  "attach": "blaze_walk_fwd",
+  "attach_bone": "mixamorig:RightHand"
+}

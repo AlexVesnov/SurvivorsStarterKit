@@ -1,0 +1,23 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\elite_crusher.fbx",
+  "carrier_clip_name": null,
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\Animations",
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\elite_crusher.glb",
+  "clips": [
+    {
+      "name": "crusher_walk",
+      "file": "Bandit flint with hammer Walk.fbx",
+      "loop": true
+    },
+    {
+      "name": "crusher_attack",
+      "file": "Bandit flint hammer attack.fbx",
+      "loop": false
+    },
+    {
+      "name": "crusher_death",
+      "file": "Bandit flint with hammer Death.fbx",
+      "loop": false
+    }
+  ]
+}
