@@ -41,11 +41,5 @@
     }
   ],
   "attach": "ram_walk_fwd",
-  "attach_bone": "mixamorig:LeftHand",
-  "steady_arm": {
-    "ref": "ram_idle",
-    "factor": 1.0,
-    "clips": ["ram_walk_fwd", "ram_walk_back", "ram_walk_left", "ram_walk_right", "ram_sprint"],
-    "bones": ["mixamorig:LeftShoulder", "mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:LeftHand"]
-  }
+  "attach_bone": "mixamorig:LeftHand"
 }

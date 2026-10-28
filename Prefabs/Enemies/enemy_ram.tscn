@@ -30,11 +30,11 @@ IdleClip = "ram_idle"
 [node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=1311843042]
 transform = Transform3D(-0.0009670953, 0.009940792, 0.00049533846, 0.009952835, 0.0009696495, -2.7755126e-05, -7.562131e-05, 0.00049031945, -0.009987684, 0.3728059, 0.02713657, 0.77992916)
 script = ExtResource("5")
-bone_name = &"mixamorig_LeftHand"
+bone_name = &"mixamorig_Spine2"
 prop_path = NodePath("RamShield")
 
 [node name="RamShield" parent="Visual/BoneFollower3D" unique_id=1866410730 instance=ExtResource("6")]
-transform = Transform3D(-13.19871, -4.195336, -73.71023, 73.601746, 5.129264, -13.471236, 5.7946043, -74.706696, 3.214459, 4.9091563, -72.576836, 45.949482)
+transform = Transform3D(73.49237, -0.698318, 14.94643, 14.9355, -1.096889, -73.4897, 0.902866, 74.98873, -0.935786, 16.87, 41.1024, 21.19196)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=609964793]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)

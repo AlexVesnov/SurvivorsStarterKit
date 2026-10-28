@@ -506,22 +506,18 @@ public partial class Enemy : CharacterBody3D
         StartDeathAndFree();
     }
 
-    /// Длительность/глубина «утонул» — стилистика Brotato: труп проваливается
-    /// вниз, вместо ragdoll-физики. Коротко: лут уже выброшен, труп не должен
-    /// задерживать чистку экрана.
-    private const float DeathSinkSec = 0.4f;
-    private const float DeathSinkDepth = 1.6f;
-
-    /// Смерть (18.10): ригованные играют клип падения, затем «утонул» —
-    /// твин опускает Visual вниз, корпус слегка сжимается, затем free.
-    /// Безриговые тонут сразу, без клипа. Коллизии в ноль СРАЗУ: снаряды и
-    /// сепарация орды труп не замечают, добивать нечего (TakeDamages закрыт
-    /// флагом _dead выше по стеку). События лута подняты до вызова — тайминг
-    /// дропа/опыта не меняется.
+    /// Смерть (18.10, правка владельца 28.10): ригованные играют клип падения
+    /// до конца, затем враг просто ИСЧЕЗАЕТ с арены — без «утопления» в пол
+    /// (Brotato-провал вниз больше не используется: выглядело плохо).
+    /// Предметы на костях (щит Тарана) отрываются и падают на арену отдельно.
+    /// Безриговые исчезают сразу, без клипа. Коллизии в ноль СРАЗУ: снаряды
+    /// и сепарация орды труп не замечают. События лута подняты до вызова —
+    /// тайминг дропа/опыта не меняется.
     private void StartDeathAndFree()
     {
         CollisionLayer = 0;
         CollisionMask = 0;
+        DetachBoneProps();
 
         float fallSec = 0f;
         if (_animController != null)
@@ -537,19 +533,23 @@ public partial class Enemy : CharacterBody3D
             return;
         }
         if (animator != null)
-            animator.Dying = true; // скрипт отпускает Position — её двигает твин
+            animator.Dying = true; // скрипт отпускает Position
 
-        var target = (Node3D)_animController ?? (Node3D)_visualAnimator;
         var tween = CreateTween();
         if (fallSec > 0.05f)
-        {
-            // Сначала клип падения, потом провал в пол.
             tween.TweenInterval(fallSec);
+        tween.TweenCallback(Callable.From(QueueFree));
+    }
+
+    /// Предметы, прикреплённые к костям (BoneFollower3D: щит Тарана и
+    /// будущие), при смерти носителя отрываются и падают на арену.
+    private void DetachBoneProps()
+    {
+        foreach (var node in GetTree().GetNodesInGroup("bone_follower"))
+        {
+            if (node is Node follower && IsAncestorOf(follower)
+                && follower.HasMethod("detach_and_drop"))
+                follower.Call("detach_and_drop");
         }
-        tween.SetParallel(true);
-        tween.TweenProperty(target, "position:y", -DeathSinkDepth, DeathSinkSec)
-            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-        tween.TweenProperty(target, "scale", target.Scale * 0.9f, DeathSinkSec);
-        tween.Chain().TweenCallback(Callable.From(QueueFree));
     }
 }

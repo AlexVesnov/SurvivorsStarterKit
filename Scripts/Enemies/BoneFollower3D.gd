@@ -21,6 +21,7 @@ var _bone_idx := -1
 
 
 func _ready() -> void:
+	add_to_group("bone_follower")
 	_skel = _find_skel(get_parent())
 	_prop = get_node_or_null(prop_path) as Node3D
 	if _skel == null:
@@ -70,3 +71,35 @@ func _process(_delta: float) -> void:
 	if _skel == null or _bone_idx == -1:
 		return
 	global_transform = _skel.global_transform * _skel.get_bone_global_pose(_bone_idx)
+
+
+## Смерть носителя (решение владельца 28.10): предмет отрывается от кости
+## и падает на арену отдельно от тела — дуга вверх-вниз, лёгкий кувырок,
+## затем исчезновение. Щит Тарана так падает рядом с телом.
+func detach_and_drop() -> void:
+	if Engine.is_editor_hint() or _prop == null or not _prop.is_inside_tree():
+		return
+	set_process(false)
+	var prop := _prop
+	_prop = null
+	var world := prop.global_transform
+	var scene := get_tree().current_scene
+	if scene == null:
+		scene = get_tree().root
+	remove_child(prop)
+	scene.add_child(prop)
+	prop.global_transform = world
+	# Дуга: короткий подброс вверх, затем падение на «пол» (y ~0.05).
+	# Твины привязаны к предмету: носитель умирает и исчезает раньше,
+	# чем падение заканчивается.
+	var peak := world.origin + Vector3(0.0, 0.35, 0.0)
+	var land := Vector3(world.origin.x + randf_range(-0.35, 0.35), 0.05,
+		world.origin.z + randf_range(-0.35, 0.35))
+	var fall := prop.create_tween()
+	fall.tween_property(prop, "position", peak, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fall.tween_property(prop, "position", land, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EaseType.EASE_IN)
+	var spin := prop.create_tween().set_parallel(true)
+	spin.tween_property(prop, "rotation:x", prop.rotation.x + randf_range(-1.2, 1.2), 0.6)
+	spin.tween_property(prop, "rotation:z", prop.rotation.z + randf_range(-1.2, 1.2), 0.6)
+	fall.tween_interval(2.2)
+	fall.tween_callback(prop.queue_free)
