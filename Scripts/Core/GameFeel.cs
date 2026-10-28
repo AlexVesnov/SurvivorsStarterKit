@@ -110,19 +110,20 @@ public partial class GameFeel : Node
 
     private void OnEnemyDied(Enemy enemy, DamageInfo info)
     {
-        switch (enemy.Class)
+        // Именные элиты/мини-боссы (21+/51+) — по диапазону класса.
+        if (enemy.Class.IsBoss())
         {
-            case EnemyClass.Elite:
-                Shake(0.08f);
-                break;
-            case EnemyClass.MiniBoss:
-                Shake(0.2f);
-                HitStop(0.03f, 0.35f);
-                break;
-            case EnemyClass.Boss:
-                Shake(0.35f);
-                HitStop(0.06f, 0.3f);
-                break;
+            Shake(0.35f);
+            HitStop(0.06f, 0.3f);
+        }
+        else if (enemy.Class.IsMiniBossOrAbove())
+        {
+            Shake(0.2f);
+            HitStop(0.03f, 0.35f);
+        }
+        else if (enemy.Class.IsElite())
+        {
+            Shake(0.08f);
         }
     }
 

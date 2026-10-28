@@ -298,7 +298,7 @@ public partial class GameManager : Node
         // число (всегда падает), −1 = старая схема модели (шанс с орды).
         int coins = enemy.GoldCoins >= 0 ? enemy.GoldCoins
             : enemy.ComboPriority >= Enemy.ComboLimitExemptPriority ? model.GoldCoinsMiniBoss
-            : enemy.Class == EnemyClass.Elite ? model.GoldCoinsElite
+            : enemy.Class.IsElite() ? model.GoldCoinsElite
             // Баланс 15.10: с орды монетка падает по шансу (плотность выросла,
             // доход «убийство = монетка» разгонял экономику).
             : GD.Randf() < model.CoinDropChanceHorde ? model.GoldCoinsHorde
@@ -332,9 +332,9 @@ public partial class GameManager : Node
             // ChestChance префаба (матрица 28.10) побеждает шансы модели.
             chestSource = enemy.ChestChance >= 0f
                 ? (roll < enemy.ChestChance
-                    ? (enemy.Class == EnemyClass.Elite ? "Elite" : "Horde")
+                    ? (enemy.Class.IsElite() ? "Elite" : "Horde")
                     : null)
-                : enemy.Class == EnemyClass.Elite
+                : enemy.Class.IsElite()
                 ? (roll < model.ChestDropChanceElite ? "Elite" : null)
                 : (roll < model.ChestDropChanceHorde ? "Horde" : null);
         }

@@ -38,8 +38,10 @@ internal class EnemyManager
     /// ТЕСТОВЫЙ ПРОГОН 28.10 (решение владельца): типы матрицы «с 6-го»
     /// (Таран/Подрывник/Снайпер/Летяга) и «с 11-го» (Неудержимый/Стукач/
     /// Дубинка/Авторитет) стартуют на 3-М УРОВНЕ 1-го блока, по одному
-    /// каждые 5 с (Таран 0 с … Авторитет 35 с). Канон — 6/11 уровни,
-    /// см. «документы/spawn_gates_test.md»: после тестов восстанавливаем.
+    /// каждые 5 с (Таран 0 с … Авторитет 35 с). Элиты и мини-боссы матрицы
+    /// (канон: гейты 6/8 уровней) стартуют на 5-М УРОВНЕ, по одному каждые
+    /// 5 с (Палач 0 с … Пламень 45 с). См. «документы/spawn_gates_test.md»:
+    /// после тестов восстанавливаем канон.
     /// Веса нормируются по РАЗБЛОКИРОВАННЫМ типам.
     private EnemyClass PickClass(double levelTimeSec)
     {
@@ -84,6 +86,21 @@ internal class EnemyManager
         (EnemyClass.Warden,      5f, 0.0,  3, 25.0),
         (EnemyClass.Zapper,      8f, 0.0,  3, 30.0),
         (EnemyClass.Enforcer,    5f, 0.0,  3, 35.0),
+        // Элиты и мини-боссы — ТЕСТ на 5-м уровне 1-го блока (решение
+        // владельца 28.10), ступени по 5 с: Палач 0 с … Пламень 45 с.
+        // Канон: элиты — гейт 6-го уровня (первая на 20 с, далее каждые
+        // 10 с), мини-боссы — гейт 8-го (60 с/60 с), см. документы/
+        // spawn_gates_test.md. Веса низкие: редкая приправа к орде.
+        (EnemyClass.Executioner, 3f, 0.0,  5, 0.0),
+        (EnemyClass.Heavyweight, 3f, 0.0,  5, 5.0),
+        (EnemyClass.Crusher,     3f, 0.0,  5, 10.0),
+        (EnemyClass.Sergeant,    3f, 0.0,  5, 15.0),
+        (EnemyClass.Drone,       3f, 0.0,  5, 20.0),
+        (EnemyClass.Bastion,     2f, 0.0,  5, 25.0),
+        (EnemyClass.Lord,        2f, 0.0,  5, 30.0),
+        (EnemyClass.Siege,       2f, 0.0,  5, 35.0),
+        (EnemyClass.TwinStrike,  2f, 0.0,  5, 40.0),
+        (EnemyClass.TwinBlaze,   2f, 0.0,  5, 45.0),
     };
 
     private static float TotalWeight(double levelTimeSec, int runLevel)
@@ -130,6 +147,18 @@ internal class EnemyManager
             { EnemyClass.Zapper, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_zapper.tscn") },
             { EnemyClass.Enforcer, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_enforcer.tscn") },
             { EnemyClass.Jetpack, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_jetpack.tscn") },
+            // Именные элиты/мини-боссы матрицы 28.10 (модели+статы — контент
+            // 28.10; спавн-гейты и механики — балансовый пласт владельца).
+            { EnemyClass.Executioner, GD.Load<PackedScene>("res://Prefabs/Enemies/elite_executioner.tscn") },
+            { EnemyClass.Heavyweight, GD.Load<PackedScene>("res://Prefabs/Enemies/elite_heavy.tscn") },
+            { EnemyClass.Crusher, GD.Load<PackedScene>("res://Prefabs/Enemies/elite_crusher.tscn") },
+            { EnemyClass.Sergeant, GD.Load<PackedScene>("res://Prefabs/Enemies/elite_sergeant.tscn") },
+            { EnemyClass.Drone, GD.Load<PackedScene>("res://Prefabs/Enemies/elite_drone.tscn") },
+            { EnemyClass.Bastion, GD.Load<PackedScene>("res://Prefabs/Enemies/mini_bastion.tscn") },
+            { EnemyClass.Lord, GD.Load<PackedScene>("res://Prefabs/Enemies/mini_boss_lord.tscn") },
+            { EnemyClass.Siege, GD.Load<PackedScene>("res://Prefabs/Enemies/mini_siege.tscn") },
+            { EnemyClass.TwinStrike, GD.Load<PackedScene>("res://Prefabs/Enemies/mini_twin_strike.tscn") },
+            { EnemyClass.TwinBlaze, GD.Load<PackedScene>("res://Prefabs/Enemies/mini_twin_blaze.tscn") },
             { EnemyClass.Boss, GD.Load<PackedScene>("res://Prefabs/Enemies/enemy_boss.tscn") },
         };
     }
@@ -511,20 +540,23 @@ internal class EnemyManager
             if (!GodotObject.IsInstanceValid(enemy)) continue;
             if (enemy.IsDead) continue; // труп в анимации смерти — не цель
             float distSq = (enemy.GlobalPosition - from).LengthSquared();
-            switch (enemy.Class)
+            // Именные элиты/мини-боссы (21+/51+) — по диапазону класса,
+            // иначе они проваливались в «орду» (контент 28.10).
+            if (enemy.Class.IsBoss())
             {
-                case EnemyClass.Boss:
-                    if (distSq < bossSq) { bossSq = distSq; bestBoss = enemy; }
-                    break;
-                case EnemyClass.MiniBoss:
-                    if (distSq < miniSq) { miniSq = distSq; bestMini = enemy; }
-                    break;
-                case EnemyClass.Elite:
-                    if (distSq < eliteSq) { eliteSq = distSq; bestElite = enemy; }
-                    break;
-                default:
-                    if (distSq < anySq) { anySq = distSq; bestAny = enemy; }
-                    break;
+                if (distSq < bossSq) { bossSq = distSq; bestBoss = enemy; }
+            }
+            else if (enemy.Class.IsMiniBossOrAbove())
+            {
+                if (distSq < miniSq) { miniSq = distSq; bestMini = enemy; }
+            }
+            else if (enemy.Class.IsElite())
+            {
+                if (distSq < eliteSq) { eliteSq = distSq; bestElite = enemy; }
+            }
+            else
+            {
+                if (distSq < anySq) { anySq = distSq; bestAny = enemy; }
             }
         }
         return bestBoss ?? bestMini ?? bestElite ?? bestAny;

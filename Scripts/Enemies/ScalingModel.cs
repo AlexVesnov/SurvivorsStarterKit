@@ -187,9 +187,10 @@ public partial class ScalingModel : Resource
     /// Резист класса к урону авто-оружий; орда и неизвестные классы — 0.
     public float AutoResistFor(EnemyClass cls) => cls switch
     {
-        EnemyClass.Elite => EliteAutoResist,
-        EnemyClass.MiniBoss => MiniBossAutoResist,
-        EnemyClass.Boss => BossAutoResist,
+        // Именные элиты/мини-боссы (21+/51+) — по диапазону (контент 28.10).
+        _ when cls.IsBoss() => BossAutoResist,
+        _ when cls.IsMiniBossOrAbove() => MiniBossAutoResist,
+        _ when cls.IsElite() => EliteAutoResist,
         _ => 0f,
     };
 
@@ -203,9 +204,9 @@ public partial class ScalingModel : Resource
 
     public float KnockbackResistFor(EnemyClass cls) => cls switch
     {
-        EnemyClass.Elite => EliteKnockbackResist,
-        EnemyClass.MiniBoss => MiniBossKnockbackResist,
-        EnemyClass.Boss => BossKnockbackResist,
+        _ when cls.IsBoss() => BossKnockbackResist,
+        _ when cls.IsMiniBossOrAbove() => MiniBossKnockbackResist,
+        _ when cls.IsElite() => EliteKnockbackResist,
         _ => 0f,
     };
 
