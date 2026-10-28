@@ -55,8 +55,12 @@ public class LevelFlow
 
         GameEvents.RaiseLevelStarted(RunState.LevelIndex, CurrentLevel?.DisplayName ?? "?");
 
-        if (!IsFinal && CurrentLevel?.Objective != null)
-            _objective = CurrentLevel.Objective.Create(gameManager);
+        // ТЕСТОВЫЙ РЕЖИМ (28.10, решение владельца): промежуточные цели
+        // отключены — портал открывается на 1-й секунде у центра арены.
+        // ВОССТАНОВИТЬ: вернуть создание _objective и в Tick гейт
+        // OpenPortal по _objective.IsDone (блок сохранён ниже).
+        // if (!IsFinal && CurrentLevel?.Objective != null)
+        //     _objective = CurrentLevel.Objective.Create(gameManager);
 
         if (IsFinal)
             GameEvents.EnemyDied += OnEnemyDied; // смерть супербосса = конец блока/победа
@@ -72,9 +76,11 @@ public class LevelFlow
             return;
         }
 
-        _objective?.Tick(levelTimeSec);
-        if (_objective != null && _objective.IsDone && !_portalOpened)
-            OpenPortal();
+        // ТЕСТОВЫЙ РЕЖИМ (28.10): портал — на 1-й секунде, без целей.
+        // ВОССТАНОВИТЬ канон (цель → портал):
+        // _objective?.Tick(levelTimeSec);
+        // if (_objective != null && _objective.IsDone && !_portalOpened) OpenPortal();
+        if (!_portalOpened && levelTimeSec >= 1.0) OpenPortal();
     }
 
     // ── Обычный уровень ────────────────────────────────────────────────────
@@ -82,7 +88,7 @@ public class LevelFlow
     private void OpenPortal()
     {
         _portalOpened = true;
-        GameEvents.RaiseObjectiveCompleted(_objective.Name, _gameManager.GameTime);
+        GameEvents.RaiseObjectiveCompleted(_objective?.Name ?? "TestPortal", _gameManager.GameTime);
         GameEvents.RaisePortalOpened();
 
         _portal = new ExitPortal();
@@ -90,7 +96,9 @@ public class LevelFlow
         // Позиция — только после входа в дерево (GlobalPosition до AddChild
         // падает с "!is_inside_tree()").
         _gameManager.GetNode("/root/MainScene").AddChild(_portal);
-        _portal.GlobalPosition = _gameManager.GetRandomPosAroundPlayer(PortalSpawnMin, PortalSpawnMax);
+        // ТЕСТОВЫЙ РЕЖИМ (28.10): у центра арены вместо кольца вокруг героя.
+        // ВОССТАНОВИТЬ: _portal.GlobalPosition = _gameManager.GetRandomPosAroundPlayer(PortalSpawnMin, PortalSpawnMax);
+        _portal.GlobalPosition = new Vector3(3f, 0f, 0f);
     }
 
     /// Канал портала завершён — магазин между уровнями (M5), дальше

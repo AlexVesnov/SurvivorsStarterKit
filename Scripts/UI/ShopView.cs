@@ -79,9 +79,11 @@ public partial class ShopView : Control
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always; // клики и тултипы работают на паузе
-        // Полноэкранный rect: без этого ShopView получает бокс 0×0 в (0,0),
-        // дети-якоря схлопываются (плейтест 12.10: витрина не отображалась).
-        SetAnchorsPreset(LayoutPreset.FullRect);
+        // Полноэкранный rect. ВАЖНО (баг 28.10): SetAnchorsPreset сохраняет
+        // текущий (нулевой) rect через offsets — нужны явные нулевые
+        // offsets, иначе ShopView 0×0, контейнеры раздуваются до контентного
+        // минимума и вылезают за экран («магазин съехал и обрезан»).
+        MakeFullRect(this);
         ZIndex = 100; // затемнение перекрывает HUD (EnrageTimeline и пр.)
         _gm = GameManager.Instance;
         _data = _gm?.Shop;
@@ -95,6 +97,15 @@ public partial class ShopView : Control
         Rebuild();
     }
 
+    /// Якоря на весь родитель + нулевые offsets (честный FullRect).
+    private static void MakeFullRect(Control c)
+    {
+        c.AnchorLeft = 0f; c.AnchorTop = 0f;
+        c.AnchorRight = 1f; c.AnchorBottom = 1f;
+        c.OffsetLeft = 0f; c.OffsetTop = 0f;
+        c.OffsetRight = 0f; c.OffsetBottom = 0f;
+    }
+
     public override void _ExitTree() => GameEvents.GoldChanged -= OnGoldChanged;
 
     // ── UI ───────────────────────────────────────────────────────────────
@@ -103,11 +114,11 @@ public partial class ShopView : Control
     {
         // Затемнение на весь экран.
         var dim = new ColorRect { Color = new Color(0.02f, 0.02f, 0.05f, 0.94f) };
-        dim.SetAnchorsPreset(LayoutPreset.FullRect);
+        MakeFullRect(dim);
         AddChild(dim);
 
         var margin = new MarginContainer();
-        margin.SetAnchorsPreset(LayoutPreset.FullRect);
+        MakeFullRect(margin);
         margin.AddThemeConstantOverride("margin_left", 40);
         margin.AddThemeConstantOverride("margin_right", 40);
         margin.AddThemeConstantOverride("margin_top", 28);
@@ -140,47 +151,57 @@ public partial class ShopView : Control
         subtitle.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.55f));
         box.AddChild(subtitle);
 
+        // ── Скролл со ВСЕМ содержимым (28.10): контент по минимальной
+        // высоте (~900 px) не влезал в 720p — нижняя панель с рероллами
+        // и «Дальше» уходила за экран. Теперь ряды оружия/экипировки/
+        // комбо/витрины скроллятся, шапка и нижняя панель — закреплены. ──
+        var offersScroll = new ScrollContainer
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Auto,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+        };
+        box.AddChild(offersScroll);
+        var content = new VBoxContainer();
+        content.AddThemeConstantOverride("separation", 12);
+        content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        offersScroll.AddChild(content);
+
         // ── Ряд ОРУЖИЯ (шаг 2-8): 4 предложения из каталога, покупка в
         // любой свободный слот этого типа; купленная карточка — слот
         // грейд-апа с описанием следующего грейда ──
-        box.AddChild(SectionLabel("ОРУЖИЕ — 4 предложения (покупка в любой свободный слот этого типа; наведи — характеристики)"));
+        content.AddChild(SectionLabel("ОРУЖИЕ — 4 предложения (покупка в любой свободный слот этого типа; наведи — характеристики)"));
         _weaponRow = new HBoxContainer { Name = "WeaponRow" };
         _weaponRow.AddThemeConstantOverride("separation", 10);
-        box.AddChild(_weaponRow);
+        content.AddChild(_weaponRow);
 
         // ── Ряд экипировки (шаг 2-2, в v3 без предложений — 2-8): ячейки
         // слотов; занятые — карточка с ★ грейд-апом и «Продать» на месте,
         // свободные — «пусто» ──
-        box.AddChild(SectionLabel("ЭКИПИРОВКА — занятые ячейки: ★ грейд-ап и продажа за 50 % вложений (наведи — характеристики)"));
+        content.AddChild(SectionLabel("ЭКИПИРОВКА — занятые ячейки: ★ грейд-ап и продажа за 50 % вложений (наведи — характеристики)"));
         _equippedRow = new HBoxContainer { Name = "EquipmentRow" };
         _equippedRow.AddThemeConstantOverride("separation", 10);
-        box.AddChild(_equippedRow);
+        content.AddChild(_equippedRow);
 
         // ── Комбо-план (M6.3, решение владельца 15.10): порядок ударов
         // связки — ◀ ▶ меняют местами; мостики честные (ветки оружий).
-        box.AddChild(SectionLabel("КОМБО-ПЛАН — порядок ударов связки (◀ ▶ меняют местами; зелёный +7.5% / жёлтый 0 / красный −7.5%)"));
+        content.AddChild(SectionLabel("КОМБО-ПЛАН — порядок ударов связки (◀ ▶ меняют местами; зелёный +7.5% / жёлтый 0 / красный −7.5%)"));
         _comboPlanRow = new HBoxContainer { Name = "ComboPlanRow" };
         _comboPlanRow.AddThemeConstantOverride("separation", 6);
-        box.AddChild(_comboPlanRow);
+        content.AddChild(_comboPlanRow);
         _comboInfoLabel = new Label();
         _comboInfoLabel.AddThemeFontSizeOverride("font_size", 14);
         _comboInfoLabel.AddThemeColorOverride("font_color", new Color(1f, 0.85f, 0.3f));
-        box.AddChild(_comboInfoLabel);
+        content.AddChild(_comboInfoLabel);
 
         // ── Витрина (шаги 2-2/2-5/2-9): уровни экипированного оружия +
         // предметы с весами рангов; купленная карточка пуста до реролла;
         // 🔒 блокирует карточку предмета от рероллов и между уровнями ──
-        box.AddChild(SectionLabel("ВИТРИНА — уровни оружия и предметы; купленное место пусто до реролла; 🔒 — не рероллится; наведи — характеристики"));
-        var offersScroll = new ScrollContainer
-        {
-            SizeFlagsVertical = SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(0, 200), // иначе VBox может схлопнуть скролл в 0
-        };
-        box.AddChild(offersScroll);
+        content.AddChild(SectionLabel("ВИТРИНА — уровни оружия и предметы; купленное место пусто до реролла; 🔒 — не рероллится; наведи — характеристики"));
         _offersRow = new HBoxContainer { Name = "ShowcaseRow" };
         _offersRow.AddThemeConstantOverride("separation", 10);
         _offersRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        offersScroll.AddChild(_offersRow);
+        content.AddChild(_offersRow);
 
         _emptyLabel = new Label
         {
@@ -188,7 +209,7 @@ public partial class ShopView : Control
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         _emptyLabel.AddThemeFontSizeOverride("font_size", 18);
-        box.AddChild(_emptyLabel);
+        content.AddChild(_emptyLabel);
 
         // ── Нижняя панель: два раздельных реролла (решение 18.10) ──
         var bottom = new HBoxContainer { Name = "BottomBar" };
