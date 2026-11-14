@@ -51,6 +51,12 @@ light_indirect_energy = 2.0
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.766044, 0.413176, -0.492404, 0, 0.766044, 0.642788, 0.642788, 0.492404, -0.586824, 0, 0, 0)
+light_color = Color(0.72, 0.82, 1, 1)
+light_energy = 0.35
+shadow_enabled = false
+
 [node name="GridMap" type="GridMap" parent="." unique_id=1156170675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
 mesh_library = ExtResource("7_3g017")
