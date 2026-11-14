@@ -29,6 +29,9 @@ shader_parameter/pavement_rough = ExtResource("8_p_rgh")
 shader_parameter/grass_albedo = ExtResource("9_g_alb")
 shader_parameter/grass_normal = ExtResource("10_g_nrm")
 shader_parameter/grass_rough = ExtResource("11_g_rgh")
+shader_parameter/asphalt_tile = 40.0
+shader_parameter/pavement_tile = 32.0
+shader_parameter/grass_tile = 50.0
 
 [sub_resource type="PlaneMesh" id="plane_ground"]
 size = Vector2(200, 200)

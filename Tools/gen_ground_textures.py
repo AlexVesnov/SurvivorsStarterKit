@@ -86,7 +86,7 @@ def gen_asphalt():
     # крупные ремонтные пятна
     patches = np.clip((fbm(SIZE, 3, 3, rng) - 0.62) * 6, 0, 1)
 
-    lum = 0.30 + base * 0.10 + grain * 0.05 + fine * 0.04 - patches * 0.05
+    lum = 0.44 + base * 0.13 + grain * 0.06 + fine * 0.05 - patches * 0.05
     albedo = np.stack([lum * 255, lum * 255, (lum * 1.04) * 255], axis=-1)
     save(albedo, "asphalt_albedo.png")
 
@@ -114,10 +114,10 @@ def gen_pavement():
     seam = np.ones((SIZE, SIZE))
     w = max(3, csize // 32)
     for k in range(cells):
-        seam[k * csize:k * csize + w, :] *= 0.45
-        seam[:, k * csize:k * csize + w] *= 0.45
+        seam[k * csize:k * csize + w, :] *= 0.55
+        seam[:, k * csize:k * csize + w] *= 0.55
     noise = fbm(SIZE, 16, 4, rng)
-    lum = (0.52 + jitter * 0.06 + noise * 0.08) * brick * seam + (1 - brick) * 0.25
+    lum = (0.62 + jitter * 0.07 + noise * 0.09) * brick * seam + (1 - brick) * 0.32
     lum = np.clip(lum, 0, 1)
     albedo = np.stack([(lum * 1.02) * 255, lum * 255, (lum * 0.94) * 255], axis=-1)
     save(albedo, "pavement_albedo.png")
@@ -136,9 +136,9 @@ def gen_grass():
     blades = value_noise(SIZE, 1024, rng)        # «травинки»
     dry = np.clip((fbm(SIZE, 5, 3, rng) - 0.58) * 5, 0, 1)  # подсохшие участки
 
-    g = 0.30 + patches * 0.22 + blades * 0.10
-    r = g * (0.55 + dry * 0.45)
-    b = g * 0.45
+    g = 0.42 + patches * 0.24 + blades * 0.11
+    r = g * (0.60 + dry * 0.40)
+    b = g * 0.50
     albedo = np.stack([r * 255, g * 255, b * 255], axis=-1)
     save(albedo, "grass_albedo.png")
 
