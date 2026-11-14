@@ -33,7 +33,7 @@ vec3 blend_normals(vec3 n1, vec3 n2, vec3 n3, vec3 w) {
 }
 
 void fragment() {
-	vec2 arena_uv = world_uv / 200.0; // плоскость 200×200 м
+	vec2 arena_uv = (world_uv + vec2(100.0)) / 200.0; // плоскость 200×200 м, центр в (0,0)
 	vec3 w = texture(splat_mask, arena_uv).rgb;
 	float wsum = max(w.r + w.g + w.b, 0.001);
 	w /= wsum;

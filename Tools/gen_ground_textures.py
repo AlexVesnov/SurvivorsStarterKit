@@ -84,9 +84,11 @@ def gen_asphalt():
     grain = value_noise(SIZE, 512, rng)          # агрегат крупный
     fine = value_noise(SIZE, 1024, rng)          # песчинки
     # крупные ремонтные пятна
-    patches = np.clip((fbm(SIZE, 3, 3, rng) - 0.62) * 6, 0, 1)
+    patches = np.clip((fbm(SIZE, 3, 3, rng) - 0.55) * 6, 0, 1)
+    # потёртости от колёс: протяжённые полосы
+    wear = fbm(SIZE, 6, 3, rng)
 
-    lum = 0.44 + base * 0.13 + grain * 0.06 + fine * 0.05 - patches * 0.05
+    lum = 0.44 + base * 0.13 + grain * 0.06 + fine * 0.05 - patches * 0.07 - wear * 0.09
     albedo = np.stack([lum * 255, lum * 255, (lum * 1.04) * 255], axis=-1)
     save(albedo, "asphalt_albedo.png")
 
@@ -135,8 +137,12 @@ def gen_grass():
     patches = fbm(SIZE, 4, 4, rng)               # перепады густоты
     blades = value_noise(SIZE, 1024, rng)        # «травинки»
     dry = np.clip((fbm(SIZE, 5, 3, rng) - 0.58) * 5, 0, 1)  # подсохшие участки
+    # полосы косьбы — крупные, читаются издалека
+    yy = np.arange(SIZE)[:, None] / SIZE
+    mow = np.sin(yy * 6.283 * 8) * 0.5 + 0.5     # 8 полос на тайл
+    mow = mow * (0.5 + 0.5 * value_noise(SIZE, 2, rng))
 
-    g = 0.42 + patches * 0.24 + blades * 0.11
+    g = 0.42 + patches * 0.24 + blades * 0.11 + mow * 0.07
     r = g * (0.60 + dry * 0.40)
     b = g * 0.50
     albedo = np.stack([r * 255, g * 255, b * 255], axis=-1)
