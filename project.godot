@@ -136,10 +136,11 @@ ability_shoulder2={
 [rendering]
 
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=5
-anti_aliasing/quality/msaa_3d=1
+textures/default_filters/anisotropic_filtering_level=4
+anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/screen_space_aa=1
-anti_aliasing/quality/use_taa=true
+anti_aliasing/quality/use_taa=false
 
 [tripo_bridge]
 
-last_cleanup="2026-10-27T13:40:24"
+last_cleanup="2026-11-14T17:11:18"
