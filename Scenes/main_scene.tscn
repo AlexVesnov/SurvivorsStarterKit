@@ -35,7 +35,7 @@ dof_blur_near_distance = 10.0
 dof_blur_amount = 0.035
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3ms7s"]
-size = Vector3(200, 0.2, 200)
+size = Vector3(130, 0.2, 130)
 
 
 [node name="MainScene" type="Node3D" unique_id=1327599314]

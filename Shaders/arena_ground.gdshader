@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode world_vertex_coords;
 
 uniform sampler2D splat_mask : filter_linear, repeat_disable;
+uniform sampler2D marking : filter_linear, repeat_disable;
 
 uniform sampler2D asphalt_albedo : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_normal : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -33,7 +34,7 @@ vec3 blend_normals(vec3 n1, vec3 n2, vec3 n3, vec3 w) {
 }
 
 void fragment() {
-	vec2 arena_uv = (world_uv + vec2(100.0)) / 200.0; // плоскость 200×200 м, центр в (0,0)
+	vec2 arena_uv = (world_uv + vec2(65.0)) / 130.0; // плоскость 130×130 м, центр в (0,0)
 	vec3 w = texture(splat_mask, arena_uv).rgb;
 	float wsum = max(w.r + w.g + w.b, 0.001);
 	w /= wsum;
@@ -55,7 +56,9 @@ void fragment() {
 		+ texture(pavement_rough, uv_p).r * w.y
 		+ texture(grass_rough, uv_g).r * w.z;
 
-	ALBEDO = alb;
+	vec4 mark = texture(marking, arena_uv);
+
+	ALBEDO = mix(alb, mark.rgb, mark.a);
 	NORMAL_MAP = nrm;
 	ROUGHNESS = rough;
 	METALLIC = 0.0;

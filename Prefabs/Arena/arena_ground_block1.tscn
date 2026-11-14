@@ -1,7 +1,8 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Shader" path="res://Shaders/arena_ground.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/splat_mask.png" id="2_mask"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/overlay.png" id="16_marking"]
 [ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/asphalt_albedo.png" id="3_a_alb"]
 [ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/asphalt_normal.png" id="4_a_nrm"]
 [ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/asphalt_roughness.png" id="5_a_rgh"]
@@ -20,6 +21,7 @@
 render_priority = 0
 shader = ExtResource("1_shader")
 shader_parameter/splat_mask = ExtResource("2_mask")
+shader_parameter/marking = ExtResource("16_marking")
 shader_parameter/asphalt_albedo = ExtResource("3_a_alb")
 shader_parameter/asphalt_normal = ExtResource("4_a_nrm")
 shader_parameter/asphalt_rough = ExtResource("5_a_rgh")
@@ -34,7 +36,7 @@ shader_parameter/pavement_tile = 32.0
 shader_parameter/grass_tile = 50.0
 
 [sub_resource type="PlaneMesh" id="plane_ground"]
-size = Vector2(200, 200)
+size = Vector2(130, 130)
 
 [node name="ArenaGroundBlock1" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
@@ -44,31 +46,31 @@ mesh = SubResource("plane_ground")
 surface_material_override/0 = SubResource("mat_ground")
 
 [node name="DecalManhole" type="Decal" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.5, 2)
 size = Vector3(1.6, 1.6, 1)
 texture_albedo = ExtResource("12_manhole")
 
 [node name="DecalManhole2" type="Decal" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.5, 24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.5, -30)
 size = Vector3(1.6, 1.6, 1)
 texture_albedo = ExtResource("12_manhole")
 
 [node name="DecalCracks" type="Decal" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0.5, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.5, 20)
 size = Vector3(7, 7, 1)
 texture_albedo = ExtResource("13_cracks")
 
 [node name="DecalCracks2" type="Decal" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.5, -13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.5, -3)
 size = Vector3(8, 8, 1)
 texture_albedo = ExtResource("13_cracks")
 
 [node name="DecalOil" type="Decal" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0.5, -19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.5, -25)
 size = Vector3(5, 5, 1)
 texture_albedo = ExtResource("14_oil")
 
 [node name="DecalPatch" type="Decal" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0.5, 9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0.5, -45)
 size = Vector3(8, 6, 1)
 texture_albedo = ExtResource("15_patch")

@@ -1,21 +1,30 @@
 # -*- coding: utf-8 -*-
-"""Генерация бесшовных текстур пола арены (блок 1 «Город»), splat-маски и превью.
+"""Генерация поверхности арены блока 1 «Квартал».
 
-Бесшовность: value-noise на решётке с wrap-around (индексы по модулю),
-поэтому противоположные края текстуры совпадают и тайлинг без швов.
+Компоновка (мир, квартал 120×120 внутри плоскости 130×130):
+  - главная улица (12 м) по оси X через центр;
+  - второстепенная (8 м) по Z, смещена на x=+15;
+  - переулок (6 м) по Z≈+30 с тупиком на востоке;
+  - парковка северо-восточный угол;
+  - две плазы (центральная севернее главной, вторая у переулка);
+  - тротуары 3 м вдоль дорог, рамка по краю квартала, парк на северо-западе.
 
 Выход:
-  Objects/Textures/Ground/Block1/asphalt_{albedo,normal,roughness}.png
-  Objects/Textures/Ground/Block1/pavement_{albedo,normal,roughness}.png
-  Objects/Textures/Ground/Block1/grass_{albedo,normal,roughness}.png
-  Objects/Textures/Ground/Block1/splat_mask.png        (R=asphalt G=pavement B=grass)
-  Objects/Textures/Ground/Block1/preview.jpg          (имитация бленда сверху)
+  splat_mask.png    2048²  R=асфальт G=плитка B=газон (границы, размытие 1 px)
+  overlay.png       2048²  разметка + бордюрная кромка (альфа)
+  preview.jpg       имитация бленда сверху
+  текстуры пола 1024² (albedo/normal/roughness) × 3 поверхностей
 """
 import os
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageDraw
 
-SIZE = 1024
+SIZE = 1024          # текстуры пола
+MASK = 2048          # маска и оверлей
+PLANE = 130.0        # плоскость, м
+BLOCK = 120.0        # квартал, м
+SCALE = MASK / PLANE  # px на метр
+
 OUT = os.path.join(os.path.dirname(__file__), "..", "Objects", "Textures", "Ground", "Block1")
 os.makedirs(OUT, exist_ok=True)
 
@@ -31,23 +40,17 @@ def value_noise(size, freq, seed_rng):
     g = seed_rng.random((freq, freq))
     ys = np.linspace(0, freq, size, endpoint=False).astype(int)
     xs = np.linspace(0, freq, size, endpoint=False).astype(int)
-    # доли внутри ячейки
     fy = (np.linspace(0, freq, size, endpoint=False) % 1.0)
     fx = (np.linspace(0, freq, size, endpoint=False) % 1.0)
     ty = smoothstep(fy)[:, None]
     tx = smoothstep(fx)[None, :]
-
     y0, x0 = ys[:, None], xs[None, :]
     y1, x1 = (y0 + 1) % freq, (x0 + 1) % freq
-
-    v00 = g[y0, x0]
-    v01 = g[y0, x1]
-    v10 = g[y1, x0]
-    v11 = g[y1, x1]
-
+    v00, v01 = g[y0, x0], g[y0, x1]
+    v10, v11 = g[y1, x0], g[y1, x1]
     top = v00 * (1 - tx) + v01 * tx
     bot = v10 * (1 - tx) + v11 * tx
-    return (top * (1 - ty) + bot * ty)
+    return top * (1 - ty) + bot * ty
 
 
 def fbm(size, base_freq, octaves, seed_rng):
@@ -62,12 +65,11 @@ def fbm(size, base_freq, octaves, seed_rng):
 
 
 def normal_from_height(h, strength=2.0):
-    """Нормали из heightmap через np.roll — бесшовно."""
     dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * strength
     dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * strength
     nz = np.ones_like(h)
     length = np.sqrt(dx * dx + dy * dy + nz * nz)
-    nx, ny, nz = -dx / length, dy / length, nz / length  # ny перевёрнут для OpenGL/Godot
+    nx, ny, nz = -dx / length, dy / length, nz / length
     img = np.stack([(nx * 0.5 + 0.5), (ny * 0.5 + 0.5), (nz * 0.5 + 0.5)], axis=-1)
     return Image.fromarray((img * 255).astype(np.uint8))
 
@@ -81,11 +83,9 @@ def save(img_array, name):
 # ---------------------------------------------------------------- asphalt
 def gen_asphalt():
     base = fbm(SIZE, 8, 5, rng)
-    grain = value_noise(SIZE, 512, rng)          # агрегат крупный
-    fine = value_noise(SIZE, 1024, rng)          # песчинки
-    # крупные ремонтные пятна
+    grain = value_noise(SIZE, 512, rng)
+    fine = value_noise(SIZE, 1024, rng)
     patches = np.clip((fbm(SIZE, 3, 3, rng) - 0.55) * 6, 0, 1)
-    # потёртости от колёс: протяжённые полосы
     wear = fbm(SIZE, 6, 3, rng)
 
     lum = 0.44 + base * 0.13 + grain * 0.06 + fine * 0.05 - patches * 0.07 - wear * 0.09
@@ -102,7 +102,7 @@ def gen_asphalt():
 
 # ---------------------------------------------------------------- pavement (плитка)
 def gen_pavement():
-    cells = 4                                   # 4×4 плитки на тайл 1024 (плитка ~2.5 м при tile 2.5)
+    cells = 4
     csize = SIZE // cells
     brick = np.zeros((SIZE, SIZE))
     jitter = np.zeros((SIZE, SIZE))
@@ -110,9 +110,8 @@ def gen_pavement():
     for cy in range(cells):
         for cx in range(cells):
             y0, x0 = cy * csize, cx * csize
-            brick[y0:y0 + csize, x0:x0 + csize] = 0.92   # тело плитки
+            brick[y0:y0 + csize, x0:x0 + csize] = 0.92
             jitter[y0:y0 + csize, x0:x0 + csize] = cj[cy, cx]
-    # швы: затемнённые полосы по границам ячеек
     seam = np.ones((SIZE, SIZE))
     w = max(3, csize // 32)
     for k in range(cells):
@@ -134,12 +133,11 @@ def gen_pavement():
 
 # ---------------------------------------------------------------- grass
 def gen_grass():
-    patches = fbm(SIZE, 4, 4, rng)               # перепады густоты
-    blades = value_noise(SIZE, 1024, rng)        # «травинки»
-    dry = np.clip((fbm(SIZE, 5, 3, rng) - 0.58) * 5, 0, 1)  # подсохшие участки
-    # полосы косьбы — крупные, читаются издалека
+    patches = fbm(SIZE, 4, 4, rng)
+    blades = value_noise(SIZE, 1024, rng)
+    dry = np.clip((fbm(SIZE, 5, 3, rng) - 0.58) * 5, 0, 1)
     yy = np.arange(SIZE)[:, None] / SIZE
-    mow = np.sin(yy * 6.283 * 8) * 0.5 + 0.5     # 8 полос на тайл
+    mow = np.sin(yy * 6.283 * 8) * 0.5 + 0.5
     mow = mow * (0.5 + 0.5 * value_noise(SIZE, 2, rng))
 
     g = 0.42 + patches * 0.24 + blades * 0.11 + mow * 0.07
@@ -156,47 +154,182 @@ def gen_grass():
     save(np.stack([rough, rough, rough], axis=-1), "grass_roughness.png")
 
 
-# ---------------------------------------------------------------- splat-маска
+# ---------------------------------------------------------------- схема квартала
+def w2px(v):
+    """Мир (м) → px на маске (плоскость 130, центр 0)."""
+    return (v + PLANE / 2) * SCALE
+
+
+def odd(v):
+    """Округление к нечётному (PIL MaxFilter требует 2k+1)."""
+    n = max(1, int(v))
+    return n if n % 2 == 1 else n + 1
+
+
+def rect(draw, x0, z0, x1, z1, fill):
+    draw.rectangle([w2px(x0), w2px(z0), w2px(x1), w2px(z1)], fill=fill)
+
+
+def gen_scheme():
+    """Возвращает бинарные маски (MASK×MASK float 0/1): road, sidewalk, parking.
+
+    Вся геометрия — прямые прямоугольники/окружности, без морфологических
+    фильтров (MaxFilter на 2048² с большим ядром работает минутами).
+    """
+    img = Image.new("L", (MASK, MASK), 0)
+    d = ImageDraw.Draw(img)
+
+    # дороги
+    rect(d, -60, -6, 60, 6, 255)          # главная, 12 м
+    rect(d, 11, -60, 19, 60, 255)         # второстепенная, 8 м (x=+15)
+    rect(d, -60, 27, 35, 33, 255)         # переулок, 6 м, тупик x=35
+    road = np.asarray(img).astype(np.float32) / 255.0
+
+    # парковка — тоже асфальт, разметка отдельно
+    img2 = Image.new("L", (MASK, MASK), 0)
+    d2 = ImageDraw.Draw(img2)
+    rect(d2, 25, -52, 55, -20, 255)
+    parking = np.asarray(img2).astype(np.float32) / 255.0
+
+    asphalt = np.maximum(road, parking)
+
+    # тротуары: дороги/парковка, расширенные на 3 м, минус сам асфальт.
+    # Пересекающиеся прямоугольники корректно закрывают углы перекрёстков.
+    img3 = Image.new("L", (MASK, MASK), 0)
+    d3 = ImageDraw.Draw(img3)
+    rect(d3, -60, -9, 60, 9, 255)          # главная + тротуар
+    rect(d3, 8, -60, 22, 60, 255)          # второстепенная + тротуар
+    rect(d3, -60, 24, 35, 36, 255)         # переулок + тротуар
+    rect(d3, 22, -55, 58, -17, 255)        # парковка + тротуар
+    grown = np.asarray(img3).astype(np.float32) / 255.0
+    sidewalk = np.clip(grown - asphalt, 0, 1)
+
+    # рамка по краю квартала (4 м): контур квадрата 120×120
+    img4 = Image.new("L", (MASK, MASK), 0)
+    d4 = ImageDraw.Draw(img4)
+    d4.rectangle([w2px(-60), w2px(-60), w2px(60), w2px(60)], outline=255,
+                 width=int(4 * SCALE))
+    frame_band = np.asarray(img4).astype(np.float32) / 255.0
+    sidewalk = np.maximum(sidewalk, frame_band)
+
+    # плазы
+    plaza_img = Image.new("L", (MASK, MASK), 0)
+    dp = ImageDraw.Draw(plaza_img)
+    dp.ellipse([w2px(-10 - 13), w2px(-18 - 13), w2px(-10 + 13), w2px(-18 + 13)], fill=255)
+    dp.ellipse([w2px(-30 - 9), w2px(30 - 9), w2px(-30 + 9), w2px(30 + 9)], fill=255)
+    plaza = np.asarray(plaza_img).astype(np.float32) / 255.0
+    sidewalk = np.maximum(sidewalk, plaza)
+
+    # пешеходные дорожки в парке (северо-запад)
+    path_img = Image.new("L", (MASK, MASK), 0)
+    dpa = ImageDraw.Draw(path_img)
+    pts1 = [(-58, -8), (-45, -20), (-40, -35), (-30, -50), (-15, -58)]
+    pts2 = [(-58, -35), (-45, -38), (-35, -45)]
+    w_path = 3.0
+    for pts in (pts1, pts2):
+        dpa.line([(w2px(x), w2px(z)) for x, z in pts], fill=255,
+                 width=int(w_path * SCALE), joint="curve")
+    paths = np.asarray(path_img).astype(np.float32) / 255.0
+    sidewalk = np.maximum(sidewalk, paths)
+
+    return asphalt, sidewalk, parking
+
+
 def gen_mask():
-    """R=асфальт (дороги-крест), G=плитка (тротуар по краю + центральная плаза), B=газон (парки в углах)."""
-    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) / SIZE  # 0..1
-    cx = np.abs(xx - 0.5)
-    cy = np.abs(yy - 0.5)
+    asphalt, sidewalk, _ = gen_scheme()
 
-    road_w = 0.13          # полуширина дороги
-    road = np.clip((road_w - np.minimum(cx, cy)) * 120, 0, 1)     # крест через центр
-    curb = np.clip((np.maximum(cx, cy) - 0.44) * 120, 0, 1)       # тротуар-рамка по краям арены
+    r = asphalt
+    g = np.clip(sidewalk - asphalt, 0, 1)
+    b = np.clip(1.0 - r - g, 0, 1)
 
-    dist_c = np.sqrt((xx - 0.5) ** 2 + (yy - 0.5) ** 2)
-    plaza = np.clip((0.24 - dist_c) * 120, 0, 1)                  # центральная плаза
-
-    # газон: всё, что не дорога и не плитка (углы внутри арены + подтравка у плазы)
-    lawns = np.clip((dist_c - 0.20) * 120, 0, 1)
-
-    pavement = np.clip(curb + plaza * 0.9, 0, 1) * (1 - road)
-
-    r = road
-    g = pavement
-    b = np.clip(lawns, 0, 1) * (1 - road) * (1 - pavement)
-
-    # размытие границ
     img = Image.fromarray((np.stack([r, g, b], axis=-1) * 255).astype(np.uint8))
-    img = img.filter(ImageFilter.GaussianBlur(6))
+    img = img.filter(ImageFilter.GaussianBlur(1))      # чёткие границы, мягкий стык
 
     a = np.asarray(img).astype(np.float32) / 255.0
     total = a.sum(axis=-1, keepdims=True)
     total = np.where(total < 1e-3, 1.0, total)
-    a = a / total                                          # R+G+B = 1
+    a = a / total
     Image.fromarray((a * 255).astype(np.uint8)).save(os.path.join(OUT, "splat_mask.png"))
     print("saved splat_mask.png")
+    return a
 
-    # превью бленда
-    a8 = (a * 255).astype(np.uint8)
-    aa = np.asarray(Image.fromarray(a8).resize((512, 512), Image.BILINEAR)).astype(np.float32) / 255.0
-    out = np.zeros((512, 512, 3), np.float32)
+
+def gen_overlay():
+    """Разметка (белая/жёлтая) + бордюрная кромка по краю асфальта."""
+    asphalt, _, parking = gen_scheme()
+    img = Image.new("RGBA", (MASK, MASK), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    # бордюрная кромка: контур дорог и парковки толщиной ~0.6 м, светло-серый;
+    # на перекрёстках контур закрыт асфальтом — бордюр естественно прерывается
+    ring_img = Image.new("L", (MASK, MASK), 0)
+    dr = ImageDraw.Draw(ring_img)
+    w_b = max(3, int(0.6 * SCALE))
+    for x0, z0, x1, z1 in [(-60, -6, 60, 6), (11, -60, 19, 60),
+                           (-60, 27, 35, 33), (25, -52, 55, -20)]:
+        dr.rectangle([w2px(x0), w2px(z0), w2px(x1), w2px(z1)], outline=255, width=w_b)
+    ring = np.asarray(ring_img).astype(np.float32) / 255.0
+    ring_img = Image.fromarray((np.clip(ring, 0, 1) * 255).astype(np.uint8))
+    band = Image.new("RGBA", (MASK, MASK), (200, 200, 205, 255))
+    img.paste(band, (0, 0), ring_img)
+    d = ImageDraw.Draw(img)
+
+    WHITE = (230, 228, 220, 255)
+    YELLOW = (215, 175, 60, 255)
+
+    # осевая пунктирная на главной (x от -58 до 58, пропуск перекрёстка)
+    def dash_h(z, x0, x1, color, dash=3.0, gap=2.0, width=0.18):
+        x = x0
+        while x < x1:
+            xa, xb = x, min(x + dash, x1)
+            d.rectangle([w2px(xa), w2px(z - width), w2px(xb), w2px(z + width)], fill=color)
+            x += dash + gap
+
+    def dash_v(x, z0, z1, color, dash=3.0, gap=2.0, width=0.18):
+        z = z0
+        while z < z1:
+            za, zb = z, min(z + dash, z1)
+            d.rectangle([w2px(x - width), w2px(za), w2px(x + width), w2px(zb)], fill=color)
+            z += dash + gap
+
+    dash_h(0, -58, 8.5, YELLOW)          # главная, западная часть
+    dash_h(0, 21.5, 58, YELLOW)          # главная, восточная часть
+    dash_v(15, -58, 51.5, WHITE)         # второстепенная
+    dash_v(15, 68.5, 58, WHITE)
+    dash_h(30, -58, 33, WHITE)           # переулок
+
+    # зебры у перекрёстка (через главную, по обе стороны второстепенной)
+    for xc in (8.8, 20.2):
+        z = -5.2
+        while z < 5.2:
+            d.rectangle([w2px(xc - 0.35), w2px(z), w2px(xc + 0.35), w2px(z + 0.55)], fill=WHITE)
+            z += 1.15
+
+    # стоп-линии на главной перед перекрёстком
+    for xc in (9.6, 19.4):
+        d.rectangle([w2px(xc - 0.25), w2px(-5.6), w2px(xc + 0.25), w2px(5.6)], fill=WHITE)
+
+    # парковочные боксы: две колонны по длинной стороне
+    for row_z in (-49.5, -41.5):
+        for i in range(9):
+            x0 = 27 + i * 3.1
+            d.rectangle([w2px(x0), w2px(row_z), w2px(x0 + 0.12), w2px(row_z + 5.2)], fill=WHITE)
+        d.rectangle([w2px(27), w2px(row_z + 5.2), w2px(27 + 8 * 3.1 + 0.12), w2px(row_z + 5.2 + 0.12)], fill=WHITE)
+
+    img.save(os.path.join(OUT, "overlay.png"))
+    print("saved overlay.png")
+
+
+def gen_preview(mask_a):
+    a8 = (mask_a * 255).astype(np.uint8)
+    aa = np.asarray(Image.fromarray(a8).resize((768, 768), Image.BILINEAR)).astype(np.float32) / 255.0
+    out = np.zeros((768, 768, 3), np.float32)
     for i, name in enumerate(["asphalt_albedo.png", "pavement_albedo.png", "grass_albedo.png"]):
-        tex = np.asarray(Image.open(os.path.join(OUT, name)).resize((512, 512), Image.BILINEAR)).astype(np.float32)
+        tex = np.asarray(Image.open(os.path.join(OUT, name)).resize((768, 768), Image.BILINEAR)).astype(np.float32)
         out += tex * aa[..., i:i + 1]
+    over = np.asarray(Image.open(os.path.join(OUT, "overlay.png")).resize((768, 768), Image.BILINEAR)).astype(np.float32)
+    alpha = (over[..., 3:4] / 255.0)
+    out = out * (1 - alpha) + over[..., :3] * alpha
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "preview.jpg"), quality=88)
     print("saved preview.jpg")
 
@@ -204,7 +337,6 @@ def gen_mask():
 # ---------------------------------------------------------------- decals (альфа-текстуры)
 def gen_decals():
     S = 512
-    # люк: тёмный диск с кольцом и решёткой
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     px = img.load()
     cx = cy = S / 2
@@ -215,18 +347,15 @@ def gen_decals():
             d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
             if d < R:
                 base = 45 + n[y, x] * 25
-                a = 255
                 ring = 0.78 * R
                 if abs(d - ring) < 5:
                     base -= 25
-                # решётка
                 if abs(((x + y) % 64) - 32) < 6 and d < ring - 8:
                     base -= 15
-                px[x, y] = (int(base), int(base), int(base + 5), a)
+                px[x, y] = (int(base), int(base), int(base + 5), 255)
     img.save(os.path.join(OUT, "decal_manhole.png"))
     print("saved decal_manhole.png")
 
-    # трещины: случайные полилинии
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     from PIL import ImageDraw
     dr = ImageDraw.Draw(img)
@@ -245,7 +374,6 @@ def gen_decals():
     img.save(os.path.join(OUT, "decal_cracks.png"))
     print("saved decal_cracks.png")
 
-    # масляное пятно
     blob = fbm(S, 6, 4, rng)
     alpha = np.clip((blob - 0.52) * 8, 0, 1) * 220
     oil = np.zeros((S, S, 4), np.uint8)
@@ -254,13 +382,11 @@ def gen_decals():
     Image.fromarray(oil, "RGBA").save(os.path.join(OUT, "decal_oil.png"))
     print("saved decal_oil.png")
 
-    # латок асфальта: рваный тёмный прямоугольник
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     px = img.load()
     n = value_noise(S, 32, rng)
     for y in range(S):
         for x in range(S):
-            # рваные края через шум на расстоянии до прямоугольника
             dx = max(abs(x - S / 2) - S * 0.38, 0)
             dy = max(abs(y - S / 2) - S * 0.30, 0)
             dist = (dx ** 2 + dy ** 2) ** 0.5
@@ -275,6 +401,8 @@ def gen_decals():
 gen_asphalt()
 gen_pavement()
 gen_grass()
-gen_mask()
+mask_a = gen_mask()
+gen_overlay()
+gen_preview(mask_a)
 gen_decals()
 print("OK ->", os.path.abspath(OUT))

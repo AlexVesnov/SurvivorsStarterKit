@@ -605,7 +605,7 @@ public partial class GameManager : Node
     /// 14.10: без стен герой уходил на тёмную область за полом и падал
     /// в пустоту; пол визуально уходит за ±150 м, арена осмысленна меньше.
     /// Калибровка арены — это число.
-    public const float ArenaHalfExtent = 80f;
+    public const float ArenaHalfExtent = 60f;
 
     public Vector3 GetRandomPosAroundPlayer(float range) => GetRandomPosAroundPlayer(range, range);
 
