@@ -367,9 +367,18 @@ public partial class GameManager : Node
         RunState.Weapons.Clear();
         foreach (var weapon in Player.GetChildren().OfType<AutoWeapon>())
         {
+            // Служебные имена вида «@Node3D@77» (конфликт при AddChild без
+            // force_readable_name) не переживают перезагрузку сцены —
+            // заменяем на читаемое уникальное, пока забег не потерял дубликат.
+            string nodeName = weapon.Name;
+            if (nodeName.StartsWith('@'))
+            {
+                nodeName = UniqueWeaponNodeName(weapon);
+                weapon.Name = nodeName;
+            }
             RunState.Weapons.Add(new RunState.WeaponBuild
             {
-                NodeName = weapon.Name,
+                NodeName = nodeName,
                 ConfigPath = weapon.Config?.ResourcePath ?? "",
                 Level = weapon.Level,
                 Grade = weapon.Grade,
@@ -406,6 +415,23 @@ public partial class GameManager : Node
         return dot > slash ? file.Substring(slash + 1, dot - slash - 1) : file.Substring(slash + 1);
     }
 
+    /// Читаемое уникальное имя ноды оружия: «Grom», «Grom2», «Grom3»…
+    /// Служебные «@Node3D@N» не переживают перезагрузку сцены — заменяем.
+    private string UniqueWeaponNodeName(AutoWeapon weapon)
+    {
+        string baseName = weapon.WeaponId; // «grom» → «Grom»
+        if (string.IsNullOrEmpty(baseName)) baseName = "Weapon";
+        baseName = char.ToUpperInvariant(baseName[0]) + baseName.Substring(1);
+        var taken = new HashSet<StringName>(Player.GetChildren().Select(c => c.Name));
+        if (!taken.Contains(baseName)) return baseName;
+        for (int i = 2; i < 100; i++)
+        {
+            string candidate = $"{baseName}{i}";
+            if (!taken.Contains(candidate)) return candidate;
+        }
+        return baseName;
+    }
+
     /// Применить RunState к свежему герою новой сцены (уровень 2+ цепочки).
     /// Оружия восстанавливаем повтором Upgrade() — переживает и эволюцию,
     /// и пересборку визуала уровня наследников.
@@ -422,13 +448,15 @@ public partial class GameManager : Node
             // Сначала ищем по имени ноды (переживает эволюцию: эволюция
             // переиспользует сцену базового оружия), потом по конфигу,
             // потом создаём ноду — M5: оружие куплено в магазине, в свежей
-            // сцене его детей нет.
-            AutoWeapon weapon = Player.GetNodeOrNull(build.NodeName) as AutoWeapon;
+            // сцене его детей нет. Служебные имена «@Node3D@N» не ищем:
+            // на свежей сцене таких узлов нет, а созданная нода с таким
+            // именем потерялась бы при следующем захвате.
+            bool serviceName = string.IsNullOrEmpty(build.NodeName) || build.NodeName.StartsWith('@');
+            AutoWeapon weapon = serviceName ? null : Player.GetNodeOrNull(build.NodeName) as AutoWeapon;
             if (weapon == null)
                 weapon = Player.GetChildren().OfType<AutoWeapon>()
                     .FirstOrDefault(w => !restored.Contains(w)
                         && w.Config?.ResourcePath == build.ConfigPath);
-            if (weapon != null) restored.Add(weapon);
             if (weapon == null)
             {
                 var config = GD.Load<WeaponConfig>(build.ConfigPath);
@@ -437,9 +465,16 @@ public partial class GameManager : Node
                 if (scene == null) continue;
                 weapon = scene.Instantiate<AutoWeapon>();
                 weapon.Config = config;
-                if (!string.IsNullOrEmpty(build.NodeName)) weapon.Name = build.NodeName;
-                Player.AddChild(weapon);
+                // force_readable_name: конфликт «Grom»/«Grom» получит «Grom2»,
+                // а не служебное «@Node3D@N» — дубликат переживёт уровень.
+                if (!serviceName) weapon.Name = build.NodeName;
+                Player.AddChild(weapon, forceReadableName: true);
             }
+            // Помечаем ПОСЛЕ создания: созданная нода тоже занята — иначе
+            // второй дубликат того же конфига находил её фолбэком и терялся
+            // (баг: покупка двух одинаковых оружий, второе пропадало на
+            // следующем уровне).
+            restored.Add(weapon);
 
             // Дизайн v2.1: грейд ДО цикла — иначе гейты 5/10/15 остановят
             // восстановление оружия за границами.

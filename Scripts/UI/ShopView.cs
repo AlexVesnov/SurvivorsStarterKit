@@ -898,7 +898,10 @@ public partial class ShopView : Control
             bought = scene.Instantiate<AutoWeapon>();
             bought.Config = config;
             bought.InvestedGold = config.Price; // 2-8: продажа — 50 % вложений
-            _gm.Player.AddChild(bought);
+            // force_readable_name: дубликат «Grom» получит «Grom2», а не
+            // служебное «@Node3D@N» — иначе дубль терялся при переходе
+            // на следующий уровень (захват не находил ноду по служебному имени).
+            _gm.Player.AddChild(bought, forceReadableName: true);
         }
 
         // Купленная карточка — слот грейд-апа (с описанием следующего).

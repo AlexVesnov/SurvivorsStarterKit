@@ -107,6 +107,12 @@ public partial class Enemy : CharacterBody3D
     /// Внешний толчок от разделения орды. Задаёт EnemyManager, обнуляется каждый тик.
     public Vector3 SeparationPush;
 
+    /// Плоскость пола, захваченная на спавне. Враги не летают, а вертикаль
+    /// движения у нас нет (Velocity.Y = 0) — подбросить может только коллизия
+    /// «сфера-сфера» при толкании орды. Без фиксации враги залезали друг
+    /// на друга, а дроп (монеты/сундуки) спавнился в воздухе и не подбирался.
+    private float _groundY;
+
     /// Импульс отталкивания от оружия (Knockback). Затухает в _PhysicsProcess.
     private Vector3 _knockback;
 
@@ -223,6 +229,13 @@ public partial class Enemy : CharacterBody3D
         _damageParticles = GetNode<GpuParticles3D>("DamageParticles");
         _attackCooldown = GetNode<Timer>("AttackCooldown");
         _baseAttackWait = Mathf.Max(0.05f, (float)_attackCooldown.WaitTime);
+        // Первая атака после спавна — сразу по входу в зону досягаемости:
+        // кулдаун (autostart в префабах) начинает тикать на спавне, и к
+        // моменту подхода ренджей к дистанции стрельбы оставались секунды
+        // простоя («приседали» в полосе атаки без выстрелов). Стопим таймер:
+        // после первой атаки он стартует уже с базовым кулдауном.
+        _attackCooldown.Stop();
+        _groundY = GlobalPosition.Y;
         AddToGroup("enemies");
         // Визуал (18.10): либо контроллер клипов (модели Tripo с ригом),
         // либо процедурный аниматор (безриговые: Рой, дрон, Голиаф), либо
@@ -316,6 +329,11 @@ public partial class Enemy : CharacterBody3D
         // корень прыгал в физтике, скелет/рендер жили по своим тикам.
         Velocity = new Vector3(planar.X, 0f, planar.Z);
         MoveAndSlide();
+        // Коллизия «сфера-сфера» при толкании орды подбрасывает врага
+        // на голову другого; гравитации нет — без фиксации повисал бы в
+        // воздухе (дроп монет/сундуков спавнился бы тоже в воздухе).
+        if (!Mathf.IsEqualApprox(GlobalPosition.Y, _groundY, 0.001f))
+            GlobalPosition = new Vector3(GlobalPosition.X, _groundY, GlobalPosition.Z);
 
         // Горение: тикает пока _burnUntil в будущем; реапликей берётся
         // максимум стаков и продлевается время.

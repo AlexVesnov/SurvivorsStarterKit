@@ -59,7 +59,7 @@ Objective = SubResource("Objective_kill")
 script = ExtResource("2_level")
 DisplayName = "Цитадель"
 IsFinal = true
-FinalBossAtSec = 120.0
+FinalBossAtSec = 60.0
 
 [sub_resource type="Resource" id="Level_06"]
 script = ExtResource("2_level")
