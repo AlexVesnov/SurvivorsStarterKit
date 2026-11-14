@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://b2jsscceukix4"]
 
+[ext_resource type="PackedScene" path="res://Prefabs/Arena/arena_ground_block1.tscn" id="11_arena"]
 [ext_resource type="PackedScene" uid="uid://brnj7g14cjd0j" path="res://Prefabs/player.tscn" id="1_22blk"]
 [ext_resource type="PackedScene" uid="uid://ccwt5vlfksxqv" path="res://Scenes/HUD.tscn" id="4_4douh"]
 [ext_resource type="MeshLibrary" uid="uid://cc62mitek1vk2" path="res://Objects/Libraries/kaylousberg_dungeon.tres" id="7_3g017"]
@@ -36,6 +37,8 @@ size = Vector3(200, 0.2, 200)
 
 
 [node name="MainScene" type="Node3D" unique_id=1327599314]
+
+[node name="ArenaGroundBlock1" parent="." instance=ExtResource("11_arena")]
 
 [node name="Player" parent="." unique_id=1968830489 instance=ExtResource("1_22blk")]
 Speed = 5.0

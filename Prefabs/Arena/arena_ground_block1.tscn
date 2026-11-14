@@ -1,0 +1,71 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/arena_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/splat_mask.png" id="2_mask"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/asphalt_albedo.png" id="3_a_alb"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/asphalt_normal.png" id="4_a_nrm"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/asphalt_roughness.png" id="5_a_rgh"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/pavement_albedo.png" id="6_p_alb"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/pavement_normal.png" id="7_p_nrm"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/pavement_roughness.png" id="8_p_rgh"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/grass_albedo.png" id="9_g_alb"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/grass_normal.png" id="10_g_nrm"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/grass_roughness.png" id="11_g_rgh"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/decal_manhole.png" id="12_manhole"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/decal_cracks.png" id="13_cracks"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/decal_oil.png" id="14_oil"]
+[ext_resource type="Texture2D" path="res://Objects/Textures/Ground/Block1/decal_patch.png" id="15_patch"]
+
+[sub_resource type="ShaderMaterial" id="mat_ground"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/splat_mask = ExtResource("2_mask")
+shader_parameter/asphalt_albedo = ExtResource("3_a_alb")
+shader_parameter/asphalt_normal = ExtResource("4_a_nrm")
+shader_parameter/asphalt_rough = ExtResource("5_a_rgh")
+shader_parameter/pavement_albedo = ExtResource("6_p_alb")
+shader_parameter/pavement_normal = ExtResource("7_p_nrm")
+shader_parameter/pavement_rough = ExtResource("8_p_rgh")
+shader_parameter/grass_albedo = ExtResource("9_g_alb")
+shader_parameter/grass_normal = ExtResource("10_g_nrm")
+shader_parameter/grass_rough = ExtResource("11_g_rgh")
+
+[sub_resource type="PlaneMesh" id="plane_ground"]
+size = Vector2(200, 200)
+
+[node name="ArenaGroundBlock1" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+mesh = SubResource("plane_ground")
+surface_material_override/0 = SubResource("mat_ground")
+
+[node name="DecalManhole" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -4)
+size = Vector3(1.6, 1.6, 1)
+texture_albedo = ExtResource("12_manhole")
+
+[node name="DecalManhole2" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.5, 24)
+size = Vector3(1.6, 1.6, 1)
+texture_albedo = ExtResource("12_manhole")
+
+[node name="DecalCracks" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0.5, 7)
+size = Vector3(7, 7, 1)
+texture_albedo = ExtResource("13_cracks")
+
+[node name="DecalCracks2" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.5, -13)
+size = Vector3(8, 8, 1)
+texture_albedo = ExtResource("13_cracks")
+
+[node name="DecalOil" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0.5, -19)
+size = Vector3(5, 5, 1)
+texture_albedo = ExtResource("14_oil")
+
+[node name="DecalPatch" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0.5, 9)
+size = Vector3(8, 6, 1)
+texture_albedo = ExtResource("15_patch")
