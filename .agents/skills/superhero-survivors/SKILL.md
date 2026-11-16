@@ -40,6 +40,8 @@ Survivors-like (bullet heaven) про супергероев. Godot 4.7.2 .NET, 
 
 **Игровой проект собирается агентом:** `python Tools/build_game.py` (в репозитории). НЕ тратить время на «NuGet path1 null» — причина известна: из окружения сессии вырезана переменная `ProgramFiles(x86)` (скобки в имени), а NuGet ищет machine-wide конфиги в `%ProgramFiles(x86)%\NuGet`. Обёртка восстанавливает переменные и вызывает `dotnet build`; DLL ложится в `.godot/mono/temp/bin/Debug` (~10 с). Записи 19.10 и ранее про «игровой проект агентом не собрать» УСТАРЕЛИ. Обходной csc-путь (C:\tmp\m3check\build_dll.py) — запасной.
 
+**Снимки сцены без ручного запуска** (16.11, коммит 9c27b8c): `python Tools/take_shot.py C:/tmp/shot.png --wait 40 [--play]` — оконный запуск Godot (~10 с), PNG 1920×1200 главной сцены. Дефолт: чистая арена (HUD скрыт), `--play`: нажимает «Гром» — бой/магазин. Грабли: StartWeaponView создаётся лениво из `_PhysicsProcess` GameManager и паузит дерево (снимать `paused` каждый кадр, иначе await process_frame виснет, а старый PNG на диске имитирует успех); надёжнее скрывать весь узел HUD, чем искать экран по имени. Детали: `заметки/техника-сборки-и-проверок.md`.
+
 Репозиторий: origin = форк AlexVesnov/SurvivorsStarterKit, upstream = DarkRewar/SurvivorsStarterKit. Ветки: `main` (стабильное), `dev` (интеграция), `feature/*` (задачи). Коммиты на русском, кратко.
 
 ## Ключевые решения (не переобсуждать без владельца)
