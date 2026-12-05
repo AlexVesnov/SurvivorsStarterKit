@@ -1,35 +1,34 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://3ka5htq3mtyb"]
 
 [ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/enemy_sniper.glb" id="2"]
+[ext_resource type="PackedScene" uid="uid://dutn7114g6lmq" path="res://Objects/Models/Enemies/Bandits/enemy_sniper.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
 [ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6"]
-[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_sniper_rifle.glb" id="7"]
+[ext_resource type="PackedScene" uid="uid://ln3xwixsv143" path="res://Objects/Models/Enemies/Props/wpn_sniper_rifle.glb" id="7"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_sniper"]
 radius = 1.0
 
-[node name="EnemySniper" type="CharacterBody3D"]
+[node name="EnemySniper" type="CharacterBody3D" unique_id=1395621112]
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
 KeepMinMeters = 10.0
-KeepMaxMeters = 14.0
 TargetDistanceMeters = 12.0
 ProjectileSpeedMps = 15.0
 ProjectilePrefab = ExtResource("5")
 ProjectileColor = Color(1, 0.9, 0.2, 1)
 Lifepoints = 6
 HpPerPlayerLevel = 0.5
+GoldCoins = 1
+ChestChance = 0.005
 Damages = 10
 MovementSpeed = 3.5
 Experience = 2
-GoldCoins = 1
-ChestChance = 0.005
 
-[node name="Visual" parent="." instance=ExtResource("2")]
+[node name="Visual" parent="." unique_id=1831615595 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 script = ExtResource("3")
 RunForwardClip = "sniper_walk_fwd"
@@ -40,22 +39,22 @@ IdleClip = "sniper_idle"
 HitStayClip = "sniper_hit_stay"
 HitMoveClip = "sniper_hit_walk"
 
-[node name="BoneFollower3D" type="Node3D" parent="Visual"]
-transform = Transform3D(0.0005858993, -0.009970492, -0.00049592357, -0.009948057, -0.0005417195, -0.00086172303, 0.00083231565, 0.0005438355, -0.009950447, -0.3888461, 0.007967922, 0.7927388)
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=825222881]
+transform = Transform3D(0.0007055825, -0.00997078, -0.0002927142, -0.009920077, -0.00067061716, -0.0010688104, 0.0010460583, 0.00036578692, -0.009938407, -0.35836214, 0.019405557, 0.7999853)
 script = ExtResource("6")
 prop_path = NodePath("SniperRifle")
 
-[node name="SniperRifle" parent="Visual/BoneFollower3D" instance=ExtResource("7")]
-transform = Transform3D(-20.2753, 97.5507, -8.5314, 89.6448, 14.9847, -41.7046, -39.4047, -16.1037, -90.4873, 0, 0, -0.06)
+[node name="SniperRifle" parent="Visual/BoneFollower3D" unique_id=1084284641 instance=ExtResource("7")]
+transform = Transform3D(-35.352436, 32.241077, 14.516154, 19.734404, 35.024277, -29.729717, -29.338713, -15.291008, -37.489037, -17.444712, 4.3503036, 8.934006)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1502307719]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
 shape = SubResource("SphereShape3D_sniper")
 
-[node name="DamageParticles" parent="." instance=ExtResource("4")]
+[node name="DamageParticles" parent="." unique_id=383497332 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
-[node name="AttackCooldown" type="Timer" parent="."]
+[node name="AttackCooldown" type="Timer" parent="." unique_id=1326195914]
 wait_time = 4.0
 one_shot = true
 autostart = true

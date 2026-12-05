@@ -1,35 +1,34 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://w8ilw4d1td6a"]
 
 [ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/mini_boss_lord.glb" id="2"]
+[ext_resource type="PackedScene" uid="uid://bsb2de068ubrd" path="res://Objects/Models/Enemies/Bandits/mini_boss_lord.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
 [ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6"]
-[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_lord_revolver.glb" id="7"]
+[ext_resource type="PackedScene" uid="uid://c3wy3xnmmfvol" path="res://Objects/Models/Enemies/Props/wpn_lord_revolver.glb" id="7"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_minibosslord"]
 radius = 1.0
 
-[node name="MiniBossLord" type="CharacterBody3D"]
+[node name="MiniBossLord" type="CharacterBody3D" unique_id=196401429]
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Class = 50
-KeepMinMeters = 8.0
-KeepMaxMeters = 14.0
 TargetDistanceMeters = 12.0
 ProjectileSpeedMps = 12.0
 ProjectilePrefab = ExtResource("5")
 ProjectileColor = Color(1, 0.85, 0.3, 1)
+Class = 50
 Lifepoints = 40
 HpPerPlayerLevel = 20.0
+GoldCoins = 8
+ChestChance = 0.5
 Damages = 8
 MovementSpeed = 5.0
 Experience = 16
-GoldCoins = 8
-ChestChance = 0.5
-[node name="Visual" parent="." instance=ExtResource("2")]
+
+[node name="Visual" parent="." unique_id=1916597190 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 script = ExtResource("3")
 RunForwardClip = "lord_run_5m"
@@ -40,22 +39,22 @@ IdleClip = "lord_idle"
 HitStayClip = "lord_hit_stay"
 HitMoveClip = "lord_hit_run"
 
-[node name="BoneFollower3D" type="Node3D" parent="Visual"]
-transform = Transform3D(-8.458714e-06, -0.00999862, -0.00016603668, -0.0099808965, 1.869922e-05, -0.00061753363, 0.0006177588, 0.00016519736, -0.009979532, -0.38249075, 0.04066015, 0.7627013)
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=801302647]
+transform = Transform3D(5.0096452e-05, -0.009999002, 0.00013217976, -0.009993499, -5.4778044e-05, -0.0003562371, 0.00035692594, -0.00013031004, -0.009992776, -0.36685914, 0.015616059, 0.68127745)
 script = ExtResource("6")
 prop_path = NodePath("LordRevolver")
 
-[node name="LordRevolver" parent="Visual/BoneFollower3D" instance=ExtResource("7")]
-transform = Transform3D(-38.79075, 76.54443, 51.344162, -5.724929, 53.59748, -84.22904, -91.99187, -35.612488, -16.408796, -1.6313739, 5.724373, 1.8406601)
+[node name="LordRevolver" parent="Visual/BoneFollower3D" unique_id=1157574224 instance=ExtResource("7")]
+transform = Transform3D(-6.220843, 29.34709, 0.22230756, 29.06956, 6.1304355, 4.1687255, 4.03257, 1.0798458, -29.708115, -7.3915243, 15.242172, 3.0886002)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1661819823]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
 shape = SubResource("SphereShape3D_minibosslord")
 
-[node name="DamageParticles" parent="." instance=ExtResource("4")]
+[node name="DamageParticles" parent="." unique_id=1506636042 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
-[node name="AttackCooldown" type="Timer" parent="."]
+[node name="AttackCooldown" type="Timer" parent="." unique_id=1822328081]
 wait_time = 2.0
 one_shot = true
 autostart = true

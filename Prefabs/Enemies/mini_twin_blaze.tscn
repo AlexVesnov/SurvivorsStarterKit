@@ -1,35 +1,34 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://df7ytkb5dvthw"]
 
 [ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/mini_twin_blaze.glb" id="2"]
+[ext_resource type="PackedScene" uid="uid://cerddc2yvqqq8" path="res://Objects/Models/Enemies/Bandits/mini_twin_blaze.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
 [ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6"]
-[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_blaze_lance.glb" id="7"]
+[ext_resource type="PackedScene" uid="uid://ctm16sqhcu0op" path="res://Objects/Models/Enemies/Props/wpn_blaze_lance.glb" id="7"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_minitwinblaze"]
 radius = 1.0
 
-[node name="MiniTwinBlaze" type="CharacterBody3D"]
+[node name="MiniTwinBlaze" type="CharacterBody3D" unique_id=1218002479]
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Class = 50
 KeepMinMeters = 6.0
 KeepMaxMeters = 12.0
 TargetDistanceMeters = 9.0
 ProjectileSpeedMps = 10.0
 ProjectilePrefab = ExtResource("5")
-ProjectileColor = Color(1, 0.55, 0.1, 1)
+Class = 50
 Lifepoints = 30
 HpPerPlayerLevel = 30.0
-Damages = 8
-MovementSpeed = 4.0
-Experience = 16
 GoldCoins = 8
 ChestChance = 0.5
-[node name="Visual" parent="." instance=ExtResource("2")]
+Damages = 8
+Experience = 16
+
+[node name="Visual" parent="." unique_id=628158659 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 script = ExtResource("3")
 RunForwardClip = "blaze_walk_fwd"
@@ -38,22 +37,22 @@ StrafeLeftClip = "blaze_turn_left"
 StrafeRightClip = "blaze_turn_right"
 IdleClip = "blaze_idle"
 
-[node name="BoneFollower3D" type="Node3D" parent="Visual"]
-transform = Transform3D(0.0007055825, -0.00997078, -0.0002927142, -0.009920077, -0.00067061716, -0.0010688104, 0.0010460583, 0.00036578692, -0.009938407, -0.35836214, 0.019405557, 0.7999853)
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=646397513]
+transform = Transform3D(0.00044410603, -0.009989119, -0.0001421872, -0.009985219, -0.0004483055, 0.00030722108, -0.00031326106, 0.00012833366, -0.0099942675, -0.37106782, -0.08617766, 0.73823804)
 script = ExtResource("6")
 prop_path = NodePath("BlazeLance")
 
-[node name="BlazeLance" parent="Visual/BoneFollower3D" instance=ExtResource("7")]
-transform = Transform3D(-36.13336, 31.356272, 14.531518, 24.062834, 37.91685, -21.983936, -24.806469, -8.893677, -42.491676, -15.221849, 7.1017265, 12.679779)
+[node name="BlazeLance" parent="Visual/BoneFollower3D" unique_id=1471764939 instance=ExtResource("7")]
+transform = Transform3D(2.1559925, 49.82823, 3.535318, 49.0802, -2.7717397, 9.134909, 9.299507, 3.0763924, -49.03109, -5.009411, 27.90836, 3.0241165)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=569354722]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
 shape = SubResource("SphereShape3D_minitwinblaze")
 
-[node name="DamageParticles" parent="." instance=ExtResource("4")]
+[node name="DamageParticles" parent="." unique_id=719163900 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
-[node name="AttackCooldown" type="Timer" parent="."]
+[node name="AttackCooldown" type="Timer" parent="." unique_id=1014430045]
 wait_time = 2.0
 one_shot = true
 autostart = true
