@@ -19,4 +19,10 @@ public partial class LevelData : Resource
 
     /// Когда спавнить супербосса, секунды уровня.
     [Export] public float FinalBossAtSec { get; set; } = 240f;
+
+    /// Блок арены (1 = город, 2 = порт): узлы обоих блоков живут в MainScene,
+    /// видимым остаётся один. Раскладка по уровням — в level_chain.tres.
+    /// Временное решение владельца 24.11: блок 2 со 2-го уровня цепочки,
+    /// чтобы смотреть дизайн-модель порта без прохождения блока 1.
+    [Export] public int ArenaBlock { get; set; } = 1;
 }

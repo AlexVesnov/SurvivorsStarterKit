@@ -37,78 +37,93 @@ MinDistanceFromStart = 30.0
 
 [sub_resource type="Resource" id="Level_01"]
 script = ExtResource("2_level")
+ArenaBlock = 1
 DisplayName = "Улицы"
 Objective = SubResource("Objective_points_a")
 
 [sub_resource type="Resource" id="Level_02"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Парк"
 Objective = SubResource("Objective_kill")
 
 [sub_resource type="Resource" id="Level_03"]
 script = ExtResource("2_level")
-DisplayName = "Набережная"
+ArenaBlock = 3
+DisplayName = "База злодеев"
 Objective = SubResource("Objective_points_b")
 
 [sub_resource type="Resource" id="Level_04"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Площадь"
 Objective = SubResource("Objective_kill")
 
 [sub_resource type="Resource" id="Level_05"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Цитадель"
 IsFinal = true
 FinalBossAtSec = 60.0
 
 [sub_resource type="Resource" id="Level_06"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Подземка"
 Objective = SubResource("Objective_points_a")
 
 [sub_resource type="Resource" id="Level_07"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Станция"
 Objective = SubResource("Objective_kill")
 
 [sub_resource type="Resource" id="Level_08"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Тоннели"
 Objective = SubResource("Objective_points_b")
 
 [sub_resource type="Resource" id="Level_09"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Депо"
 Objective = SubResource("Objective_kill")
 
 [sub_resource type="Resource" id="Level_10"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Ядро"
 IsFinal = true
 FinalBossAtSec = 120.0
 
 [sub_resource type="Resource" id="Level_11"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Порт"
 Objective = SubResource("Objective_points_a")
 
 [sub_resource type="Resource" id="Level_12"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Завод"
 Objective = SubResource("Objective_kill")
 
 [sub_resource type="Resource" id="Level_13"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Штаб"
 Objective = SubResource("Objective_points_b")
 
 [sub_resource type="Resource" id="Level_14"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Башня"
 Objective = SubResource("Objective_kill")
 
 [sub_resource type="Resource" id="Level_15"]
 script = ExtResource("2_level")
+ArenaBlock = 2
 DisplayName = "Сердце города"
 IsFinal = true
 FinalBossAtSec = 120.0

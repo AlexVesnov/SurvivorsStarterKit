@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Objects/Models/Environment/City_Block1/env_tree1.fbm/tripo_image_cedc69c0-fa63-4a98-8220-d49616a9da09_0_0.jpg" id="1"]
+
+[resource]
+albedo_texture = ExtResource("1")
+roughness = 0.9

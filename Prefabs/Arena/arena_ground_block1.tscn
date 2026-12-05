@@ -74,3 +74,18 @@ texture_albedo = ExtResource("14_oil")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0.5, -45)
 size = Vector3(8, 6, 1)
 texture_albedo = ExtResource("15_patch")
+
+[node name="DecalManhole3" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0.5, 30.5)
+size = Vector3(1.6, 1.6, 1)
+texture_albedo = ExtResource("12_manhole")
+
+[node name="DecalOil2" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, -3.5)
+size = Vector3(4.5, 4.5, 1)
+texture_albedo = ExtResource("14_oil")
+
+[node name="DecalPatch2" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.5, 1)
+size = Vector3(9, 6, 1)
+texture_albedo = ExtResource("15_patch")

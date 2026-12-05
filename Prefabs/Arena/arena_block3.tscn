@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Prefabs/Arena/arena_ground_block3.tscn" id="g0"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_base_wall.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_base_wall_with_gates.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_hangar.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_pipeline.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_guard_tower.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_radar_mast.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_searchlight.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_energy_pylon.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_apc.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_military_truck.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_pillbox.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_tank_traps.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_ammo_crates.glb" id="m12"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_fuel_drums.glb" id="m13"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_container_tactical.glb" id="m14"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_generator.glb" id="m15"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_fuel_tank.glb" id="m16"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Villain_Base_Block3/env_checkpoint_booth.glb" id="m17"]
+
+[sub_resource type="BoxShape3D" id="box_env_apc_1"]
+size = Vector3(3.0, 3.2, 9.4)
+
+[sub_resource type="BoxShape3D" id="box_env_military_truck_1"]
+size = Vector3(2.9, 3.3, 8.8)
+
+[sub_resource type="BoxShape3D" id="box_env_pillbox_1"]
+size = Vector3(3.5, 2.2, 3.0)
+
+[sub_resource type="BoxShape3D" id="box_env_tank_traps_1"]
+size = Vector3(2.8, 1.8, 2.8)
+
+[sub_resource type="BoxShape3D" id="box_env_ammo_crates_1"]
+size = Vector3(1.7, 1.1, 1.1)
+
+[sub_resource type="BoxShape3D" id="box_env_fuel_drums_1"]
+size = Vector3(1.6, 1.7, 1.6)
+
+[sub_resource type="BoxShape3D" id="box_env_container_tactical_1"]
+size = Vector3(7.0, 2.9, 2.9)
+
+[sub_resource type="BoxShape3D" id="box_env_generator_1"]
+size = Vector3(3.4, 2.2, 2.1)
+
+[sub_resource type="BoxShape3D" id="box_env_fuel_tank_1"]
+size = Vector3(4.6, 2.5, 2.2)
+
+[sub_resource type="BoxShape3D" id="box_env_checkpoint_booth_1"]
+size = Vector3(2.9, 3.1, 3.3)
+
+[node name="ArenaBlock3" type="Node3D"]
+
+[node name="ArenaGroundBlock3" parent="." instance=ExtResource("g0")]
+
+[node name="EnvironmentBlock3" type="Node3D" parent="."]
+
+[node name="env_base_wall_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, -24, 0, -62)
+
+[node name="Model" parent="EnvironmentBlock3/env_base_wall_1" instance=ExtResource("m0")]
+transform = Transform3D(3.18, 0, 0, 0, 13.04, 0, 0, 0, 18.0, 0, 0, 0)
+
+[node name="env_base_wall_gates_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 8, 0, -62)
+
+[node name="Model" parent="EnvironmentBlock3/env_base_wall_gates_1" instance=ExtResource("m1")]
+transform = Transform3D(5.71, 0, 0, 0, 18.0, 0, 0, 0, 12.0, 0, 0, 0)
+
+[node name="env_hangar_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 44, 0, 47)
+
+[node name="Model" parent="EnvironmentBlock3/env_hangar_1" instance=ExtResource("m2")]
+transform = Transform3D(22.08, 0, 0, 0, 20.49, 0, 0, 0, 21.6, 0, 0, 0)
+
+[node name="env_pipeline_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 0, 5)
+
+[node name="Model" parent="EnvironmentBlock3/env_pipeline_1" instance=ExtResource("m3")]
+transform = Transform3D(7.24, 0, 0, 0, 16.88, 0, 0, 0, 24.0, 0, 0, 0)
+
+[node name="env_guard_tower_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 0, -53)
+
+[node name="Model" parent="EnvironmentBlock3/env_guard_tower_1" instance=ExtResource("m4")]
+transform = Transform3D(8.11, 0, 0, 0, 9.0, 0, 0, 0, 8.11, 0, 0, 0)
+
+[node name="env_radar_mast_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, 28)
+
+[node name="Model" parent="EnvironmentBlock3/env_radar_mast_1" instance=ExtResource("m5")]
+transform = Transform3D(8.37, 0, 0, 0, 14.4, 0, 0, 0, 8.51, 0, 0, 0)
+
+[node name="env_searchlight_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 53, 0, -42)
+
+[node name="Model" parent="EnvironmentBlock3/env_searchlight_1" instance=ExtResource("m6")]
+transform = Transform3D(3.33, 0, 0, 0, 2.6, 0, 0, 0, 3.38, 0, 0, 0)
+
+[node name="env_energy_pylon_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, 56)
+
+[node name="Model" parent="EnvironmentBlock3/env_energy_pylon_1" instance=ExtResource("m7")]
+transform = Transform3D(5.18, 0, 0, 0, 10.8, 0, 0, 0, 4.22, 0, 0, 0)
+
+[node name="env_apc_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(0.866025, 0, 0.500000, 0, 1, 0, -0.500000, 0, 0.866025, -25, 0, -8)
+
+[node name="Model" parent="EnvironmentBlock3/env_apc_1" instance=ExtResource("m8")]
+transform = Transform3D(2.68, 0, 0, 0, 7.45, 0, 0, 0, 9.6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_apc_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_apc_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("box_env_apc_1")
+
+[node name="env_military_truck_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(0.573576, 0, -0.819152, 0, 1, 0, 0.819152, 0, 0.573576, 18, 0, -24)
+
+[node name="Model" parent="EnvironmentBlock3/env_military_truck_1" instance=ExtResource("m9")]
+transform = Transform3D(6.25, 0, 0, 0, 7.2, 0, 0, 0, 9.0, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_military_truck_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_military_truck_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+shape = SubResource("box_env_military_truck_1")
+
+[node name="env_pillbox_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 24)
+
+[node name="Model" parent="EnvironmentBlock3/env_pillbox_1" instance=ExtResource("m10")]
+transform = Transform3D(3.6, 0, 0, 0, 4.69, 0, 0, 0, 3.56, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_pillbox_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_pillbox_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("box_env_pillbox_1")
+
+[node name="env_tank_traps_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -2, 0, -36)
+
+[node name="Model" parent="EnvironmentBlock3/env_tank_traps_1" instance=ExtResource("m11")]
+transform = Transform3D(3.33, 0, 0, 0, 2.2, 0, 0, 0, 3.33, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_tank_traps_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_tank_traps_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("box_env_tank_traps_1")
+
+[node name="env_ammo_crates_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 10, 0, 6)
+
+[node name="Model" parent="EnvironmentBlock3/env_ammo_crates_1" instance=ExtResource("m12")]
+transform = Transform3D(1.8, 0, 0, 0, 2.35, 0, 0, 0, 3.64, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_ammo_crates_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_ammo_crates_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("box_env_ammo_crates_1")
+
+[node name="env_fuel_drums_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -26)
+
+[node name="Model" parent="EnvironmentBlock3/env_fuel_drums_1" instance=ExtResource("m13")]
+transform = Transform3D(2.21, 0, 0, 0, 1.9, 0, 0, 0, 2.21, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_fuel_drums_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_fuel_drums_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("box_env_fuel_drums_1")
+
+[node name="env_container_tactical_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 28, 0, 14)
+
+[node name="Model" parent="EnvironmentBlock3/env_container_tactical_1" instance=ExtResource("m14")]
+transform = Transform3D(7.2, 0, 0, 0, 7.95, 0, 0, 0, 5.74, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_container_tactical_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_container_tactical_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("box_env_container_tactical_1")
+
+[node name="env_generator_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -6)
+
+[node name="Model" parent="EnvironmentBlock3/env_generator_1" instance=ExtResource("m15")]
+transform = Transform3D(3.6, 0, 0, 0, 4.14, 0, 0, 0, 4.89, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_generator_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_generator_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("box_env_generator_1")
+
+[node name="env_fuel_tank_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, -34)
+
+[node name="Model" parent="EnvironmentBlock3/env_fuel_tank_1" instance=ExtResource("m16")]
+transform = Transform3D(4.8, 0, 0, 0, 6.09, 0, 0, 0, 6.15, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_fuel_tank_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_fuel_tank_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("box_env_fuel_tank_1")
+
+[node name="env_checkpoint_booth_1" type="Node3D" parent="EnvironmentBlock3"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 0, 0, 46)
+
+[node name="Model" parent="EnvironmentBlock3/env_checkpoint_booth_1" instance=ExtResource("m17")]
+transform = Transform3D(3.65, 0, 0, 0, 6.8, 0, 0, 0, 3.6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock3/env_checkpoint_booth_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock3/env_checkpoint_booth_1/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+shape = SubResource("box_env_checkpoint_booth_1")

@@ -1,0 +1,1123 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_container_40_orange.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_container_20_blue.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_gantry_crane.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_port_fence.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_warehouse.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_office_container.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_dock_edge.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_patrol_boat.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_bollard.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_pipe_rack.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_forklift.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_crates_stack.glb" id="m12"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_pallet_sacks.glb" id="m13"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_pallet_sacks2.glb" id="m14"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_cable_reel.glb" id="m15"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_barrel.glb" id="m16"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Environment/Harbor_Block2/env_light_mast.glb" id="m17"]
+[ext_resource type="Shader" path="res://Shaders/water_surface.gdshader" id="water_shader"]
+[ext_resource type="Texture2D" path="res://Objects/Models/Environment/Harbor_Block2/container_red.png" id="tex_red"]
+[ext_resource type="Texture2D" path="res://Objects/Models/Environment/Harbor_Block2/container_green.png" id="tex_green"]
+
+[sub_resource type="BoxShape3D" id="box1"]
+size = Vector3(2.6, 2.7, 12.4)
+
+[sub_resource type="BoxShape3D" id="box2"]
+size = Vector3(2.6, 2.7, 6.2)
+
+[sub_resource type="BoxShape3D" id="box3"]
+size = Vector3(15, 10, 14)
+
+[sub_resource type="BoxShape3D" id="box4"]
+size = Vector3(6.6, 3.5, 4.6)
+
+[sub_resource type="BoxShape3D" id="box5"]
+size = Vector3(5.0, 2.6, 11.5)
+
+[sub_resource type="BoxShape3D" id="box6"]
+size = Vector3(1.6, 2.4, 3.2)
+
+[sub_resource type="BoxShape3D" id="box7"]
+size = Vector3(2.0, 2.3, 2.6)
+
+[sub_resource type="BoxShape3D" id="box8"]
+size = Vector3(2.1, 1.5, 1.9)
+
+[sub_resource type="BoxShape3D" id="box9"]
+size = Vector3(2.2, 1.3, 2.0)
+
+[sub_resource type="BoxShape3D" id="box10"]
+size = Vector3(1.9, 2.3, 2.5)
+
+[sub_resource type="BoxShape3D" id="box11"]
+size = Vector3(0.75, 1.0, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="mat_red"]
+albedo_texture = ExtResource("tex_red")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_green"]
+albedo_texture = ExtResource("tex_green")
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="harbor_water_mesh"]
+size = Vector2(155, 285)
+
+[sub_resource type="ShaderMaterial" id="harbor_water_mat"]
+shader = ExtResource("water_shader")
+
+[node name="EnvironmentBlock2" type="Node3D"]
+
+[node name="env_container_40_orange_1" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, -49)
+
+[node name="Model" parent="env_container_40_orange_1" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_1"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_1/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_40_orange_2" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, -24.4)
+
+[node name="Model" parent="env_container_40_orange_2" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_2"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_2/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_40_orange_3" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, 0.2)
+
+[node name="Model" parent="env_container_40_orange_3" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_3"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_3/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_40_orange_4" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, 24.8)
+
+[node name="Model" parent="env_container_40_orange_4" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_4"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_4/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_40_orange_5" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, 49.4)
+
+[node name="Model" parent="env_container_40_orange_5" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_5"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_5/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_20_blue_1" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, -36.7)
+
+[node name="Model" parent="env_container_20_blue_1" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_1"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_1/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_20_blue_2" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, -12.1)
+
+[node name="Model" parent="env_container_20_blue_2" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="tripo_node_6c292334-11cc-4fca-bc20-4059734991bd" parent="env_container_20_blue_2/Model" index="0"]
+material_override = SubResource("mat_red")
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_2"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_2/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_20_blue_3" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, 12.5)
+
+[node name="Model" parent="env_container_20_blue_3" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_3"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_3/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_20_blue_4" type="Node3D" parent="."]
+position = Vector3(-57.5, 0, 37.1)
+
+[node name="Model" parent="env_container_20_blue_4" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="tripo_node_6c292334-11cc-4fca-bc20-4059734991bd" parent="env_container_20_blue_4/Model" index="0"]
+material_override = SubResource("mat_green")
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_4"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_4/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_40_orange_6" type="Node3D" parent="."]
+position = Vector3(-49.5, 0, -30)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Model" parent="env_container_40_orange_6" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_6"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_6/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_40_orange_7" type="Node3D" parent="."]
+position = Vector3(-49.5, 0, 20)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Model" parent="env_container_40_orange_7" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_7"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_7/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_20_blue_5" type="Node3D" parent="."]
+position = Vector3(-52.75, 0, -43)
+
+[node name="Model" parent="env_container_20_blue_5" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_5"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_5/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_20_blue_6" type="Node3D" parent="."]
+position = Vector3(-46.35, 0, -43)
+
+[node name="Model" parent="env_container_20_blue_6" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="tripo_node_6c292334-11cc-4fca-bc20-4059734991bd" parent="env_container_20_blue_6/Model" index="0"]
+material_override = SubResource("mat_green")
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_6"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_6/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_20_blue_7" type="Node3D" parent="."]
+position = Vector3(-52.75, 0, -11)
+
+[node name="Model" parent="env_container_20_blue_7" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="tripo_node_6c292334-11cc-4fca-bc20-4059734991bd" parent="env_container_20_blue_7/Model" index="0"]
+material_override = SubResource("mat_red")
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_7"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_7/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_20_blue_8" type="Node3D" parent="."]
+position = Vector3(-46.35, 0, -11)
+
+[node name="Model" parent="env_container_20_blue_8" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_8"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_8/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_20_blue_9" type="Node3D" parent="."]
+position = Vector3(-52.75, 0, 15)
+
+[node name="Model" parent="env_container_20_blue_9" instance=ExtResource("m2")]
+scale = Vector3(4.96, 5.4, 6.1)
+
+[node name="Body" type="StaticBody3D" parent="env_container_20_blue_9"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_20_blue_9/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box2")
+
+[node name="env_container_40_orange_8" type="Node3D" parent="."]
+position = Vector3(-49.55, 0, -33)
+
+[node name="Model" parent="env_container_40_orange_8" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_8"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_8/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_40_orange_9" type="Node3D" parent="."]
+position = Vector3(-49.55, 0, -1)
+
+[node name="Model" parent="env_container_40_orange_9" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_9"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_9/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_container_40_orange_10" type="Node3D" parent="."]
+position = Vector3(-49.55, 0, 25)
+
+[node name="Model" parent="env_container_40_orange_10" instance=ExtResource("m1")]
+scale = Vector3(5.0, 5.74, 12.2)
+
+[node name="Body" type="StaticBody3D" parent="env_container_40_orange_10"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_container_40_orange_10/Body"]
+position = Vector3(0, 1.35, 0)
+shape = SubResource("box1")
+
+[node name="env_gantry_crane_1" type="Node3D" parent="."]
+position = Vector3(-57, 0, 8)
+
+[node name="Model" parent="env_gantry_crane_1" instance=ExtResource("m3")]
+scale = Vector3(20.0, 20.0, 20.0)
+
+[node name="env_port_fence_1" type="Node3D" parent="."]
+position = Vector3(-58, 0, 61)
+
+[node name="Model" parent="env_port_fence_1" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_2" type="Node3D" parent="."]
+position = Vector3(-54, 0, 61)
+
+[node name="Model" parent="env_port_fence_2" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_3" type="Node3D" parent="."]
+position = Vector3(-50, 0, 61)
+
+[node name="Model" parent="env_port_fence_3" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_4" type="Node3D" parent="."]
+position = Vector3(-46, 0, 61)
+
+[node name="Model" parent="env_port_fence_4" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_5" type="Node3D" parent="."]
+position = Vector3(-42, 0, 61)
+
+[node name="Model" parent="env_port_fence_5" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_6" type="Node3D" parent="."]
+position = Vector3(-38, 0, 61)
+
+[node name="Model" parent="env_port_fence_6" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_7" type="Node3D" parent="."]
+position = Vector3(-34, 0, 61)
+
+[node name="Model" parent="env_port_fence_7" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_8" type="Node3D" parent="."]
+position = Vector3(-30, 0, 61)
+
+[node name="Model" parent="env_port_fence_8" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_9" type="Node3D" parent="."]
+position = Vector3(-26, 0, 61)
+
+[node name="Model" parent="env_port_fence_9" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_10" type="Node3D" parent="."]
+position = Vector3(-22, 0, 61)
+
+[node name="Model" parent="env_port_fence_10" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_11" type="Node3D" parent="."]
+position = Vector3(-18, 0, 61)
+
+[node name="Model" parent="env_port_fence_11" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_12" type="Node3D" parent="."]
+position = Vector3(-14, 0, 61)
+
+[node name="Model" parent="env_port_fence_12" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_13" type="Node3D" parent="."]
+position = Vector3(-10, 0, 61)
+
+[node name="Model" parent="env_port_fence_13" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_14" type="Node3D" parent="."]
+position = Vector3(-6, 0, 61)
+
+[node name="Model" parent="env_port_fence_14" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_15" type="Node3D" parent="."]
+position = Vector3(-2, 0, 61)
+
+[node name="Model" parent="env_port_fence_15" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_16" type="Node3D" parent="."]
+position = Vector3(2, 0, 61)
+
+[node name="Model" parent="env_port_fence_16" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_17" type="Node3D" parent="."]
+position = Vector3(6, 0, 61)
+
+[node name="Model" parent="env_port_fence_17" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_18" type="Node3D" parent="."]
+position = Vector3(10, 0, 61)
+
+[node name="Model" parent="env_port_fence_18" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_19" type="Node3D" parent="."]
+position = Vector3(14, 0, 61)
+
+[node name="Model" parent="env_port_fence_19" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_20" type="Node3D" parent="."]
+position = Vector3(18, 0, 61)
+
+[node name="Model" parent="env_port_fence_20" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_21" type="Node3D" parent="."]
+position = Vector3(22, 0, 61)
+
+[node name="Model" parent="env_port_fence_21" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_22" type="Node3D" parent="."]
+position = Vector3(26, 0, 61)
+
+[node name="Model" parent="env_port_fence_22" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_23" type="Node3D" parent="."]
+position = Vector3(30, 0, 61)
+
+[node name="Model" parent="env_port_fence_23" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_24" type="Node3D" parent="."]
+position = Vector3(34, 0, 61)
+
+[node name="Model" parent="env_port_fence_24" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_25" type="Node3D" parent="."]
+position = Vector3(38, 0, 61)
+
+[node name="Model" parent="env_port_fence_25" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_26" type="Node3D" parent="."]
+position = Vector3(42, 0, 61)
+
+[node name="Model" parent="env_port_fence_26" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_27" type="Node3D" parent="."]
+position = Vector3(46, 0, 61)
+
+[node name="Model" parent="env_port_fence_27" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_28" type="Node3D" parent="."]
+position = Vector3(50, 0, 61)
+
+[node name="Model" parent="env_port_fence_28" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_29" type="Node3D" parent="."]
+position = Vector3(54, 0, 61)
+
+[node name="Model" parent="env_port_fence_29" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_port_fence_30" type="Node3D" parent="."]
+position = Vector3(58, 0, 61)
+
+[node name="Model" parent="env_port_fence_30" instance=ExtResource("m4")]
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="env_warehouse_1" type="Node3D" parent="."]
+position = Vector3(-8, 0, 53)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Model" parent="env_warehouse_1" instance=ExtResource("m5")]
+scale = Vector3(16.0, 16.0, 16.0)
+
+[node name="Body" type="StaticBody3D" parent="env_warehouse_1"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_warehouse_1/Body"]
+position = Vector3(0, 5.0, 0)
+shape = SubResource("box3")
+
+[node name="env_office_container_1" type="Node3D" parent="."]
+position = Vector3(30, 0, 56)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Model" parent="env_office_container_1" instance=ExtResource("m6")]
+scale = Vector3(7.0, 7.0, 7.0)
+
+[node name="Body" type="StaticBody3D" parent="env_office_container_1"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_office_container_1/Body"]
+position = Vector3(0, 1.75, 0)
+shape = SubResource("box4")
+
+[node name="env_dock_edge_1" type="Node3D" parent="."]
+position = Vector3(63, 0, -56)
+
+[node name="Model" parent="env_dock_edge_1" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_2" type="Node3D" parent="."]
+position = Vector3(63, 0, -48)
+
+[node name="Model" parent="env_dock_edge_2" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_3" type="Node3D" parent="."]
+position = Vector3(63, 0, -40)
+
+[node name="Model" parent="env_dock_edge_3" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_4" type="Node3D" parent="."]
+position = Vector3(63, 0, -32)
+
+[node name="Model" parent="env_dock_edge_4" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_5" type="Node3D" parent="."]
+position = Vector3(63, 0, -24)
+
+[node name="Model" parent="env_dock_edge_5" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_6" type="Node3D" parent="."]
+position = Vector3(63, 0, -16)
+
+[node name="Model" parent="env_dock_edge_6" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_7" type="Node3D" parent="."]
+position = Vector3(63, 0, -8)
+
+[node name="Model" parent="env_dock_edge_7" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_8" type="Node3D" parent="."]
+position = Vector3(63, 0, 0)
+
+[node name="Model" parent="env_dock_edge_8" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_9" type="Node3D" parent="."]
+position = Vector3(63, 0, 8)
+
+[node name="Model" parent="env_dock_edge_9" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_10" type="Node3D" parent="."]
+position = Vector3(63, 0, 16)
+
+[node name="Model" parent="env_dock_edge_10" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_11" type="Node3D" parent="."]
+position = Vector3(63, 0, 24)
+
+[node name="Model" parent="env_dock_edge_11" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_12" type="Node3D" parent="."]
+position = Vector3(63, 0, 32)
+
+[node name="Model" parent="env_dock_edge_12" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_13" type="Node3D" parent="."]
+position = Vector3(63, 0, 40)
+
+[node name="Model" parent="env_dock_edge_13" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_14" type="Node3D" parent="."]
+position = Vector3(63, 0, 48)
+
+[node name="Model" parent="env_dock_edge_14" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_dock_edge_15" type="Node3D" parent="."]
+position = Vector3(63, 0, 56)
+
+[node name="Model" parent="env_dock_edge_15" instance=ExtResource("m7")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_patrol_boat_1" type="Node3D" parent="."]
+position = Vector3(74, 0, -25)
+rotation = Vector3(0, 3.490659, 0)
+
+[node name="Model" parent="env_patrol_boat_1" instance=ExtResource("m8")]
+scale = Vector3(8.0, 8.0, 8.0)
+
+[node name="env_bollard_1" type="Node3D" parent="."]
+position = Vector3(57, 0, -52)
+
+[node name="Model" parent="env_bollard_1" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_2" type="Node3D" parent="."]
+position = Vector3(57, 0, -39)
+
+[node name="Model" parent="env_bollard_2" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_3" type="Node3D" parent="."]
+position = Vector3(57, 0, -26)
+
+[node name="Model" parent="env_bollard_3" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_4" type="Node3D" parent="."]
+position = Vector3(57, 0, -13)
+
+[node name="Model" parent="env_bollard_4" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_5" type="Node3D" parent="."]
+position = Vector3(57, 0, 0)
+
+[node name="Model" parent="env_bollard_5" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_6" type="Node3D" parent="."]
+position = Vector3(57, 0, 13)
+
+[node name="Model" parent="env_bollard_6" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_7" type="Node3D" parent="."]
+position = Vector3(57, 0, 26)
+
+[node name="Model" parent="env_bollard_7" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_8" type="Node3D" parent="."]
+position = Vector3(57, 0, 39)
+
+[node name="Model" parent="env_bollard_8" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_9" type="Node3D" parent="."]
+position = Vector3(57, 0, 52)
+
+[node name="Model" parent="env_bollard_9" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_10" type="Node3D" parent="."]
+position = Vector3(-52, 0, -57)
+
+[node name="Model" parent="env_bollard_10" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_11" type="Node3D" parent="."]
+position = Vector3(-39, 0, -57)
+
+[node name="Model" parent="env_bollard_11" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_12" type="Node3D" parent="."]
+position = Vector3(-26, 0, -57)
+
+[node name="Model" parent="env_bollard_12" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_13" type="Node3D" parent="."]
+position = Vector3(-13, 0, -57)
+
+[node name="Model" parent="env_bollard_13" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_14" type="Node3D" parent="."]
+position = Vector3(0, 0, -57)
+
+[node name="Model" parent="env_bollard_14" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_15" type="Node3D" parent="."]
+position = Vector3(13, 0, -57)
+
+[node name="Model" parent="env_bollard_15" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_16" type="Node3D" parent="."]
+position = Vector3(26, 0, -57)
+
+[node name="Model" parent="env_bollard_16" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_17" type="Node3D" parent="."]
+position = Vector3(39, 0, -57)
+
+[node name="Model" parent="env_bollard_17" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_bollard_18" type="Node3D" parent="."]
+position = Vector3(52, 0, -57)
+
+[node name="Model" parent="env_bollard_18" instance=ExtResource("m9")]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="env_pipe_rack_1" type="Node3D" parent="."]
+position = Vector3(-30, 0, -56)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Model" parent="env_pipe_rack_1" instance=ExtResource("m10")]
+scale = Vector3(12.0, 12.0, 12.0)
+
+[node name="Body" type="StaticBody3D" parent="env_pipe_rack_1"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_pipe_rack_1/Body"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("box5")
+
+[node name="env_pipe_rack_2" type="Node3D" parent="."]
+position = Vector3(-10, 0, -56)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Model" parent="env_pipe_rack_2" instance=ExtResource("m10")]
+scale = Vector3(12.0, 12.0, 12.0)
+
+[node name="Body" type="StaticBody3D" parent="env_pipe_rack_2"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_pipe_rack_2/Body"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("box5")
+
+[node name="env_pipe_rack_3" type="Node3D" parent="."]
+position = Vector3(10, 0, -56)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Model" parent="env_pipe_rack_3" instance=ExtResource("m10")]
+scale = Vector3(12.0, 12.0, 12.0)
+
+[node name="Body" type="StaticBody3D" parent="env_pipe_rack_3"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_pipe_rack_3/Body"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("box5")
+
+[node name="env_pipe_rack_4" type="Node3D" parent="."]
+position = Vector3(28, 0, -56)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Model" parent="env_pipe_rack_4" instance=ExtResource("m10")]
+scale = Vector3(12.0, 12.0, 12.0)
+
+[node name="Body" type="StaticBody3D" parent="env_pipe_rack_4"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_pipe_rack_4/Body"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("box5")
+
+[node name="env_forklift_1" type="Node3D" parent="."]
+position = Vector3(33, 0, -28)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Model" parent="env_forklift_1" instance=ExtResource("m11")]
+scale = Vector3(3.6, 3.6, 3.6)
+
+[node name="Body" type="StaticBody3D" parent="env_forklift_1"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_forklift_1/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("box6")
+
+[node name="env_forklift_2" type="Node3D" parent="."]
+position = Vector3(46, 0, -40)
+rotation = Vector3(0, -1.221730, 0)
+
+[node name="Model" parent="env_forklift_2" instance=ExtResource("m11")]
+scale = Vector3(3.6, 3.6, 3.6)
+
+[node name="Body" type="StaticBody3D" parent="env_forklift_2"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_forklift_2/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("box6")
+
+[node name="env_crates_stack_1" type="Node3D" parent="."]
+position = Vector3(-44, 0, 10)
+rotation = Vector3(0, 0.261799, 0)
+
+[node name="Model" parent="env_crates_stack_1" instance=ExtResource("m12")]
+scale = Vector3(2.6, 2.6, 2.6)
+
+[node name="Body" type="StaticBody3D" parent="env_crates_stack_1"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_crates_stack_1/Body"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("box7")
+
+[node name="env_crates_stack_2" type="Node3D" parent="."]
+position = Vector3(-20, 0, -32)
+rotation = Vector3(0, 0.698132, 0)
+
+[node name="Model" parent="env_crates_stack_2" instance=ExtResource("m12")]
+scale = Vector3(2.6, 2.6, 2.6)
+
+[node name="Body" type="StaticBody3D" parent="env_crates_stack_2"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_crates_stack_2/Body"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("box7")
+
+[node name="env_crates_stack_3" type="Node3D" parent="."]
+position = Vector3(10, 0, 26)
+rotation = Vector3(0, -0.174533, 0)
+
+[node name="Model" parent="env_crates_stack_3" instance=ExtResource("m12")]
+scale = Vector3(2.6, 2.6, 2.6)
+
+[node name="Body" type="StaticBody3D" parent="env_crates_stack_3"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_crates_stack_3/Body"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("box7")
+
+[node name="env_crates_stack_4" type="Node3D" parent="."]
+position = Vector3(38, 0, 12)
+rotation = Vector3(0, 1.832596, 0)
+
+[node name="Model" parent="env_crates_stack_4" instance=ExtResource("m12")]
+scale = Vector3(2.6, 2.6, 2.6)
+
+[node name="Body" type="StaticBody3D" parent="env_crates_stack_4"]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_crates_stack_4/Body"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("box7")
+
+[node name="env_pallet_sacks_1" type="Node3D" parent="."]
+position = Vector3(-36, 0, -8)
+
+[node name="Model" parent="env_pallet_sacks_1" instance=ExtResource("m13")]
+scale = Vector3(2.2, 2.2, 2.2)
+
+[node name="Body" type="StaticBody3D" parent="env_pallet_sacks_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_pallet_sacks_1/Body"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("box8")
+
+[node name="env_pallet_sacks_2" type="Node3D" parent="."]
+position = Vector3(16, 0, 16)
+rotation = Vector3(0, 1.308997, 0)
+
+[node name="Model" parent="env_pallet_sacks_2" instance=ExtResource("m13")]
+scale = Vector3(2.2, 2.2, 2.2)
+
+[node name="Body" type="StaticBody3D" parent="env_pallet_sacks_2"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_pallet_sacks_2/Body"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("box8")
+
+[node name="env_pallet_sacks2_1" type="Node3D" parent="."]
+position = Vector3(-6, 0, -44)
+rotation = Vector3(0, 0.523599, 0)
+
+[node name="Model" parent="env_pallet_sacks2_1" instance=ExtResource("m14")]
+scale = Vector3(2.4, 2.4, 2.4)
+
+[node name="Body" type="StaticBody3D" parent="env_pallet_sacks2_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_pallet_sacks2_1/Body"]
+position = Vector3(0, 0.65, 0)
+shape = SubResource("box9")
+
+[node name="env_pallet_sacks2_2" type="Node3D" parent="."]
+position = Vector3(52, 0, 30)
+rotation = Vector3(0, -0.261799, 0)
+
+[node name="Model" parent="env_pallet_sacks2_2" instance=ExtResource("m14")]
+scale = Vector3(2.4, 2.4, 2.4)
+
+[node name="Body" type="StaticBody3D" parent="env_pallet_sacks2_2"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_pallet_sacks2_2/Body"]
+position = Vector3(0, 0.65, 0)
+shape = SubResource("box9")
+
+[node name="env_cable_reel_1" type="Node3D" parent="."]
+position = Vector3(-26, 0, 20)
+
+[node name="Model" parent="env_cable_reel_1" instance=ExtResource("m15")]
+scale = Vector3(2.4, 2.4, 2.4)
+
+[node name="Body" type="StaticBody3D" parent="env_cable_reel_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_cable_reel_1/Body"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("box10")
+
+[node name="env_cable_reel_2" type="Node3D" parent="."]
+position = Vector3(55, 0, 6)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Model" parent="env_cable_reel_2" instance=ExtResource("m15")]
+scale = Vector3(2.4, 2.4, 2.4)
+
+[node name="Body" type="StaticBody3D" parent="env_cable_reel_2"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_cable_reel_2/Body"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("box10")
+
+[node name="env_barrel_1" type="Node3D" parent="."]
+position = Vector3(50, 0, 20)
+
+[node name="Model" parent="env_barrel_1" instance=ExtResource("m16")]
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Body" type="StaticBody3D" parent="env_barrel_1"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_barrel_1/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("box11")
+
+[node name="env_barrel_2" type="Node3D" parent="."]
+position = Vector3(51.2, 0, 21.4)
+
+[node name="Model" parent="env_barrel_2" instance=ExtResource("m16")]
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Body" type="StaticBody3D" parent="env_barrel_2"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_barrel_2/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("box11")
+
+[node name="env_barrel_3" type="Node3D" parent="."]
+position = Vector3(49.2, 0, 21.8)
+
+[node name="Model" parent="env_barrel_3" instance=ExtResource("m16")]
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Body" type="StaticBody3D" parent="env_barrel_3"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_barrel_3/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("box11")
+
+[node name="env_barrel_4" type="Node3D" parent="."]
+position = Vector3(-52, 0, -34)
+
+[node name="Model" parent="env_barrel_4" instance=ExtResource("m16")]
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Body" type="StaticBody3D" parent="env_barrel_4"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_barrel_4/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("box11")
+
+[node name="env_barrel_5" type="Node3D" parent="."]
+position = Vector3(-53.2, 0, -32.8)
+
+[node name="Model" parent="env_barrel_5" instance=ExtResource("m16")]
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Body" type="StaticBody3D" parent="env_barrel_5"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_barrel_5/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("box11")
+
+[node name="env_barrel_6" type="Node3D" parent="."]
+position = Vector3(12, 0, 44)
+
+[node name="Model" parent="env_barrel_6" instance=ExtResource("m16")]
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Body" type="StaticBody3D" parent="env_barrel_6"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="env_barrel_6/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("box11")
+
+[node name="env_light_mast_1" type="Node3D" parent="."]
+position = Vector3(38, 0, 28)
+
+[node name="Model" parent="env_light_mast_1" instance=ExtResource("m17")]
+scale = Vector3(13.0, 13.0, 13.0)
+
+[node name="env_light_mast_2" type="Node3D" parent="."]
+position = Vector3(-32, 0, -22)
+
+[node name="Model" parent="env_light_mast_2" instance=ExtResource("m17")]
+scale = Vector3(13.0, 13.0, 13.0)
+
+[node name="env_light_mast_3" type="Node3D" parent="."]
+position = Vector3(-48, 0, 50)
+
+[node name="Model" parent="env_light_mast_3" instance=ExtResource("m17")]
+scale = Vector3(13.0, 13.0, 13.0)
+
+[node name="env_light_mast_4" type="Node3D" parent="."]
+position = Vector3(44, 0, 50)
+
+[node name="Model" parent="env_light_mast_4" instance=ExtResource("m17")]
+scale = Vector3(13.0, 13.0, 13.0)
+
+[node name="HarborWater" type="MeshInstance3D" parent="."]
+position = Vector3(142.5, 0.1, -77.5)
+mesh = SubResource("harbor_water_mesh")
+material_override = SubResource("harbor_water_mat")

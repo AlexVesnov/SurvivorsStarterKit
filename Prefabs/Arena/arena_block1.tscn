@@ -1,0 +1,1771 @@
+[gd_scene format=3 uid="uid://blpt3adix2g51"]
+
+[ext_resource type="Shader" uid="uid://cml4cjxqx42a6" path="res://Shaders/arena_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://bvxxigoufokx4" path="res://Objects/Textures/Ground/Block1/splat_mask.png" id="2_mask"]
+[ext_resource type="Texture2D" uid="uid://hdhlx7md7vdt" path="res://Objects/Textures/Ground/Block1/asphalt_albedo.png" id="3_a_alb"]
+[ext_resource type="Texture2D" uid="uid://degm3xa84eyiu" path="res://Objects/Textures/Ground/Block1/asphalt_normal.png" id="4_a_nrm"]
+[ext_resource type="Texture2D" uid="uid://c8m0i8571rjro" path="res://Objects/Textures/Ground/Block1/asphalt_roughness.png" id="5_a_rgh"]
+[ext_resource type="Texture2D" uid="uid://c1j6ilhopqb3e" path="res://Objects/Textures/Ground/Block1/pavement_albedo.png" id="6_p_alb"]
+[ext_resource type="Texture2D" uid="uid://ctadd7pk5ijh1" path="res://Objects/Textures/Ground/Block1/pavement_normal.png" id="7_p_nrm"]
+[ext_resource type="Texture2D" uid="uid://dupc0qg7nrrao" path="res://Objects/Textures/Ground/Block1/pavement_roughness.png" id="8_p_rgh"]
+[ext_resource type="Texture2D" uid="uid://dkg01cmieb5f1" path="res://Objects/Textures/Ground/Block1/grass_albedo.png" id="9_g_alb"]
+[ext_resource type="Texture2D" uid="uid://brd0i6j0r4vt7" path="res://Objects/Textures/Ground/Block1/grass_normal.png" id="10_g_nrm"]
+[ext_resource type="Texture2D" uid="uid://b0q646n3cacfv" path="res://Objects/Textures/Ground/Block1/grass_roughness.png" id="11_g_rgh"]
+[ext_resource type="Texture2D" uid="uid://cmpmmpqob6f5h" path="res://Objects/Textures/Ground/Block1/decal_manhole.png" id="12_manhole"]
+[ext_resource type="Texture2D" uid="uid://cdsbs84mcy5wj" path="res://Objects/Textures/Ground/Block1/decal_cracks.png" id="13_cracks"]
+[ext_resource type="Texture2D" uid="uid://c53oefiw1vq2b" path="res://Objects/Textures/Ground/Block1/decal_oil.png" id="14_oil"]
+[ext_resource type="Texture2D" uid="uid://d2f38x6bs5a6l" path="res://Objects/Textures/Ground/Block1/decal_patch.png" id="15_patch"]
+[ext_resource type="Texture2D" uid="uid://58afe3bas56h" path="res://Objects/Textures/Ground/Block1/overlay.png" id="16_marking"]
+[ext_resource type="PackedScene" uid="uid://d14hbjd6ftvcw" path="res://Objects/Models/Environment/City_Block1/env_kiosk.glb" id="49_4u7n5"]
+[ext_resource type="PackedScene" uid="uid://c352dkabls6rh" path="res://Objects/Models/Environment/City_Block1/env_green_bush.glb" id="50_rilau"]
+[ext_resource type="PackedScene" uid="uid://dck6xt778fmql" path="res://Objects/Models/Environment/City_Block1/env_car_sedan1_blue.glb" id="m1"]
+[ext_resource type="PackedScene" uid="uid://bj30axpkl1ipv" path="res://Objects/Models/Environment/City_Block1/env_car_sedan2_blue.glb" id="m2"]
+[ext_resource type="PackedScene" uid="uid://upsoy4eye2el" path="res://Objects/Models/Environment/City_Block1/env_car_sedan3_black.glb" id="m3"]
+[ext_resource type="PackedScene" uid="uid://d4fjjaidb7wt3" path="res://Objects/Models/Environment/City_Block1/env_car_minivan1.glb" id="m4"]
+[ext_resource type="PackedScene" uid="uid://boi2o30g76vuq" path="res://Objects/Models/Environment/City_Block1/env_car_minivan2.glb" id="m5"]
+[ext_resource type="PackedScene" uid="uid://c0bbcquvk3gro" path="res://Objects/Models/Environment/City_Block1/env_car_pickup1_green.glb" id="m6"]
+[ext_resource type="PackedScene" uid="uid://b2k3m8hvxtj3m" path="res://Objects/Models/Environment/City_Block1/env_car_pickup2_red.glb" id="m7"]
+[ext_resource type="PackedScene" uid="uid://iuyh5pu3clup" path="res://Objects/Models/Environment/City_Block1/env_bus.glb" id="m8"]
+[ext_resource type="PackedScene" uid="uid://clis656lqpqc5" path="res://Objects/Models/Environment/City_Block1/env_dumpster.glb" id="m9"]
+[ext_resource type="PackedScene" uid="uid://bakdejn1nht6w" path="res://Objects/Models/Environment/City_Block1/env_trashbags1.glb" id="m10"]
+[ext_resource type="PackedScene" uid="uid://c4bdk52dp30y4" path="res://Objects/Models/Environment/City_Block1/env_fountain.glb" id="m11"]
+[ext_resource type="PackedScene" uid="uid://dkwuelwm26y77" path="res://Objects/Models/Environment/City_Block1/env_statue.glb" id="m12"]
+[ext_resource type="PackedScene" uid="uid://dghveiajn535" path="res://Objects/Models/Environment/City_Block1/env_bench.glb" id="m14"]
+[ext_resource type="PackedScene" uid="uid://cjjt82wixmorj" path="res://Objects/Models/Environment/City_Block1/env_streetlamp.glb" id="m15"]
+[ext_resource type="PackedScene" uid="uid://c50gujsw4xn7c" path="res://Objects/Models/Environment/City_Block1/env_hydrant.glb" id="m16"]
+[ext_resource type="PackedScene" uid="uid://c5j827e747de8" path="res://Objects/Models/Environment/City_Block1/env_barrier.glb" id="m17"]
+[ext_resource type="PackedScene" uid="uid://dfr0ssqmjiwcn" path="res://Objects/Models/Environment/City_Block1/env_bus_stop.glb" id="m19"]
+[ext_resource type="PackedScene" uid="uid://don28v7mrryhi" path="res://Objects/Models/Environment/City_Block1/park_lamp.glb" id="m21"]
+[ext_resource type="PackedScene" uid="uid://cgmo8ytcee7ik" path="res://Objects/Models/Environment/City_Block1/env_building_brick.glb" id="m22"]
+[ext_resource type="PackedScene" uid="uid://bj70l5e34g3pg" path="res://Objects/Models/Environment/City_Block1/env_shop_row.glb" id="m23"]
+[ext_resource type="PackedScene" uid="uid://wvhan2n62j4" path="res://Objects/Models/Environment/City_Block1/env_shop_corner.glb" id="m24"]
+[ext_resource type="PackedScene" uid="uid://donaj7mx7a10d" path="res://Objects/Models/Environment/City_Block1/env_building_apartment.glb" id="m25"]
+[ext_resource type="PackedScene" uid="uid://bs2bku4rwtut6" path="res://Objects/Models/Environment/City_Block1/env_building_apartment1.glb" id="m26"]
+[ext_resource type="PackedScene" uid="uid://bekacplfqxm4k" path="res://Objects/Models/Environment/City_Block1/env_building_apartment_red.glb" id="m27"]
+[ext_resource type="PackedScene" uid="uid://b08ploln2gjrw" path="res://Objects/Models/Environment/City_Block1/env_park_fence.glb" id="m28"]
+[ext_resource type="PackedScene" uid="uid://c3qhpaojerv4o" path="res://Objects/Models/Environment/City_Block1/env_arch.glb" id="m29"]
+[ext_resource type="PackedScene" uid="uid://62hg1wpsybwy" path="res://Objects/Models/Environment/City_Block1/env_grocery_store.glb" id="m30"]
+[ext_resource type="PackedScene" uid="uid://btqsr7jbhdvy2" path="res://Objects/Models/Environment/City_Block1/env_green_grass1.glb" id="m33"]
+[ext_resource type="Material" path="res://Prefabs/Environment/env_tree1_mat.tres" id="tree_mat"]
+[ext_resource type="ArrayMesh" path="res://Prefabs/Environment/env_tree1_mesh.res" id="tree_mesh"]
+[ext_resource type="Shader" uid="uid://6ublnsx2frii" path="res://Shaders/water_surface.gdshader" id="water_shader"]
+
+[sub_resource type="PlaneMesh" id="plane_ground"]
+size = Vector2(390, 390)
+
+[sub_resource type="ShaderMaterial" id="mat_ground"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/splat_mask = ExtResource("2_mask")
+shader_parameter/marking = ExtResource("16_marking")
+shader_parameter/asphalt_albedo = ExtResource("3_a_alb")
+shader_parameter/asphalt_normal = ExtResource("4_a_nrm")
+shader_parameter/asphalt_rough = ExtResource("5_a_rgh")
+shader_parameter/asphalt_tile = 40.0
+shader_parameter/pavement_albedo = ExtResource("6_p_alb")
+shader_parameter/pavement_normal = ExtResource("7_p_nrm")
+shader_parameter/pavement_rough = ExtResource("8_p_rgh")
+shader_parameter/pavement_tile = 32.0
+shader_parameter/grass_albedo = ExtResource("9_g_alb")
+shader_parameter/grass_normal = ExtResource("10_g_nrm")
+shader_parameter/grass_rough = ExtResource("11_g_rgh")
+shader_parameter/grass_tile = 50.0
+
+[sub_resource type="BoxShape3D" id="box1"]
+size = Vector3(6, 1.9, 2.6)
+
+[sub_resource type="BoxShape3D" id="box2"]
+size = Vector3(6.4, 2.1, 2.6)
+
+[sub_resource type="BoxShape3D" id="box3"]
+size = Vector3(6.7262697, 2.1, 2.7)
+
+[sub_resource type="BoxShape3D" id="box4"]
+size = Vector3(14.5, 4.5, 3.3)
+
+[sub_resource type="BoxShape3D" id="box5"]
+size = Vector3(2.2, 1.3, 1.2)
+
+[sub_resource type="BoxShape3D" id="box6"]
+size = Vector3(2.6, 1.5, 2.6)
+
+[sub_resource type="BoxShape3D" id="box7"]
+size = Vector3(1.3, 5, 1.3)
+
+[sub_resource type="BoxShape3D" id="box9"]
+size = Vector3(1.8, 0.7, 0.6)
+
+[sub_resource type="BoxShape3D" id="box10"]
+size = Vector3(0.35, 6, 0.35)
+
+[sub_resource type="BoxShape3D" id="box11"]
+size = Vector3(0.5, 0.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="box12"]
+size = Vector3(1.25, 0.8, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="pond_bottom_mat"]
+albedo_color = Color(0.045, 0.11, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="pond_bottom_mesh"]
+size = Vector2(13.3, 18.3)
+
+[sub_resource type="ShaderMaterial" id="pond_water_mat"]
+render_priority = 0
+shader = ExtResource("water_shader")
+shader_parameter/shallow_color = Color(0.3, 0.52, 0.55, 0.72)
+shader_parameter/deep_color = Color(0.1, 0.26, 0.34, 0.86)
+shader_parameter/wave_speed = 0.18
+shader_parameter/wave_scale = 0.55
+shader_parameter/normal_strength = 0.22
+shader_parameter/roughness_value = 0.32
+shader_parameter/edge_softness = 0.0
+
+[sub_resource type="PlaneMesh" id="pond_water_mesh"]
+size = Vector2(13, 18)
+
+[sub_resource type="BoxShape3D" id="pond_box"]
+size = Vector3(13.4, 1.2, 18.4)
+
+[sub_resource type="BoxShape3D" id="box8"]
+size = Vector3(0.6, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="unit_box"]
+
+[sub_resource type="CylinderMesh" id="pond_round_bottom_mesh"]
+top_radius = 3.0
+bottom_radius = 2.6
+height = 0.5
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="pond_round_water_mesh"]
+top_radius = 2.85
+bottom_radius = 2.85
+height = 0.06
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="pond_round_shape"]
+height = 1.2
+radius = 3.05
+
+[node name="ArenaBlock1" type="Node3D" unique_id=1159932881]
+
+[node name="ArenaGroundBlock1" type="Node3D" parent="." unique_id=406253687]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.13, 0)
+
+[node name="Surface" type="MeshInstance3D" parent="ArenaGroundBlock1" unique_id=577933305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00048446655, -0.01273036, -0.0012817383)
+mesh = SubResource("plane_ground")
+surface_material_override/0 = SubResource("mat_ground")
+
+[node name="DecalManhole" type="Decal" parent="ArenaGroundBlock1" unique_id=111952155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.5, 2)
+size = Vector3(1.6, 1.6, 1)
+texture_albedo = ExtResource("12_manhole")
+
+[node name="DecalManhole2" type="Decal" parent="ArenaGroundBlock1" unique_id=1473726969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.5, -30)
+size = Vector3(1.6, 1.6, 1)
+texture_albedo = ExtResource("12_manhole")
+
+[node name="DecalCracks" type="Decal" parent="ArenaGroundBlock1" unique_id=1160387349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.5, 20)
+size = Vector3(7, 7, 1)
+texture_albedo = ExtResource("13_cracks")
+
+[node name="DecalCracks2" type="Decal" parent="ArenaGroundBlock1" unique_id=1812271747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.5, -3)
+size = Vector3(8, 8, 1)
+texture_albedo = ExtResource("13_cracks")
+
+[node name="DecalOil" type="Decal" parent="ArenaGroundBlock1" unique_id=1736728687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.5, -25)
+size = Vector3(5, 5, 1)
+texture_albedo = ExtResource("14_oil")
+
+[node name="DecalPatch" type="Decal" parent="ArenaGroundBlock1" unique_id=710756188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0.5, -45)
+size = Vector3(8, 6, 1)
+texture_albedo = ExtResource("15_patch")
+
+[node name="DecalManhole3" type="Decal" parent="ArenaGroundBlock1" unique_id=608861423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0.5, 30.5)
+size = Vector3(1.6, 1.6, 1)
+texture_albedo = ExtResource("12_manhole")
+
+[node name="DecalOil2" type="Decal" parent="ArenaGroundBlock1" unique_id=1560515714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, -3.5)
+size = Vector3(4.5, 4.5, 1)
+texture_albedo = ExtResource("14_oil")
+
+[node name="DecalPatch2" type="Decal" parent="ArenaGroundBlock1" unique_id=864788192]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.5, 1)
+size = Vector3(9, 6, 1)
+texture_albedo = ExtResource("15_patch")
+
+[node name="EnvironmentBlock1" type="Node3D" parent="." unique_id=174250753]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="env_car_sedan1_blue_1" type="Node3D" parent="EnvironmentBlock1" unique_id=263631083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -4)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan1_blue_1" unique_id=609295061 instance=ExtResource("m1")]
+transform = Transform3D(1.8834988e-06, 0, 6, 0, 6, 0, -6, 0, 1.8834988e-06, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan1_blue_1" unique_id=665702741]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan1_blue_1/Body" unique_id=1215439647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("box1")
+
+[node name="env_car_sedan1_blue_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1534345347]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 46.933773, 0, -22.341719)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan1_blue_2" unique_id=293726829 instance=ExtResource("m1")]
+transform = Transform3D(1.8834988e-06, 0, 6, 0, 6, 0, -6, 0, 1.8834988e-06, 12.956226, 0, -1.8704414)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan1_blue_2" unique_id=2038053186]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan1_blue_2/Body" unique_id=1393459290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.162903, 0.95, -2.1401176)
+shape = SubResource("box1")
+
+[node name="env_car_sedan1_blue_3" type="Node3D" parent="EnvironmentBlock1" unique_id=178517655]
+transform = Transform3D(-0.99619466, 0, 0.08715588, 0, 1, 0, -0.08715588, 0, -0.99619466, 56, 0, 3)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan1_blue_3" unique_id=1903287711 instance=ExtResource("m1")]
+transform = Transform3D(1.8834988e-06, 0, 6, 0, 6, 0, -6, 0, 1.8834988e-06, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan1_blue_3" unique_id=280272621]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan1_blue_3/Body" unique_id=670415125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("box1")
+
+[node name="env_car_sedan2_blue_1" type="Node3D" parent="EnvironmentBlock1" unique_id=58528064]
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, -44, 0, 4.747175)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan2_blue_1" unique_id=459756438 instance=ExtResource("m2")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan2_blue_1" unique_id=1629348831]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan2_blue_1/Body" unique_id=814470063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("box1")
+
+[node name="env_car_sedan2_blue_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1816759783]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 29.193272, 0, -35.27436)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan2_blue_2" unique_id=1531647133 instance=ExtResource("m2")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan2_blue_2" unique_id=1738199133]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan2_blue_2/Body" unique_id=691125712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("box1")
+
+[node name="env_car_sedan2_blue_3" type="Node3D" parent="EnvironmentBlock1" unique_id=1553913787]
+transform = Transform3D(0.9961947, 0, 0.08715528, 0, 1, 0, -0.08715528, 0, 0.9961947, 15, 0, 57)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan2_blue_3" unique_id=1521485626 instance=ExtResource("m2")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan2_blue_3" unique_id=1558644151]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan2_blue_3/Body" unique_id=1988426352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("box1")
+
+[node name="env_car_sedan3_black_1" type="Node3D" parent="EnvironmentBlock1" unique_id=622404409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -4)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan3_black_1" unique_id=2039947185 instance=ExtResource("m3")]
+transform = Transform3D(1.8834988e-06, 0, 6, 0, 6, 0, -6, 0, 1.8834988e-06, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan3_black_1" unique_id=1937388573]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan3_black_1/Body" unique_id=241246179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("box1")
+
+[node name="env_car_sedan3_black_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1506996050]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, 34.334045, 0, -25.134914)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan3_black_2" unique_id=1555135353 instance=ExtResource("m3")]
+transform = Transform3D(1.8834988e-06, 0, 6, 0, 6, 0, -6, 0, 1.8834988e-06, -1.8785763, 0, 1.4776821)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan3_black_2" unique_id=893278738]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan3_black_2/Body" unique_id=1142408213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9378815, 0.95, 1.504715)
+shape = SubResource("box1")
+
+[node name="env_car_sedan3_black_3" type="Node3D" parent="EnvironmentBlock1" unique_id=864039704]
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 14.021472, 0, -56)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_sedan3_black_3" unique_id=945655603 instance=ExtResource("m3")]
+transform = Transform3D(1.8834988e-06, 0, 6, 0, 6, 0, -6, 0, 1.8834988e-06, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_sedan3_black_3" unique_id=30725749]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_sedan3_black_3/Body" unique_id=997175960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("box1")
+
+[node name="env_car_minivan1_1" type="Node3D" parent="EnvironmentBlock1" unique_id=542507781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -4)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_minivan1_1" unique_id=687372137 instance=ExtResource("m4")]
+transform = Transform3D(6.4, 0, 0, 0, 6.4, 0, 0, 0, 6.4, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_minivan1_1" unique_id=324415957]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_minivan1_1/Body" unique_id=409527107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("box2")
+
+[node name="env_car_minivan1_2" type="Node3D" parent="EnvironmentBlock1" unique_id=71731823]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, 38.82583, 0, -23.594894)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_minivan1_2" unique_id=523149815 instance=ExtResource("m4")]
+transform = Transform3D(6.4, 0, 0, 0, 6.4, 0, 0, 0, 6.4, -3.3399239, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_minivan1_2" unique_id=1390416129]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_minivan1_2/Body" unique_id=904313075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2300453, 1.05, -3.8146973e-06)
+shape = SubResource("box2")
+
+[node name="env_car_minivan2_1" type="Node3D" parent="EnvironmentBlock1" unique_id=518648602]
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, -22, 0, 4)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_minivan2_1" unique_id=1306617454 instance=ExtResource("m5")]
+transform = Transform3D(2.0090654e-06, 0, 6.4, 0, 6.4, 0, -6.4, 0, 2.0090654e-06, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_minivan2_1" unique_id=1618651656]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_minivan2_1/Body" unique_id=1263594361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("box2")
+
+[node name="env_car_minivan2_2" type="Node3D" parent="EnvironmentBlock1" unique_id=315744811]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 38.995113, 0, -35.009617)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_minivan2_2" unique_id=1171617604 instance=ExtResource("m5")]
+transform = Transform3D(2.0090654e-06, 0, 6.4, 0, 6.4, 0, -6.4, 0, 2.0090654e-06, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_minivan2_2" unique_id=602809730]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_minivan2_2/Body" unique_id=2787143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("box2")
+
+[node name="env_car_minivan2_3" type="Node3D" parent="EnvironmentBlock1" unique_id=249588735]
+transform = Transform3D(-0.087156005, 0, 0.99619466, 0, 1, 0, -0.99619466, 0, -0.087156005, 54, 0, -3.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_minivan2_3" unique_id=361111537 instance=ExtResource("m5")]
+transform = Transform3D(2.0090654e-06, 0, 6.4, 0, 6.4, 0, -6.4, 0, 2.0090654e-06, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_minivan2_3" unique_id=818034068]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_minivan2_3/Body" unique_id=51726792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("box2")
+
+[node name="env_car_pickup1_green_1" type="Node3D" parent="EnvironmentBlock1" unique_id=412840146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -4)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_pickup1_green_1" unique_id=1679413719 instance=ExtResource("m6")]
+transform = Transform3D(6.6, 0, 0, 0, 6.6, 0, 0, 0, 6.6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_pickup1_green_1" unique_id=7608015]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_pickup1_green_1/Body" unique_id=318851434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("box3")
+
+[node name="env_car_pickup1_green_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1695110828]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, 47.04657, 0, -31.636684)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_pickup1_green_2" unique_id=2003078851 instance=ExtResource("m6")]
+transform = Transform3D(6.6, 0, 0, 0, 6.6, 0, 0, 0, 6.6, -3.1047974, 0, -1.4502525)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_pickup1_green_2" unique_id=1373968235]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_pickup1_green_2/Body" unique_id=1593090067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0693893, 1.05, -1.818943)
+shape = SubResource("box3")
+
+[node name="env_car_pickup1_green_3" type="Node3D" parent="EnvironmentBlock1" unique_id=2052825442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.031269, 0, -55)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_pickup1_green_3" unique_id=1480623992 instance=ExtResource("m6")]
+transform = Transform3D(6.6, 0, 0, 0, 6.6, 0, 0, 0, 6.6, 15.507984, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_pickup1_green_3" unique_id=270039008]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_pickup1_green_3/Body" unique_id=2055020429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.712267, 1.05, 0)
+shape = SubResource("box3")
+
+[node name="env_car_pickup2_red_1" type="Node3D" parent="EnvironmentBlock1" unique_id=875990406]
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 2, 0, 4)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_pickup2_red_1" unique_id=1838123842 instance=ExtResource("m7")]
+transform = Transform3D(6.6, 0, 0, 0, 6.6, 0, 0, 0, 6.6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_pickup2_red_1" unique_id=1146548264]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_pickup2_red_1/Body" unique_id=924978709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("box3")
+
+[node name="env_car_pickup2_red_2" type="Node3D" parent="EnvironmentBlock1" unique_id=109330025]
+transform = Transform3D(-0.9998968, 0, -0.014363591, 0, 1, 0, 0.014363591, 0, -0.9998968, -38.619003, 0, -4.463966)
+
+[node name="Model" parent="EnvironmentBlock1/env_car_pickup2_red_2" unique_id=36226504 instance=ExtResource("m7")]
+transform = Transform3D(6.6, 0, 0, 0, 6.6, 0, 0, 0, 6.6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_car_pickup2_red_2" unique_id=276328565]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_car_pickup2_red_2/Body" unique_id=161429639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("box3")
+
+[node name="env_bus_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1211781608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, 0)
+
+[node name="Model" parent="EnvironmentBlock1/env_bus_1" unique_id=7352876 instance=ExtResource("m8")]
+transform = Transform3D(1.2336917e-06, 0, 14.5, 0, 11, 0, -3.93, 0, 4.551789e-06, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_bus_1" unique_id=1745695484]
+collision_layer = 20
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_bus_1/Body" unique_id=1868241898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("box4")
+
+[node name="env_dumpster_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1048174080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -0.018118188, 20)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_dumpster_1" unique_id=1906127564]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_dumpster_1/Body" unique_id=455466112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 5.3204575)
+shape = SubResource("box5")
+
+[node name="env_dumpster_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1623685725]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 55.579002, 0, -57.917492)
+
+[node name="Model" parent="EnvironmentBlock1/env_dumpster_2" unique_id=1034851765 instance=ExtResource("m9")]
+transform = Transform3D(-2.1999998, 0, -0.0010834677, 0, 2.2, 0, 0.0010834677, 0, -2.1999998, 0.31676102, 0, 1.0776291)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_dumpster_2" unique_id=881288081]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_dumpster_2/Body" unique_id=474632093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 1.3277016)
+shape = SubResource("box5")
+
+[node name="env_dumpster_3" type="Node3D" parent="EnvironmentBlock1" unique_id=1315003794]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 55.441715, 0, -60.554287)
+
+[node name="Model" parent="EnvironmentBlock1/env_dumpster_3" unique_id=1167402674 instance=ExtResource("m9")]
+transform = Transform3D(-2.1999998, 0, -0.0010834677, 0, 2.2, 0, 0.0010834677, 0, -2.1999998, 0.31676102, 0, 1.0776291)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_dumpster_3" unique_id=729967657]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_dumpster_3/Body" unique_id=893953749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 1.3277016)
+shape = SubResource("box5")
+
+[node name="env_trashbags1_1" type="Node3D" parent="EnvironmentBlock1" unique_id=343792330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 20)
+
+[node name="env_trashbags1_2" type="Node3D" parent="EnvironmentBlock1" unique_id=249947282]
+transform = Transform3D(0.96592593, 0, 0.2588187, 0, 1, 0, -0.2588187, 0, 0.96592593, 12, 0.0016980763, 20)
+
+[node name="env_trashbags1_3" type="Node3D" parent="EnvironmentBlock1" unique_id=1522249118]
+transform = Transform3D(-1.4999999, 0, -1.3113416e-07, 0, 1.5, 0, 1.3113416e-07, 0, -1.4999999, 57.182156, 0, -57.463306)
+
+[node name="Model" parent="EnvironmentBlock1/env_trashbags1_3" unique_id=1759112911 instance=ExtResource("m10")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
+
+[node name="env_trashbags1_4" type="Node3D" parent="EnvironmentBlock1" unique_id=42838673]
+transform = Transform3D(-1.4999999, 0, -1.3113416e-07, 0, 1.5, 0, 1.3113416e-07, 0, -1.4999999, 59.43056, 0, -57.463306)
+
+[node name="Model" parent="EnvironmentBlock1/env_trashbags1_4" unique_id=1597446565 instance=ExtResource("m10")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
+
+[node name="env_fountain_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1245808273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -18)
+
+[node name="Model" parent="EnvironmentBlock1/env_fountain_1" unique_id=1527948219 instance=ExtResource("m11")]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_fountain_1" unique_id=564309252]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_fountain_1/Body" unique_id=424703802]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0.75, 0)
+shape = SubResource("box6")
+
+[node name="env_statue_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1697676377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.000001, 0, -27.501862)
+
+[node name="Model" parent="EnvironmentBlock1/env_statue_1" unique_id=796526023 instance=ExtResource("m12")]
+transform = Transform3D(11.96441, 0, 0.92352974, 0, 12, 0, -0.92352974, 0, 11.96441, 0, 0, -1.6635075)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_statue_1" unique_id=1064720228]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_statue_1/Body" unique_id=1034057906]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 2.5, -1.6008492)
+shape = SubResource("box7")
+
+[node name="env_bench_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1224289072]
+transform = Transform3D(0.98598254, 0, -0.16684934, 0, 1, 0, 0.16684934, 0, 0.98598254, -23.44612, 0, -21.195814)
+
+[node name="Model" parent="EnvironmentBlock1/env_bench_1" unique_id=2113055922 instance=ExtResource("m14")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_bench_1" unique_id=405940591]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_bench_1/Body" unique_id=1954347446]
+transform = Transform3D(-0.00048676878, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -0.00048676878, 0, 0.35, 0)
+shape = SubResource("box9")
+
+[node name="env_bench_2" type="Node3D" parent="EnvironmentBlock1" unique_id=933417541]
+transform = Transform3D(0.92691433, 0, 0.37527287, 0, 1, 0, -0.37527287, 0, 0.92691433, -22.799873, 0, -12.94523)
+
+[node name="Model" parent="EnvironmentBlock1/env_bench_2" unique_id=306418813 instance=ExtResource("m14")]
+transform = Transform3D(1.7958891, 0, 0.12158245, 0, 1.8, 0, -0.12158245, 0, 1.7958891, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_bench_2" unique_id=2100962562]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_bench_2/Body" unique_id=814482513]
+transform = Transform3D(-0.030689709, 0, -0.99952894, 0, 1, 0, 0.99952894, 0, -0.030689709, 0, 0.35, 0)
+shape = SubResource("box9")
+
+[node name="env_streetlamp_1" type="Node3D" parent="EnvironmentBlock1" unique_id=364220645]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, -50, 0, -7.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_1" unique_id=492098529 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.5179634, 0, 3.8146973e-06)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_1" unique_id=277491314]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_1/Body" unique_id=1341938510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.342793, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1928750060]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, -30, 0, 7.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_2" unique_id=157369240 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.576558, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_2" unique_id=1344336924]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_2/Body" unique_id=1210652951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4370432, 3, 0.027698517)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_3" type="Node3D" parent="EnvironmentBlock1" unique_id=919162933]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, -10, 0, -7.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_3" unique_id=261294293 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.345448, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_3" unique_id=1617537948]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_3/Body" unique_id=987106376]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1338067, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_4" type="Node3D" parent="EnvironmentBlock1" unique_id=16588229]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 10, 0, 7.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_4" unique_id=255016895 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.7342095, 0, -5.2499957)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_4" unique_id=1640130985]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_4/Body" unique_id=754811452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4947333, 3, -5.294365)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_5" type="Node3D" parent="EnvironmentBlock1" unique_id=1841400693]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, 34.83532, 0, -5.125498)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_5" unique_id=890426425 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_5" unique_id=230295700]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_5/Body" unique_id=1704785411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_17" type="Node3D" parent="EnvironmentBlock1" unique_id=55191577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.99324, 0, -30.470404)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_17" unique_id=1300443879 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_17" unique_id=844478519]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_17/Body" unique_id=63799085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_13" type="Node3D" parent="EnvironmentBlock1" unique_id=1017409787]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24.869854, 0, 5.2671466)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_13" unique_id=741292726 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_13" unique_id=243053620]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_13/Body" unique_id=1914889517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_6" type="Node3D" parent="EnvironmentBlock1" unique_id=188711356]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 50, 0, 5.178444)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_6" unique_id=1700987678 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_6" unique_id=165454656]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_6/Body" unique_id=1909145402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3302388, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_14" type="Node3D" parent="EnvironmentBlock1" unique_id=1272176132]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 18.1334, 0, 51.716682)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_14" unique_id=673139396 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_14" unique_id=1421983251]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_14/Body" unique_id=1832325048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3302388, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_15" type="Node3D" parent="EnvironmentBlock1" unique_id=2067271327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.718674, 0, 36.416107)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_15" unique_id=1094884884 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_15" unique_id=1739933967]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_15/Body" unique_id=83678874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3302388, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_16" type="Node3D" parent="EnvironmentBlock1" unique_id=1298550246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.718672, 0, 10.674548)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_16" unique_id=1847588111 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_16" unique_id=1453825290]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_16/Body" unique_id=736617470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3302388, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_7" type="Node3D" parent="EnvironmentBlock1" unique_id=525939055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -30)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_7" unique_id=934080630 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.77429, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_7" unique_id=1151086610]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_7/Body" unique_id=361053223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5390263, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_8" type="Node3D" parent="EnvironmentBlock1" unique_id=1581157009]
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 20.500002, 0, 17.536547)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_8" unique_id=1697678372 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.3508148, 0, -7.6336203)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_8" unique_id=2053848500]
+transform = Transform3D(1.0000002, 0, 0, 0, 1, 0, 0, 0, 0.07084137, 1.9073486e-06, 0, -7.486644)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_8/Body" unique_id=1891775929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.099186, 3, -7.7259665)
+shape = SubResource("box10")
+
+[node name="env_hydrant_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1117210548]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -26, 0.10314834, 6.5300283)
+
+[node name="Model" parent="EnvironmentBlock1/env_hydrant_1" unique_id=2031360826 instance=ExtResource("m16")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_hydrant_1" unique_id=576310605]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_hydrant_1/Body" unique_id=931242659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box11")
+
+[node name="env_hydrant_3" type="Node3D" parent="EnvironmentBlock1" unique_id=141496796]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -1.7263838, 0.10314834, -6.474854)
+
+[node name="Model" parent="EnvironmentBlock1/env_hydrant_3" unique_id=744173110 instance=ExtResource("m16")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_hydrant_3" unique_id=417030910]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_hydrant_3/Body" unique_id=890658144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box11")
+
+[node name="env_hydrant_4" type="Node3D" parent="EnvironmentBlock1" unique_id=558844597]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 19.71816, 0.10314834, -32.134697)
+
+[node name="Model" parent="EnvironmentBlock1/env_hydrant_4" unique_id=2111954615 instance=ExtResource("m16")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_hydrant_4" unique_id=791658684]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_hydrant_4/Body" unique_id=1907221098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box11")
+
+[node name="env_hydrant_2" type="Node3D" parent="EnvironmentBlock1" unique_id=42645525]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 48.589714, 0.09853959, -6.7233405)
+
+[node name="Model" parent="EnvironmentBlock1/env_hydrant_2" unique_id=1638668864 instance=ExtResource("m16")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_hydrant_2" unique_id=880337049]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_hydrant_2/Body" unique_id=232098343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box11")
+
+[node name="env_hydrant_5" type="Node3D" parent="EnvironmentBlock1" unique_id=790212872]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 23.183977, 0.09853959, 26.762506)
+
+[node name="Model" parent="EnvironmentBlock1/env_hydrant_5" unique_id=1373092123 instance=ExtResource("m16")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_hydrant_5" unique_id=385440906]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_hydrant_5/Body" unique_id=1770900140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box11")
+
+[node name="env_hydrant_6" type="Node3D" parent="EnvironmentBlock1" unique_id=871664643]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -14.40508, 0.09853959, 33.529297)
+
+[node name="Model" parent="EnvironmentBlock1/env_hydrant_6" unique_id=304968162 instance=ExtResource("m16")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_hydrant_6" unique_id=870206458]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_hydrant_6/Body" unique_id=1650336767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box11")
+
+[node name="env_barrier_4" type="Node3D" parent="EnvironmentBlock1" unique_id=1955516446]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, 28.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_4" unique_id=776843787 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_4" unique_id=817390544]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_4/Body" unique_id=1267707870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_5" type="Node3D" parent="EnvironmentBlock1" unique_id=1931394083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, 31)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_5" unique_id=1465592519 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_5" unique_id=267600063]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_5/Body" unique_id=276997131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_6" type="Node3D" parent="EnvironmentBlock1" unique_id=1399740329]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 54.5, 0, -2.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_6" unique_id=1353621622 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_6" unique_id=422011667]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_6/Body" unique_id=2138889992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_7" type="Node3D" parent="EnvironmentBlock1" unique_id=406232577]
+transform = Transform3D(-1.4996397, 0, -0.03287012, 0, 1.5, 0, 0.03287012, 0, -1.4996397, 49.203262, 0, -4.8884172)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_7" unique_id=1797988889 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -1.1026859e-06, 0, -3.550434)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_7" unique_id=1962813802]
+transform = Transform3D(0.99999994, 0, 1.8626451e-09, 0, 1, 0, -1.8626451e-09, 0, 0.99999994, -0.00019454956, 0, 0.008961201)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_7/Body" unique_id=1465491727]
+transform = Transform3D(0.0057055205, 0, -0.99998367, 0, 1, 0, 0.99998367, 0, 0.0057055205, 0.0007324219, 0.40000004, -3.5134587)
+shape = SubResource("box12")
+
+[node name="env_barrier_8" type="Node3D" parent="EnvironmentBlock1" unique_id=1860761672]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, -54, 0, -2)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_8" unique_id=1782383075 instance=ExtResource("m17")]
+transform = Transform3D(0.00033836093, 0, 1.7000003, 0, 1.7000003, 0, -1.7000003, 0, 0.00033836093, 2.1120713, 0, -4.4859543)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_8" unique_id=1564260831]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_8/Body" unique_id=2018582930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_9" type="Node3D" parent="EnvironmentBlock1" unique_id=853679793]
+transform = Transform3D(0.9999965, 0, -0.0026447743, 0, 1, 0, 0.0026447743, 0, 0.9999965, -56.063488, 0, 2.993752)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_9" unique_id=113586155 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_9" unique_id=1739414756]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_9/Body" unique_id=1882067047]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0.4, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_10" type="Node3D" parent="EnvironmentBlock1" unique_id=383679488]
+transform = Transform3D(0.028027568, 0, 1.4997381, 0, 1.5, 0, -1.4997381, 0, 0.028027568, 9.104062, 0, 57.882996)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_10" unique_id=1561261128 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_10" unique_id=292521602]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_10/Body" unique_id=440281598]
+transform = Transform3D(-0.08257636, 0, -0.9965847, 0, 1, 0, 0.9965847, 0, -0.08257636, 0, 0.4, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_14" type="Node3D" parent="EnvironmentBlock1" unique_id=1421436197]
+transform = Transform3D(0.028027568, 0, 1.4997381, 0, 1.5, 0, -1.4997381, 0, 0.028027568, 5.1028495, 0, 57.882996)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_14" unique_id=677283100 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_14" unique_id=173137787]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_14/Body" unique_id=97479916]
+transform = Transform3D(-0.08257636, 0, -0.9965847, 0, 1, 0, 0.9965847, 0, -0.08257636, 0, 0.4, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_11" type="Node3D" parent="EnvironmentBlock1" unique_id=2096496499]
+transform = Transform3D(-0.003362659, 0, -1.4999962, 0, 1.5, 0, 1.4999962, 0, -0.003362659, 20.376833, 0, 57.725075)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_11" unique_id=334071267 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_11" unique_id=150507462]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_11/Body" unique_id=1800316377]
+transform = Transform3D(0.02195261, 0, -0.9997591, 0, 1, 0, 0.9997591, 0, 0.02195261, 0, 0.40000004, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_15" type="Node3D" parent="EnvironmentBlock1" unique_id=1502427358]
+transform = Transform3D(-0.003362659, 0, -1.4999962, 0, 1.5, 0, 1.4999962, 0, -0.003362659, 23.519154, 0, 57.72507)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_15" unique_id=116991295 instance=ExtResource("m17")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_15" unique_id=1480193543]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_15/Body" unique_id=1009290491]
+transform = Transform3D(0.02195261, 0, -0.9997591, 0, 1, 0, 0.9997591, 0, 0.02195261, 0, 0.40000004, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_12" type="Node3D" parent="EnvironmentBlock1" unique_id=4762621]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, -6.8879967, 0, -56.649624)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_12" unique_id=521663329 instance=ExtResource("m17")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 4.300926, 0, 17.282764)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_12" unique_id=2049266088]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_12/Body" unique_id=807271815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("box12")
+
+[node name="env_barrier_13" type="Node3D" parent="EnvironmentBlock1" unique_id=752676645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.467517, 0, -75.48839)
+
+[node name="Model" parent="EnvironmentBlock1/env_barrier_13" unique_id=156651949 instance=ExtResource("m17")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 3.791027, 0, 16.429483)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_barrier_13" unique_id=11291078]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_barrier_13/Body" unique_id=468981634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1623383, 0.4, 16.347237)
+shape = SubResource("box12")
+
+[node name="env_bus_stop_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1607542963]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, -30.03174, 0, 22.657192)
+
+[node name="Model" parent="EnvironmentBlock1/env_bus_stop_1" unique_id=1691711954 instance=ExtResource("m19")]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, 0, 0, 0)
+
+[node name="env_bus_stop_2" type="Node3D" parent="EnvironmentBlock1" unique_id=38301917]
+transform = Transform3D(-1.7, 0, -1.4861872e-07, 0, 1.7, 0, 1.4861872e-07, 0, -1.7, -30.031738, 0, 37.220047)
+
+[node name="Model" parent="EnvironmentBlock1/env_bus_stop_2" unique_id=1031194689 instance=ExtResource("m19")]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, 0, 0, 0)
+
+[node name="ParkPond1" type="Node3D" parent="EnvironmentBlock1" unique_id=541416369]
+transform = Transform3D(10, 0, 0, 0, 2, 0, 0, 0, 3, -128.33286, 0.15, -36.517612)
+
+[node name="Bottom" type="MeshInstance3D" parent="EnvironmentBlock1/ParkPond1" unique_id=612584440]
+material_override = SubResource("pond_bottom_mat")
+mesh = SubResource("pond_bottom_mesh")
+
+[node name="Water" type="MeshInstance3D" parent="EnvironmentBlock1/ParkPond1" unique_id=1802854021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = SubResource("pond_water_mat")
+mesh = SubResource("pond_water_mesh")
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/ParkPond1" unique_id=961648270]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/ParkPond1/Body" unique_id=1623622040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("pond_box")
+
+[node name="env_tree1_10" type="Node3D" parent="EnvironmentBlock1" unique_id=1230901961]
+transform = Transform3D(0.7804584, -0.25881907, -0.56911993, 0.5891964, -2.5754588e-08, 0.8079899, -0.20912327, -0.96592575, 0.15249525, -28.243357, 2.128083, -26.432594)
+
+[node name="Model" type="MeshInstance3D" parent="EnvironmentBlock1/env_tree1_10" unique_id=1727139495]
+transform = Transform3D(4.794895, 0, 3.6067965, 0, 6.000001, 0, -3.6067965, 0, 4.794895, -2.033064, 0, -1.0647621)
+mesh = ExtResource("tree_mesh")
+surface_material_override/0 = ExtResource("tree_mat")
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_tree1_10" unique_id=123741231]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_tree1_10/Body" unique_id=377985811]
+transform = Transform3D(0.50246596, 0.5859221, -0.6357857, -0.79130965, 0.0153602585, -0.6112214, -0.34836268, 0.8102221, 0.47136432, -1.5743732, 0.052516937, 1.1754913)
+shape = SubResource("box8")
+
+[node name="ParkPond2" type="Node3D" parent="EnvironmentBlock1" unique_id=2093701323]
+transform = Transform3D(-3.059797e-07, 0, -10, 0, 2, 0, 7, 0, -4.3711395e-07, -84.688194, 0.15, -109.98088)
+
+[node name="Bottom" type="MeshInstance3D" parent="EnvironmentBlock1/ParkPond2" unique_id=1808562237]
+material_override = SubResource("pond_bottom_mat")
+mesh = SubResource("pond_bottom_mesh")
+
+[node name="Water" type="MeshInstance3D" parent="EnvironmentBlock1/ParkPond2" unique_id=2141189912]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = SubResource("pond_water_mat")
+mesh = SubResource("pond_water_mesh")
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/ParkPond2" unique_id=1012393015]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/ParkPond2/Body" unique_id=635162992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("pond_box")
+
+[node name="env_bench_3" type="Node3D" parent="EnvironmentBlock1" unique_id=288314800]
+transform = Transform3D(0.6537188, 0, -0.75673795, 0, 1, 0, 0.75673795, 0, 0.6537188, -19.690826, 0, -27.916557)
+
+[node name="Model" parent="EnvironmentBlock1/env_bench_3" unique_id=399909295 instance=ExtResource("m14")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_bench_3" unique_id=626892200]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_bench_3/Body" unique_id=1230449711]
+transform = Transform3D(-0.00048676878, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -0.00048676878, 0, 0.35, 0)
+shape = SubResource("box9")
+
+[node name="env_streetlamp_9" type="Node3D" parent="EnvironmentBlock1" unique_id=1868948244]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 21.060303, 0, -22.383142)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_9" unique_id=844382427 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.77429, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_9" unique_id=1232779395]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_9/Body" unique_id=715603542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5390263, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_10" type="Node3D" parent="EnvironmentBlock1" unique_id=1248295331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -10.238452)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_10" unique_id=169549109 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.77429, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_10" unique_id=1156956009]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_10/Body" unique_id=1344992069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5390263, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_11" type="Node3D" parent="EnvironmentBlock1" unique_id=601448872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.190625, 0, -47.34731)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_11" unique_id=1938591145 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.77429, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_11" unique_id=771902908]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_11/Body" unique_id=1873917582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5390263, 3, 0)
+shape = SubResource("box10")
+
+[node name="env_streetlamp_12" type="Node3D" parent="EnvironmentBlock1" unique_id=1880937031]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 21.074299, 0, -39.036415)
+
+[node name="Model" parent="EnvironmentBlock1/env_streetlamp_12" unique_id=1836149186 instance=ExtResource("m15")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 2.77429, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_streetlamp_12" unique_id=139665388]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_streetlamp_12/Body" unique_id=420145276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5390263, 3, 0)
+shape = SubResource("box10")
+
+[node name="park_lamp_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1395278714]
+transform = Transform3D(1.1037624, 0, -0.8612251, 0, 1.4000001, 0, 0.8612251, 0, 1.1037624, -21.734583, 0, -24.914444)
+
+[node name="Model" parent="EnvironmentBlock1/park_lamp_1" unique_id=1486838084 instance=ExtResource("m21")]
+transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/park_lamp_1" unique_id=1340962489]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/park_lamp_1/Body" unique_id=1379174567]
+transform = Transform3D(0.5, 0, 0, 0, 3.2, 0, 0, 0, 0.5, 0, 1.6, 0)
+shape = SubResource("unit_box")
+
+[node name="park_lamp_2" type="Node3D" parent="EnvironmentBlock1" unique_id=503574404]
+transform = Transform3D(0.37924743, 0, -1.347654, 0, 1.4, 0, 1.347654, 0, 0.37924743, -15.989479, 0, -29.82541)
+
+[node name="Model" parent="EnvironmentBlock1/park_lamp_2" unique_id=964051342 instance=ExtResource("m21")]
+transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/park_lamp_2" unique_id=1957278193]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/park_lamp_2/Body" unique_id=322615889]
+transform = Transform3D(0.5, 0, 0, 0, 3.2, 0, 0, 0, 0.5, 0, 1.6, 0)
+shape = SubResource("unit_box")
+
+[node name="park_lamp_3" type="Node3D" parent="EnvironmentBlock1" unique_id=2074509189]
+transform = Transform3D(1.2688305, 0, -0.59166634, 0, 1.4, 0, 0.59166634, 0, 1.2688305, -17, 0, -15.5)
+
+[node name="Model" parent="EnvironmentBlock1/park_lamp_3" unique_id=1443181669 instance=ExtResource("m21")]
+transform = Transform3D(0.44682127, 0, -3.1686509, 0, 3.2, 0, 3.1686509, 0, 0.44682127, 4.440837, 0, -13.241143)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/park_lamp_3" unique_id=1245062739]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/park_lamp_3/Body" unique_id=1800523022]
+transform = Transform3D(0.5, 0, 0, 0, 3.2, 0, 0, 0, 0.5, 0, 1.6, 0)
+shape = SubResource("unit_box")
+
+[node name="park_lamp_4" type="Node3D" parent="EnvironmentBlock1" unique_id=370558158]
+transform = Transform3D(1.3833333, 0, 0.21538092, 0, 1.4, 0, -0.21538092, 0, 1.3833333, -23.432796, 0, -16.379902)
+
+[node name="Model" parent="EnvironmentBlock1/park_lamp_4" unique_id=868475438 instance=ExtResource("m21")]
+transform = Transform3D(3.2, 0, -2.9802322e-08, 0, 3.2, 0, 2.9802322e-08, 0, 3.2, 0.018919945, 0, -0.12151623)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/park_lamp_4" unique_id=1039156851]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/park_lamp_4/Body" unique_id=368750745]
+transform = Transform3D(0.5, 0, 0, 0, 3.2, 0, 0, 0, 0.5, 0, 1.6, 0)
+shape = SubResource("unit_box")
+
+[node name="env_arch_1" type="Node3D" parent="EnvironmentBlock1" unique_id=212450063]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.084547, 0, -9.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_arch_1" unique_id=1729373625 instance=ExtResource("m29")]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_arch_1" unique_id=1565707496]
+collision_layer = 4
+collision_mask = 0
+
+[node name="ShapeLegW" type="CollisionShape3D" parent="EnvironmentBlock1/env_arch_1/Body" unique_id=158636157]
+transform = Transform3D(0.5, 0, 0, 0, 4.75, 0, 0, 0, 0.7, -2, 2.375, 0)
+shape = SubResource("unit_box")
+
+[node name="ShapeLegE" type="CollisionShape3D" parent="EnvironmentBlock1/env_arch_1/Body" unique_id=245571139]
+transform = Transform3D(0.5, 0, 0, 0, 4.75, 0, 0, 0, 0.7, 2, 2.375, 0)
+shape = SubResource("unit_box")
+
+[node name="env_arch_2" type="Node3D" parent="EnvironmentBlock1" unique_id=482254247]
+transform = Transform3D(-7.430937e-08, 0, -1.7, 0, 1.7, 0, 1.7, 0, -7.430937e-08, 7.6322494, 0, -57.95381)
+
+[node name="Model" parent="EnvironmentBlock1/env_arch_2" unique_id=1053607379 instance=ExtResource("m29")]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_arch_2" unique_id=763827775]
+collision_layer = 4
+collision_mask = 0
+
+[node name="ShapeLegW" type="CollisionShape3D" parent="EnvironmentBlock1/env_arch_2/Body" unique_id=1475287376]
+transform = Transform3D(0.5, 0, 0, 0, 4.75, 0, 0, 0, 0.7, -2, 2.375, 0)
+shape = SubResource("unit_box")
+
+[node name="ShapeLegE" type="CollisionShape3D" parent="EnvironmentBlock1/env_arch_2/Body" unique_id=1659301186]
+transform = Transform3D(0.5, 0, 0, 0, 4.75, 0, 0, 0, 0.7, 2, 2.375, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1952382441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.177828, 0, -9.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_1" unique_id=1056965634 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_1" unique_id=333591074]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_1/Body" unique_id=566005357]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1190217769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.878029, 0, -9.500002)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_2" unique_id=602466350 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_2" unique_id=685014647]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_2/Body" unique_id=313248870]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_3" type="Node3D" parent="EnvironmentBlock1" unique_id=472683513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4090137, 0, -9.500002)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_3" unique_id=187681528 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_3" unique_id=1455807716]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_3/Body" unique_id=1693903759]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_4" type="Node3D" parent="EnvironmentBlock1" unique_id=742336987]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 7.665013, 0, -14.682549)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_4" unique_id=1085219106 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_4" unique_id=1652945054]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_4/Body" unique_id=1113369629]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_5" type="Node3D" parent="EnvironmentBlock1" unique_id=167592017]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 7.6650124, 0, -20.993532)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_5" unique_id=882325022 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_5" unique_id=860996934]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_5/Body" unique_id=1452105106]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_6" type="Node3D" parent="EnvironmentBlock1" unique_id=1939178073]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 7.665012, 0, -27.305794)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_6" unique_id=316893370 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_6" unique_id=955653597]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_6/Body" unique_id=1604491747]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_7" type="Node3D" parent="EnvironmentBlock1" unique_id=117589425]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 7.6650114, 0, -33.598877)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_7" unique_id=1939166378 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_7" unique_id=159068137]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_7/Body" unique_id=964449659]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_8" type="Node3D" parent="EnvironmentBlock1" unique_id=1359543732]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 7.665011, 0, -39.874065)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_8" unique_id=1887017027 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_8" unique_id=1410860687]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_8/Body" unique_id=1141406123]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_9" type="Node3D" parent="EnvironmentBlock1" unique_id=758961751]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 7.6650105, 0, -46.15313)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_9" unique_id=1340045750 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_9" unique_id=1766946757]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_9/Body" unique_id=1821518826]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_park_fence_10" type="Node3D" parent="EnvironmentBlock1" unique_id=1846878907]
+transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 7.6650095, 0, -52.543694)
+
+[node name="Model" parent="EnvironmentBlock1/env_park_fence_10" unique_id=1665152701 instance=ExtResource("m28")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 1.4375305, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_park_fence_10" unique_id=517791883]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_park_fence_10/Body" unique_id=1982853160]
+transform = Transform3D(3, 0, 0, 0, 1.5, 0, 0, 0, 0.25, 0, 0.77, 0)
+shape = SubResource("unit_box")
+
+[node name="env_green_grass1_1" type="Node3D" parent="EnvironmentBlock1" unique_id=267515957]
+transform = Transform3D(-0.0999996, 0, -0.17320532, 0, 0.2, 0, 0.17320532, 0, -0.0999996, -27.258553, 0.10740259, -23.5)
+
+[node name="Model" parent="EnvironmentBlock1/env_green_grass1_1" unique_id=885965699 instance=ExtResource("m33")]
+
+[node name="env_green_grass1_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1131350291]
+transform = Transform3D(-0.0999996, 0, -0.17320532, 0, 0.2, 0, 0.17320532, 0, -0.0999996, -27.258553, 0.10740259, -23.965866)
+
+[node name="Model" parent="EnvironmentBlock1/env_green_grass1_2" unique_id=2019252833 instance=ExtResource("m33")]
+
+[node name="env_building_brick_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1660530497]
+transform = Transform3D(-7.430937e-08, 0, -1.7000003, 0, 1.7000003, 0, 1.7000003, 0, -7.430937e-08, 67.38023, -0.31519127, 14.269264)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_brick_2" unique_id=1974651201 instance=ExtResource("m22")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_brick_2" unique_id=1905352159]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_brick_2/Body" unique_id=1863130664]
+transform = Transform3D(9.3, 0, 0, 0, 9.5, 0, 0, 0, 8.4, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_brick_3" type="Node3D" parent="EnvironmentBlock1" unique_id=1289111296]
+transform = Transform3D(-7.430937e-08, 0, -1.7000003, 0, 1.7000003, 0, 1.7000003, 0, -7.430937e-08, 67.38023, -0.2760086, -9.594656)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_brick_3" unique_id=1369739856 instance=ExtResource("m22")]
+transform = Transform3D(9.500001, 0, 0, 0, 9.500001, 0, 0, 0, 9.500001, -4.1470575, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_brick_3" unique_id=1671549313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0822353, 0, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_brick_3/Body" unique_id=685628568]
+transform = Transform3D(9.3, 0, 0, 0, 9.5, 0, 0, 0, 8.4, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_brick_4" type="Node3D" parent="EnvironmentBlock1" unique_id=1451073280]
+transform = Transform3D(-7.430937e-08, 0, 1.7000003, 0, 1.7000003, 0, -1.7000003, 0, -7.430937e-08, 84.45866, -0.25407124, -16.362251)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_brick_4" unique_id=1573533868 instance=ExtResource("m22")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_brick_4" unique_id=1712403778]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_brick_4/Body" unique_id=72610751]
+transform = Transform3D(9.3, 0, 0, 0, 9.5, 0, 0, 0, 8.4, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_brick_5" type="Node3D" parent="EnvironmentBlock1" unique_id=1969830231]
+transform = Transform3D(-7.430937e-08, 0, 1.7000003, 0, 1.7000003, 0, -1.7000003, 0, -7.430937e-08, 85.56218, -0.25407124, 14.672412)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_brick_5" unique_id=1503604379 instance=ExtResource("m22")]
+transform = Transform3D(9.500001, 0, -2.842171e-14, 0, 9.500001, 0, 2.842171e-14, 0, 9.500001, 0, 0, -0.65052414)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_brick_5" unique_id=1210281878]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_brick_5/Body" unique_id=571939373]
+transform = Transform3D(9.3, 0, 0, 0, 9.5, 0, 0, 0, 8.4, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_1" type="Node3D" parent="EnvironmentBlock1" unique_id=567485531]
+transform = Transform3D(-7.86805e-08, 0, -1.8, 0, 1.8, 0, 1.8, 0, -7.86805e-08, 68.74231, 0, 48.288956)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_1" unique_id=892896265 instance=ExtResource("m25")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_1" unique_id=1352104070]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_1/Body" unique_id=1931365391]
+transform = Transform3D(8.6, 0, 0, 0, 9.5, 0, 0, 0, 8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_4" type="Node3D" parent="EnvironmentBlock1" unique_id=53637224]
+transform = Transform3D(-7.86805e-08, 0, -1.8, 0, 1.8, 0, 1.8, 0, -7.86805e-08, 68.7423, 0, 31.201986)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_4" unique_id=1420368079 instance=ExtResource("m25")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_4" unique_id=2135908026]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_4/Body" unique_id=1636236282]
+transform = Transform3D(8.6, 0, 0, 0, 9.5, 0, 0, 0, 8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_2" type="Node3D" parent="EnvironmentBlock1" unique_id=859637468]
+transform = Transform3D(-7.86805e-08, 0, -1.8, 0, 1.8, 0, 1.8, 0, -7.86805e-08, 68.7423, 0, -33.023746)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_2" unique_id=929644238 instance=ExtResource("m25")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_2" unique_id=481930815]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_2/Body" unique_id=1220779765]
+transform = Transform3D(8.6, 0, 0, 0, 9.5, 0, 0, 0, 8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_3" type="Node3D" parent="EnvironmentBlock1" unique_id=384349012]
+transform = Transform3D(-7.86805e-08, 0, -1.8, 0, 1.8, 0, 1.8, 0, -7.86805e-08, 68.742294, 0, -50.02229)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_3" unique_id=470118108 instance=ExtResource("m25")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_3" unique_id=832320582]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_3/Body" unique_id=130678833]
+transform = Transform3D(8.6, 0, 0, 0, 9.5, 0, 0, 0, 8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment1_1" type="Node3D" parent="EnvironmentBlock1" unique_id=839409385]
+transform = Transform3D(-1.8, 0, 2.7179243e-07, 0, 1.8, 0, -2.7179243e-07, 0, -1.8, 32.75656, 0, 66.337616)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment1_1" unique_id=1124389580 instance=ExtResource("m26")]
+transform = Transform3D(9.500001, 0, 0, 0, 9.500001, 0, 0, 0, 9.500001, -0.2982483, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment1_1" unique_id=1199361912]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment1_1/Body" unique_id=292495434]
+transform = Transform3D(7.9, 0, 0, 0, 9.5, 0, 0, 0, 8.4, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment1_2" type="Node3D" parent="EnvironmentBlock1" unique_id=2011714136]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 32.75656, 0, 83.579834)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment1_2" unique_id=541466448 instance=ExtResource("m26")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment1_2" unique_id=372268334]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment1_2/Body" unique_id=1146340761]
+transform = Transform3D(7.9, 0, 0, 0, 9.5, 0, 0, 0, 8.4, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_red_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1286581835]
+transform = Transform3D(-1.8, 0, 2.7179243e-07, 0, 1.8, 0, -2.7179243e-07, 0, -1.8, -3.8219185, 0, 65.514854)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_red_1" unique_id=323783453 instance=ExtResource("m27")]
+transform = Transform3D(9.500001, 0, 0, 0, 9.500001, 0, 0, 0, 9.500001, -1.1920929e-07, 0, -0.5717392)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_red_1" unique_id=804698422]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_red_1/Body" unique_id=1304028662]
+transform = Transform3D(7.6, 0, 0, 0, 9.5, 0, 0, 0, 6.8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_red_7" type="Node3D" parent="EnvironmentBlock1" unique_id=1267516320]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, -3.995502, 0, 81.822685)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_red_7" unique_id=1231137621 instance=ExtResource("m27")]
+transform = Transform3D(9.500001, 0, 0, 0, 9.500001, 0, 0, 0, 9.500001, -1.1920929e-07, 0, -0.5717392)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_red_7" unique_id=1283991014]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_red_7/Body" unique_id=259136035]
+transform = Transform3D(7.6, 0, 0, 0, 9.5, 0, 0, 0, 6.8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_red_2" type="Node3D" parent="EnvironmentBlock1" unique_id=1428468957]
+transform = Transform3D(-1.8, 0, 2.7179243e-07, 0, 1.8, 0, -2.7179243e-07, 0, -1.8, -19.052505, 0, 66.513)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_red_2" unique_id=1845121873 instance=ExtResource("m27")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_red_2" unique_id=1377544730]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_red_2/Body" unique_id=1354275836]
+transform = Transform3D(7.6, 0, 0, 0, 9.5, 0, 0, 0, 6.8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_red_3" type="Node3D" parent="EnvironmentBlock1" unique_id=624953245]
+transform = Transform3D(-1.8, 0, 2.7179243e-07, 0, 1.8, 0, -2.7179243e-07, 0, -1.8, -34.756676, 0, 66.59776)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_red_3" unique_id=1170992901 instance=ExtResource("m27")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_red_3" unique_id=136776207]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_red_3/Body" unique_id=525837394]
+transform = Transform3D(7.6, 0, 0, 0, 9.5, 0, 0, 0, 6.8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_red_4" type="Node3D" parent="EnvironmentBlock1" unique_id=546279292]
+transform = Transform3D(-1.8, 0, 2.7179243e-07, 0, 1.8, 0, -2.7179243e-07, 0, -1.8, -51.01129, 0, 66.49537)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_red_4" unique_id=1136238788 instance=ExtResource("m27")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_red_4" unique_id=641974285]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_red_4/Body" unique_id=734206978]
+transform = Transform3D(7.6, 0, 0, 0, 9.5, 0, 0, 0, 6.8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_red_5" type="Node3D" parent="EnvironmentBlock1" unique_id=403097553]
+transform = Transform3D(-7.86805e-08, 0, 1.8, 0, 1.8, 0, -1.8, 0, -7.86805e-08, -66.09825, 0, 55.15886)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_red_5" unique_id=732663619 instance=ExtResource("m27")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_red_5" unique_id=5921771]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_red_5/Body" unique_id=332965877]
+transform = Transform3D(7.6, 0, 0, 0, 9.5, 0, 0, 0, 6.8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_building_apartment_red_6" type="Node3D" parent="EnvironmentBlock1" unique_id=1003712735]
+transform = Transform3D(-7.86805e-08, 0, 1.8, 0, 1.8, 0, -1.8, 0, -7.86805e-08, -66.09826, 0, 40.486507)
+
+[node name="Model" parent="EnvironmentBlock1/env_building_apartment_red_6" unique_id=111958668 instance=ExtResource("m27")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_building_apartment_red_6" unique_id=1425540973]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_building_apartment_red_6/Body" unique_id=763425770]
+transform = Transform3D(7.6, 0, 0, 0, 9.5, 0, 0, 0, 6.8, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_shop_row_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1118343603]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 48.866642, -0.21885633, 63.980537)
+
+[node name="Model" parent="EnvironmentBlock1/env_shop_row_1" unique_id=107702104 instance=ExtResource("m23")]
+transform = Transform3D(-9.5, 0, 8.305164e-07, 0, 9.5, 0, -8.305164e-07, 0, -9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_shop_row_1" unique_id=2085318251]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_shop_row_1/Body" unique_id=72405220]
+transform = Transform3D(7.9, 0, 0, 0, 9.5, 0, 0, 0, 7.2, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_shop_row_2" type="Node3D" parent="EnvironmentBlock1" unique_id=141850966]
+transform = Transform3D(-1.65, 0, -1.4424758e-07, 0, 1.65, 0, 1.4424758e-07, 0, -1.65, 48.866646, -0.21885633, 75.95688)
+
+[node name="Model" parent="EnvironmentBlock1/env_shop_row_2" unique_id=1599496378 instance=ExtResource("m23")]
+transform = Transform3D(-9.5, 0, 8.305164e-07, 0, 9.5, 0, -8.305164e-07, 0, -9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_shop_row_2" unique_id=1643575339]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_shop_row_2/Body" unique_id=212401921]
+transform = Transform3D(7.9, 0, 0, 0, 9.5, 0, 0, 0, 7.2, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_shop_corner_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1602364137]
+transform = Transform3D(-6.9938224e-08, 0, -1.6, 0, 1.6, 0, 1.6, 0, -6.9938224e-08, 61.809666, 0, 61.623177)
+
+[node name="Model" parent="EnvironmentBlock1/env_shop_corner_1" unique_id=1263016670 instance=ExtResource("m24")]
+transform = Transform3D(9.5, 0, 0, 0, 9.5, 0, 0, 0, 9.5, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_shop_corner_1" unique_id=349732458]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_shop_corner_1/Body" unique_id=659868702]
+transform = Transform3D(6, 0, 0, 0, 9.5, 0, 0, 0, 6, 0, 4.75, 0)
+shape = SubResource("unit_box")
+
+[node name="env_grocery_store_1" type="Node3D" parent="EnvironmentBlock1" unique_id=1600213541]
+transform = Transform3D(2.6, 0, 0, 0, 1.572, 0, 0, 0, 1.572, 39.61697, 0, -60.866096)
+
+[node name="Model" parent="EnvironmentBlock1/env_grocery_store_1" unique_id=2064300038 instance=ExtResource("m30")]
+transform = Transform3D(11, 0, 0, 0, 11, 0, 0, 0, 11, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/env_grocery_store_1" unique_id=590590157]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/env_grocery_store_1/Body" unique_id=1616387013]
+transform = Transform3D(11, 0, 0, 0, 3.85, 0, 0, 0, 9.2, 0, 1.93, 0)
+shape = SubResource("unit_box")
+
+[node name="ParkPondRound" type="Node3D" parent="EnvironmentBlock1" unique_id=171877293]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -9.902212, 0.91713643, -18.092134)
+
+[node name="Bottom" type="MeshInstance3D" parent="EnvironmentBlock1/ParkPondRound" unique_id=1699572276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+material_override = SubResource("pond_bottom_mat")
+mesh = SubResource("pond_round_bottom_mesh")
+
+[node name="Water" type="MeshInstance3D" parent="EnvironmentBlock1/ParkPondRound" unique_id=214484910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+material_override = SubResource("pond_water_mat")
+mesh = SubResource("pond_round_water_mesh")
+
+[node name="Body" type="StaticBody3D" parent="EnvironmentBlock1/ParkPondRound" unique_id=1424422099]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock1/ParkPondRound/Body" unique_id=1877332650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("pond_round_shape")
+
+[node name="env_green_bush" parent="." unique_id=1634716632 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 23.5223, 0.07243323, 10.132497)
+
+[node name="env_green_bush2" parent="." unique_id=450922368 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 26.126472, 0.07243323, 10.132497)
+
+[node name="env_green_bush3" parent="." unique_id=1317269013 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 28.743519, 0.07243323, 10.132497)
+
+[node name="env_green_bush4" parent="." unique_id=1266457932 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 31.435268, 0.07243323, 10.132497)
+
+[node name="env_green_bush5" parent="." unique_id=1049280577 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 34.201466, 0.07243323, 10.132497)
+
+[node name="env_green_bush6" parent="." unique_id=17067842 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 36.956966, 0.07243323, 10.132497)
+
+[node name="env_green_bush7" parent="." unique_id=726272705 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 39.675797, 0.07243323, 10.132497)
+
+[node name="env_green_bush8" parent="." unique_id=822725060 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 42.407085, 0.07243323, 10.132497)
+
+[node name="env_green_bush9" parent="." unique_id=1714582266 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 45.29655, 0.07243323, 10.132497)
+
+[node name="env_green_bush10" parent="." unique_id=740215960 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 48.03886, 0.07243323, 10.132497)
+
+[node name="env_green_bush11" parent="." unique_id=26972905 instance=ExtResource("50_rilau")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 51.158237, 0.07243323, 10.132497)
+
+[node name="env_kiosk" parent="." unique_id=275982055 instance=ExtResource("49_4u7n5")]
+transform = Transform3D(-5, 0, 4.371139e-07, 0, 5, 0, -4.371139e-07, 0, -5, -32.84542, 0, -22.151943)
