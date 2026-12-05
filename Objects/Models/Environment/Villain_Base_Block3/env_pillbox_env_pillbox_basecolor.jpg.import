@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8k0ceribh0i7"
-path="res://.godot/imported/env_pillbox_env_pillbox_basecolor.jpg-626754b07317241501a58a963691fd74.ctex"
+path.s3tc="res://.godot/imported/env_pillbox_env_pillbox_basecolor.jpg-626754b07317241501a58a963691fd74.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2fdf82d90d7959b397e0493b1a91cd42"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Environment/Villain_Base_Block3/env_pillbox_env_pillbox_basecolor.jpg"
-dest_files=["res://.godot/imported/env_pillbox_env_pillbox_basecolor.jpg-626754b07317241501a58a963691fd74.ctex"]
+dest_files=["res://.godot/imported/env_pillbox_env_pillbox_basecolor.jpg-626754b07317241501a58a963691fd74.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tsnpypq6d4sk"
-path="res://.godot/imported/env_car_sedan3_black_hi_tripo_image_b3045252-b8e5-4b5f-9892-52bd7f752c98_0_0.jpg-9a21f72e9a75c3e02d001376be01e375.ctex"
+path.s3tc="res://.godot/imported/env_car_sedan3_black_hi_tripo_image_b3045252-b8e5-4b5f-9892-52bd7f752c98_0_0.jpg-9a21f72e9a75c3e02d001376be01e375.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6ed8d260d8cb4acc951a85c40632e258"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Environment/City_Block1/env_car_sedan3_black_hi_tripo_image_b3045252-b8e5-4b5f-9892-52bd7f752c98_0_0.jpg"
-dest_files=["res://.godot/imported/env_car_sedan3_black_hi_tripo_image_b3045252-b8e5-4b5f-9892-52bd7f752c98_0_0.jpg-9a21f72e9a75c3e02d001376be01e375.ctex"]
+dest_files=["res://.godot/imported/env_car_sedan3_black_hi_tripo_image_b3045252-b8e5-4b5f-9892-52bd7f752c98_0_0.jpg-9a21f72e9a75c3e02d001376be01e375.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

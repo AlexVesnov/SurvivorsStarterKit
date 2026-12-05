@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b66fd4me5ex4f"
-path="res://.godot/imported/enemy_warden_0.png-b718090339c065101fb799231ec072b0.ctex"
+path.s3tc="res://.godot/imported/enemy_warden_0.png-b718090339c065101fb799231ec072b0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b030f0b01890e13332f007bd3697ae07"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/enemy_warden_0.png"
-dest_files=["res://.godot/imported/enemy_warden_0.png-b718090339c065101fb799231ec072b0.ctex"]
+dest_files=["res://.godot/imported/enemy_warden_0.png-b718090339c065101fb799231ec072b0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

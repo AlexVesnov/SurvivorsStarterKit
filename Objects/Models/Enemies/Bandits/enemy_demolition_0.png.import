@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tjnppa1hkh5u"
-path="res://.godot/imported/enemy_demolition_0.png-8680d8ff8c0bcf8d7f4c490a7f28c7ae.ctex"
+path.s3tc="res://.godot/imported/enemy_demolition_0.png-8680d8ff8c0bcf8d7f4c490a7f28c7ae.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "76707f6b0584221217fd42c11e435a96"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/enemy_demolition_0.png"
-dest_files=["res://.godot/imported/enemy_demolition_0.png-8680d8ff8c0bcf8d7f4c490a7f28c7ae.ctex"]
+dest_files=["res://.godot/imported/enemy_demolition_0.png-8680d8ff8c0bcf8d7f4c490a7f28c7ae.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://o8twvxh7suq3"
-path="res://.godot/imported/super_goliath_0.png-7bb297a5fa515f600321e1cd9dd1df09.ctex"
+path.s3tc="res://.godot/imported/super_goliath_0.png-7bb297a5fa515f600321e1cd9dd1df09.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "890c6e7b68d394ad7e7bcd6cc8cee4b0"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/super_goliath_0.png"
-dest_files=["res://.godot/imported/super_goliath_0.png-7bb297a5fa515f600321e1cd9dd1df09.ctex"]
+dest_files=["res://.godot/imported/super_goliath_0.png-7bb297a5fa515f600321e1cd9dd1df09.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

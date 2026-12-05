@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvjcids18y0d1"
-path="res://.godot/imported/env_military_truck_env_military_truck_basecolor.jpg-86259b27a3e746654775466008e3c7c8.ctex"
+path.s3tc="res://.godot/imported/env_military_truck_env_military_truck_basecolor.jpg-86259b27a3e746654775466008e3c7c8.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f4c2f44074b9fe05c33684aa8c2879ff"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Environment/Villain_Base_Block3/env_military_truck_env_military_truck_basecolor.jpg"
-dest_files=["res://.godot/imported/env_military_truck_env_military_truck_basecolor.jpg-86259b27a3e746654775466008e3c7c8.ctex"]
+dest_files=["res://.godot/imported/env_military_truck_env_military_truck_basecolor.jpg-86259b27a3e746654775466008e3c7c8.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

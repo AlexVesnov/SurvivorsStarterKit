@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpnbn3rkdx3v4"
-path="res://.godot/imported/env_guard_tower_env_guard_tower_basecolor.jpg-389a089173eaf0babeac40792ae7b289.ctex"
+path.s3tc="res://.godot/imported/env_guard_tower_env_guard_tower_basecolor.jpg-389a089173eaf0babeac40792ae7b289.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6027941ee5badd2b926395f5952a1f2d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Environment/Villain_Base_Block3/env_guard_tower_env_guard_tower_basecolor.jpg"
-dest_files=["res://.godot/imported/env_guard_tower_env_guard_tower_basecolor.jpg-389a089173eaf0babeac40792ae7b289.ctex"]
+dest_files=["res://.godot/imported/env_guard_tower_env_guard_tower_basecolor.jpg-389a089173eaf0babeac40792ae7b289.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

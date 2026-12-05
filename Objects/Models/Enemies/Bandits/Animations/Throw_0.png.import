@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://crypmh75edm2x"
-path="res://.godot/imported/Throw_0.png-7a641f1514e7a301a61e88b6d6dfa704.ctex"
+path.s3tc="res://.godot/imported/Throw_0.png-7a641f1514e7a301a61e88b6d6dfa704.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "25892565749a6331af21ad1f73b27dcd"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/Animations/Throw_0.png"
-dest_files=["res://.godot/imported/Throw_0.png-7a641f1514e7a301a61e88b6d6dfa704.ctex"]
+dest_files=["res://.godot/imported/Throw_0.png-7a641f1514e7a301a61e88b6d6dfa704.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

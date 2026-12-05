@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://61wqn1vfkv2k"
-path="res://.godot/imported/enemy_brute_0.png-29b0f3c08caec53da18134b35fef3740.ctex"
+path.s3tc="res://.godot/imported/enemy_brute_0.png-29b0f3c08caec53da18134b35fef3740.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "12c184b435af987530a0918ef3a695f1"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/enemy_brute_0.png"
-dest_files=["res://.godot/imported/enemy_brute_0.png-29b0f3c08caec53da18134b35fef3740.ctex"]
+dest_files=["res://.godot/imported/enemy_brute_0.png-29b0f3c08caec53da18134b35fef3740.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

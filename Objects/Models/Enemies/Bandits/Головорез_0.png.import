@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqns5ib1jr7xy"
-path="res://.godot/imported/Головорез_0.png-165863083b08ccea4a8f6515a1a88fbb.ctex"
+path.s3tc="res://.godot/imported/Головорез_0.png-165863083b08ccea4a8f6515a1a88fbb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e36845078cd131b91a2528fc8a7a51ea"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/Головорез_0.png"
-dest_files=["res://.godot/imported/Головорез_0.png-165863083b08ccea4a8f6515a1a88fbb.ctex"]
+dest_files=["res://.godot/imported/Головорез_0.png-165863083b08ccea4a8f6515a1a88fbb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c835bu7bnikn2"
-path="res://.godot/imported/Bandit Pistol Idle_0.png-c7031757cabc04898a8de6672d376b00.ctex"
+path.s3tc="res://.godot/imported/Bandit Pistol Idle_0.png-c7031757cabc04898a8de6672d376b00.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d220c27108c52ea3bf3d5dd80ad14408"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/Animations/Bandit Pistol Idle_0.png"
-dest_files=["res://.godot/imported/Bandit Pistol Idle_0.png-c7031757cabc04898a8de6672d376b00.ctex"]
+dest_files=["res://.godot/imported/Bandit Pistol Idle_0.png-c7031757cabc04898a8de6672d376b00.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

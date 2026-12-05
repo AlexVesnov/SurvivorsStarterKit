@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgnq1wuftg3bu"
-path="res://.godot/imported/tripo_rgb_a11acb0b-ad5e-4c4f-9d12-ebe1771b77a7.png-6706f7de3e3081bf011b9b49917c75c2.ctex"
+path.s3tc="res://.godot/imported/tripo_rgb_a11acb0b-ad5e-4c4f-9d12-ebe1771b77a7.png-6706f7de3e3081bf011b9b49917c75c2.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/Bandit with pistol/tripo_convert_3947919b-934d-4bc3-af2f-b67b789dcc95.fbm/tripo_rgb_a11acb0b-ad5e-4c4f-9d12-ebe1771b77a7.png"
-dest_files=["res://.godot/imported/tripo_rgb_a11acb0b-ad5e-4c4f-9d12-ebe1771b77a7.png-6706f7de3e3081bf011b9b49917c75c2.ctex"]
+dest_files=["res://.godot/imported/tripo_rgb_a11acb0b-ad5e-4c4f-9d12-ebe1771b77a7.png-6706f7de3e3081bf011b9b49917c75c2.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

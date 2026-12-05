@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxof5x2jja371"
-path="res://.godot/imported/enemy_ram_0.png-69d7d71abdea94c1f6f5dfc0c91d21ca.ctex"
+path.s3tc="res://.godot/imported/enemy_ram_0.png-69d7d71abdea94c1f6f5dfc0c91d21ca.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1ba17b194a69a6f94acb08af0402de5a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/enemy_ram_0.png"
-dest_files=["res://.godot/imported/enemy_ram_0.png-69d7d71abdea94c1f6f5dfc0c91d21ca.ctex"]
+dest_files=["res://.godot/imported/enemy_ram_0.png-69d7d71abdea94c1f6f5dfc0c91d21ca.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

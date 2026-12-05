@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6bbh63hg2p65"
-path="res://.godot/imported/OMA Running_0.png-787c8ea86a4e434f493d6744bfdedf5d.ctex"
+path.s3tc="res://.godot/imported/OMA Running_0.png-787c8ea86a4e434f493d6744bfdedf5d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "54616506e49b01f13b668d355624f560"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Heroes/OneManArmy/OMA Running_0.png"
-dest_files=["res://.godot/imported/OMA Running_0.png-787c8ea86a4e434f493d6744bfdedf5d.ctex"]
+dest_files=["res://.godot/imported/OMA Running_0.png-787c8ea86a4e434f493d6744bfdedf5d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

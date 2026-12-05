@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dr1l0wqmbgeh3"
-path="res://.godot/imported/enemy_fighter_mixamo_tripo_rgb_99bd6137-fb51-4e2c-9dcd-b855b7e3ae77.png-0e8513465004b6664c854cd423d391b8.ctex"
+path.s3tc="res://.godot/imported/enemy_fighter_mixamo_tripo_rgb_99bd6137-fb51-4e2c-9dcd-b855b7e3ae77.png-0e8513465004b6664c854cd423d391b8.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2203336bf7f7d716b45a019e29c05d69"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/enemy_fighter_mixamo_tripo_rgb_99bd6137-fb51-4e2c-9dcd-b855b7e3ae77.png"
-dest_files=["res://.godot/imported/enemy_fighter_mixamo_tripo_rgb_99bd6137-fb51-4e2c-9dcd-b855b7e3ae77.png-0e8513465004b6664c854cd423d391b8.ctex"]
+dest_files=["res://.godot/imported/enemy_fighter_mixamo_tripo_rgb_99bd6137-fb51-4e2c-9dcd-b855b7e3ae77.png-0e8513465004b6664c854cd423d391b8.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

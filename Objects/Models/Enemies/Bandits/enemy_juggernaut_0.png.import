@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d301pa421pkjk"
-path="res://.godot/imported/enemy_juggernaut_0.png-ae45cdfbacdc3e1dac0c3451265803fa.ctex"
+path.s3tc="res://.godot/imported/enemy_juggernaut_0.png-ae45cdfbacdc3e1dac0c3451265803fa.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "098fdddf0063ca37f560d06332a69498"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/enemy_juggernaut_0.png"
-dest_files=["res://.godot/imported/enemy_juggernaut_0.png-ae45cdfbacdc3e1dac0c3451265803fa.ctex"]
+dest_files=["res://.godot/imported/enemy_juggernaut_0.png-ae45cdfbacdc3e1dac0c3451265803fa.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

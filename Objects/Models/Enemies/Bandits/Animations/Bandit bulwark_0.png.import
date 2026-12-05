@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://y23xvmnrmval"
-path="res://.godot/imported/Bandit bulwark_0.png-615fdaaaf9610b0dc25ccdf07f43971a.ctex"
+path.s3tc="res://.godot/imported/Bandit bulwark_0.png-615fdaaaf9610b0dc25ccdf07f43971a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "25892565749a6331af21ad1f73b27dcd"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/Animations/Bandit bulwark_0.png"
-dest_files=["res://.godot/imported/Bandit bulwark_0.png-615fdaaaf9610b0dc25ccdf07f43971a.ctex"]
+dest_files=["res://.godot/imported/Bandit bulwark_0.png-615fdaaaf9610b0dc25ccdf07f43971a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cl85l04wf5r4b"
-path="res://.godot/imported/elite_heavy_0.png-cfc4a008e04e98188a32cead643da997.ctex"
+path.s3tc="res://.godot/imported/elite_heavy_0.png-cfc4a008e04e98188a32cead643da997.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9903d2fac185ed29495d9d8a0e539bdc"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/elite_heavy_0.png"
-dest_files=["res://.godot/imported/elite_heavy_0.png-cfc4a008e04e98188a32cead643da997.ctex"]
+dest_files=["res://.godot/imported/elite_heavy_0.png-cfc4a008e04e98188a32cead643da997.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
