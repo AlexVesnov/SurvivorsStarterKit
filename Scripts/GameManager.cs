@@ -76,6 +76,10 @@ public partial class GameManager : Node
     private Label _gameTimeLabel;
     private ProgressBar _playerXpBar;
     private ProgressBar _playerLifeBar;
+    private Label _playerLevelLabel;   // HUD v2 (26.11): уровень у полосы HP
+    private Label _playerKillsLabel;   // HUD v2 (26.11): счётчик убийств
+    private TextureRect _playerPortrait; // HUD v2 (26.11): портрет героя
+    private int _kills;
     private bool _runEndedByDeath; // телеметрия: reason предыдущего забега
 
     public LevelUpSystem LevelUp => _levelUp;
@@ -134,6 +138,13 @@ public partial class GameManager : Node
         _gameTimeLabel = hud.GetNodeOrNull<Label>("GameTime");
         _playerXpBar = hud.GetNodeOrNull<ProgressBar>("PlayerXPBar");
         _playerLifeBar = hud.GetNodeOrNull<ProgressBar>("PlayerLifeBar");
+        _playerLevelLabel = hud.GetNodeOrNull<Label>("PlayerLevel");
+        _playerKillsLabel = hud.GetNodeOrNull<Label>("PlayerKills");
+        _playerPortrait = hud.GetNodeOrNull<TextureRect>("PlayerPortrait");
+        GameEvents.EnemyDied -= OnEnemyDiedHud; // защита от повторного ResolveHud
+        GameEvents.EnemyDied += OnEnemyDiedHud;
+        _kills = 0;
+        if (_playerKillsLabel != null) _playerKillsLabel.Text = "УБИТО: 0";
 
         var upgradeView = hud.GetNodeOrNull<UpgradeView>("UpgradeContainer");
         _upgradeView = upgradeView;
@@ -157,6 +168,10 @@ public partial class GameManager : Node
         // Комбо-ряд не живёт между уровнями: новый уровень — чистый ряд.
         Row?.Reset();
 
+        // Сложность выбрана на экране старта (start_weapon.tscn, 26.11) —
+        // применяем к модели ДО создания LevelFlow и первого тика спавна.
+        _enemyManager.Model.DifficultyIndex = RunState.DifficultyIndex;
+
         // Не null: к моменту следующего физического тика новый Player уже создан,
         // иначе SpawnEnemy упадёт с NullReferenceException и забег «замерзнет».
         Player = GetNodeOrNull<Player>("/root/MainScene/Player");
@@ -168,23 +183,77 @@ public partial class GameManager : Node
         _levelFlow?.Dispose();
         _levelFlow = new LevelFlow(this);
 
+        // M6.5/арена: видимый блок (город/порт) по данным уровня цепочки.
+        // Сцена перезагружается между уровнями — своп выполняется на загрузке.
+        ApplyArenaBlock(_levelFlow.CurrentLevel?.ArenaBlock ?? 1);
+
         // M4: переносим забег между уровнями — билд/HP/опыт/золото из RunState.
         ApplyRunState();
 
+        // Специализация героя (25.11): один раз при старте СВЕЖЕГО забега —
+        // модификаторы со SourceId hero_spec. На уровнях 2+ эффект уже
+        // захвачен в RunState.Stats (портал) и восстановлен ApplyRunState —
+        // повторное применение задублировало бы модификаторы.
+        if (RunState.HeroPicked && !RunState.HasState)
+            HeroSpec.Apply(Player, RunState.SpecializationIndex);
+
         // Золото (M4) и таймлайн enrage (M4) — из кода (урок дня 5).
-        hud.AddChild(new GoldCounter { Position = new Vector2(10, 70) });
+        hud.AddChild(new GoldCounter
+        {
+            // HUD v2: золото справа сверху, под счётчиком убийств.
+            AnchorLeft = 1f, AnchorRight = 1f, AnchorTop = 0f, AnchorBottom = 0f,
+            OffsetLeft = -220, OffsetRight = -20, OffsetTop = 70, OffsetBottom = 110,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        });
         hud.AddChild(new EnrageTimeline());
+
+        // HUD v2: портрет выбранного героя у полосы HP.
+        if (_playerPortrait != null)
+        {
+            string artPath = RunState.HeroIndex switch
+            {
+                1 => "res://Resources/UI/Art/hero_tarantul.png",
+                2 => "res://Resources/UI/Art/hero_elementalist.png",
+                3 => "res://Resources/UI/Art/hero_deadpool.jpg",
+                _ => "res://Resources/UI/Art/hero_oma.jpg",
+            };
+            var tex = GD.Load<Texture2D>(artPath);
+            if (tex != null) _playerPortrait.Texture = tex;
+        }
+        if (_playerLevelLabel != null)
+            _playerLevelLabel.Text = _level.ToString();
 
         // Квадраты кулдаунов способностей + открытая связка (M6.2+6.6).
         hud.AddChild(new ComboHud());
 
-        // M6.4+: свежий забег — вместо жёсткого Грома из player.tscn игрок
-        // выбирает стартовое ручное оружие (пауза до выбора). На уровнях 2+
-        // оружие восстановилось из RunState — выбор не нужен.
+        // M6.4+/26.11: стартовое оружие выбрано на экране сложности (ДО
+        // загрузки арены) — экипируем первой руке из RunState. Фолбэк:
+        // первое ручное из каталога (прямой запуск main_scene без меню).
         if (!RunState.HasState && RunState.LevelIndex == 0
             && !Player.GetChildren().OfType<AutoWeapon>().Any())
-            hud.AddChild(new StartWeaponView());
+            EquipStartWeapon();
         return true;
+    }
+
+    /// Экипировка стартового оружия первой руке (26.11): выбор сделан на
+    /// экране сложности, id — в RunState.StartWeaponId. Имя ноды —
+    /// PascalCase от WeaponId: переживает захват/восстановление RunState
+    /// (поиск по имени идёт первым).
+    private void EquipStartWeapon()
+    {
+        var catalog = _shopData?.Catalog;
+        if (catalog == null) return;
+        var config = catalog.FirstOrDefault(c => c != null
+            && c.Slot == WeaponSlot.Hand && c.WeaponId == RunState.StartWeaponId)
+            ?? catalog.FirstOrDefault(c => c != null && c.Slot == WeaponSlot.Hand);
+        if (config == null || string.IsNullOrEmpty(config.WeaponScenePath)) return;
+        var scene = GD.Load<PackedScene>(config.WeaponScenePath);
+        if (scene == null) return;
+        var weapon = scene.Instantiate<AutoWeapon>();
+        weapon.Config = config;
+        weapon.Name = string.Concat(config.WeaponId.Split('_')
+            .Select(s => s.Length > 0 ? char.ToUpperInvariant(s[0]) + s[1..] : s));
+        Player.AddChild(weapon);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -630,6 +699,62 @@ public partial class GameManager : Node
             Mathf.Clamp(pos.Z, -ArenaHalfExtent, ArenaHalfExtent));
     }
 
+    /// Блок арены по данным уровня цепочки (LevelData.ArenaBlock):
+    /// оба комплекта (пол + реквизит) живут в MainScene, видимым
+    /// остаётся один. Временная раскладка (владелец 24.11): блок 2 со
+    /// 2-го уровня для проверки порта; вернуть последовательность —
+    /// поменять ArenaBlock в level_chain.tres.
+    private void ApplyArenaBlock(int block)
+    {
+        var main = GetNodeOrNull("/root/MainScene");
+        if (main == null) return;
+        int b = block <= 1 ? 1 : block >= 3 ? 3 : 2;
+        SetNodeVisible(main, "ArenaBlock1", b == 1);
+        SetNodeVisible(main, "ArenaBlock2", b == 2);
+        SetNodeVisible(main, "ArenaBlock3", b == 3);
+    }
+
+    /// Кэш исходных физических слоёв скрытых тел: у невидимого узла
+    /// коллизии продолжают работать (Visible не отключает физику) —
+    /// без гашения слоёв скрытый блок даёт «невидимые стены» (баг
+    /// владельца 24.11). Ключ — InstanceId тела, значение — layer|mask.
+    private readonly Dictionary<ulong, Vector2I> _hiddenCollision = new();
+
+    private void SetNodeVisible(Node main, string name, bool visible)
+    {
+        var node = main.GetNodeOrNull(name);
+        if (node is Node3D n3)
+        {
+            n3.Visible = visible;
+            SetPhysicsEnabled(node, visible);
+        }
+    }
+
+    private void SetPhysicsEnabled(Node node, bool enabled)
+    {
+        if (node is CollisionObject3D co)
+        {
+            ulong id = co.GetInstanceId();
+            if (enabled)
+            {
+                if (_hiddenCollision.TryGetValue(id, out var lm))
+                {
+                    co.CollisionLayer = (uint)lm.X;
+                    co.CollisionMask = (uint)lm.Y;
+                    _hiddenCollision.Remove(id);
+                }
+            }
+            else if (!_hiddenCollision.ContainsKey(id))
+            {
+                _hiddenCollision[id] = new Vector2I((int)co.CollisionLayer, (int)co.CollisionMask);
+                co.CollisionLayer = 0;
+                co.CollisionMask = 0;
+            }
+        }
+        foreach (var child in node.GetChildren())
+            SetPhysicsEnabled(child, enabled);
+    }
+
     /// Четыре невидимые стены по краю арены — в MainScene один комплект.
     /// Слой 1: герой (mask 9) и враги (mask 15) упираются, снаряды маской 2
     /// летят сквозь (не застревают у границы).
@@ -669,7 +794,17 @@ public partial class GameManager : Node
     private void OnLevelChanged(int level)
     {
         _level = level;
+        if (_playerLevelLabel != null && GodotObject.IsInstanceValid(_playerLevelLabel))
+            _playerLevelLabel.Text = level.ToString();
         UpdateLifeBar();
+    }
+
+    /// HUD v2 (26.11): счётчик убийств в правом верхнем углу.
+    private void OnEnemyDiedHud(Enemy _, DamageInfo _info)
+    {
+        _kills++;
+        if (_playerKillsLabel != null && GodotObject.IsInstanceValid(_playerKillsLabel))
+            _playerKillsLabel.Text = $"УБИТО: {_kills}";
     }
 
     // Урон и лечение — сразу отражаем на полоске HP,

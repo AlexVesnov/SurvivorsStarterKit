@@ -187,10 +187,9 @@ public partial class Player : CharacterBody3D
 
         if (_animController != null && _animController.HasAnimations)
         {
-            // Клипы есть: покачка/крен не нужны (есть в анимациях),
-            // ориентацию по направлению бега всё равно задаём кодом.
-            if (!Mathf.IsZeroApprox(velocity.Length()))
-                _visual.LookAt(Position + 10 * velocity, Vector3.Up, true);
+            // Клипы есть: покачка/крен не нужны (есть в анимациях).
+            // Ориентацию визуала задаёт HeroAnimationController (к цели
+            // с гистерезисом) — здесь ничего не трогаем.
             return;
         }
 

@@ -16,8 +16,19 @@ public partial class EnrageAnnouncer : Label
     {
         Text = "";
         HorizontalAlignment = HorizontalAlignment.Center;
-        AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.2f));
+        // Комикс-телеграф (мокап HUD v2, 26.11): оранжевая панель-«баннер»
+        // с чёрной обводкой, крупный Russo One.
+        AddThemeColorOverride("font_color", ComicTheme.Ink);
+        AddThemeColorOverride("font_shadow_color", new Color(1, 1, 1, 0.35f));
+        AddThemeConstantOverride("shadow_offset_x", 2);
+        AddThemeConstantOverride("shadow_offset_y", 2);
+        AddThemeFontOverride("font", ComicTheme.Russo());
         AddThemeFontSizeOverride("font_size", 42);
+
+        var style = ComicTheme.PanelBox(ComicTheme.Orange, border: 6, skew: 18);
+        style.ContentMarginLeft = 28;
+        style.ContentMarginRight = 28;
+        AddThemeStyleboxOverride("normal", style);
 
         // Растягиваемся по ширине родителя, anchor — верх по центру.
         SetAnchorsPreset(LayoutPreset.CenterTop);
@@ -39,7 +50,7 @@ public partial class EnrageAnnouncer : Label
         GameEvents.EnemyPhaseChanged -= OnBossPhase;
     }
 
-    private void OnEnrageStage(int stage) => ShowText($"⚠ ЭСКАЛАЦИЯ {stage}");
+    private void OnEnrageStage(int stage) => ShowText($"!! ЭСКАЛАЦИЯ {stage} !!");
 
     private void OnBossPhase(string phaseName, Vector3 _, int _summons)
     {

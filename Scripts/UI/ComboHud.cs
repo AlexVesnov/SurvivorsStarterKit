@@ -232,7 +232,7 @@ public partial class ComboHud : Control
         foreach (var (slot, index, key) in defs)
         {
             var panel = new PanelContainer { CustomMinimumSize = new Vector2(56, 56) };
-            panel.AddThemeStyleboxOverride("panel", SquareStyle(new Color(0.10f, 0.11f, 0.15f, 0.88f)));
+            panel.AddThemeStyleboxOverride("panel", SquareStyle(new Color(ComicTheme.Paper, 0.95f)));
 
             var inner = new MarginContainer();
             inner.AddThemeConstantOverride("margin_left", 4);
@@ -249,8 +249,9 @@ public partial class ComboHud : Control
                 Text = "",
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
+            symbol.AddThemeFontOverride("font", ComicTheme.Russo());
             symbol.AddThemeFontSizeOverride("font_size", 24);
-            symbol.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.9f));
+            symbol.AddThemeColorOverride("font_color", ComicTheme.Ink);
             symbol.SizeFlagsVertical = SizeFlags.ExpandFill;
             vb.AddChild(symbol);
 
@@ -259,8 +260,9 @@ public partial class ComboHud : Control
                 Text = key,
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
+            keyLabel.AddThemeFontOverride("font", ComicTheme.Russo());
             keyLabel.AddThemeFontSizeOverride("font_size", 10);
-            keyLabel.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.55f));
+            keyLabel.AddThemeColorOverride("font_color", ComicTheme.SubText);
             vb.AddChild(keyLabel);
 
             // Оверлей кулдауна: тёмная плашка + секунды. Поверх панели.
@@ -279,8 +281,12 @@ public partial class ComboHud : Control
                 VerticalAlignment = VerticalAlignment.Center,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
+            cooldown.AddThemeFontOverride("font", ComicTheme.Russo());
             cooldown.AddThemeFontSizeOverride("font_size", 18);
-            cooldown.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.95f));
+            cooldown.AddThemeColorOverride("font_color", ComicTheme.Yellow);
+            cooldown.AddThemeColorOverride("font_shadow_color", ComicTheme.Ink);
+            cooldown.AddThemeConstantOverride("shadow_offset_x", 2);
+            cooldown.AddThemeConstantOverride("shadow_offset_y", 2);
             cooldown.SetAnchorsPreset(LayoutPreset.FullRect);
             panel.AddChild(cooldown);
 
@@ -353,9 +359,16 @@ public partial class ComboHud : Control
 
     private static StyleBoxFlat SquareStyle(Color bg)
     {
-        var style = new StyleBoxFlat { BgColor = bg, BorderColor = new Color(1, 1, 1, 0.14f) };
-        style.SetBorderWidthAll(2);
-        style.SetCornerRadiusAll(6);
+        var style = new StyleBoxFlat
+        {
+            BgColor = bg,
+            BorderColor = ComicTheme.Ink,
+            ShadowColor = new Color(0, 0, 0, 0.4f),
+            ShadowSize = 3,
+            ShadowOffset = new Vector2(2, 2),
+        };
+        style.SetBorderWidthAll(3);
+        style.SetCornerRadiusAll(4);
         return style;
     }
 }

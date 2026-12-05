@@ -11,8 +11,12 @@ public partial class GoldCounter : Label
     public override void _Ready()
     {
         Text = "0";
-        AddThemeColorOverride("font_color", new Color(1f, 0.82f, 0.25f));
-        AddThemeFontSizeOverride("font_size", 24);
+        AddThemeColorOverride("font_color", ComicTheme.Yellow);
+        AddThemeColorOverride("font_shadow_color", ComicTheme.Ink);
+        AddThemeConstantOverride("shadow_offset_x", 2);
+        AddThemeConstantOverride("shadow_offset_y", 2);
+        AddThemeFontOverride("font", ComicTheme.Russo());
+        AddThemeFontSizeOverride("font_size", 26);
         GameEvents.GoldChanged += OnGoldChanged;
         OnGoldChanged(RunState.Gold);
     }

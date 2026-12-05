@@ -36,6 +36,21 @@ public static class RunState
     public static float Xp { get; set; }
     public static bool HasState { get; private set; }  // false = свежий забег
 
+    /// Выбор героя и специализации на экране старта (26.11): индексы
+    /// выбора, заданные ДО первого уровня. Специализация применяется к
+    /// статам героя один раз при старте забега (HeroSpec.Apply).
+    public static int HeroIndex { get; set; }
+    public static int SpecializationIndex { get; set; }
+    public static bool HeroPicked { get; set; }
+
+    /// Выбор на экране «Сложность и стартовое оружие» (26.11) — сделан
+    /// ДО загрузки арены, применяется GameManager в ResolveHud: индекс
+    /// сложности — в ScalingModel, стартовое оружие — первой руке героя.
+    /// Не сбрасываем в Reset (как HeroIndex) — повторный заход на экран
+    /// покажет прошлый выбор.
+    public static int DifficultyIndex { get; set; }
+    public static string StartWeaponId { get; set; } = "";
+
     public static readonly List<WeaponBuild> Weapons = new();
     public static readonly List<StatBuild> Stats = new();
 
