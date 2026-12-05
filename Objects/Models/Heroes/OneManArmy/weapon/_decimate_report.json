@@ -1,0 +1,142 @@
+[
+  {
+    "name": "wpn_back_mount",
+    "tris_before": 21322,
+    "tris_after": 21322,
+    "kb_before": 4139.5,
+    "kb_after": 1102.7
+  },
+  {
+    "name": "wpn_chain_blades",
+    "tris_before": 21037,
+    "tris_after": 21037,
+    "kb_before": 1992.1,
+    "kb_after": 989.5
+  },
+  {
+    "name": "wpn_chain_blades_disc",
+    "tris_before": 974,
+    "tris_after": 974,
+    "kb_before": 146.7,
+    "kb_after": 146.4
+  },
+  {
+    "name": "wpn_cyclon",
+    "tris_before": 19431,
+    "tris_after": 19431,
+    "kb_before": 3100.9,
+    "kb_after": 883.5
+  },
+  {
+    "name": "wpn_dalnoboy",
+    "tris_before": 5236,
+    "tris_after": 5236,
+    "kb_before": 1028.4,
+    "kb_after": 352.7
+  },
+  {
+    "name": "wpn_electro_sabres",
+    "tris_before": 1998,
+    "tris_after": 1998,
+    "kb_before": 456.1,
+    "kb_after": 456.0
+  },
+  {
+    "name": "wpn_emi_morta",
+    "tris_before": 31018,
+    "tris_after": 31018,
+    "kb_before": 4716.0,
+    "kb_after": 1508.5
+  },
+  {
+    "name": "wpn_grom",
+    "tris_before": 3875,
+    "tris_after": 3875,
+    "kb_before": 878.3,
+    "kb_after": 272.7
+  },
+  {
+    "name": "wpn_krio_blaster",
+    "tris_before": 10330,
+    "tris_after": 10330,
+    "kb_before": 1332.8,
+    "kb_after": 588.0
+  },
+  {
+    "name": "wpn_kuvarda",
+    "tris_before": 5064,
+    "tris_after": 5064,
+    "kb_before": 1101.3,
+    "kb_after": 364.9
+  },
+  {
+    "name": "wpn_myasorubka",
+    "tris_before": 4194,
+    "tris_after": 4194,
+    "kb_before": 867.5,
+    "kb_after": 287.9
+  },
+  {
+    "name": "wpn_plasmatron",
+    "tris_before": 20220,
+    "tris_after": 20220,
+    "kb_before": 3822.8,
+    "kb_after": 991.8
+  },
+  {
+    "name": "wpn_plazma_igly",
+    "tris_before": 4563,
+    "tris_after": 4563,
+    "kb_before": 881.3,
+    "kb_after": 297.0
+  },
+  {
+    "name": "wpn_plazmagan",
+    "tris_before": 21026,
+    "tris_after": 21026,
+    "kb_before": 4456.4,
+    "kb_after": 1116.7
+  },
+  {
+    "name": "wpn_relsotron",
+    "tris_before": 5139,
+    "tris_after": 5139,
+    "kb_before": 1182.8,
+    "kb_after": 374.0
+  },
+  {
+    "name": "wpn_repulsory",
+    "tris_before": 3996,
+    "tris_after": 3996,
+    "kb_before": 876.9,
+    "kb_after": 285.6
+  },
+  {
+    "name": "wpn_titan_blades",
+    "tris_before": 1934,
+    "tris_after": 1934,
+    "kb_before": 567.1,
+    "kb_after": 566.9
+  },
+  {
+    "name": "wpn_tolchok",
+    "tris_before": 21336,
+    "tris_after": 21336,
+    "kb_before": 3541.3,
+    "kb_after": 1009.9
+  },
+  {
+    "name": "wpn_zalp",
+    "tris_before": 20159,
+    "tris_after": 20159,
+    "kb_before": 3730.5,
+    "kb_after": 1036.3
+  },
+  {
+    "name": "wpn_zalp_rocket",
+    "tris_before": 9518,
+    "tris_after": 9518,
+    "kb_before": 2043.4,
+    "kb_after": 403.8
+  }
+]

@@ -1,0 +1,180 @@
+[gd_scene format=3 uid="uid://qpxeenxc0vqt"]
+
+[ext_resource type="Script" uid="uid://bmniplcu3x0bj" path="res://Tools/calib_preview.gd" id="1_vski2"]
+[ext_resource type="PackedScene" uid="uid://ci4rylf6hthqd" path="res://Objects/Models/Heroes/OneManArmy/oma_hero.glb" id="2_gyv8c"]
+[ext_resource type="PackedScene" uid="uid://b510n5cuxh1j7" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_grom.glb" id="3_kyo1q"]
+[ext_resource type="PackedScene" uid="uid://ccpobo7d80wcp" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_myasorubka.glb" id="4_b7iau"]
+[ext_resource type="PackedScene" uid="uid://d2urkqqefr0m3" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_titan_blades.glb" id="5_s2no2"]
+[ext_resource type="PackedScene" uid="uid://s4r1ita574nb" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_electro_sabres.glb" id="6_x6ev3"]
+[ext_resource type="PackedScene" uid="uid://dev6hq6bm8jhf" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_repulsory.glb" id="7_dd17q"]
+[ext_resource type="PackedScene" uid="uid://bxtvd8bh7jxx1" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_plazma_igly.glb" id="8_3r5id"]
+[ext_resource type="PackedScene" uid="uid://c8tmlclx1gand" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_dalnoboy.glb" id="9_bv8lm"]
+[ext_resource type="PackedScene" uid="uid://jroldkq7eg0b" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_krio_blaster.glb" id="10_2avob"]
+[ext_resource type="PackedScene" uid="uid://cfxlf7u5evyks" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_kuvarda.glb" id="11_eh4ir"]
+[ext_resource type="PackedScene" uid="uid://d5h6rb2ubude" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_relsotron.glb" id="12_sakhg"]
+[ext_resource type="PackedScene" uid="uid://c68ipaqpt3ler" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_chain_blades.glb" id="13_l5sy3"]
+[ext_resource type="PackedScene" uid="uid://cu6dry746wl67" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_plasmatron.glb" id="14_0vpo4"]
+[ext_resource type="PackedScene" uid="uid://71ia70ykyyet" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_zalp.glb" id="15_8cc56"]
+[ext_resource type="PackedScene" uid="uid://j22olwyxto41" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_tolchok.glb" id="16_xis8i"]
+[ext_resource type="PackedScene" uid="uid://dqd7i0a2kut48" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_emi_morta.glb" id="17_8by7e"]
+[ext_resource type="PackedScene" uid="uid://6eldx8jmr5nj" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_back_mount.glb" id="18_7ut4x"]
+[ext_resource type="PackedScene" uid="uid://b407u8n0tcsha" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_cyclon.glb" id="19_bj0wn"]
+[ext_resource type="PackedScene" uid="uid://0heusiiof7dv" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_plazmagan.glb" id="20_bbtti"]
+[ext_resource type="PackedScene" uid="uid://73cbgtq6vi4f" path="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_chain_blades_disc.glb" id="21_disc"]
+
+[node name="CalibLoadout" type="Node3D" unique_id=385726706]
+process_priority = 100
+script = ExtResource("1_vski2")
+pose_anim = "pistol_idle"
+freeze = true
+
+[node name="Hero" parent="." unique_id=439912263 instance=ExtResource("2_gyv8c")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="Sockets" type="Node3D" parent="." unique_id=1877895299]
+
+[node name="HandL" type="Node3D" parent="Sockets" unique_id=893900425]
+transform = Transform3D(0.3547884, 0.10977414, -0.92847985, -0.92405164, -0.10999409, -0.36610088, -0.14231573, 0.9878516, 0.06241235, 0.2617376, 2.4281528, 0.86796594)
+metadata/bone = "mixamorig_LeftHand"
+
+[node name="grom_L" parent="Sockets/HandL" unique_id=1978743047 instance=ExtResource("3_kyo1q")]
+transform = Transform3D(0.09859843, 0.12760238, -0.2529749, 0.19057241, 0.16834606, 0.15919171, 0.20966823, -0.2130196, -0.025729511, -0.111381054, -0.14051694, -0.08118069)
+visible = false
+
+[node name="myasorubka_L" parent="Sockets/HandL" unique_id=804583428 instance=ExtResource("4_b7iau")]
+transform = Transform3D(0.03146643, -0.317446, -0.14400731, 0.24923627, -0.08059982, 0.23213178, -0.24370345, -0.123417705, 0.21880773, -0.03249216, -0.06844431, -0.14679098)
+visible = false
+
+[node name="titan_blades_L" parent="Sockets/HandL" unique_id=1490780911 instance=ExtResource("5_s2no2")]
+transform = Transform3D(-0.33502847, 0.8410977, -0.55202883, -0.61262417, 0.14795522, 1.009331, 0.71585923, 0.52025855, 0.60541785, -0.20936751, 0.16952628, 0.002140522)
+visible = false
+
+[node name="electro_sabres_L" parent="Sockets/HandL" unique_id=432512564 instance=ExtResource("6_x6ev3")]
+transform = Transform3D(0.021965459, 0.33049992, 0.7928687, 0.61533505, 0.28451595, -0.22422978, -0.3329898, 0.54755944, -0.3620541, -0.34927535, 0.051210105, -0.15270364)
+visible = false
+
+[node name="repulsory_L" parent="Sockets/HandL" unique_id=1587074242 instance=ExtResource("7_dd17q")]
+transform = Transform3D(0.12942988, -0.39962867, -0.16138731, 0.3097911, -0.030885313, 0.32492593, -0.29963082, -0.20455788, 0.26622978, 0.0010385513, -0.0679006, -0.07890618)
+visible = false
+
+[node name="plazma_igly_L" parent="Sockets/HandL" unique_id=1367484189 instance=ExtResource("8_3r5id")]
+transform = Transform3D(-0.10568042, -0.07149187, 0.21293518, 0.24837914, -0.1298935, 0.03528253, 0.13091888, 0.18872383, 0.1049476, -0.06545663, -0.009177864, -0.1978029)
+visible = false
+
+[node name="HandR" type="Node3D" parent="Sockets" unique_id=2004236490]
+transform = Transform3D(0.2492373, -0.7264799, 0.64039654, 0.9042791, -0.062112078, -0.42239955, 0.34664115, 0.684375, 0.64145994, -0.65480244, 2.3532958, 0.71172136)
+metadata/bone = "mixamorig_RightHand"
+
+[node name="grom_R" parent="Sockets/HandR" unique_id=1244821802 instance=ExtResource("3_kyo1q")]
+transform = Transform3D(0.23697804, -0.10337643, -0.1521669, 0.1819089, 0.16864134, 0.16872829, 0.02739694, -0.22555147, 0.195898, 0.13300943, -0.14147478, -0.054926395)
+visible = false
+
+[node name="myasorubka_R" parent="Sockets/HandR" unique_id=901971367 instance=ExtResource("4_b7iau")]
+transform = Transform3D(0.1244999, 0.31340814, 0.09367585, -0.22487172, 0.009212397, 0.2680443, 0.23755507, -0.15553322, 0.20463884, 0.06303501, -0.05326736, -0.11691654)
+visible = false
+
+[node name="titan_blades_R" parent="Sockets/HandR" unique_id=302845325 instance=ExtResource("5_s2no2")]
+transform = Transform3D(0.45810926, 0.874637, 0.20614609, -0.59416145, 0.16861475, 1.0224153, 0.6611421, -0.45451006, 0.77599645, 0.12728322, 0.26306367, 0.121289015)
+visible = false
+
+[node name="electro_sabres_R" parent="Sockets/HandR" unique_id=1377818422 instance=ExtResource("6_x6ev3")]
+transform = Transform3D(0.31777948, -0.43502417, -0.5746596, -0.21711041, 0.39310175, -0.69038737, 0.58470535, 0.3823949, 0.055968374, 0.38205385, 0.08158994, -0.12841892)
+visible = false
+
+[node name="repulsory_R" parent="Sockets/HandR" unique_id=1247211765 instance=ExtResource("7_dd17q")]
+transform = Transform3D(0.101625115, 0.4129736, 0.14705464, -0.28227332, -0.053849876, 0.3462976, 0.33540186, -0.17044917, 0.24688642, 0.04038477, 0.0072128177, -0.08911443)
+visible = false
+
+[node name="plazma_igly_R" parent="Sockets/HandR" unique_id=1607614757 instance=ExtResource("8_3r5id")]
+transform = Transform3D(0.07789682, -0.08572884, -0.21533014, 0.24417841, 0.13942797, 0.001022899, 0.1559134, -0.17552891, 0.10598046, 0.1409533, -0.08697307, -0.028033853)
+visible = false
+
+[node name="ShoulderL" type="Node3D" parent="Sockets" unique_id=2100542782]
+transform = Transform3D(0.4019136, 0.8168746, -0.41374058, 0.20837004, -0.5215768, -0.82736903, -0.8916543, 0.24631974, -0.37984103, 0.116996065, 2.5144622, 0.12317087)
+metadata/bone = "mixamorig_LeftShoulder"
+
+[node name="dalnoboy_L" parent="Sockets/ShoulderL" unique_id=887577165 instance=ExtResource("9_bv8lm")]
+transform = Transform3D(1.0236466, 0.39794508, 0.06153962, 0.14354855, -0.5176951, 0.9598883, 0.3762197, -0.88522977, -0.53369224, -0.3318353, 0.1784302, -0.2223568)
+visible = false
+
+[node name="krio_blaster_L" parent="Sockets/ShoulderL" unique_id=401435265 instance=ExtResource("10_2avob")]
+transform = Transform3D(-0.73312604, 0.1356315, -0.020040944, -0.062372327, -0.33513534, -0.5543125, -0.14538237, -0.5401742, 0.33887473, -0.10789108, 0.20832533, -0.16811252)
+visible = false
+
+[node name="kuvarda_L" parent="Sockets/ShoulderL" unique_id=540474823 instance=ExtResource("11_eh4ir")]
+transform = Transform3D(0.6808554, 0.13866761, -0.013913035, 0.1022796, -0.31871638, 0.5007336, 0.1263912, -0.4890718, -0.330261, -0.02274561, 0.2236247, -0.15647626)
+visible = false
+
+[node name="relsotron_L" parent="Sockets/ShoulderL" unique_id=662146877 instance=ExtResource("12_sakhg")]
+transform = Transform3D(-0.029312044, 0.15715334, -0.6815005, 0.57955986, -0.37633926, -0.111710966, -0.39147338, -0.56892097, -0.114355095, -0.14165741, 0.21117723, -0.20759916)
+visible = false
+
+[node name="chain_blades_L" parent="Sockets/ShoulderL" unique_id=1521486595 instance=ExtResource("13_l5sy3")]
+transform = Transform3D(0.22408916, -0.007973552, 0.26873857, -0.20911422, -0.22505565, 0.16769367, 0.16898307, -0.26792958, -0.14885704, 0.003193736, 0.3203798, -0.15671873)
+
+[node name="chain_blades_disc_L" parent="Sockets/ShoulderL/chain_blades_L" unique_id=1698338214 instance=ExtResource("21_disc")]
+transform = Transform3D(1.664305, -0.3252865, -0.11948232, 0.21355191, 0.50111234, 1.6103671, -0.27291572, -1.591564, 0.5314527, 0.0048549175, 0.8170166, 0.9294591)
+
+[node name="plasmatron_L" parent="Sockets/ShoulderL" unique_id=334681610 instance=ExtResource("14_0vpo4")]
+transform = Transform3D(-0.015496194, 0.07425837, -0.48405272, 0.3397586, -0.15064585, -0.08119107, -0.21053255, -0.24857882, -0.09539784, -0.09207013, 0.20272493, -0.16701722)
+visible = false
+
+[node name="ShoulderR" type="Node3D" parent="Sockets" unique_id=584545408]
+transform = Transform3D(-0.49432597, -0.8570159, 0.14548403, 0.122985385, -0.2346296, -0.9642736, 0.86053264, -0.4587731, 0.22138396, -0.081688195, 2.5214572, 0.001882739)
+metadata/bone = "mixamorig_RightShoulder"
+
+[node name="dalnoboy_R" parent="Sockets/ShoulderR" unique_id=702236530 instance=ExtResource("9_bv8lm")]
+transform = Transform3D(-1.0000653, 0.027559638, -0.45728546, 0.45151258, -0.12644836, -0.9950616, -0.07749681, -1.0923595, 0.103648186, 0.3451221, 0.13569355, -0.06592131)
+visible = false
+
+[node name="krio_blaster_R" parent="Sockets/ShoulderR" unique_id=1515967319 instance=ExtResource("10_2avob")]
+transform = Transform3D(0.7293431, 0.07383412, 0.1322935, -0.119672954, -0.20284459, 0.60876644, 0.127425, -0.6131093, -0.18547633, 0.174703, 0.26180664, -0.11700058)
+visible = false
+
+[node name="kuvarda_R" parent="Sockets/ShoulderR" unique_id=2125834110 instance=ExtResource("11_eh4ir")]
+transform = Transform3D(-0.6779735, 0.09055125, -0.11874242, 0.1033155, -0.17518227, -0.56698227, -0.14027709, -0.5666678, 0.1563053, 0.06629911, 0.23819003, -0.13554788)
+visible = false
+
+[node name="relsotron_R" parent="Sockets/ShoulderR" unique_id=117210064 instance=ExtResource("12_sakhg")]
+transform = Transform3D(-0.13622615, 0.07595694, 0.68240255, -0.66305965, -0.1952222, -0.11063467, 0.17830965, -0.6679216, 0.10994032, 0.20545357, 0.23474601, -0.08806062)
+visible = false
+
+[node name="chain_blades_R" parent="Sockets/ShoulderR" unique_id=2087850693 instance=ExtResource("13_l5sy3")]
+transform = Transform3D(0.22042537, -0.021823648, 0.2709915, -0.25160372, -0.14854321, 0.19269271, 0.102996275, -0.3161624, -0.10923887, 0.116313756, 0.3008608, -0.098967075)
+
+[node name="chain_blades_disc_R" parent="Sockets/ShoulderR/chain_blades_R" unique_id=1542281300 instance=ExtResource("21_disc")]
+transform = Transform3D(1.5412145, 0.71175766, -0.08978887, -0.10672918, 0.4378895, 1.6391655, 0.70941544, -1.480424, 0.4416744, -0.32970876, 0.6932883, 0.94266367)
+
+[node name="plasmatron_R" parent="Sockets/ShoulderR" unique_id=1214061117 instance=ExtResource("14_0vpo4")]
+transform = Transform3D(-0.058566257, 0.027051395, 0.4925527, -0.3810834, -0.0842768, -0.057943255, 0.1065155, -0.28664607, 0.06351921, 0.16093242, 0.26449177, -0.11739516)
+visible = false
+
+[node name="Back" type="Node3D" parent="Sockets" unique_id=2011348185]
+transform = Transform3D(0.8472602, -0.04217309, -0.5295013, -0.032220945, 0.99092704, -0.13048124, 0.53019994, 0.12761258, 0.8382142, 0.02528637, 2.303465, 0.03729505)
+metadata/bone = "mixamorig_Spine2"
+
+[node name="zalp_B" parent="Sockets/Back" unique_id=233437455 instance=ExtResource("15_8cc56")]
+transform = Transform3D(0.59838724, -0.034855217, 0.0061040632, -0.007313449, -0.01313889, 0.5997327, -0.043381914, -0.478554, -0.01691068, -0.03853309, 0.1558671, -0.34266394)
+visible = false
+
+[node name="tolchok_B" parent="Sockets/Back" unique_id=445690884 instance=ExtResource("16_xis8i")]
+transform = Transform3D(-0.59543204, 0.056681782, 0.047438875, -0.018182777, 0.2609275, -0.53998935, -0.07164304, -0.5373137, -0.25722212, 0.008996882, -0.37284935, -0.026719123)
+visible = false
+
+[node name="emi_morta_B" parent="Sockets/Back" unique_id=1488291134 instance=ExtResource("17_8by7e")]
+transform = Transform3D(0.8737266, 0.159295, -0.45959422, -0.33850428, 0.8776495, -0.33933195, 0.34930876, 0.45205796, 0.8207478, -0.16976985, 0.90621734, -0.73682386)
+
+[node name="Mount" type="Node3D" parent="Sockets" unique_id=682832181]
+transform = Transform3D(0.8472602, -0.04217309, -0.5295013, -0.032220945, 0.99092704, -0.13048124, 0.53019994, 0.12761258, 0.8382142, 0.02528637, 2.303465, 0.03729505)
+metadata/bone = "mixamorig_Spine2"
+
+[node name="wpn_back_mount" parent="Sockets/Mount" unique_id=195759241 instance=ExtResource("18_7ut4x")]
+transform = Transform3D(1.1984371, 0.004283786, -0.06122318, 0.00030377507, -1.4980574, -0.0611415, -0.0613181, 0.07630791, -1.196881, -0.09200861, 1.1420944, -0.61945635)
+
+[node name="cyclon_B" parent="Sockets/Mount/wpn_back_mount" unique_id=571902878 instance=ExtResource("19_bj0wn")]
+transform = Transform3D(-0.48930383, -0.017058868, 0.13840571, -0.013030027, 0.2962693, 0.10852134, -0.102039546, 0.043968372, -0.6775448, 0.014469571, -0.115251064, -0.098103285)
+visible = false
+
+[node name="plazmagan_B" parent="Sockets/Mount/wpn_back_mount" unique_id=717155135 instance=ExtResource("20_bbtti")]
+transform = Transform3D(0.7424766, 0.010360539, 0.105456784, -0.0052497964, -0.74189216, 0.10984843, 0.1058346, -0.109484546, -0.734378, -0.013908714, 0.21521616, -0.02848053)
+visible = false

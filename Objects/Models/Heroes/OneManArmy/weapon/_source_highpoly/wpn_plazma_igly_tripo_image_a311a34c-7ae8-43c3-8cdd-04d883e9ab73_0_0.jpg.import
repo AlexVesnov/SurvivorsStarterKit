@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://b7g4syywwecsy"
+path.s3tc="res://.godot/imported/wpn_plazma_igly_tripo_image_a311a34c-7ae8-43c3-8cdd-04d883e9ab73_0_0.jpg-ce4f5e950247b0c86eeef8e4e54acca9.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "f3832b7777ccceffbdd12c6df3488f44"
+}
+
+[deps]
+
+source_file="res://Objects/Models/Heroes/OneManArmy/weapon/_source_highpoly/wpn_plazma_igly_tripo_image_a311a34c-7ae8-43c3-8cdd-04d883e9ab73_0_0.jpg"
+dest_files=["res://.godot/imported/wpn_plazma_igly_tripo_image_a311a34c-7ae8-43c3-8cdd-04d883e9ab73_0_0.jpg-ce4f5e950247b0c86eeef8e4e54acca9.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

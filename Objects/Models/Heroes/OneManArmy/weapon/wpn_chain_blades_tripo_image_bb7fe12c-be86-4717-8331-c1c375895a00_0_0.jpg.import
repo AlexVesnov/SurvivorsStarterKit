@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dcq1krupddo1n"
+path.s3tc="res://.godot/imported/wpn_chain_blades_tripo_image_bb7fe12c-be86-4717-8331-c1c375895a00_0_0.jpg-e01e9f1745b1c54e5a9380f8cc99cbe0.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "41d890ee74cb569c32e452842199f47e"
+}
+
+[deps]
+
+source_file="res://Objects/Models/Heroes/OneManArmy/weapon/wpn_chain_blades_tripo_image_bb7fe12c-be86-4717-8331-c1c375895a00_0_0.jpg"
+dest_files=["res://.godot/imported/wpn_chain_blades_tripo_image_bb7fe12c-be86-4717-8331-c1c375895a00_0_0.jpg-e01e9f1745b1c54e5a9380f8cc99cbe0.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

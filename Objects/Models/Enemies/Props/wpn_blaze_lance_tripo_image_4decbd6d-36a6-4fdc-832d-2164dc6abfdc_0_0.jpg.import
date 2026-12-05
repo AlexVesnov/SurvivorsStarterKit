@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c48s1xtore32d"
-path="res://.godot/imported/wpn_blaze_lance_tripo_image_4decbd6d-36a6-4fdc-832d-2164dc6abfdc_0_0.jpg-f02d5b994b50e274625732de689ef3ab.ctex"
+path.s3tc="res://.godot/imported/wpn_blaze_lance_tripo_image_4decbd6d-36a6-4fdc-832d-2164dc6abfdc_0_0.jpg-f02d5b994b50e274625732de689ef3ab.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "85b6f2c7ac51b44ffd6c7459f40ab56e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Props/wpn_blaze_lance_tripo_image_4decbd6d-36a6-4fdc-832d-2164dc6abfdc_0_0.jpg"
-dest_files=["res://.godot/imported/wpn_blaze_lance_tripo_image_4decbd6d-36a6-4fdc-832d-2164dc6abfdc_0_0.jpg-f02d5b994b50e274625732de689ef3ab.ctex"]
+dest_files=["res://.godot/imported/wpn_blaze_lance_tripo_image_4decbd6d-36a6-4fdc-832d-2164dc6abfdc_0_0.jpg-f02d5b994b50e274625732de689ef3ab.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

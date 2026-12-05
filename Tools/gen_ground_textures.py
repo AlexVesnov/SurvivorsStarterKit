@@ -19,7 +19,7 @@ import os
 import numpy as np
 from PIL import Image, ImageFilter, ImageDraw
 
-SIZE = 1024          # текстуры пола
+SIZE = 2048          # текстуры пола
 MASK = 2048          # маска и оверлей
 PLANE = 130.0        # плоскость, м
 BLOCK = 120.0        # квартал, м
@@ -81,76 +81,173 @@ def save(img_array, name):
 
 
 # ---------------------------------------------------------------- asphalt
+def crack_layer(size, n, seed_rng, width=2):
+    """Трещины-тёмные прожилки: случайные блуждания с инерцией направления.
+
+    Каждая трещина рисуется с копиями, сдвинутыми на ±size по осям —
+    швы тайлинга почти незаметны при низкой интенсивности.
+    Возвращает float-массив 0..1 (1 = глубокая трещина).
+    """
+    img = Image.new("L", (size, size), 0)
+    d = ImageDraw.Draw(img)
+    for _ in range(n):
+        x, y = seed_rng.random() * size, seed_rng.random() * size
+        ang = seed_rng.random() * 6.283
+        pts = [(x, y)]
+        for _ in range(30):
+            ang += (seed_rng.random() - 0.5) * 0.9
+            step = 12 + seed_rng.random() * 22
+            x += np.cos(ang) * step
+            y += np.sin(ang) * step
+            pts.append((x, y))
+        for ox in (-size, 0, size):
+            for oy in (-size, 0, size):
+                d.line([(px + ox, py + oy) for px, py in pts],
+                       fill=255, width=width)
+    img = img.filter(ImageFilter.GaussianBlur(1))
+    return np.asarray(img).astype(np.float32) / 255.0
+
+
 def gen_asphalt():
     base = fbm(SIZE, 8, 5, rng)
     grain = value_noise(SIZE, 512, rng)
     fine = value_noise(SIZE, 1024, rng)
-    patches = np.clip((fbm(SIZE, 3, 3, rng) - 0.55) * 6, 0, 1)
+    micro = value_noise(SIZE, 2048, rng)          # мелкое зерно (2048-текстура)
+    patches = np.clip((fbm(SIZE, 3, 3, rng) - 0.52) * 7, 0, 1)
     wear = fbm(SIZE, 6, 3, rng)
+    tint = fbm(SIZE, 5, 3, rng)                   # тёплый/холодный оттенок
+    # среднечастотная мотыльчатость 0.2–1 м — разбивает «мыло» с игровой камеры
+    mottle = (value_noise(SIZE, 96, rng) - 0.5) * 0.10 \
+        + (value_noise(SIZE, 48, rng) - 0.5) * 0.06
 
-    lum = 0.44 + base * 0.13 + grain * 0.06 + fine * 0.05 - patches * 0.07 - wear * 0.09
-    albedo = np.stack([lum * 255, lum * 255, (lum * 1.04) * 255], axis=-1)
+    lum = (0.395 + base * 0.11 + grain * 0.07 + fine * 0.06 + micro * 0.05
+           + mottle - patches * 0.08 - wear * 0.07)
+
+    cracks = crack_layer(SIZE, 30, rng, width=2)  # трещины в покрытии
+    lum -= cracks * 0.15
+
+    speck = np.clip(value_noise(SIZE, 1024, rng) - 0.90, 0, 1) * 9  # камешки светлее
+    lum += speck * 0.12
+    dark_stone = np.clip(value_noise(SIZE, 1024, rng) - 0.90, 0, 1) * 9  # зёрна темнее
+    lum -= dark_stone * 0.10
+
+    r = lum * (1.0 + (tint - 0.5) * 0.06)
+    g = lum
+    b = lum * (1.05 - (tint - 0.5) * 0.05)
+    albedo = np.stack([r * 255, g * 255, b * 255], axis=-1)
     save(albedo, "asphalt_albedo.png")
 
-    height = base * 0.6 + grain * 0.25 + fine * 0.15
-    normal_from_height(height, strength=1.6).save(os.path.join(OUT, "asphalt_normal.png"))
+    height = base * 0.5 + grain * 0.22 + fine * 0.17 + micro * 0.11
+    height += mottle * 1.2
+    height -= cracks * 0.5
+    normal_from_height(height, strength=2.4).save(os.path.join(OUT, "asphalt_normal.png"))
     print("saved asphalt_normal.png")
 
-    rough = 225 + fine * 25 - patches * 15
+    rough = 215 + fine * 30 + micro * 18 - patches * 30 - speck * 20 + dark_stone * 10
     save(np.stack([rough, rough, rough], axis=-1), "asphalt_roughness.png")
 
 
 # ---------------------------------------------------------------- pavement (плитка)
 def gen_pavement():
-    cells = 4
+    cells = 8                       # 8×8 плиток на тайл (тайл ≈3.25 м → плитка ~0.4 м)
     csize = SIZE // cells
     brick = np.zeros((SIZE, SIZE))
     jitter = np.zeros((SIZE, SIZE))
+    chips = np.zeros((SIZE, SIZE))
     cj = rng.random((cells, cells))
     for cy in range(cells):
         for cx in range(cells):
             y0, x0 = cy * csize, cx * csize
             brick[y0:y0 + csize, x0:x0 + csize] = 0.92
             jitter[y0:y0 + csize, x0:x0 + csize] = cj[cy, cx]
+            # сколы углов: у части плиток выбираем случайный угол
+            if rng.random() < 0.30:
+                fr = rng.integers(csize // 6, csize // 3)
+                corner = rng.integers(0, 4)
+                yy, xx = np.mgrid[0:csize, 0:csize]
+                if corner == 0:   m = (xx < fr) & (yy < fr)
+                elif corner == 1: m = (xx >= csize - fr) & (yy < fr)
+                elif corner == 2: m = (xx < fr) & (yy >= csize - fr)
+                else:             m = (xx >= csize - fr) & (yy >= csize - fr)
+                m &= (np.abs(xx - (csize - 1) * (corner % 2))
+                      + np.abs(yy - (csize - 1) * (corner // 2))) < fr
+                chips[y0:y0 + csize, x0:x0 + csize][m] = 1.0
     seam = np.ones((SIZE, SIZE))
-    w = max(3, csize // 32)
+    w = max(3, csize // 40)
     for k in range(cells):
-        seam[k * csize:k * csize + w, :] *= 0.55
-        seam[:, k * csize:k * csize + w] *= 0.55
+        seam[k * csize:k * csize + w, :] *= 0.5
+        seam[:, k * csize:k * csize + w] *= 0.5
+    seam *= 0.8 + 0.2 * value_noise(SIZE, 64, rng)   # неровный шов
     noise = fbm(SIZE, 16, 4, rng)
-    lum = (0.62 + jitter * 0.07 + noise * 0.09) * brick * seam + (1 - brick) * 0.32
+    fine = value_noise(SIZE, 1024, rng)
+    lum = (0.62 + jitter * 0.09 + noise * 0.10 + fine * 0.04) * brick * seam \
+        + (1 - brick) * 0.30
+    lum -= chips * 0.22                 # сколы темнее
     lum = np.clip(lum, 0, 1)
     albedo = np.stack([(lum * 1.02) * 255, lum * 255, (lum * 0.94) * 255], axis=-1)
+    albedo = np.asarray(
+        Image.fromarray(albedo.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1)))
     save(albedo, "pavement_albedo.png")
 
     height = brick * seam * (0.7 + noise * 0.3)
-    normal_from_height(height, strength=3.0).save(os.path.join(OUT, "pavement_normal.png"))
+    height -= chips * 0.5
+    normal_from_height(height, strength=3.5).save(os.path.join(OUT, "pavement_normal.png"))
     print("saved pavement_normal.png")
 
-    rough = 215 + noise * 30
+    rough = 210 + noise * 30 + jitter * 12
     save(np.stack([rough, rough, rough], axis=-1), "pavement_roughness.png")
 
 
 # ---------------------------------------------------------------- grass
+def grass_blades(size, n, seed_rng):
+    """Травинки — короткие штрихи случайной ориентации (две градации яркости).
+
+    Каждый штрих рисуется с копиями, сдвинутыми на ±size — бесшовный тайл.
+    Возвращает float-массив 0..1."""
+    img = Image.new("L", (size, size), 128)
+    d = ImageDraw.Draw(img)
+    for _ in range(n):
+        x = seed_rng.random() * size
+        y = seed_rng.random() * size
+        ang = seed_rng.random() * np.pi
+        ln = 7 + seed_rng.random() * 16
+        dark = seed_rng.random() < 0.45
+        v = int(70 + seed_rng.random() * 60) if dark else int(160 + seed_rng.random() * 95)
+        dx = float(np.cos(ang)) * ln
+        dy = float(np.sin(ang)) * ln
+        for ox in (-size, 0, size):
+            for oy in (-size, 0, size):
+                d.line([(x + ox, y + oy), (x + ox + dx, y + oy + dy)],
+                       fill=v, width=1)
+    return np.asarray(img).astype(np.float32) / 255.0
+
+
 def gen_grass():
     patches = fbm(SIZE, 4, 4, rng)
-    blades = value_noise(SIZE, 1024, rng)
-    dry = np.clip((fbm(SIZE, 5, 3, rng) - 0.58) * 5, 0, 1)
-    yy = np.arange(SIZE)[:, None] / SIZE
-    mow = np.sin(yy * 6.283 * 8) * 0.5 + 0.5
-    mow = mow * (0.5 + 0.5 * value_noise(SIZE, 2, rng))
+    blades = grass_blades(SIZE, 26000, rng)
+    fine = value_noise(SIZE, 1024, rng)
+    # среднечастотные ковровые «пятна» — то, что читается с игровой камеры
+    tuft = (value_noise(SIZE, 96, rng) - 0.5) * 0.22 \
+        + (value_noise(SIZE, 48, rng) - 0.5) * 0.12
+    moss = np.clip((fbm(SIZE, 6, 3, rng) - 0.56) * 5, 0, 1)   # тёмные проплешины
+    clover = np.clip((fbm(SIZE, 9, 3, rng) - 0.62) * 6, 0, 1)  # густые тёмные островки
+    olive = np.clip((fbm(SIZE, 5, 3, rng) - 0.55) * 4, 0, 1)   # СЛАБЫЙ оливковый тон
+    cool = np.clip((fbm(SIZE, 7, 3, rng) - 0.58) * 4, 0, 1)    # холодно-синие тени
 
-    g = 0.42 + patches * 0.24 + blades * 0.11 + mow * 0.07
-    r = g * (0.60 + dry * 0.40)
-    b = g * 0.50
+    # структура: ковровая мотыльчатость + травинки; без жёлтых пятен и полос покоса
+    g = (0.42 + patches * 0.26 + tuft + (blades - 0.5) * 0.30 + fine * 0.07
+         - moss * 0.14 - clover * 0.12)
+    g = np.clip(g, 0.14, 1.0)
+    r = g * (0.50 + olive * 0.16 - cool * 0.06)   # оливковость едва заметна
+    b = g * (0.42 + cool * 0.14)
     albedo = np.stack([r * 255, g * 255, b * 255], axis=-1)
     save(albedo, "grass_albedo.png")
 
-    height = patches * 0.5 + blades * 0.5
-    normal_from_height(height, strength=2.2).save(os.path.join(OUT, "grass_normal.png"))
+    height = patches * 0.35 + blades * 0.55 + fine * 0.1 + tuft * 0.6
+    normal_from_height(height, strength=3.6).save(os.path.join(OUT, "grass_normal.png"))
     print("saved grass_normal.png")
 
-    rough = 235 + blades * 20
+    rough = 225 + blades * 18 + fine * 10 + tuft * 30
     save(np.stack([rough, rough, rough], axis=-1), "grass_roughness.png")
 
 
@@ -231,6 +328,19 @@ def gen_scheme():
                  width=int(w_path * SCALE), joint="curve")
     paths = np.asarray(path_img).astype(np.float32) / 255.0
     sidewalk = np.maximum(sidewalk, paths)
+
+    # пруд парка (северо-запад, решение 24.11): мощёный бортик-апрон
+    # вокруг воды. Вода и дно — меши в environment_block1.tscn; здесь
+    # только каменная обводка (внешний прямоугольник минус внутренний).
+    pond_img = Image.new("L", (MASK, MASK), 0)
+    dp = ImageDraw.Draw(pond_img)
+    dp.rectangle([w2px(-60.5), w2px(33.5), w2px(-44.5), w2px(56.5)], fill=255)
+    pond_outer = np.asarray(pond_img).astype(np.float32) / 255.0
+    pond_in = Image.new("L", (MASK, MASK), 0)
+    di = ImageDraw.Draw(pond_in)
+    di.rectangle([w2px(-59), w2px(36), w2px(-46), w2px(54)], fill=255)
+    pond_inner = np.asarray(pond_in).astype(np.float32) / 255.0
+    sidewalk = np.maximum(sidewalk, np.clip(pond_outer - pond_inner, 0, 1))
 
     return asphalt, sidewalk, parking
 

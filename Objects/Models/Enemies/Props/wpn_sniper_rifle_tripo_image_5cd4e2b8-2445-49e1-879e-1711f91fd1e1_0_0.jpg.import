@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bpnjvv3v62wt7"
-path="res://.godot/imported/wpn_sniper_rifle_tripo_image_5cd4e2b8-2445-49e1-879e-1711f91fd1e1_0_0.jpg-bf96ca8333fca2a04abea29d0afdde39.ctex"
+path.s3tc="res://.godot/imported/wpn_sniper_rifle_tripo_image_5cd4e2b8-2445-49e1-879e-1711f91fd1e1_0_0.jpg-bf96ca8333fca2a04abea29d0afdde39.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "911265aeb2910fcb3ed72c6b18c0d7ad"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Props/wpn_sniper_rifle_tripo_image_5cd4e2b8-2445-49e1-879e-1711f91fd1e1_0_0.jpg"
-dest_files=["res://.godot/imported/wpn_sniper_rifle_tripo_image_5cd4e2b8-2445-49e1-879e-1711f91fd1e1_0_0.jpg-bf96ca8333fca2a04abea29d0afdde39.ctex"]
+dest_files=["res://.godot/imported/wpn_sniper_rifle_tripo_image_5cd4e2b8-2445-49e1-879e-1711f91fd1e1_0_0.jpg-bf96ca8333fca2a04abea29d0afdde39.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

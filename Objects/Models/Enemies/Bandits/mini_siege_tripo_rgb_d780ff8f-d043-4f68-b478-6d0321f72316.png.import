@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://difbapjjhlmk2"
-path="res://.godot/imported/mini_siege_tripo_rgb_d780ff8f-d043-4f68-b478-6d0321f72316.png-c4d95a322387aadd13566623a2c3c0ba.ctex"
+path.s3tc="res://.godot/imported/mini_siege_tripo_rgb_d780ff8f-d043-4f68-b478-6d0321f72316.png-c4d95a322387aadd13566623a2c3c0ba.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "64242a2275b2aebd8b7585fb9017332e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/mini_siege_tripo_rgb_d780ff8f-d043-4f68-b478-6d0321f72316.png"
-dest_files=["res://.godot/imported/mini_siege_tripo_rgb_d780ff8f-d043-4f68-b478-6d0321f72316.png-c4d95a322387aadd13566623a2c3c0ba.ctex"]
+dest_files=["res://.godot/imported/mini_siege_tripo_rgb_d780ff8f-d043-4f68-b478-6d0321f72316.png-c4d95a322387aadd13566623a2c3c0ba.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

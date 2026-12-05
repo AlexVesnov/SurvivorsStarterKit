@@ -1,0 +1,17 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Heroes\\OneManArmy\\OMA Running.fbx",
+  "carrier_clip_name": null,
+  "max_tex_size": 1024,
+  "metallic_zero": true,
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Heroes\\OneManArmy\\oma_hero.glb",
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Heroes\\OneManArmy",
+  "clips": [
+    {"name": "run_fwd",    "file": "OMA Pistol Run.fbx",          "loop": true},
+    {"name": "run_back",   "file": "OMA Pistol Run Backward.fbx", "loop": true},
+    {"name": "strafe_left",  "file": "OMA Pistol Strafe left.fbx",  "loop": true},
+    {"name": "strafe_right", "file": "OMA Pistol Strafe right.fbx", "loop": true},
+    {"name": "idle",         "file": "OMA Idle.fbx",                "loop": true},
+    {"name": "pistol_idle",  "file": "OMA Pistol Idle.fbx",         "loop": true},
+    {"name": "death",        "file": "OMA Death.fbx",               "loop": false}
+  ]
+}

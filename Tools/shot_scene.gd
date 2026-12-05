@@ -10,6 +10,7 @@ extends SceneTree
 var _out := "C:\\tmp\\arena_shot.png"
 var _wait_frames := 40
 var _play := false
+var _no_env := false
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -24,6 +25,9 @@ func _initialize() -> void:
 				i += 2
 			"--play":
 				_play = true
+				i += 1
+			"--no-env":
+				_no_env = true
 				i += 1
 			_:
 				i += 1
@@ -44,6 +48,10 @@ func _run() -> void:
 	# перестаёт идти и скрипт виснет; (2) не ищем экран по имени — надёжнее
 	# скрыть весь слой HUD (экран — его потомок) либо нажать «Гром» среди
 	# его кнопок.
+	if _no_env:
+		var env: Node = scene.get_node_or_null("ArenaBlock1")
+		if env != null:
+			env.visible = false
 	var hud: Node = scene.get_node_or_null("HUD")
 	var handled := false
 	for i in range(_wait_frames + 120):

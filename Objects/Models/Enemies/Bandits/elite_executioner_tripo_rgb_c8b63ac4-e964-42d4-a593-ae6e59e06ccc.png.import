@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdgnqeuuqcoor"
-path="res://.godot/imported/elite_executioner_tripo_rgb_c8b63ac4-e964-42d4-a593-ae6e59e06ccc.png-62511a9171ce464a14c5267192974bd0.ctex"
+path.s3tc="res://.godot/imported/elite_executioner_tripo_rgb_c8b63ac4-e964-42d4-a593-ae6e59e06ccc.png-62511a9171ce464a14c5267192974bd0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a162626fc10982b4bb050c76becb0608"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/elite_executioner_tripo_rgb_c8b63ac4-e964-42d4-a593-ae6e59e06ccc.png"
-dest_files=["res://.godot/imported/elite_executioner_tripo_rgb_c8b63ac4-e964-42d4-a593-ae6e59e06ccc.png-62511a9171ce464a14c5267192974bd0.ctex"]
+dest_files=["res://.godot/imported/elite_executioner_tripo_rgb_c8b63ac4-e964-42d4-a593-ae6e59e06ccc.png-62511a9171ce464a14c5267192974bd0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

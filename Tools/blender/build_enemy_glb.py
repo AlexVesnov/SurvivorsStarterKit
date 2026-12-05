@@ -279,6 +279,17 @@ arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 mesh = next(o for o in bpy.data.objects if o.type == 'MESH')
 clean_scene_extras()
 
+# Mixamo-носители FBX тащат +90°X (и/или 0.01) на объекте арматуры: в Godot
+# (Y-up) модель ложится. apply_transform запекает объектный трансформ в данные
+# — клипы переносятся в world-пространстве ПОСЛЕ, так что не ломается.
+if recipe.get("apply_transform"):
+    bpy.ops.object.select_all(action='DESELECT')
+    arm.select_set(True)
+    mesh.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    print("APPLIED carrier transform")
+
 # Чистим ВСЕ action носителя: FBX из Tripo тащит стешированные тейки
 # (run/walk/fall «призрачной» эпохи) — в ACTIONS-экспорт уходят все.
 carrier_act = arm.animation_data.action if arm.animation_data else None
@@ -319,6 +330,27 @@ for a in list(bpy.data.actions):
         bpy.data.actions.remove(a)
 
 arm.animation_data.action = None
+
+# Материалы Mixamo FBX приходят с metallic=1.0 — в Godot без окружения
+# модель рендерится чёрной. metallic_zero принудительно сбрасывает.
+if recipe.get("metallic_zero"):
+    for mat in bpy.data.materials:
+        if not mat.use_nodes:
+            continue
+        for node in mat.node_tree.nodes:
+            if node.type == 'BSDF_PRINCIPLED':
+                node.inputs['Metallic'].default_value = 0.0
+    print("METALLIC zeroed: %d materials" % len(bpy.data.materials))
+
+# Даунскейл текстур (опционально): Tripo-носители тащат 4K PNG.
+max_tex = recipe.get("max_tex_size")
+if max_tex:
+    for img in bpy.data.images:
+        if max(img.size) > max_tex:
+            k = max_tex / max(img.size)
+            img.scale(int(img.size[0] * k), int(img.size[1] * k))
+            print("TEX %s -> %dx%d" % (img.name, img.size[0], img.size[1]))
+
 bpy.ops.object.select_all(action='DESELECT')
 arm.select_set(True)
 mesh.select_set(True)

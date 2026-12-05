@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0qkv406orafe"
-path="res://.godot/imported/enemy_sniper_tripo_rgb_daa8815a-4b20-4a71-80a0-3ac5c4fa6b6e.png-af548cfc41ff7f3af815cab048fe5c56.ctex"
+path.s3tc="res://.godot/imported/enemy_sniper_tripo_rgb_daa8815a-4b20-4a71-80a0-3ac5c4fa6b6e.png-af548cfc41ff7f3af815cab048fe5c56.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "19261e46579d431f61b6398e49d104bc"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Enemies/Bandits/enemy_sniper_tripo_rgb_daa8815a-4b20-4a71-80a0-3ac5c4fa6b6e.png"
-dest_files=["res://.godot/imported/enemy_sniper_tripo_rgb_daa8815a-4b20-4a71-80a0-3ac5c4fa6b6e.png-af548cfc41ff7f3af815cab048fe5c56.ctex"]
+dest_files=["res://.godot/imported/enemy_sniper_tripo_rgb_daa8815a-4b20-4a71-80a0-3ac5c4fa6b6e.png-af548cfc41ff7f3af815cab048fe5c56.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
