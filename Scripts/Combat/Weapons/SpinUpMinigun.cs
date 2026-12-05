@@ -58,10 +58,13 @@ public partial class SpinUpMinigun : AutoWeapon
         float speed = Mathf.Max(level.ProjectileSpeed, 0.1f);
 
         var bullet = BulletPrefab.Instantiate<RigidBody3D>();
-        var startPos = GlobalPosition + new Vector3(0, 0.6f, 0);
+        var startPos = MuzzleWorldPosition();
         GetTree().CurrentScene.AddChild(bullet);
         bullet.GlobalPosition = startPos;
         bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
+        // Циклон (24.11): короткие быстрые трассеры минигана.
+        TracerFx.Attach(bullet, Config.Tint, length: 0.35f, radius: 0.028f);
+        Fx.Flash(this, startPos, Config.Tint, 0.4f, 0.06f);
 
         var hit = new HashSet<Enemy>();
         // Грейд-эффект (4в): на полном спин-апе пули пробивают (Param1)

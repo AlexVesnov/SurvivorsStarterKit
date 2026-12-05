@@ -34,10 +34,14 @@ public partial class Ricochet : AutoWeapon
         float seekRadius = Mathf.Max(level.SeekRadius * AreaScale(), 0.01f);
 
         var bullet = BulletPrefab.Instantiate<RigidBody3D>();
-        var startPos = GlobalPosition + new Vector3(0, 0.5f, 0);
+        var startPos = MuzzleWorldPosition();
         GetTree().CurrentScene.AddChild(bullet);
         bullet.GlobalPosition = startPos;
         bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
+        float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
+        float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
+        TracerFx.Attach(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
+        Fx.Flash(this, startPos, Config.Tint, 0.45f, 0.07f);
 
         int bouncesLeft = TotalBounces;
         int pierceLeft = TotalPierce;

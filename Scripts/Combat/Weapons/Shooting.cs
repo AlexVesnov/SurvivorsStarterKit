@@ -47,10 +47,19 @@ public partial class Shooting : AutoWeapon
         float speed = Mathf.Max(level.ProjectileSpeed, 0.1f);
 
         var bullet = BulletPrefab.Instantiate<RigidBody3D>();
-        var startPos = GlobalPosition + new Vector3(0, 0.5f, 0);
-        GetTree().CurrentScene.AddChild(bullet);
+        var startPos = MuzzleWorldPosition();
+        // CurrentScene null вне обычного запуска (бенчмарки, тулзы) —
+        // роняло NullRefException на каждый выстрел.
+        var parent = GetTree().CurrentScene ?? (Node)GetTree().Root;
+        parent.AddChild(bullet);
         bullet.GlobalPosition = startPos;
         bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
+        // Трассер (24.11): параметры из конфига — пули длинные/тонкие,
+        // энерго-сгустки короткие/толстые (TracerLength/Radius ≤ 0 — дефолт).
+        float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
+        float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
+        TracerFx.Attach(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
+        Fx.Flash(this, startPos, Config.Tint, 0.45f, 0.07f);
 
         int pierceLeft = TotalPierce;
         var hit = new HashSet<Enemy>();
@@ -61,6 +70,7 @@ public partial class Shooting : AutoWeapon
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);
             DealDamage(enemy, level.Damage);
+            Fx.Flash(bullet, bullet.GlobalPosition, Config.Tint, 0.7f, 0.12f);
             if (HasGradeEffect(WeaponGradeEffect.ExplosiveRounds))
                 ExplodeRound(enemy);
             if (pierceLeft > 0) { pierceLeft--; return; }
@@ -90,8 +100,8 @@ public partial class Shooting : AutoWeapon
             DealDamage(enemy, level.Damage * fraction);
         }
 
-        FxRibbon.Ring(this, directTarget.GlobalPosition, ExplosiveRoundsRadius,
-            0.25f, Config.Tint, 0.2f);
+        Fx.Explosion(this, directTarget.GlobalPosition, ExplosiveRoundsRadius,
+            Config.Tint, life: 0.3f, withLight: false);
     }
 
     private async void DespawnAfter(RigidBody3D bullet, float seconds)

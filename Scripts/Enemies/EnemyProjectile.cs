@@ -15,6 +15,8 @@ public partial class EnemyProjectile : Area3D
     private float _lifeLeft;
     private MeshInstance3D _mesh;
     private GpuParticles3D _trail;
+    private Vector3 _prevPos;
+    private bool _hasPrev;
 
     public override void _Ready()
     {
@@ -51,7 +53,23 @@ public partial class EnemyProjectile : Area3D
 
     public override void _PhysicsProcess(double delta)
     {
-        GlobalPosition += _velocity * (float)delta;
+        var newPos = GlobalPosition + _velocity * (float)delta;
+        // Блок высокими объектами (блок снарядов 22.11): тот же слой 5,
+        // что и пули героя. Остановка и низкие объекты пробиваются.
+        if (_hasPrev)
+        {
+            var query = PhysicsRayQueryParameters3D.Create(_prevPos, newPos, 16);
+            query.CollideWithAreas = false;
+            var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+            if (hit.Count > 0)
+            {
+                QueueFree();
+                return;
+            }
+        }
+        GlobalPosition = newPos;
+        _prevPos = newPos;
+        _hasPrev = true;
         _lifeLeft -= (float)delta;
         var p = GlobalPosition;
         if (_lifeLeft <= 0f || Mathf.Abs(p.X) > 95f || Mathf.Abs(p.Z) > 95f)

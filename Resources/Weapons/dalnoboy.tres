@@ -220,6 +220,7 @@ GradeEffect = 1
 GradeEffectParam1 = 0.7
 GradeEffectParam2 = 1.0
 WeaponScenePath = "res://Prefabs/Powerups/dalnoboy.tscn"
+ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_dalnoboy.glb"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
 Branch = 0
 AbilityConfigPath = "res://Resources/Abilities/dalnoboy.tres"

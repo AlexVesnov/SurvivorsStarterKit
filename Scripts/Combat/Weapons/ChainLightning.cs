@@ -70,7 +70,7 @@ public partial class ChainLightning : AutoWeapon
         DrawBolt(points);
     }
 
-    private Vector3 Muzzle() => GlobalPosition + new Vector3(0, 0.6f, 0);
+    private Vector3 Muzzle() => MuzzleWorldPosition();
 
     private void DrawBolt(List<Vector3> points)
     {

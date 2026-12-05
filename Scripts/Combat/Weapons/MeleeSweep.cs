@@ -71,9 +71,25 @@ public partial class MeleeSweep : AutoWeapon
             }
         }
 
-        DrawArc(origin, facing, Mathf.Min(range, 3.5f), halfArc);
+        if (Config.MeleeBeam)
+            DrawBeam(origin, facing, Mathf.Min(range, 4.5f));
+        else
+            DrawArc(origin, facing, Mathf.Min(range, 3.5f), halfArc);
         if (heavy)
-            FxRibbon.Ring(this, origin, Mathf.Min(range, 3.5f), 0.3f, Config.Tint, ArcSec * 2f);
+            Fx.Explosion(this, origin + facing * Mathf.Min(range, 3.5f),
+                Mathf.Min(range, 3.5f) * 0.7f, Config.Tint, life: 0.3f, withLight: false);
+    }
+
+    /// Резак (24.11): короткий огненный луч ближней дистанции — широкий
+    /// тёплый ореол + яркое ядро + вспышка в точке удара.
+    private void DrawBeam(Vector3 origin, Vector3 facing, float length)
+    {
+        var a = origin + Vector3.Up * 0.6f;
+        var b = a + facing * length;
+        var line = new List<Vector3> { a, b };
+        FxRibbon.Stroke(this, line, 0.4f, new Color(Config.Tint, 0.55f), ArcSec * 1.4f);
+        FxRibbon.Stroke(this, line, 0.16f, Config.Tint, ArcSec * 1.4f);
+        Fx.Flash(this, b, Config.Tint, 0.9f, 0.14f);
     }
 
     private void DrawArc(Vector3 origin, Vector3 facing, float radius, float halfArc)
@@ -85,6 +101,12 @@ public partial class MeleeSweep : AutoWeapon
             float angle = baseAngle - halfArc + halfArc * 2f * i / ArcSegments;
             points.Add(origin + new Vector3(Mathf.Sin(angle) * radius, 0.4f, Mathf.Cos(angle) * radius));
         }
-        FxRibbon.Stroke(this, points, 0.25f, Config.Tint, ArcSec);
+        // Взмах (24.11): широкий приглушённый «воздух» + яркое ядро лезвия
+        FxRibbon.Stroke(this, points, 0.55f, new Color(Config.Tint, 0.5f), ArcSec);
+        FxRibbon.Stroke(this, points, 0.22f, Config.Tint, ArcSec);
+        // вспышка на гребне дуги — точка максимума взмаха
+        float crest = baseAngle + halfArc * 0.4f;
+        var crestPos = origin + new Vector3(Mathf.Sin(crest) * radius, 0.4f, Mathf.Cos(crest) * radius);
+        Fx.Flash(this, crestPos, Config.Tint, 0.6f, 0.1f);
     }
 }

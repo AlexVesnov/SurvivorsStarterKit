@@ -200,6 +200,7 @@ GradeEffect = 8
 GradeEffectParam1 = 2.0
 GradeEffectParam2 = 0.2
 WeaponScenePath = "res://Prefabs/Powerups/cyclon.tscn"
+ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_cyclon.glb"
 Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
 Branch = 0
 AbilityConfigPath = "res://Resources/Abilities/cyclon.tres"

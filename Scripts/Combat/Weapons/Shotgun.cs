@@ -22,10 +22,14 @@ public partial class Shotgun : AutoWeapon
         float speed = Mathf.Max(level.ProjectileSpeed, 0.1f);
         float halfArc = Mathf.DegToRad(level.ArcAngle) * 0.5f;
 
-        Vector3 startPos = GlobalPosition + new Vector3(0, 0.5f, 0);
+        Vector3 startPos = MuzzleWorldPosition();
         Vector3 baseDir = target.GlobalPosition - startPos;
         baseDir.Y = 0;
         baseDir = baseDir.Normalized();
+
+        // Дробовик (24.11): дульная вспышка + облако дробин-трассеров
+        // (короткие, без следов — их много, хвосты дешевле не рисовать).
+        Fx.Flash(this, startPos, Config.Tint, 1.1f, 0.1f);
 
         for (int i = 0; i < level.Amount; i++)
         {
@@ -37,6 +41,8 @@ public partial class Shotgun : AutoWeapon
             GetTree().CurrentScene.AddChild(bullet);
             bullet.GlobalPosition = startPos;
             bullet.LinearVelocity = speed * dir;
+            TracerFx.Attach(bullet, Config.Tint,
+                length: 0.22f, radius: 0.022f, trail: false);
 
             // M8.2 + грейд-эффект (4в): пробивание = уровень + герой + бонус
             // грейда (фиолетовый Param1, оранжевый Param2); попадания

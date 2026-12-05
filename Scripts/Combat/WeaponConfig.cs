@@ -39,6 +39,23 @@ public partial class WeaponConfig : Resource
     /// дал бы цикл «сцена → конфиг → сцена» (ResourceLoader отказывается).
     /// Грузится при создании экземпляра оружия из конфига.
     [Export] public string WeaponScenePath { get; set; } = "";
+    /// Путь к 3D-модели экипируемого модуля (GLB, папка weapon/).
+    /// Пусто — оружие без постоянной модели (внутренние/энергетические
+    /// модули вроде Эгиды: визуал дают эффекты). Читает WeaponVisuals.
+    [Export] public string ModelPath { get; set; } = "";
+    /// Путь к 3D-модели снаряда (GLB). Пусто — снаряд строится кодом
+    /// (капсула/цилиндр-заглушка). Читают HomingRockets, ChainDiscs.
+    [Export] public string ProjectileModelPath { get; set; } = "";
+    /// Параметры трассера снаряда (24.11, Fx-слой): длина/толщина светящегося
+    /// тела и хвост. Длина/радиус ≤ 0 — дефолты TracerFx (0.7 м / 0.055 м).
+    /// Дата-ориентированно: пули огнестрела — длинные и тонкие, энерго-
+    /// сгустки (крио/рельсотрон/репульсоры) — короткие и толстые.
+    [Export] public float TracerLength { get; set; } = -1f;
+    [Export] public float TracerRadius { get; set; } = -1f;
+    [Export] public bool TracerTrail { get; set; } = true;
+    /// Мили-визуал «луч» (24.11, Резак): вместо дуговой ленты — короткий
+    /// энерго-луч из героя в точку удара по направлению на цель.
+    [Export] public bool MeleeBeam { get; set; } = false;
     /// Доп. эффект с фиолетового грейда (дизайн v2.1, раздел 4в) — какой;
     /// оранжевый усиливает. Интерпретация параметров — в классе оружия.
     [Export] public WeaponGradeEffect GradeEffect { get; set; } = WeaponGradeEffect.None;

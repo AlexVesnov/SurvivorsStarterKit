@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 using SuperheroSurvivors.Enemies;
+using SuperheroSurvivors.Players;
 
 /// Базовый класс авто-оружия. Цикл атаки — строго на _PhysicsProcess
 /// (тик 60 Гц, фундамент честных таймингов из дизайн-документа): база
@@ -148,6 +149,17 @@ public abstract partial class AutoWeapon : Node3D
     /// идёт ДО _Ready игрока, GameManager.Instance.Player ещё null
     /// (латентный NRE с M1: SpiritWater/FloatingSphere валились в _Ready).
     protected float AreaScale() => Owner != null ? Owner.Stats.Final(StatType.AreaScale) : 1f;
+
+    /// Позиция вылета снаряда: «дульный срез» визуальной модели оружия
+    /// (край её AABB по направлению от героя наружу) — снаряд стартует
+    /// с конца ствола, а не из центра персонажа. Фолбэк без модели —
+    /// прежняя точка «на груди» (центр + 0.5 вверх).
+    protected Vector3 MuzzleWorldPosition()
+    {
+        var wv = Owner?.GetNodeOrNull<WeaponVisuals>("WeaponVisuals");
+        Vector3? muzzle = wv != null ? wv.MuzzleWorldPosition(this) : null;
+        return muzzle ?? GlobalPosition + new Vector3(0, 0.5f, 0);
+    }
 
     /// Дальность для активного удара способности (M6.2) — та же
     /// эффективная дальность, что и у автоатаки оружия.

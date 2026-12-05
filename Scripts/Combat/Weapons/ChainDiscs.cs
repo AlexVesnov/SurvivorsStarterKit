@@ -2,6 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Players;
 
 /// Авто-оружие (M9.1в-2, «Цепные диски» — бывшие цепные мечи): магнитные
 /// диски выпускаются в сторону врага, пролетают сквозь всех на
@@ -13,6 +14,8 @@ using SuperheroSurvivors.Core;
 public partial class ChainDiscs : AutoWeapon
 {
     /// Брошенный диск: летит от героя сквозь врагов, возвращается.
+    /// Снаряд — отдельный узел; висящий на оружии диск на время
+    /// полёта скрывается (UpdateHangingDisc) и появляется при возврате.
     private class ThrownDisc
     {
         public Node3D Node;
@@ -34,6 +37,8 @@ public partial class ChainDiscs : AutoWeapon
     private readonly List<ThrownDisc> _thrown = new();
     private readonly List<Node3D> _orbit = new();
     private bool _orbitMode;
+    /// Диск, висящий на модели оружия: скрыт, пока наш снаряд в полёте.
+    private Node3D _hangingDisc;
 
     protected override void OnTick(double delta)
     {
@@ -44,6 +49,10 @@ public partial class ChainDiscs : AutoWeapon
         if (wantOrbit && !_orbitMode) EnterOrbitMode();
         else if (!wantOrbit && _orbitMode) ExitOrbitMode();
 
+        // Висящий диск виден, только когда наши снаряды не в полёте
+        // (в орбит-режиме диски постоянно летают вокруг — тоже скрыт).
+        UpdateHangingDisc(!_orbitMode && _thrown.Count == 0);
+
         if (_orbitMode)
         {
             RotateY((float)delta * Current.OrbitSpeed);
@@ -52,6 +61,21 @@ public partial class ChainDiscs : AutoWeapon
 
         TickThrown(delta);
     }
+
+    /// Лениво находим диск на модели оружия и держим его видимость
+    /// в соответствии с состоянием полёта снарядов.
+    private void UpdateHangingDisc(bool visible)
+    {
+        if (_hangingDisc == null || !GodotObject.IsInstanceValid(_hangingDisc))
+        {
+            var wv = Owner?.GetNodeOrNull<WeaponVisuals>("WeaponVisuals");
+            _hangingDisc = wv?.FindDisc(Side());
+            if (_hangingDisc == null) return;
+        }
+        _hangingDisc.Visible = visible;
+    }
+
+    private string Side() => SlotInstance == 1 ? "L" : "R";
 
     protected override void OnAttackReady()
     {
@@ -115,7 +139,10 @@ public partial class ChainDiscs : AutoWeapon
             }
 
             disc.Node.GlobalPosition += disc.Dir * step;
-            disc.Node.RotateY((float)delta * 12f);
+            // Вращение вокруг МИРОВОЙ вертикали: плоскость диска (она
+            // горизонтальна) при этом не наклоняется, диск просто крутится
+            // как фрисби. Локальный RotateY наклонял бы его вместе с осью.
+            disc.Node.GlobalRotate(Vector3.Up, (float)delta * 12f);
         }
     }
 
@@ -123,50 +150,78 @@ public partial class ChainDiscs : AutoWeapon
     {
         var node = CreateDiscNode();
         GetTree().CurrentScene.AddChild(node);
-        node.GlobalPosition = GlobalPosition + new Vector3(0, DiscHeight, 0);
+        // Старт — с дульного среза модуля; высота полёта — прежняя.
+        Vector3 start = MuzzleWorldPosition();
+        start.Y = DiscHeight;
+        node.GlobalPosition = start;
         _thrown.Add(new ThrownDisc { Node = node, Dir = dir });
     }
 
-    private Node3D CreateDiscNode()
+    /// Хитбокс-цилиндр диска (общий для брошенных и орбитальных).
+    private Area3D CreateHitBox()
     {
-        var root = new Node3D();
-        var mesh = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh
-            {
-                TopRadius = DiscRadius,
-                BottomRadius = DiscRadius,
-                Height = 0.08f,
-            },
-            MaterialOverride = new StandardMaterial3D
-            {
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                AlbedoColor = Config != null ? Config.Tint : new Color(0.8f, 0.8f, 0.85f),
-                EmissionEnabled = true,
-                Emission = Config != null ? Config.Tint : new Color(0.8f, 0.8f, 0.85f),
-            },
-        };
-        root.AddChild(mesh);
-
         var hitBox = new Area3D
         {
             Name = "HitBox",
             CollisionLayer = 4,  // снаряды
             CollisionMask = 2,   // враги
         };
-        var shape = new CollisionShape3D
+        hitBox.AddChild(new CollisionShape3D
         {
             Shape = new CylinderShape3D
             {
                 Radius = DiscRadius,
                 Height = 1.0f,
             },
-        };
-        hitBox.AddChild(shape);
+        });
+        return hitBox;
+    }
+
+    private Node3D CreateDiscNode()
+    {
+        var root = new Node3D();
+        // Визуал: модель из конфига (wpn_chain_blades_disc.glb), фолбэк —
+        // цилиндр. Висящий на оружии диск — отдельный узел: он скрывается
+        // на время полёта снаряда (UpdateHangingDisc), но сам не летит.
+        PackedScene modelScene = null;
+        if (Config != null && !string.IsNullOrEmpty(Config.ProjectileModelPath))
+            modelScene = GD.Load<PackedScene>(Config.ProjectileModelPath);
+        if (modelScene != null)
+        {
+            var inst = modelScene.Instantiate<Node3D>();
+            // Диск ложим горизонтально: локальная ось Z модели — ось
+            // вращения, она должна смотреть вверх (поворот −90° по X).
+            // В полёте узел крутится вокруг мировой вертикали (TickThrown).
+            inst.RotationDegrees = new Vector3(-90f, 0f, 0f);
+            root.AddChild(inst);
+        }
+        else
+        {
+            root.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh
+                {
+                    TopRadius = DiscRadius,
+                    BottomRadius = DiscRadius,
+                    Height = 0.08f,
+                },
+                MaterialOverride = new StandardMaterial3D
+                {
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                    AlbedoColor = Config != null ? Config.Tint : new Color(0.8f, 0.8f, 0.85f),
+                    EmissionEnabled = true,
+                    Emission = Config != null ? Config.Tint : new Color(0.8f, 0.8f, 0.85f),
+                },
+            });
+        }
+
+        var hitBox = CreateHitBox();
         root.AddChild(hitBox);
         hitBox.BodyEntered += body => OnDiscHit(root, body);
         return root;
-    }    private void OnDiscHit(Node3D node, Node body)
+    }
+
+    private void OnDiscHit(Node3D node, Node body)
     {
         if (body is not Enemy enemy) return;
         var disc = FindDisc(node);

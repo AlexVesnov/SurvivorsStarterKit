@@ -26,7 +26,7 @@ public partial class ElectricSabres : AutoWeapon
         float seekRadius = Mathf.Max(level.SeekRadius * AreaScale(), 0.01f);
 
         var exclude = new HashSet<Enemy> { first };
-        var points = new List<Vector3> { GlobalPosition + new Vector3(0, 0.5f, 0) };
+        var points = new List<Vector3> { MuzzleWorldPosition() };
         var current = first;
 
         for (int i = 0; i < jumps; i++)

@@ -30,7 +30,6 @@ public partial class GrenadeLauncher : AutoWeapon
         public float TickLeft;
     }
 
-    private const float BlastRingSec = 0.25f;
     /// Тик зоны: раз в 0,5 с, урон тика — доля урона уровня (калибровка
     /// первичная — владелец балансит плейтестом).
     private const float FireZoneTickSec = 0.5f;
@@ -121,7 +120,8 @@ public partial class GrenadeLauncher : AutoWeapon
         _grenadeVisual ??= CreateGrenadeVisual();
         var node = (Node3D)_grenadeVisual.Duplicate();
         GetTree().CurrentScene.AddChild(node);
-        node.GlobalPosition = GlobalPosition + new Vector3(0, 0.5f, 0);
+        node.GlobalPosition = MuzzleWorldPosition();
+        Fx.Flash(this, node.GlobalPosition, Config.Tint, 0.8f, 0.1f);
 
         _grenades.Add(new Grenade
         {
@@ -156,7 +156,7 @@ public partial class GrenadeLauncher : AutoWeapon
                 enemy.ApplyKnockback(to.Normalized() * level.Knockback);
         }
 
-        FxRibbon.Ring(this, blastPos, radius, 0.3f, Config.Tint, BlastRingSec);
+        Fx.Explosion(this, blastPos, radius, Config.Tint, withLight: true);
 
         // Грейд-эффект (4в): огненная зона в точке взрыва.
         if (HasGradeEffect(WeaponGradeEffect.FireZone))
@@ -203,7 +203,7 @@ public partial class GrenadeLauncher : AutoWeapon
 
     private MeshInstance3D CreateGrenadeVisual()
     {
-        var mesh = new MeshInstance3D
+        var root = new MeshInstance3D
         {
             Mesh = new SphereMesh { Radius = 0.16f, Height = 0.32f },
             MaterialOverride = new StandardMaterial3D
@@ -214,6 +214,22 @@ public partial class GrenadeLauncher : AutoWeapon
                 Emission = Config.Tint,
             },
         };
-        return mesh;
+        // ореол вокруг гранаты — читается на фоне тёмного асфальта
+        var halo = new MeshInstance3D
+        {
+            Mesh = new SphereMesh { Radius = 0.24f, Height = 0.48f, RadialSegments = 10, Rings = 8 },
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                AlbedoColor = new Color(Config.Tint, 0.3f),
+                EmissionEnabled = true,
+                Emission = Config.Tint,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            },
+        };
+        root.AddChild(halo);
+        return root;
     }
 }

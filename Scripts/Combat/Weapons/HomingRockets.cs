@@ -23,7 +23,7 @@ public partial class HomingRockets : AutoWeapon
     private const float BlastRadius = 0.8f; // дистанция срабатывания у цели
 
     private readonly List<Rocket> _rockets = new();
-    private MeshInstance3D _rocketVisual;
+    private Node3D _rocketVisual;
 
     protected override void OnTick(double delta)
     {
@@ -87,7 +87,7 @@ public partial class HomingRockets : AutoWeapon
             _rocketVisual ??= CreateRocketVisual();
             var node = (Node3D)_rocketVisual.Duplicate();
             GetTree().CurrentScene.AddChild(node);
-            node.GlobalPosition = GlobalPosition + new Vector3(0, 0.6f, 0);
+            node.GlobalPosition = MuzzleWorldPosition();
 
             Vector3 dir = target.GlobalPosition - node.GlobalPosition;
             dir.Y = 0;
@@ -117,7 +117,7 @@ public partial class HomingRockets : AutoWeapon
                 enemy.ApplyKnockback(to.Normalized() * level.Knockback);
         }
 
-        FxRibbon.Ring(this, blastPos, radius, 0.25f, Config.Tint, 0.2f);
+        Fx.Explosion(this, blastPos, radius, Config.Tint, life: 0.4f, withLight: true);
 
         // Грейд-эффект (4в): осколки взрыва — Param ближайших врагов
         // (фиол Param1, оранж Param2) в удвоенном радиусе получают
@@ -135,25 +135,64 @@ public partial class HomingRockets : AutoWeapon
                 exclude.Add(shardTarget);
                 DealDamage(shardTarget, level.Damage * ShrapnelDamage);
             }
-            FxRibbon.Ring(this, blastPos, radius * 2f, 0.15f, Config.Tint, 0.15f);
+            Fx.Flash(this, blastPos, Config.Tint, radius * 1.6f, 0.2f);
         }
     }
 
     /// Доля урона уровня за осколок взрыва (калибровка первичная).
     private const float ShrapnelDamage = 0.5f;
 
-    private MeshInstance3D CreateRocketVisual()
+    /// Визуал ракеты: 3D-модель из конфига (wpn_zalp_rocket.glb), фолбэк —
+    /// светящаяся капсула-заглушка (дата-ориентированно: любое оружие с
+    /// ProjectileModelPath получает свою модель снаряда).
+    private Node3D CreateRocketVisual()
     {
-        return new MeshInstance3D
+        var root = new Node3D();
+        if (Config != null && !string.IsNullOrEmpty(Config.ProjectileModelPath))
         {
-            Mesh = new CapsuleMesh { Radius = 0.08f, Height = 0.4f },
+            var scene = GD.Load<PackedScene>(Config.ProjectileModelPath);
+            if (scene != null) root.AddChild(scene.Instantiate<Node3D>());
+        }
+        if (root.GetChildCount() == 0)
+        {
+            root.AddChild(new MeshInstance3D
+            {
+                Mesh = new CapsuleMesh { Radius = 0.08f, Height = 0.4f },
+                MaterialOverride = new StandardMaterial3D
+                {
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                    AlbedoColor = Config.Tint,
+                    EmissionEnabled = true,
+                    Emission = Config.Tint,
+                },
+            });
+        }
+        // дымный след (24.11): серые частицы позади ракеты
+        var curve = new Curve();
+        curve.AddPoint(new Vector2(0, 1));
+        curve.AddPoint(new Vector2(1, 0));
+        root.AddChild(new GpuParticles3D
+        {
+            Amount = 30,
+            Lifetime = 0.5f,
+            ProcessMaterial = new ParticleProcessMaterial
+            {
+                Direction = new Vector3(0, 0, 1),
+                Spread = 25f,
+                InitialVelocityMin = 0.3f,
+                InitialVelocityMax = 1.0f,
+                Gravity = new Vector3(0, 0.6f, 0),
+                ScaleCurve = new CurveTexture { Curve = curve },
+            },
+            LocalCoords = false,
+            DrawPass1 = new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 4 },
             MaterialOverride = new StandardMaterial3D
             {
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                AlbedoColor = Config.Tint,
-                EmissionEnabled = true,
-                Emission = Config.Tint,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                AlbedoColor = new Color(0.75f, 0.75f, 0.78f, 0.4f),
             },
-        };
+        });
+        return root;
     }
 }

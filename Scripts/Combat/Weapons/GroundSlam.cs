@@ -37,6 +37,8 @@ public partial class GroundSlam : AutoWeapon
             }
         }
 
-        FxRibbon.Ring(this, origin, radius, 0.35f, Config.Tint, RingSec);
+        // Шоквейв (24.11): расширяющаяся волна с пылью по краю — не кружок,
+        // а именно ударная волна.
+        Fx.Shockwave(this, origin, radius, Config.Tint, RingSec + 0.1f);
     }
 }

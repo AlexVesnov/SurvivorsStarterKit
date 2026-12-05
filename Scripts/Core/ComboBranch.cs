@@ -6,7 +6,7 @@ namespace SuperheroSurvivors.Core;
 public enum ComboBranch
 {
     Arsenal = 0,    // Оружейная: grom, myasorubka, dalnoboy, kuvarda, zalp, cyclon
-    Melee = 1,      // Мили: titan_blades, electro_sabres, naginata, chain_blades, aegis, tolchok
+    Melee = 1,      // Мили: titan_blades, electro_sabres, plasmatron, chain_blades, aegis, tolchok
     Tech = 2,       // Технологичная (M6.3)
     Robo = 3,       // Роботизированная (M6.3)
 }
