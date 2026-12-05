@@ -13,6 +13,9 @@ public partial class SpinUpMinigun : AutoWeapon
     [Export]
     public PackedScene BulletPrefab;
 
+    /// Жизненный цикл пуль (этап C, пулинг): пули переиспользуются.
+    private PooledShot _shots;
+
     /// Набор спин-апа в секунду стоя (полный — за 2 с), сброс при движении.
     private const float SpinUpRate = 0.5f;
     private const float SpinDownRate = 1.5f;
@@ -57,14 +60,8 @@ public partial class SpinUpMinigun : AutoWeapon
         var level = Current;
         float speed = Mathf.Max(level.ProjectileSpeed, 0.1f);
 
-        var bullet = BulletPrefab.Instantiate<RigidBody3D>();
+        _shots ??= new PooledShot(this, BulletPrefab);
         var startPos = MuzzleWorldPosition();
-        GetTree().CurrentScene.AddChild(bullet);
-        bullet.GlobalPosition = startPos;
-        bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
-        // Циклон (24.11): короткие быстрые трассеры минигана.
-        TracerFx.Attach(bullet, Config.Tint, length: 0.35f, radius: 0.028f);
-        Fx.Flash(this, startPos, Config.Tint, 0.4f, 0.06f);
 
         var hit = new HashSet<Enemy>();
         // Грейд-эффект (4в): на полном спин-апе пули пробивают (Param1)
@@ -76,21 +73,23 @@ public partial class SpinUpMinigun : AutoWeapon
             pierceLeft = (int)Config.GradeEffectParam1;
             if (GradeEffectEnhanced) damageMult = 1f + Config.GradeEffectParam2;
         }
-        bullet.GetNode<Area3D>("HitBox").BodyEntered += body =>
+
+        // null-инициализация: Handler (ниже) захватывает bullet — компилятор
+        // требует определённого присваивания на момент передачи делегата.
+        RigidBody3D bullet = null;
+        bullet = _shots.Spawn(startPos,
+            speed * (target.GlobalPosition - startPos).Normalized(), Handler, level.Lifetime);
+        // Циклон (24.11): короткие быстрые трассеры минигана.
+        TracerFx.AttachOrConfigure(bullet, Config.Tint, length: 0.35f, radius: 0.028f);
+        Fx.Flash(this, startPos, Config.Tint, 0.4f, 0.06f);
+
+        void Handler(Node3D body)
         {
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);
             DealDamage(enemy, level.Damage * damageMult);
             if (pierceLeft > 0) { pierceLeft--; return; }
-            bullet.QueueFree();
-        };
-
-        DespawnAfter(bullet, level.Lifetime);
-    }
-
-    private async void DespawnAfter(RigidBody3D bullet, float seconds)
-    {
-        await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
-        if (GodotObject.IsInstanceValid(bullet)) bullet.QueueFree();
+            _shots.Return(bullet);
+        }
     }
 }

@@ -1,4 +1,5 @@
 using Godot;
+using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Enemies;
@@ -134,8 +135,9 @@ public partial class RangedEnemy : Enemy
         var player = _gameManager?.Player;
         if (player == null || !GodotObject.IsInstanceValid(player) || ProjectilePrefab == null) return;
 
-        var projectile = ProjectilePrefab.Instantiate<EnemyProjectile>();
-        GetTree().CurrentScene.AddChild(projectile);
+        // Пулинг (этап C): снаряд переиспользуется, смерть — возврат
+        // в пул (ProjectilePool.Release внутри EnemyProjectile).
+        var projectile = ProjectilePool.Get<EnemyProjectile>(GetTree(), ProjectilePrefab, GetTree().CurrentScene);
         projectile.GlobalPosition = GlobalPosition + new Vector3(0, 0.9f, 0);
         Vector3 aimAt = player.GlobalPosition + new Vector3(0, 0.9f, 0);
         Vector3 dir = (aimAt - projectile.GlobalPosition).Normalized();

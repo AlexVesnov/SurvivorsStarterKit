@@ -14,6 +14,9 @@ public partial class Shooting : AutoWeapon
     [Export]
     public PackedScene BulletPrefab;
 
+    /// Жизненный цикл пуль (этап C, пулинг): пули переиспользуются.
+    private PooledShot _shots;
+
     /// Радиус взрыва разрывных пуль (Дальнобой, грейд 3/4).
     private const float ExplosiveRoundsRadius = 2.0f;
 
@@ -46,26 +49,26 @@ public partial class Shooting : AutoWeapon
         var level = Current;
         float speed = Mathf.Max(level.ProjectileSpeed, 0.1f);
 
-        var bullet = BulletPrefab.Instantiate<RigidBody3D>();
+        _shots ??= new PooledShot(this, BulletPrefab);
         var startPos = MuzzleWorldPosition();
-        // CurrentScene null вне обычного запуска (бенчмарки, тулзы) —
-        // роняло NullRefException на каждый выстрел.
-        var parent = GetTree().CurrentScene ?? (Node)GetTree().Root;
-        parent.AddChild(bullet);
-        bullet.GlobalPosition = startPos;
-        bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
-        // Трассер (24.11): параметры из конфига — пули длинные/тонкие,
-        // энерго-сгустки короткие/толстые (TracerLength/Radius ≤ 0 — дефолт).
-        float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
-        float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
-        TracerFx.Attach(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
-        Fx.Flash(this, startPos, Config.Tint, 0.45f, 0.07f);
-
         int pierceLeft = TotalPierce;
         var hit = new HashSet<Enemy>();
+        // null-инициализация: Handler (ниже) захватывает bullet — компилятор
+        // требует определённого присваивания на момент передачи делегата.
+        RigidBody3D bullet = null;
+        bullet = _shots.Spawn(startPos,
+            speed * (target.GlobalPosition - startPos).Normalized(), Handler, level.Lifetime);
+        // Трассер (24.11): параметры из конфига — пули длинные/тонкие,
+        // энерго-сгустки короткие/толстые (TracerLength/Radius ≤ 0 — дефолт).
+        // При пулинге трассер переиспользуется (AttachOrConfigure).
+        float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
+        float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
+        TracerFx.AttachOrConfigure(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
+        Fx.Flash(this, startPos, Config.Tint, 0.45f, 0.07f);
+
         // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,
         // физического столкновения нет — пробивание летит сквозь врага.
-        bullet.GetNode<Area3D>("HitBox").BodyEntered += body =>
+        void Handler(Node3D body)
         {
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);
@@ -74,10 +77,8 @@ public partial class Shooting : AutoWeapon
             if (HasGradeEffect(WeaponGradeEffect.ExplosiveRounds))
                 ExplodeRound(enemy);
             if (pierceLeft > 0) { pierceLeft--; return; }
-            bullet.QueueFree();
-        };
-
-        DespawnAfter(bullet, level.Lifetime);
+            _shots.Return(bullet);
+        }
     }
 
     /// Дальнобой (разрывные пули, грейд 3/4): попадание — взрыв доли
@@ -102,11 +103,5 @@ public partial class Shooting : AutoWeapon
 
         Fx.Explosion(this, directTarget.GlobalPosition, ExplosiveRoundsRadius,
             Config.Tint, life: 0.3f, withLight: false);
-    }
-
-    private async void DespawnAfter(RigidBody3D bullet, float seconds)
-    {
-        await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
-        if (GodotObject.IsInstanceValid(bullet)) bullet.QueueFree();
     }
 }

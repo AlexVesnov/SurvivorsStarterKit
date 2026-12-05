@@ -13,6 +13,9 @@ public partial class Shotgun : AutoWeapon
     [Export]
     public PackedScene BulletPrefab;
 
+    /// Жизненный цикл пуль (этап C, пулинг): дробина переиспользуется.
+    private PooledShot _shots;
+
     protected override void OnAttackReady()
     {
         var target = FindTarget();
@@ -31,18 +34,12 @@ public partial class Shotgun : AutoWeapon
         // (короткие, без следов — их много, хвосты дешевле не рисовать).
         Fx.Flash(this, startPos, Config.Tint, 1.1f, 0.1f);
 
+        _shots ??= new PooledShot(this, BulletPrefab);
         for (int i = 0; i < level.Amount; i++)
         {
             // Разброс в горизонтальной плоскости вокруг направления на цель.
             float deviation = (float)GD.RandRange(-halfArc, halfArc);
             Vector3 dir = baseDir.Rotated(Vector3.Up, deviation);
-
-            var bullet = BulletPrefab.Instantiate<RigidBody3D>();
-            GetTree().CurrentScene.AddChild(bullet);
-            bullet.GlobalPosition = startPos;
-            bullet.LinearVelocity = speed * dir;
-            TracerFx.Attach(bullet, Config.Tint,
-                length: 0.22f, radius: 0.022f, trail: false);
 
             // M8.2 + грейд-эффект (4в): пробивание = уровень + герой + бонус
             // грейда (фиолетовый Param1, оранжевый Param2); попадания
@@ -56,7 +53,15 @@ public partial class Shotgun : AutoWeapon
                 slowOnHit = true;
             }
             var hit = new HashSet<Enemy>();
-            bullet.GetNode<Area3D>("HitBox").BodyEntered += body =>
+
+            // null-инициализация: Handler (ниже) захватывает bullet — компилятор
+            // требует определённого присваивания на момент передачи делегата.
+            RigidBody3D bullet = null;
+            bullet = _shots.Spawn(startPos, speed * dir, Handler, level.Lifetime);
+            TracerFx.AttachOrConfigure(bullet, Config.Tint,
+                length: 0.22f, radius: 0.022f, trail: false);
+
+            void Handler(Node3D body)
             {
                 if (body is not Enemy enemy || hit.Contains(enemy)) return;
                 hit.Add(enemy);
@@ -64,16 +69,8 @@ public partial class Shotgun : AutoWeapon
                 if (slowOnHit)
                     enemy.ApplyStatus(new StatusApplication(StatusType.Slowed, 2f, 2));
                 if (pierceLeft > 0) { pierceLeft--; return; }
-                bullet.QueueFree();
-            };
-
-            DespawnAfter(bullet, level.Lifetime);
+                _shots.Return(bullet);
+            }
         }
-    }
-
-    private async void DespawnAfter(RigidBody3D bullet, float seconds)
-    {
-        await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
-        if (GodotObject.IsInstanceValid(bullet)) bullet.QueueFree();
     }
 }

@@ -12,6 +12,9 @@ public partial class Ricochet : AutoWeapon
     [Export]
     public PackedScene BulletPrefab;
 
+    /// Жизненный цикл пуль (этап C, пулинг): пули переиспользуются.
+    private PooledShot _shots;
+
     protected override void OnAttackReady()
     {
         var level = Current;
@@ -33,23 +36,25 @@ public partial class Ricochet : AutoWeapon
         float speed = Mathf.Max(level.ProjectileSpeed, 0.1f);
         float seekRadius = Mathf.Max(level.SeekRadius * AreaScale(), 0.01f);
 
-        var bullet = BulletPrefab.Instantiate<RigidBody3D>();
+        _shots ??= new PooledShot(this, BulletPrefab);
         var startPos = MuzzleWorldPosition();
-        GetTree().CurrentScene.AddChild(bullet);
-        bullet.GlobalPosition = startPos;
-        bullet.LinearVelocity = speed * (target.GlobalPosition - startPos).Normalized();
-        float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
-        float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
-        TracerFx.Attach(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
-        Fx.Flash(this, startPos, Config.Tint, 0.45f, 0.07f);
-
         int bouncesLeft = TotalBounces;
         int pierceLeft = TotalPierce;
         var hit = new HashSet<Enemy>();
 
+        // null-инициализация: Handler (ниже) захватывает bullet — компилятор
+        // требует определённого присваивания на момент передачи делегата.
+        RigidBody3D bullet = null;
+        bullet = _shots.Spawn(startPos,
+            speed * (target.GlobalPosition - startPos).Normalized(), Handler, level.Lifetime);
+        float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
+        float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
+        TracerFx.AttachOrConfigure(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
+        Fx.Flash(this, startPos, Config.Tint, 0.45f, 0.07f);
+
         // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,
         // физического столкновения нет — отскок/пробивание без отталкивания.
-        bullet.GetNode<Area3D>("HitBox").BodyEntered += body =>
+        void Handler(Node3D body)
         {
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);
@@ -67,15 +72,7 @@ public partial class Ricochet : AutoWeapon
                 }
             }
             if (pierceLeft > 0) { pierceLeft--; return; }
-            bullet.QueueFree();
-        };
-
-        DespawnAfter(bullet, level.Lifetime);
-    }
-
-    private async void DespawnAfter(RigidBody3D bullet, float seconds)
-    {
-        await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
-        if (GodotObject.IsInstanceValid(bullet)) bullet.QueueFree();
+            _shots.Return(bullet);
+        }
     }
 }

@@ -1,4 +1,5 @@
 using Godot;
+using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Enemies;
@@ -8,6 +9,8 @@ namespace SuperheroSurvivors.Enemies;
 /// снаряда читается за метры. Скорость задаёт стрелок (ниже бега героя
 /// 9 м/с) — уклонение бегом честное. Полёт по коду (Area3D, физики нет),
 /// смерть: попадание в героя / конец жизни / вылет за арену.
+/// Пулинг (этап C): переиспользуется через ProjectilePool, смерть —
+/// возврат в пул, а не QueueFree (снаряд снимается с дерева и «замирает»).
 public partial class EnemyProjectile : Area3D
 {
     private Vector3 _velocity;
@@ -32,6 +35,10 @@ public partial class EnemyProjectile : Area3D
         _velocity = velocity;
         _damage = damage;
         _lifeLeft = 4f; // полёт ~44 м при 11 м/с — с запасом за зону стрельбы
+        // Сброс состояния прошлой жизни (пул): рейкаст блока объектов
+        // не должен стартовать от точки гашения предыдущего выпуска.
+        _prevPos = default;
+        _hasPrev = false;
 
         var material = new StandardMaterial3D
         {
@@ -63,7 +70,7 @@ public partial class EnemyProjectile : Area3D
             var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
             if (hit.Count > 0)
             {
-                QueueFree();
+                ProjectilePool.Release(this);
                 return;
             }
         }
@@ -73,13 +80,13 @@ public partial class EnemyProjectile : Area3D
         _lifeLeft -= (float)delta;
         var p = GlobalPosition;
         if (_lifeLeft <= 0f || Mathf.Abs(p.X) > 95f || Mathf.Abs(p.Z) > 95f)
-            QueueFree();
+            ProjectilePool.Release(this);
     }
 
     private void OnBodyEntered(Node body)
     {
         if (body is not Player player) return;
         player.TakeDamages(DamageInfo.Auto("enemy_projectile", _damage, DamageType.Kinetic));
-        QueueFree();
+        ProjectilePool.Release(this);
     }
 }

@@ -60,12 +60,12 @@ public partial class HomingRockets : AutoWeapon
             if (hitTarget)
             {
                 Explode(rocket.Node.GlobalPosition);
-                rocket.Node.QueueFree();
+                ProjectilePool.Release(rocket.Node);
                 _rockets.RemoveAt(i);
             }
             else if (rocket.LifeLeft <= 0f)
             {
-                rocket.Node.QueueFree();
+                ProjectilePool.Release(rocket.Node);
                 _rockets.RemoveAt(i);
             }
         }
@@ -85,8 +85,9 @@ public partial class HomingRockets : AutoWeapon
             exclude.Add(target);
 
             _rocketVisual ??= CreateRocketVisual();
-            var node = (Node3D)_rocketVisual.Duplicate();
-            GetTree().CurrentScene.AddChild(node);
+            // Пулинг (этап C): визуал ракеты собирается в коде, шаблон —
+            // ключ пула (GetTemplate), взрыв/сгорание — Release в OnTick.
+            var node = ProjectilePool.GetTemplate(GetTree(), _rocketVisual, GetTree().CurrentScene);
             node.GlobalPosition = MuzzleWorldPosition();
 
             Vector3 dir = target.GlobalPosition - node.GlobalPosition;

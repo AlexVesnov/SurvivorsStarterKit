@@ -55,6 +55,7 @@ public partial class TracerFx : Node3D
         }
         var tracer = new TracerFx
         {
+            Name = "TracerFx", // имя: пул ищет уже прикреплённый трассер
             Tint = tint,
             BodyLength = length,
             BodyRadius = radius,
@@ -63,6 +64,37 @@ public partial class TracerFx : Node3D
         bullet.AddChild(tracer);
         return tracer;
     }
+
+    /// Аттач с переиспользованием (этап C, пулинг): пуля из пула может
+    /// нести трассер прошлой жизни — если параметры совпали, оставляем
+    /// как есть (меши/материалы не пересобираются), иначе пересобираем.
+    public static TracerFx AttachOrConfigure(RigidBody3D bullet, Color tint,
+        float length = 0.55f, float radius = 0.032f, bool trail = true)
+    {
+        var existing = bullet.GetNodeOrNull<TracerFx>("TracerFx");
+        if (existing == null) return Attach(bullet, tint, length, radius, trail);
+        existing.Configure(tint, length, radius, trail);
+        existing.RestartTrail();
+        return existing;
+    }
+
+    /// Смена параметров на лету: совпадение — ничего не делаем, иначе
+    /// старые меши снимаем и визуал пересобирается с новыми полями.
+    public void Configure(Color tint, float length, float radius, bool trail)
+    {
+        if (Tint == tint && BodyLength == length && BodyRadius == radius && Trail == trail)
+            return;
+        Tint = tint;
+        BodyLength = length;
+        BodyRadius = radius;
+        Trail = trail;
+        foreach (var child in GetChildren())
+            child.QueueFree();
+        BuildVisuals();
+    }
+
+    /// Обнулить хвост частиц (при переиспользовании трассера пулем).
+    public void RestartTrail() => _trail?.Restart();
 
     public override void _Ready()
     {

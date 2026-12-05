@@ -51,7 +51,7 @@ public partial class GrenadeLauncher : AutoWeapon
             if (t >= 1f)
             {
                 Explode(grenade.To);
-                grenade.Node.QueueFree();
+                ProjectilePool.Release(grenade.Node);
                 _grenades.RemoveAt(i);
                 continue;
             }
@@ -79,7 +79,7 @@ public partial class GrenadeLauncher : AutoWeapon
             var zone = _zones[i];
             if (now >= zone.Until)
             {
-                zone.Node.QueueFree();
+                ProjectilePool.Release(zone.Node);
                 _zones.RemoveAt(i);
                 continue;
             }
@@ -118,8 +118,9 @@ public partial class GrenadeLauncher : AutoWeapon
         float flight = Mathf.Clamp(distance / speed, 0.35f, 1.2f);
 
         _grenadeVisual ??= CreateGrenadeVisual();
-        var node = (Node3D)_grenadeVisual.Duplicate();
-        GetTree().CurrentScene.AddChild(node);
+        // Пулинг (этап C): ключ пула — шаблонная нода визуала (GetTemplate),
+        // освобождение — Release по истечении полёта в OnTick.
+        var node = ProjectilePool.GetTemplate(GetTree(), _grenadeVisual, GetTree().CurrentScene);
         node.GlobalPosition = MuzzleWorldPosition();
         Fx.Flash(this, node.GlobalPosition, Config.Tint, 0.8f, 0.1f);
 
@@ -165,8 +166,7 @@ public partial class GrenadeLauncher : AutoWeapon
                 ? Config.GradeEffectParam2
                 : Config.GradeEffectParam1;
             _zoneVisual ??= CreateZoneVisual();
-            var node = (MeshInstance3D)_zoneVisual.Duplicate();
-            GetTree().CurrentScene.AddChild(node);
+            var node = ProjectilePool.GetTemplate(GetTree(), _zoneVisual, GetTree().CurrentScene);
             node.GlobalPosition = blastPos;
             _zones.Add(new FireZone
             {

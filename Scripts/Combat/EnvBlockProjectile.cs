@@ -1,4 +1,5 @@
 using Godot;
+using SuperheroSurvivors.Combat;
 
 /// Блокировка снаряда высокими объектами окружения (решение 22.11):
 /// автобус, пикап, минивэн, киоск сидят на слое 5 (mask 16) — снаряд
@@ -25,7 +26,9 @@ public partial class EnvBlockProjectile : RigidBody3D
             var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
             if (hit.Count > 0)
             {
-                QueueFree();
+                // Пулинг (этап C): пулевой снаряд — в пул, чужой — QueueFree
+                // (Release сам различает по метке pool_key).
+                ProjectilePool.Release(this);
                 return;
             }
         }
