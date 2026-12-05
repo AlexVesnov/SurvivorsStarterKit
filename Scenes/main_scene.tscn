@@ -1,31 +1,14 @@
 [gd_scene format=4 uid="uid://b2jsscceukix4"]
 
-[ext_resource type="PackedScene" path="res://Prefabs/Arena/arena_ground_block1.tscn" id="11_arena"]
+[ext_resource type="Environment" path="res://Resources/Quality/quality_high.tres" id="15_envhigh"]
+[ext_resource type="PackedScene" path="res://Prefabs/Arena/arena_block1.tscn" id="11_arena"]
+[ext_resource type="PackedScene" path="res://Prefabs/Arena/arena_block2.tscn" id="13_arena2"]
+[ext_resource type="PackedScene" path="res://Prefabs/Arena/arena_block3.tscn" id="14_arena3"]
 [ext_resource type="PackedScene" uid="uid://brnj7g14cjd0j" path="res://Prefabs/player.tscn" id="1_22blk"]
 [ext_resource type="PackedScene" uid="uid://ccwt5vlfksxqv" path="res://Scenes/HUD.tscn" id="4_4douh"]
 [ext_resource type="MeshLibrary" uid="uid://cc62mitek1vk2" path="res://Objects/Libraries/kaylousberg_dungeon.tres" id="7_3g017"]
 [ext_resource type="Script" uid="uid://c1hx08aqkelif" path="res://Scripts/UI/DamageLabelManager.cs" id="9_hf6p0"]
 [ext_resource type="Script" uid="uid://bqfeel7h1tsm0" path="res://Scripts/Core/GameFeel.cs" id="10_feel7"]
-
-[sub_resource type="Environment" id="Environment_7aawg"]
-ambient_light_source = 2
-ambient_light_color = Color(0.32, 0.36, 0.44, 1)
-ambient_light_energy = 0.55
-tonemap_mode = 3
-ssr_fade_in = 0.227357
-ssao_enabled = true
-ssil_enabled = true
-sdfgi_enabled = true
-glow_enabled = true
-glow_normalized = true
-glow_intensity = 4.2
-glow_strength = 0.42
-glow_bloom = 0.14
-glow_hdr_threshold = 0.31
-glow_hdr_scale = 0.36
-adjustment_enabled = true
-adjustment_contrast = 1.16
-adjustment_saturation = 1.19
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_vfufh"]
 auto_exposure_scale = 0.18
@@ -40,7 +23,13 @@ size = Vector3(130, 0.2, 130)
 
 [node name="MainScene" type="Node3D" unique_id=1327599314]
 
-[node name="ArenaGroundBlock1" parent="." instance=ExtResource("11_arena")]
+[node name="ArenaBlock1" parent="." instance=ExtResource("11_arena")]
+
+[node name="ArenaBlock2" parent="." instance=ExtResource("13_arena2")]
+visible = false
+
+[node name="ArenaBlock3" parent="." instance=ExtResource("14_arena3")]
+visible = false
 
 [node name="Player" parent="." unique_id=1968830489 instance=ExtResource("1_22blk")]
 Speed = 5.0
@@ -58,7 +47,7 @@ light_energy = 0.35
 shadow_enabled = false
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=59548718]
-environment = SubResource("Environment_7aawg")
+environment = ExtResource("15_envhigh")
 camera_attributes = SubResource("CameraAttributesPractical_vfufh")
 
 [node name="HUD" parent="." unique_id=360526487 instance=ExtResource("4_4douh")]
