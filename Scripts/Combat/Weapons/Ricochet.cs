@@ -50,7 +50,8 @@ public partial class Ricochet : AutoWeapon
         float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
         float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
         TracerFx.AttachOrConfigure(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
-        Fx.Flash(this, startPos, Config.Tint, 0.45f, 0.07f);
+        // Дульный огонь (05.12): короткий и мелкий — не круглая пуля.
+        Fx.Flash(this, startPos, Config.Tint, 0.3f, 0.05f);
 
         // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,
         // физического столкновения нет — отскок/пробивание без отталкивания.

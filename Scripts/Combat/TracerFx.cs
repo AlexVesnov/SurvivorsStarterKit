@@ -100,6 +100,18 @@ public partial class TracerFx : Node3D
     {
         _body = GetParent() as RigidBody3D;
         BuildVisuals();
+        SnapOrientation();
+    }
+
+    /// Ориентация по скорости ДО первого _Process: иначе цилиндр стоит
+    /// вертикально (дочерний поворот не разворачивает ноду) и камера
+    /// сверху читает его круглой точкой — «пуля круглая на старте».
+    private void SnapOrientation()
+    {
+        if (_body == null || !GodotObject.IsInstanceValid(_body)) return;
+        Vector3 vel = _body.LinearVelocity;
+        if (vel.LengthSquared() < 0.001f) return;
+        LookAt(GlobalPosition + vel.Normalized(), Vector3.Up);
     }
 
     private void BuildVisuals()

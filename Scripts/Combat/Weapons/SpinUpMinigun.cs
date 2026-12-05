@@ -81,7 +81,8 @@ public partial class SpinUpMinigun : AutoWeapon
             speed * (target.GlobalPosition - startPos).Normalized(), Handler, level.Lifetime);
         // Циклон (24.11): короткие быстрые трассеры минигана.
         TracerFx.AttachOrConfigure(bullet, Config.Tint, length: 0.35f, radius: 0.028f);
-        Fx.Flash(this, startPos, Config.Tint, 0.4f, 0.06f);
+        // Дульный огонь (05.12): короткий и мелкий — не круглая пуля.
+        Fx.Flash(this, startPos, Config.Tint, 0.3f, 0.05f);
 
         void Handler(Node3D body)
         {
