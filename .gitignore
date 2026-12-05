@@ -29,3 +29,6 @@ TripoModels/
 
 # Python
 __pycache__/
+
+# Калибровка оружия (WeaponVisuals пишет при запуске сцены)
+weapon_calib_dump.json
