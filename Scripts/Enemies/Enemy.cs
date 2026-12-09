@@ -145,6 +145,10 @@ public partial class Enemy : CharacterBody3D
     private double _slowUntil;
     private float _slowPercent;
 
+    /// Визуал висящих статусов (06.12, заход по FX): лениво — только если
+    /// статус реально повесили; владелец переключает эмиттеры каждый тик.
+    private EnemyStatusFx _statusFx;
+
     // Vulnerable (M6.2): получает +% урона от всех источников. Эффект
     // короткой связки (2–3 удара) — пока заглушка до уникальных эффектов M6.3.
     private double _vulnUntil;
@@ -287,6 +291,8 @@ public partial class Enemy : CharacterBody3D
         // его позицию/scale забирает твин смерти (StartDeathAndFree).
         if (_dead) return;
 
+        UpdateStatusFx();
+
         // Манекен стенда: принимает урон, не двигается и не атакует.
         // Горение/затухание отброса/фазы тикают как обычно — стенд честный.
         if (Mannequin)
@@ -426,6 +432,26 @@ public partial class Enemy : CharacterBody3D
                 _slowUntil = Mathf.Max(_slowUntil, now + status.DurationSec);
                 break;
         }
+    }
+
+    /// Обновление визуала висящих статусов (06.12): горение и замедление
+    /// показываем частицами (EnemyStatusFx), узел — лениво, по факту статуса.
+    private void UpdateStatusFx()
+    {
+        double now = _gameManager.GameTime;
+        bool burning = _burnUntil > now;
+        bool slowed = _slowUntil > now;
+        if (!burning && !slowed)
+        {
+            _statusFx?.SetActive(false, false);
+            return;
+        }
+        if (_statusFx == null || !GodotObject.IsInstanceValid(_statusFx))
+        {
+            _statusFx = new EnemyStatusFx();
+            AddChild(_statusFx);
+        }
+        _statusFx.SetActive(burning, slowed);
     }
 
     public bool HasStatus(StatusType type) => type switch

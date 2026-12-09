@@ -29,15 +29,6 @@ public partial class ChainLightning : AutoWeapon
         // рандомного места в рандомное». TopLevel = лента живёт в мировом
         // пространстве; она всё равно перерисовывается каждым выстрелом.
         _bolt = new MeshInstance3D { Mesh = _mesh, TopLevel = true };
-        var material = new StandardMaterial3D
-        {
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            AlbedoColor = new Color(1f, 0.95f, 0.4f),
-            EmissionEnabled = true,
-            Emission = new Color(1f, 0.9f, 0.3f),
-            CullMode = BaseMaterial3D.CullModeEnum.Disabled, // лента видна с любой стороны
-        };
-        _bolt.MaterialOverride = material;
         AddChild(_bolt);
     }
 
@@ -104,8 +95,44 @@ public partial class ChainLightning : AutoWeapon
             }
         }
 
+        // FX-2: два слоя ленты — широкое аддитивное свечение + узкое белое
+        // ядро. Сверху читается яркая молния с мягким ореолом, а не линия.
         _mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
-        float half = BoltWidth * 0.5f;
+        EmitRibbon(line, BoltWidth * 2.6f);
+        _mesh.SurfaceEnd();
+        _mesh.SurfaceSetMaterial(0, MakeBoltMat(new Color(1f, 0.9f, 0.3f, 0.4f), additive: true));
+
+        _mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+        EmitRibbon(line, BoltWidth);
+        _mesh.SurfaceEnd();
+        _mesh.SurfaceSetMaterial(1, MakeBoltMat(new Color(1f, 1f, 0.9f), additive: false));
+
+        // Вспышки на точках цепи (дульный срез + каждая поражённая цель).
+        for (int i = 1; i < points.Count; i++)
+            Fx.Flash(this, points[i], new Color(1f, 0.9f, 0.35f), 0.6f, 0.12f);
+
+        HideBoltAfter(BoltSec);
+    }
+
+    private static StandardMaterial3D MakeBoltMat(Color color, bool additive)
+    {
+        return new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            AlbedoColor = color,
+            EmissionEnabled = true,
+            Emission = color,
+            EmissionEnergyMultiplier = additive ? 1.8f : 1.2f,
+            Transparency = additive ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled,
+            BlendMode = additive ? BaseMaterial3D.BlendModeEnum.Add : BaseMaterial3D.BlendModeEnum.Mix,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled, // лента видна с любой стороны
+        };
+    }
+
+    /// Заливка зигзаг-полилинии треугольной лентой заданной ширины.
+    private void EmitRibbon(List<Vector3> line, float width)
+    {
+        float half = width * 0.5f;
         for (int i = 0; i < line.Count - 1; i++)
         {
             Vector3 a = line[i];
@@ -118,8 +145,6 @@ public partial class ChainLightning : AutoWeapon
             side *= half;
             EmitQuad(a - side, a + side, b - side, b + side);
         }
-        _mesh.SurfaceEnd();
-        HideBoltAfter(BoltSec);
     }
 
     private void EmitQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)

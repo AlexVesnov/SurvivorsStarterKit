@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cycwevoyj6pt5"
-path="res://.godot/imported/env_base_wall_with_gates_tripo_image_19af47d6-6435-43aa-be44-82daa76236ad_0_0.jpg-00a3faff4e45569f846d26a65c2292da.ctex"
+path.s3tc="res://.godot/imported/env_base_wall_with_gates_tripo_image_19af47d6-6435-43aa-be44-82daa76236ad_0_0.jpg-00a3faff4e45569f846d26a65c2292da.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "37d02b64e756d910a4c54857ddc4b570"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Objects/Models/Environment/Villain_Base_Block3/env_base_wall_with_gates_tripo_image_19af47d6-6435-43aa-be44-82daa76236ad_0_0.jpg"
-dest_files=["res://.godot/imported/env_base_wall_with_gates_tripo_image_19af47d6-6435-43aa-be44-82daa76236ad_0_0.jpg-00a3faff4e45569f846d26a65c2292da.ctex"]
+dest_files=["res://.godot/imported/env_base_wall_with_gates_tripo_image_19af47d6-6435-43aa-be44-82daa76236ad_0_0.jpg-00a3faff4e45569f846d26a65c2292da.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -578,7 +578,10 @@ public partial class GameManager : Node
         RunState.Reset(); // следующий забег начнётся с 1-го уровня
     }
 
-    public void ReloadScene() => GetTree().ReloadCurrentScene();
+    public void ReloadScene()
+    {
+        GetTree().ReloadCurrentScene();
+    }
 
     // ── M5: магазин между уровнями ──────────────────────────────────────
 
@@ -712,7 +715,10 @@ public partial class GameManager : Node
         SetNodeVisible(main, "ArenaBlock1", b == 1);
         SetNodeVisible(main, "ArenaBlock2", b == 2);
         SetNodeVisible(main, "ArenaBlock3", b == 3);
+        _arenaBlockApplied = true;
     }
+
+    private bool _arenaBlockApplied;
 
     /// Кэш исходных физических слоёв скрытых тел: у невидимого узла
     /// коллизии продолжают работать (Visible не отключает физику) —

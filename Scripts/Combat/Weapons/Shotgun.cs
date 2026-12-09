@@ -1,5 +1,4 @@
 using Godot;
-using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 
@@ -26,51 +25,66 @@ public partial class Shotgun : AutoWeapon
         float halfArc = Mathf.DegToRad(level.ArcAngle) * 0.5f;
 
         Vector3 startPos = MuzzleWorldPosition();
-        Vector3 baseDir = target.GlobalPosition - startPos;
+        // Ось залпа = направление взгляда героя: от центра героя к цели
+        // (упреждение кайтеров). НЕ от дула: с нашей камеры дуло не видно,
+        // а его боковой сдвиг давал параллакс «враг в веере, урон мимо»
+        // (решение владельца 09.12). Визуал дроби стартует с дула,
+        // но летит вдоль той же оси.
+        Vector3 heroPos = Owner.GlobalPosition;
+        Vector3 baseDir = Targeting.LeadPosition(heroPos, target, speed) - heroPos;
         baseDir.Y = 0;
         baseDir = baseDir.Normalized();
 
-        // Дробовик (24.11): дульная вспышка + облако дробин-трассеров
-        // (короткие, без следов — их много, хвосты дешевле не рисовать).
-        Fx.Flash(this, startPos, Config.Tint, 1.1f, 0.1f);
+        // Дробовик (FX-2): звезда-залп крупнее одиночного выстрела.
+        Fx.MuzzleFlash(this, startPos, Config.Tint, 1.7f);
 
+        // Конусный урон (решение владельца 08.12): бьём ВСЕХ врагов
+        // внутри веера сразу, без физики дробин — уходящим кайтерам
+        // дробина врага больше не «промахивается» по старой позиции.
+        // Pierce уровня формально не нужен: конус поражает всех сразу.
+        bool slowOnHit = HasGradeEffect(WeaponGradeEffect.PierceSlow);
+        float range = EffectiveRange();
+        float rangeSq = range * range;
+        float cosHalf = Mathf.Cos(halfArc);
+        // «В упор бьёт всегда» (фикс 08.12): вплотную конус физически узкий,
+        // а наведение по упреждению цели может смещать ось залпа — на дистанции
+        // вытянутой руки угол не проверяем: кто прижался к герою, тот получил.
+        float closeSq = 1.5f * 1.5f;
+        // Конус и дистанция считаются от центра героя — та же точка, что и
+        // ось baseDir: никакого параллакса на мили-дистанциях.
+        Vector3 coneOrigin = heroPos;
+        coneOrigin.Y = 0f;
+        foreach (var enemy in GameManager.Instance.Enemies)
+        {
+            if (!GodotObject.IsInstanceValid(enemy) || enemy.IsDead) continue;
+            Vector3 to = enemy.GlobalPosition - coneOrigin;
+            to.Y = 0f;
+            float distSq = to.LengthSquared();
+            if (distSq > rangeSq) continue;
+            if (distSq > closeSq && to.Normalized().Dot(baseDir) < cosHalf) continue;
+            DealDamage(enemy, level.Damage);
+            // Hit-вспышка (06.12, заход по FX): как у Грома, мелкая и короткая.
+            Fx.Flash(this, enemy.GlobalPosition + new Vector3(0, 0.6f, 0), Config.Tint, 0.5f, 0.1f);
+            // Грейд-эффект (4в): попадания замедляют врагов на 20% (2 × 10%) на 2 с.
+            if (slowOnHit)
+                enemy.ApplyStatus(new StatusApplication(StatusType.Slowed, 2f, 2));
+        }
+
+        // Визуал дроби: пули летят по вееру, урон НЕ наносят (no-op
+        // обработчик; таймер жизни возвращает их в пул сам). Старт чуть
+        // ниже дульного среза, чтобы веер читался на уровне врагов, а
+        // не в ~2 м над их головами (модель дула держит рука высоко).
         _shots ??= new PooledShot(this, BulletPrefab);
+        Vector3 fxPos = startPos;
+        fxPos.Y = Mathf.Min(fxPos.Y, 1.1f);
         for (int i = 0; i < level.Amount; i++)
         {
             // Разброс в горизонтальной плоскости вокруг направления на цель.
             float deviation = (float)GD.RandRange(-halfArc, halfArc);
             Vector3 dir = baseDir.Rotated(Vector3.Up, deviation);
-
-            // M8.2 + грейд-эффект (4в): пробивание = уровень + герой + бонус
-            // грейда (фиолетовый Param1, оранжевый Param2); попадания
-            // замедляют врагов на 20% (2 стака × 10%) на 2 с.
-            int pierceLeft = TotalPierce;
-            bool slowOnHit = false;
-            if (HasGradeEffect(WeaponGradeEffect.PierceSlow))
-            {
-                pierceLeft += (int)Config.GradeEffectParam1;
-                if (GradeEffectEnhanced) pierceLeft += (int)Config.GradeEffectParam2;
-                slowOnHit = true;
-            }
-            var hit = new HashSet<Enemy>();
-
-            // null-инициализация: Handler (ниже) захватывает bullet — компилятор
-            // требует определённого присваивания на момент передачи делегата.
-            RigidBody3D bullet = null;
-            bullet = _shots.Spawn(startPos, speed * dir, Handler, level.Lifetime);
+            var bullet = _shots.Spawn(fxPos, speed * dir, _ => { }, level.Lifetime);
             TracerFx.AttachOrConfigure(bullet, Config.Tint,
                 length: 0.22f, radius: 0.022f, trail: false);
-
-            void Handler(Node3D body)
-            {
-                if (body is not Enemy enemy || hit.Contains(enemy)) return;
-                hit.Add(enemy);
-                DealDamage(enemy, level.Damage);
-                if (slowOnHit)
-                    enemy.ApplyStatus(new StatusApplication(StatusType.Slowed, 2f, 2));
-                if (pierceLeft > 0) { pierceLeft--; return; }
-                _shots.Return(bullet);
-            }
         }
     }
 }

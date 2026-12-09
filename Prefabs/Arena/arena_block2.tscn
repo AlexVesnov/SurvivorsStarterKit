@@ -68,7 +68,7 @@ size = Vector3(6.6, 3.5, 4.6)
 size = Vector3(5, 2.6, 11.5)
 
 [sub_resource type="BoxShape3D" id="box6"]
-size = Vector3(1.6, 2.4, 3.2)
+size = Vector3(1.6, 5.256152, 3.2)
 
 [sub_resource type="BoxShape3D" id="box7"]
 size = Vector3(2, 2.3, 2.6)
@@ -338,7 +338,7 @@ shape = SubResource("box2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.55, 0, -33)
 
 [node name="Model" parent="EnvironmentBlock2/env_container_40_orange_8" unique_id=1084262932 instance=ExtResource("m1")]
-transform = Transform3D(5, 0, 0, 0, 5.74, 0, 0, 0, 12.2, 0, 0, 0)
+transform = Transform3D(5, 0, 0, 0, 5.74, 0, 0, 0, 12.2, 0, 0, 10.585848)
 
 [node name="Body" type="StaticBody3D" parent="EnvironmentBlock2/env_container_40_orange_8" unique_id=798794415]
 collision_layer = 20
@@ -717,63 +717,69 @@ transform = Transform3D(0.8304937, 0, 0.55702794, 0, 1, 0, -0.55702794, 0, 0.830
 transform = Transform3D(8, 0, 0, 0, 8, 0, 0, 0, 8, 0, 0, 0)
 
 [node name="env_bollard_1" type="Node3D" parent="EnvironmentBlock2" unique_id=1789455173]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.184532, 0, -64.44833)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.184532, 0, -63.453075)
 
 [node name="Model" parent="EnvironmentBlock2/env_bollard_1" unique_id=1195536270 instance=ExtResource("m9")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
-[node name="env_bollard_10" type="Node3D" parent="EnvironmentBlock2" unique_id=869183783]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, -57)
-
-[node name="Model" parent="EnvironmentBlock2/env_bollard_10" unique_id=1845889336 instance=ExtResource("m9")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
-
-[node name="env_bollard_11" type="Node3D" parent="EnvironmentBlock2" unique_id=1047260635]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 0, -49.8751)
-
-[node name="Model" parent="EnvironmentBlock2/env_bollard_11" unique_id=1580586148 instance=ExtResource("m9")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
-
-[node name="env_bollard_12" type="Node3D" parent="EnvironmentBlock2" unique_id=201784202]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -49.85647)
-
-[node name="Model" parent="EnvironmentBlock2/env_bollard_12" unique_id=400514723 instance=ExtResource("m9")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
-
-[node name="env_bollard_13" type="Node3D" parent="EnvironmentBlock2" unique_id=1944789028]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -48.090622)
-
-[node name="Model" parent="EnvironmentBlock2/env_bollard_13" unique_id=1515065328 instance=ExtResource("m9")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
-
-[node name="env_bollard_14" type="Node3D" parent="EnvironmentBlock2" unique_id=1815501974]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -45.360126)
-
-[node name="Model" parent="EnvironmentBlock2/env_bollard_14" unique_id=494420000 instance=ExtResource("m9")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
-
 [node name="env_bollard_15" type="Node3D" parent="EnvironmentBlock2" unique_id=2102218945]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -42.44588)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.53907, 0, -63.56901)
 
 [node name="Model" parent="EnvironmentBlock2/env_bollard_15" unique_id=42192667 instance=ExtResource("m9")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
-[node name="env_bollard_16" type="Node3D" parent="EnvironmentBlock2" unique_id=20185207]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -57)
+[node name="env_bollard_16" type="Node3D" parent="EnvironmentBlock2" unique_id=220048859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.995163, 0, -63.56901)
 
-[node name="Model" parent="EnvironmentBlock2/env_bollard_16" unique_id=1158866053 instance=ExtResource("m9")]
+[node name="Model" parent="EnvironmentBlock2/env_bollard_16" unique_id=2028293040 instance=ExtResource("m9")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
-[node name="env_bollard_17" type="Node3D" parent="EnvironmentBlock2" unique_id=1678895174]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.545723, 0, -64.35884)
+[node name="env_bollard_17" type="Node3D" parent="EnvironmentBlock2" unique_id=1204493201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.876743, 0, -63.56901)
 
-[node name="Model" parent="EnvironmentBlock2/env_bollard_17" unique_id=341285865 instance=ExtResource("m9")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 3.3104591, 0, 0)
+[node name="Model" parent="EnvironmentBlock2/env_bollard_17" unique_id=956958079 instance=ExtResource("m9")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="env_bollard_20" type="Node3D" parent="EnvironmentBlock2" unique_id=1009921204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10943794, 0, -63.56901)
+
+[node name="Model" parent="EnvironmentBlock2/env_bollard_20" unique_id=1772967380 instance=ExtResource("m9")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="env_bollard_21" type="Node3D" parent="EnvironmentBlock2" unique_id=1437714401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.0582905, 0, -63.56901)
+
+[node name="Model" parent="EnvironmentBlock2/env_bollard_21" unique_id=1335672402 instance=ExtResource("m9")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="env_bollard_22" type="Node3D" parent="EnvironmentBlock2" unique_id=48207817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.691772, 0, -63.56901)
+
+[node name="Model" parent="EnvironmentBlock2/env_bollard_22" unique_id=1038524538 instance=ExtResource("m9")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="env_bollard_23" type="Node3D" parent="EnvironmentBlock2" unique_id=942936213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.1047, 0, -63.56901)
+
+[node name="Model" parent="EnvironmentBlock2/env_bollard_23" unique_id=868703743 instance=ExtResource("m9")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="env_bollard_24" type="Node3D" parent="EnvironmentBlock2" unique_id=325684364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.17818, 0, -63.56901)
+
+[node name="Model" parent="EnvironmentBlock2/env_bollard_24" unique_id=186761286 instance=ExtResource("m9")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
 [node name="env_bollard_18" type="Node3D" parent="EnvironmentBlock2" unique_id=1023153366]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.74267, 0, -64.55257)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.946476, 0, -63.463066)
 
 [node name="Model" parent="EnvironmentBlock2/env_bollard_18" unique_id=629039578 instance=ExtResource("m9")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="env_bollard_19" type="Node3D" parent="EnvironmentBlock2" unique_id=2023924793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.92973, 0, -63.573505)
+
+[node name="Model" parent="EnvironmentBlock2/env_bollard_19" unique_id=687656515 instance=ExtResource("m9")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
 [node name="env_pipe_rack_1" type="Node3D" parent="EnvironmentBlock2" unique_id=1103429664]
@@ -871,11 +877,11 @@ collision_layer = 20
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock2/env_forklift_1/Body" unique_id=294120568]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+transform = Transform3D(0.77561444, 0, 0.6312069, 0, 1, 0, -0.6312069, 0, 0.77561444, -0.13324547, 1.2, -0.19637299)
 shape = SubResource("box6")
 
 [node name="env_forklift_2" type="Node3D" parent="EnvironmentBlock2" unique_id=80437893]
-transform = Transform3D(0.3420206, 0, -0.93969244, 0, 1, 0, 0.93969244, 0, 0.3420206, 31.902187, 0, -61.11411)
+transform = Transform3D(0.3420206, 0, -0.93969244, 0, 1, 0, 0.93969244, 0, 0.3420206, 31.902187, 0, -60.93921)
 
 [node name="Model" parent="EnvironmentBlock2/env_forklift_2" unique_id=523382925 instance=ExtResource("m11")]
 transform = Transform3D(3.6, 0, 0, 0, 3.6, 0, 0, 0, 3.6, 0, 0, 0)
@@ -885,7 +891,7 @@ collision_layer = 20
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="EnvironmentBlock2/env_forklift_2/Body" unique_id=1759013936]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+transform = Transform3D(0.7543932, 0, 0.8861706, 0, 0.5, 0, -0.6564227, 0, 1.018431, 0.030002594, 1.4847994, -0.12200165)
 shape = SubResource("box6")
 
 [node name="env_crates_stack_1" type="Node3D" parent="EnvironmentBlock2" unique_id=1179332490]

@@ -128,7 +128,9 @@ public partial class GrenadeLauncher : AutoWeapon
         {
             Node = node,
             From = node.GlobalPosition,
-            To = target.GlobalPosition,
+            // Упреждение кайтеров: граната летит туда, где враг будет
+            // (полёт 0.35–1.2 с — без упреждения отступающие уходят).
+            To = Targeting.LeadPosition(node.GlobalPosition, target, speed),
             FlightSec = flight,
             Elapsed = 0f,
             PeakY = 2.2f + distance * 0.12f, // дальше цель — выше дуга

@@ -36,6 +36,7 @@ Speed = 5.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1865252665]
 transform = Transform3D(-0.736787, -0.574942, 0.355791, -0.028459, 0.552126, 0.833275, -0.675526, 0.603821, -0.423161, 0, 0, 0)
+light_energy = 1.25
 light_indirect_energy = 2.0
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true

@@ -415,6 +415,13 @@ public partial class StartWeaponView : Control
         bottom.AddChild(badge);
         box.AddChild(bottom);
 
+        // Баг владельца 06.12: клик по карточке не выбирал оружие — декоративные
+        // дочерние контролы (PanelContainer/MarginContainer/Label) по умолчанию
+        // MouseFilter=Stop и перекрывали кнопку, поглощая клик. Всех детей
+        // переводим в Ignore — клик проходит на Wrap (как в hero_select).
+        foreach (var node in wrap.FindChildren("*", "Control", true, false))
+            ((Control)node).MouseFilter = MouseFilterEnum.Ignore;
+
         _weaponCards.Add(new WeaponCard { Wrap = wrap, Frame = frame, Badge = badge });
         return wrap;
     }

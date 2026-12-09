@@ -38,6 +38,10 @@ public sealed class PooledShot
         var bullet = ProjectilePool.Get<RigidBody3D>(tree, _prefab, parent);
         bullet.GlobalPosition = startPos;
         bullet.LinearVelocity = velocity;
+        // Пуля из пула: сбросить межтиковый рейкаст блока объектов, иначе
+        // первый тик новой жизни гасит её лучом от точки гибели прошлой
+        // (баг «огнестрел молчит», см. EnvBlockProjectile.ResetTracking).
+        if (bullet is EnvBlockProjectile envBlock) envBlock.ResetTracking();
 
         // Обработчик подписываем ПОСЛЕ входа в дерево (в Acquire): совпадение
         // с врагом в кадр спавна теряется — как и в допулной версии.

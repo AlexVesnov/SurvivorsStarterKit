@@ -32,6 +32,7 @@ public partial class TracerFx : Node3D
     private RigidBody3D _body;
     private MeshInstance3D _bodyMesh;
     private MeshInstance3D _haloMesh;
+    private MeshInstance3D _headGlow;
     private GpuParticles3D _trail;
     private StandardMaterial3D _bodyMat;
     private StandardMaterial3D _haloMat;
@@ -80,6 +81,11 @@ public partial class TracerFx : Node3D
 
     /// Смена параметров на лету: совпадение — ничего не делаем, иначе
     /// старые меши снимаем и визуал пересобирается с новыми полями.
+    /// Ссылки на старые дочерние ноды ОБНУЛЯЕМ до BuildVisuals: QueueFree
+    /// освобождает их в конце кадра, а при Trail=false BuildTrail не
+    /// пересоздаёт _trail — RestartTrail ловил disposed-ноду (баг
+    /// плейтеста 08.12: «Мясорубка молчит», исключение рвало залп и
+    /// обработку атаки оружия целиком).
     public void Configure(Color tint, float length, float radius, bool trail)
     {
         if (Tint == tint && BodyLength == length && BodyRadius == radius && Trail == trail)
@@ -90,11 +96,19 @@ public partial class TracerFx : Node3D
         Trail = trail;
         foreach (var child in GetChildren())
             child.QueueFree();
+        _bodyMesh = null;
+        _haloMesh = null;
+        _headGlow = null;
+        _trail = null;
         BuildVisuals();
     }
 
     /// Обнулить хвост частиц (при переиспользовании трассера пулем).
-    public void RestartTrail() => _trail?.Restart();
+    public void RestartTrail()
+    {
+        if (_trail != null && GodotObject.IsInstanceValid(_trail))
+            _trail.Restart();
+    }
 
     public override void _Ready()
     {
@@ -145,6 +159,28 @@ public partial class TracerFx : Node3D
         };
         AddChild(_haloMesh);
 
+        // Головное свечение (FX-2): мягкий глоу-спрайт на носу — снаряд
+        // читается как «энергия», а не голая геометрия.
+        _headGlow = new MeshInstance3D
+        {
+            Mesh = new QuadMesh { Size = new Vector2(BodyRadius * 9f, BodyRadius * 9f) },
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                AlbedoTexture = GD.Load<Texture2D>("res://Objects/Textures/Fx/fx_glow.png"),
+                AlbedoColor = Tint,
+                EmissionEnabled = true,
+                Emission = Tint,
+                EmissionEnergyMultiplier = 2f,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+                BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            },
+            Position = new Vector3(0, 0, -BodyLength * 0.5f),
+        };
+        AddChild(_headGlow);
+
         if (Trail) BuildTrail();
     }
 
@@ -162,6 +198,8 @@ public partial class TracerFx : Node3D
             InitialVelocityMax = 1.2f,
             Gravity = Vector3.Zero,
             ScaleCurve = new CurveTexture { Curve = curve },
+            ScaleMin = BodyRadius * 6f,
+            ScaleMax = BodyRadius * 10f,
         };
         _trail = new GpuParticles3D
         {
@@ -169,8 +207,19 @@ public partial class TracerFx : Node3D
             Lifetime = 0.18f,
             ProcessMaterial = pm,
             LocalCoords = false,   // след остаётся в мире
-            DrawPass1 = new SphereMesh { Radius = BodyRadius * 0.7f, Height = BodyRadius * 1.4f, RadialSegments = 6, Rings = 4 },
-            MaterialOverride = MakeMat(Tint, halo: true),
+            // FX-2: мягкие glow-спрайты вместо сфер-мыльниц
+            DrawPass1 = new QuadMesh(),
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                AlbedoTexture = GD.Load<Texture2D>("res://Objects/Textures/Fx/fx_glow.png"),
+                AlbedoColor = new Color(Tint, 0.35f),
+                EmissionEnabled = true,
+                Emission = Tint,
+                EmissionEnergyMultiplier = 1.4f,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+            },
         };
         AddChild(_trail);
     }

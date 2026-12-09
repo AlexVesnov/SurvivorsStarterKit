@@ -222,7 +222,7 @@ public partial class WeaponVisuals : Node3D
     private readonly Dictionary<AutoWeapon, Node3D> _attached = new();
     private readonly Dictionary<string, Node3D> _sockets = new();
     private readonly Dictionary<string, Node3D> _tunables = new(); // ключ "id:сторона" → модель
-    private readonly List<(Node3D Comp, Node3D Socket)> _pendingScaleFix = new();
+    private readonly List<(Node3D Comp, Node3D Socket)> _scaleComps = new();
     /// Покачивающиеся диски цепных клинков: (узел, базовая локальная позиция).
     private readonly List<(Node3D Node, Vector3 BasePos)> _discs = new();
     private float _discTime;
@@ -252,33 +252,40 @@ public partial class WeaponVisuals : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        FixPendingScales();
+        HealScaleComps();
         _syncTimer -= (float)delta;
         if (_syncTimer > 0f) return;
         _syncTimer = 0.25f;
         Sync();
     }
 
-    /// BoneAttachment3D несёт полный базис кости, включая масштаб Mixamo
-    /// (0.03) — без компенсации модель съежилась бы. Компенсатором служит
-    /// обёртка ScaleComp между сокетом и моделью: локальный масштаб модели
-    /// остаётся ровно калибровочным (важно для F9-дампа и переноса чисел).
-    /// Ждём, пока у сокета появится валидный (не единичный) масштаб кости.
-    private void FixPendingScales()
+    /// Бонус BoneAttachment3D несёт полный базис кости, включая масштаб
+    /// Mixamo (0.03) — без компенсации модель съежилась бы. Компенсатором
+    /// служит обёртка ScaleComp между сокетом и моделью: локальный масштаб
+    /// модели остаётся ровно калибровочным (важно для F9-дампа и переноса
+    /// чисел). Подстраиваем ScaleComp КАЖДЫЙ физтик (с допуском 5 %), а не
+    /// один раз: при быстром перевесе/спавне базис кости на пару тиков
+    /// может оказаться двойным (0.03·0.03) — одноразовая установка ловила
+    /// этот момент и навсегда растягивала модель (~33×: эми-мортира на
+    /// весь экран, баг владельца 06.12).
+    private void HealScaleComps()
     {
-        if (_pendingScaleFix.Count == 0) return;
-        for (int i = _pendingScaleFix.Count - 1; i >= 0; i--)
+        if (_scaleComps.Count == 0) return;
+        for (int i = _scaleComps.Count - 1; i >= 0; i--)
         {
-            var (comp, socket) = _pendingScaleFix[i];
+            var (comp, socket) = _scaleComps[i];
             if (!GodotObject.IsInstanceValid(comp) || !GodotObject.IsInstanceValid(socket))
             {
-                _pendingScaleFix.RemoveAt(i);
+                _scaleComps.RemoveAt(i);
                 continue;
             }
             var s = socket.GlobalTransform.Basis.Scale;
-            if (s.X > 0.99f) continue; // скелет ещё не обновился, ждём
-            comp.Scale = new Vector3(1f / s.X, 1f / s.Y, 1f / s.Z);
-            _pendingScaleFix.RemoveAt(i);
+            // Скелет ещё не обновился (масштаб кости не опустился из 1.0) —
+            // ждём; валидный масштаб кости Mixamo ~0.03.
+            if (s.X > 0.99f || s.X < 0.0001f) continue;
+            var want = new Vector3(1f / s.X, 1f / s.Y, 1f / s.Z);
+            if (comp.Scale.DistanceTo(want) > want.Length() * 0.05f)
+                comp.Scale = want;
         }
     }
 
@@ -374,7 +381,7 @@ public partial class WeaponVisuals : Node3D
             var comp = new Node3D { Name = "ScaleComp" };
             parent.AddChild(comp);
             comp.AddChild(model);
-            _pendingScaleFix.Add((comp, parent));
+            _scaleComps.Add((comp, parent));
             _attached[weapon] = model;
             _tunables[key] = model;
             if (weapon.WeaponId == "chain_blades")
@@ -530,7 +537,7 @@ public partial class WeaponVisuals : Node3D
         var comp = new Node3D { Name = "ScaleComp" };
         socket.AddChild(comp);
         comp.AddChild(_mountModel);
-        _pendingScaleFix.Add((comp, socket));
+        _scaleComps.Add((comp, socket));
         _tunables["wpn_back_mount:B"] = _mountModel;
         return _mountModel;
     }

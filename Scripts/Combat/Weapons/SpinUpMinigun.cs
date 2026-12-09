@@ -78,17 +78,20 @@ public partial class SpinUpMinigun : AutoWeapon
         // требует определённого присваивания на момент передачи делегата.
         RigidBody3D bullet = null;
         bullet = _shots.Spawn(startPos,
-            speed * (target.GlobalPosition - startPos).Normalized(), Handler, level.Lifetime);
+            speed * (Targeting.LeadPosition(startPos, target, speed) - startPos).Normalized(),
+            Handler, level.Lifetime);
         // Циклон (24.11): короткие быстрые трассеры минигана.
         TracerFx.AttachOrConfigure(bullet, Config.Tint, length: 0.35f, radius: 0.028f);
-        // Дульный огонь (05.12): короткий и мелкий — не круглая пуля.
-        Fx.Flash(this, startPos, Config.Tint, 0.3f, 0.05f);
+        // Дульный огонь (FX-2): звезда выстрела.
+        Fx.MuzzleFlash(this, startPos, Config.Tint, 0.85f);
 
         void Handler(Node3D body)
         {
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);
             DealDamage(enemy, level.Damage * damageMult);
+            // Hit-вспышка (06.12, заход по FX): как у Грома.
+            Fx.Flash(this, bullet.GlobalPosition, Config.Tint, 0.5f, 0.1f);
             if (pierceLeft > 0) { pierceLeft--; return; }
             _shots.Return(bullet);
         }

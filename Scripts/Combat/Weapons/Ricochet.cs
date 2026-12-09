@@ -46,12 +46,13 @@ public partial class Ricochet : AutoWeapon
         // требует определённого присваивания на момент передачи делегата.
         RigidBody3D bullet = null;
         bullet = _shots.Spawn(startPos,
-            speed * (target.GlobalPosition - startPos).Normalized(), Handler, level.Lifetime);
+            speed * (Targeting.LeadPosition(startPos, target, speed) - startPos).Normalized(),
+            Handler, level.Lifetime);
         float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
         float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
         TracerFx.AttachOrConfigure(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
-        // Дульный огонь (05.12): короткий и мелкий — не круглая пуля.
-        Fx.Flash(this, startPos, Config.Tint, 0.3f, 0.05f);
+        // Дульный огонь (FX-2): звезда выстрела.
+        Fx.MuzzleFlash(this, startPos, Config.Tint, 0.95f);
 
         // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,
         // физического столкновения нет — отскок/пробивание без отталкивания.
@@ -60,6 +61,8 @@ public partial class Ricochet : AutoWeapon
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);
             DealDamage(enemy, level.Damage);
+            // Hit-вспышка (06.12, заход по FX): как у Грома.
+            Fx.Flash(this, bullet.GlobalPosition, Config.Tint, 0.5f, 0.1f);
 
             // Сначала отскок к новой цели, затем пробитие, затем смерть.
             if (bouncesLeft > 0)
@@ -68,7 +71,8 @@ public partial class Ricochet : AutoWeapon
                 if (next != null)
                 {
                     bouncesLeft--;
-                    bullet.LinearVelocity = speed * (next.GlobalPosition - bullet.GlobalPosition).Normalized();
+                    bullet.LinearVelocity = speed * (Targeting.LeadPosition(
+                        bullet.GlobalPosition, next, speed) - bullet.GlobalPosition).Normalized();
                     return;
                 }
             }

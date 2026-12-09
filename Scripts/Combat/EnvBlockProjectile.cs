@@ -16,6 +16,20 @@ public partial class EnvBlockProjectile : RigidBody3D
     private Vector3 _prevPos;
     private bool _hasPrev;
 
+    /// Сброс межтикового состояния при повторном выпуске из пула
+    /// (баг плейтеста 06.12: «огнестрел молчит с первых секунд уровня»).
+    /// Без сброса первый физ-тик новой жизни прокидывает луч от точки
+    /// гашения ПРОШЛОГО выпуска к новой позиции у дула — отрезок через
+    /// весь участок боя, и любой высокий объект на нём гасит пулю
+    /// мгновенно и невидимо. Пул статический и переживает перезапуск
+    /// уровня — после первой такой гибели сломан каждый заход.
+    /// Тот же сброс делает EnemyProjectile.Launch для снарядов врагов.
+    public void ResetTracking()
+    {
+        _prevPos = default;
+        _hasPrev = false;
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         var to = GlobalPosition;

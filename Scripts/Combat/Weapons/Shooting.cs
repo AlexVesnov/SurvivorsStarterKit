@@ -57,16 +57,16 @@ public partial class Shooting : AutoWeapon
         // требует определённого присваивания на момент передачи делегата.
         RigidBody3D bullet = null;
         bullet = _shots.Spawn(startPos,
-            speed * (target.GlobalPosition - startPos).Normalized(), Handler, level.Lifetime);
+            speed * (Targeting.LeadPosition(startPos, target, speed) - startPos).Normalized(),
+            Handler, level.Lifetime);
         // Трассер (24.11): параметры из конфига — пули длинные/тонкие,
         // энерго-сгустки короткие/толстые (TracerLength/Radius ≤ 0 — дефолт).
         // При пулинге трассер переиспользуется (AttachOrConfigure).
         float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
         float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
         TracerFx.AttachOrConfigure(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
-        // Дульный огонь (05.12, замечание владельца): короткий и мелкий —
-        // читается как огонёк выстрела, а не как круглая пуля на старте.
-        Fx.Flash(this, startPos, Config.Tint, 0.3f, 0.05f);
+        // Дульный огонь (FX-2): звезда выстрела со случайным креном.
+        Fx.MuzzleFlash(this, startPos, Config.Tint, 0.95f);
 
         // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,
         // физического столкновения нет — пробивание летит сквозь врага.
@@ -75,7 +75,9 @@ public partial class Shooting : AutoWeapon
             if (body is not Enemy enemy || hit.Contains(enemy)) return;
             hit.Add(enemy);
             DealDamage(enemy, level.Damage);
-            Fx.Flash(bullet, bullet.GlobalPosition, Config.Tint, 0.7f, 0.12f);
+            // Родитель — оружие, не пуля: с пулингом вспышка, посаженная
+            // на пулю, поехала бы в пул вместе с ней.
+            Fx.Flash(this, bullet.GlobalPosition, Config.Tint, 0.5f, 0.1f);
             if (HasGradeEffect(WeaponGradeEffect.ExplosiveRounds))
                 ExplodeRound(enemy);
             if (pierceLeft > 0) { pierceLeft--; return; }

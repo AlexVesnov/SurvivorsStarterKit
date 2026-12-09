@@ -6,12 +6,15 @@ render_mode world_vertex_coords;
 
 uniform sampler2D splat_mask : filter_linear, repeat_disable;
 uniform sampler2D marking : filter_linear, repeat_disable;
+// Осветление альбедо пола (08.12, вариант B): текстуры асфальта/бетона
+// блоков 2–3 тёмные, без SDFGI арена читалась ночью — добираем яркость
+// здесь, per-block через материал (блок 1 = 1.0).
+uniform float albedo_boost = 1.0;
 
 uniform sampler2D asphalt_albedo : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_normal : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_rough : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float asphalt_tile = 75.0;
-
 uniform sampler2D pavement_albedo : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D pavement_normal : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D pavement_rough : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -120,7 +123,7 @@ void fragment() {
 	alb *= mix(vec3(amp_a), vec3(amp_g), w.z);
 	rough *= 0.94 + macro * 0.12;
 
-	ALBEDO = mix(alb, mark.rgb, mark.a);
+	ALBEDO = mix(alb, mark.rgb, mark.a) * albedo_boost;
 	NORMAL_MAP = nrm;
 	ROUGHNESS = clamp(rough, 0.0, 1.0);
 	METALLIC = 0.0;

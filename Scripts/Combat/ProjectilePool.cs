@@ -58,6 +58,9 @@ public static class ProjectilePool
             parent.AddChild(node);
         }
         node.Visible = true;
+        // Возврат в пул завершается отложенно — метку запроса снимаем
+        // при каждой выдаче (уже лежащим в стеке она не мешает, но чисто).
+        if (node.HasMeta(ReleasingMeta)) node.RemoveMeta(ReleasingMeta);
         if (node is RigidBody3D rb)
         {
             rb.Freeze = false;
@@ -67,18 +70,48 @@ public static class ProjectilePool
         return node;
     }
 
+    /// Мета «возврат в пул запрошен»: стоит между запросом и фактическим
+    /// отцеплением (отложенным, см. ниже) — повторные Release в окне
+    /// игнорируем, чтобы узел не лёг в стек дважды.
+    private static readonly StringName ReleasingMeta = "pool_releasing";
+
     /// Вернуть узел в пул. Безопасна к повторному вызову: узел вне дерева
     /// (уже возвращён) — второй вызов ничего не делает. Не-пулевой узел
     /// уничтожается QueueFree как раньше — страховка для чужих сцен.
+    ///
+    /// Отцепление — ОТЛОЖЕННОЕ (CallDeferred): Return зовётся из обработчика
+    /// попадания (BodyEntered — физический колбэк), а немедленный RemoveChild
+    /// там запрещён движком («Removing a CollisionObject node during a
+    /// physics callback is not allowed») — пуля в упор возвращала пул в
+    /// полусломанное состояние (баг плейтеста 06.12: «Гром в ближнем бою
+    /// переставал работать», росло число зависших нод). Немедленно глушим
+    /// только видимость/физику — снаряд перестаёт участвовать в игре ещё
+    /// до фактического выхода из дерева.
     public static void Release(Node3D node)
     {
         if (!GodotObject.IsInstanceValid(node) || !node.IsInsideTree()) return;
         if (!node.HasMeta(PoolKeyMeta)) { node.QueueFree(); return; }
-        long id = (long)node.GetMeta(PoolKeyMeta);
-        if (!Pools.TryGetValue(id, out var stack)) { stack = new Stack<Node3D>(); Pools[id] = stack; }
-        node.GetParent()?.RemoveChild(node);
+        if (node.HasMeta(ReleasingMeta)) return;
+        node.SetMeta(ReleasingMeta, true);
         node.Visible = false;
         if (node is RigidBody3D rb) rb.Freeze = true;
+        // Страховка: FX-вспышки, посаженные на снаряд старым кодом,
+        // не должны ехать в пул (вне дерева они не догорят и не удалятся).
+        foreach (var child in node.GetChildren())
+            if (child is FxBurst burst) burst.QueueFree();
+        Callable.From(() => DetachAndStore(node)).CallDeferred();
+    }
+
+    /// Фактический возврат: отцепить от родителя и уложить в стек пула.
+    /// Мета ReleasingMeta с узла снимается при следующем Acquire.
+    private static void DetachAndStore(Node3D node)
+    {
+        if (!GodotObject.IsInstanceValid(node)) return;
+        if (!node.IsInsideTree()) { node.RemoveMeta(ReleasingMeta); return; }
+        long id = (long)node.GetMeta(PoolKeyMeta);
+        node.GetParent()?.RemoveChild(node);
+        if (!Pools.TryGetValue(id, out var stack))
+            { stack = new Stack<Node3D>(); Pools[id] = stack; }
         stack.Push(node);
     }
 }
