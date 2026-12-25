@@ -24,7 +24,7 @@ public partial class EnemyHealthBar : Node3D
         GetNode<Sprite3D>("Sprite3D").Texture = viewport.GetTexture();
 
         _bar = GetNode<ProgressBar>("SubViewport/ProgressBar");
-        int maxHp = Mathf.Max(1, _enemy.Lifepoints); // к спавну HP уже домножен (время/манекен)
+        float maxHp = Mathf.Max(1f, _enemy.Lifepoints); // к спавну HP уже домножен (время/манекен)
         _bar.MaxValue = maxHp;
         _bar.Value = maxHp;
 
@@ -32,13 +32,13 @@ public partial class EnemyHealthBar : Node3D
         GameEvents.EnemyDied += OnEnemyDied;
     }
 
-    private void OnEnemyDamaged(Enemy enemy, DamageInfo _)
+    private void OnEnemyDamaged(Enemy enemy, DamageResult _)
     {
         if (enemy != _enemy) return;
         _bar.Value = Mathf.Max(0, _enemy.Lifepoints);
     }
 
-    private void OnEnemyDied(Enemy enemy, DamageInfo info)
+    private void OnEnemyDied(Enemy enemy, DamageResult info)
     {
         if (enemy != _enemy) return;
         Unsubscribe();

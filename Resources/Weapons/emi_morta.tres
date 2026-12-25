@@ -1,293 +1,364 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=21 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
-[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
-[ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
 
-[sub_resource type="Resource" id="slow"]
-script = ExtResource("1_sta")
-Type = 3
-Chance = 1.0
-DurationSec = 4
-Stacks = 3
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 22
+CooldownSec = 2.2
+AttackRange = 16
+AreaRadius = 2
+ProjectileSpeed = 14
+Lifetime = 1
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 4
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "База (уровень 0)"
 
 [sub_resource type="Resource" id="lvl1"]
 script = ExtResource("1_lvl")
-Damage = 18.0
-CooldownSec = 2.4
-AttackRange = 18
-AreaRadius = 4
-Amount = 1
+Damage = 22
+CooldownSec = 2.095238
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "ЭМИ-залп: урон по площади и замедление всех в зоне."
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 4
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 5% к скорости атаки"
 
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
-Damage = 19.5
-CooldownSec = 2.36
-AttackRange = 18
-AreaRadius = 4.1
-Amount = 1
+Damage = 22
+CooldownSec = 2.095238
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 1 пробивание"
 
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
-Damage = 21.0
-CooldownSec = 2.33
-AttackRange = 18
-AreaRadius = 4.2
-Amount = 1
+Damage = 24
+CooldownSec = 2.095238
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 2 урона"
 
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
-Damage = 22.5
-CooldownSec = 2.29
-AttackRange = 18
-AreaRadius = 4.2
-Amount = 1
+Damage = 24
+CooldownSec = 2.095238
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 3
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 1 м отталкивание"
 
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
-Damage = 24.0
-CooldownSec = 2.25
-AttackRange = 18
-AreaRadius = 4.3
-Amount = 1
+Damage = 24
+CooldownSec = 1.995465
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 3
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 5% к скорости атаки"
 
 [sub_resource type="Resource" id="lvl6"]
 script = ExtResource("1_lvl")
-Damage = 26.0
-CooldownSec = 2.22
-AttackRange = 18
-AreaRadius = 4.4
-Amount = 1
+Damage = 27
+CooldownSec = 1.995465
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 3
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 3 урона"
 
 [sub_resource type="Resource" id="lvl7"]
 script = ExtResource("1_lvl")
-Damage = 28.0
-CooldownSec = 2.18
-AttackRange = 18
-AreaRadius = 4.5
-Amount = 1
+Damage = 27
+CooldownSec = 1.995465
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 2 м отталкивание"
 
 [sub_resource type="Resource" id="lvl8"]
 script = ExtResource("1_lvl")
-Damage = 30.0
-CooldownSec = 2.14
-AttackRange = 18
-AreaRadius = 4.6
-Amount = 1
+Damage = 27
+CooldownSec = 1.86492
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 7% к скорости атаки"
 
 [sub_resource type="Resource" id="lvl9"]
 script = ExtResource("1_lvl")
-Damage = 32.0
-CooldownSec = 2.11
-AttackRange = 18
-AreaRadius = 4.6
-Amount = 1
+Damage = 30
+CooldownSec = 1.86492
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 3 урона"
 
 [sub_resource type="Resource" id="lvl10"]
 script = ExtResource("1_lvl")
-Damage = 34.0
-CooldownSec = 2.07
+Damage = 30
+CooldownSec = 1.86492
 AttackRange = 18
-AreaRadius = 4.7
-Amount = 1
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Шире зона подавления."
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+Note = "+ 2 м дальность"
 
-[sub_resource type="Resource" id="lvl11"]
+[sub_resource type="Resource" id="grade1_lvl5"]
 script = ExtResource("1_lvl")
-Damage = 36.4
-CooldownSec = 2.03
-AttackRange = 18
-AreaRadius = 4.8
-Amount = 1
+Damage = 24
+CooldownSec = 1.995465
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 3
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+EmpZoneEnabled = true
+EmpZoneDamageFraction = 0.25
+EmpZoneTickSec = 2
+Note = "+ 5% к скорости атаки | После окончания КД способности следующий выстрел создаёт в точке последнего взрыва ЭМИ-зону: радиус 5 м, жизнь 6 с, КД 12 с; 25% текущего урона оружия на 2/4/6 с"
 
-[sub_resource type="Resource" id="lvl12"]
+[sub_resource type="Resource" id="grade1_lvl6"]
 script = ExtResource("1_lvl")
-Damage = 38.8
-CooldownSec = 1.99
-AttackRange = 18
-AreaRadius = 4.9
-Amount = 1
+Damage = 27
+CooldownSec = 1.995465
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 3
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+EmpZoneEnabled = true
+EmpZoneDamageFraction = 0.25
+EmpZoneTickSec = 2
+Note = "+ 3 урона | После окончания КД способности следующий выстрел создаёт в точке последнего взрыва ЭМИ-зону: радиус 5 м, жизнь 6 с, КД 12 с; 25% текущего урона оружия на 2/4/6 с"
 
-[sub_resource type="Resource" id="lvl13"]
+[sub_resource type="Resource" id="grade1_lvl7"]
 script = ExtResource("1_lvl")
-Damage = 41.2
-CooldownSec = 1.96
-AttackRange = 18
-AreaRadius = 4.9
-Amount = 1
+Damage = 27
+CooldownSec = 1.995465
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+EmpZoneEnabled = true
+EmpZoneDamageFraction = 0.25
+EmpZoneTickSec = 2
+Note = "+ 2 м отталкивание | После окончания КД способности следующий выстрел создаёт в точке последнего взрыва ЭМИ-зону: радиус 5 м, жизнь 6 с, КД 12 с; 25% текущего урона оружия на 2/4/6 с"
 
-[sub_resource type="Resource" id="lvl14"]
+[sub_resource type="Resource" id="grade1_lvl8"]
 script = ExtResource("1_lvl")
-Damage = 43.6
-CooldownSec = 1.92
-AttackRange = 18
-AreaRadius = 5
-Amount = 1
+Damage = 27
+CooldownSec = 1.86492
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+EmpZoneEnabled = true
+EmpZoneDamageFraction = 0.25
+EmpZoneTickSec = 2
+Note = "+ 7% к скорости атаки | После окончания КД способности следующий выстрел создаёт в точке последнего взрыва ЭМИ-зону: радиус 5 м, жизнь 6 с, КД 12 с; 25% текущего урона оружия на 2/4/6 с"
 
-[sub_resource type="Resource" id="lvl15"]
+[sub_resource type="Resource" id="grade1_lvl9"]
 script = ExtResource("1_lvl")
-Damage = 46.0
-CooldownSec = 1.88
-AttackRange = 18
-AreaRadius = 5.1
-Amount = 1
+Damage = 30
+CooldownSec = 1.86492
+AttackRange = 16
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+EmpZoneEnabled = true
+EmpZoneDamageFraction = 0.25
+EmpZoneTickSec = 2
+Note = "+ 3 урона | После окончания КД способности следующий выстрел создаёт в точке последнего взрыва ЭМИ-зону: радиус 5 м, жизнь 6 с, КД 12 с; 25% текущего урона оружия на 2/4/6 с"
 
-[sub_resource type="Resource" id="lvl16"]
+[sub_resource type="Resource" id="grade1_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 48.4
-CooldownSec = 1.85
+Damage = 30
+CooldownSec = 1.86492
 AttackRange = 18
-AreaRadius = 5.2
-Amount = 1
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 6
+EmpZoneCooldownSec = 12
+EmpZoneEnabled = true
+EmpZoneDamageFraction = 0.25
+EmpZoneTickSec = 2
+Note = "+ 2 м дальность | После окончания КД способности следующий выстрел создаёт в точке последнего взрыва ЭМИ-зону: радиус 5 м, жизнь 6 с, КД 12 с; 25% текущего урона оружия на 2/4/6 с"
 
-[sub_resource type="Resource" id="lvl17"]
+[sub_resource type="Resource" id="grade2_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 50.8
-CooldownSec = 1.81
+Damage = 30
+CooldownSec = 1.86492
 AttackRange = 18
-AreaRadius = 5.3
-Amount = 1
+AreaRadius = 2
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-
-[sub_resource type="Resource" id="lvl18"]
-script = ExtResource("1_lvl")
-Damage = 53.2
-CooldownSec = 1.77
-AttackRange = 18
-AreaRadius = 5.3
-Amount = 1
-ProjectileSpeed = 14
-Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-
-[sub_resource type="Resource" id="lvl19"]
-script = ExtResource("1_lvl")
-Damage = 55.6
-CooldownSec = 1.74
-AttackRange = 18
-AreaRadius = 5.4
-Amount = 1
-ProjectileSpeed = 14
-Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-
-[sub_resource type="Resource" id="lvl20"]
-script = ExtResource("1_lvl")
-Damage = 58.0
-CooldownSec = 1.7
-AttackRange = 18
-AreaRadius = 5.5
-Amount = 1
-ProjectileSpeed = 14
-Lifetime = 1
-Knockback = 4
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Полное ЭМИ-подавление сектора."
+CritChanceBonus = 0.04
+CritMultiplier = 1.5
+Knockback = 5
+Pierce = 5
+EmpZoneRadius = 5
+EmpZoneLifetimeSec = 8
+EmpZoneCooldownSec = 12
+EmpZoneEnabled = true
+EmpZoneDamageFraction = 0.25
+EmpZoneTickSec = 2
+EmpZoneSlowPercent = 0.1
+EmpZonePullMinSec = 0.3
+EmpZonePullMaxSec = 0.5
+Note = "+ 2 м дальность | После окончания КД способности следующий выстрел создаёт в точке последнего взрыва ЭМИ-зону: радиус 5 м, жизнь 6 с, КД 12 с; 25% текущего урона оружия на 2/4/6 с | ЭМИ-зона живёт 8 с и наносит 25% текущего урона на 2/4/6/8 с; замедляет цели внутри на 10%; при появлении один раз стягивает всех находящихся в зоне к её центру за 0,3–0,5 с"
 
 [resource]
 script = ExtResource("1_cfg")
+SchemaVersion = 3
 WeaponId = "emi_morta"
 DisplayName = "ЭМИ-мортира"
 Symbol = "≋"
 Slot = 2
 Price = 80
-Description = "Навесной залп по области: враги в зоне замедляются."
+Description = "Навесной залп с взрывом на последней цели и ЭМИ-зоной от грейда."
 DamageType = 2
 Style = 1
 DamageScale = 2
 Tint = Color(1.0, 0.9, 0.3, 1)
-GradeEffect = 13
-GradeEffectParam1 = 3
-GradeEffectParam2 = 5
+ModDamage = 1.0
+ModAttackSpeed = 1.0
+ModRange = 1.0
 WeaponScenePath = "res://Prefabs/Powerups/emi_morta.tscn"
 ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_emi_morta.glb"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Grade1Price = 200
+Grade2Price = 650
+Grade1Description = "После окончания КД способности следующий выстрел создаёт в точке последнего взрыва ЭМИ-зону: радиус 5 м, жизнь 6 с, КД 12 с; 25% текущего урона оружия на 2/4/6 с"
+Grade2Description = "ЭМИ-зона живёт 8 с и наносит 25% текущего урона на 2/4/6/8 с; замедляет цели внутри на 10%; при появлении один раз стягивает всех находящихся в зоне к её центру за 0,3–0,5 с"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
 Branch = 2
 AbilityConfigPath = "res://Resources/Abilities/emi_morta.tres"

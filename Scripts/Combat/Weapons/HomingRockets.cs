@@ -94,7 +94,9 @@ public partial class HomingRockets : AutoWeapon
             dir.Y = 0;
             dir = dir.LengthSquared() > 0.0001f ? dir.Normalized() : -Vector3.Forward;
 
-            _rockets.Add(new Rocket { Node = node, Target = target, Dir = dir, LifeLeft = level.Lifetime });
+            // Дальность первична, как у обычных снарядов: Lifetime — только
+            // данные для мгновенных/особых режимов, не независимый кап полёта.
+            _rockets.Add(new Rocket { Node = node, Target = target, Dir = dir, LifeLeft = FlightLifetime(level) });
         }
     }
 
@@ -115,7 +117,7 @@ public partial class HomingRockets : AutoWeapon
             DealDamage(enemy, level.Damage);
 
             if (level.Knockback > 0f && to.LengthSquared() > 0.0001f)
-                enemy.ApplyKnockback(to.Normalized() * level.Knockback);
+                enemy.ApplyKnockback(to.Normalized() * ScalingMath.KnockbackImpulseForMeters(level.Knockback));
         }
 
         Fx.Explosion(this, blastPos, radius, Config.Tint, life: 0.4f, withLight: true);
@@ -151,7 +153,7 @@ public partial class HomingRockets : AutoWeapon
         var root = new Node3D();
         if (Config != null && !string.IsNullOrEmpty(Config.ProjectileModelPath))
         {
-            var scene = GD.Load<PackedScene>(Config.ProjectileModelPath);
+            var scene = VfxResourceCache.PackedScene(Config.ProjectileModelPath);
             if (scene != null) root.AddChild(scene.Instantiate<Node3D>());
         }
         if (root.GetChildCount() == 0)
@@ -168,32 +170,36 @@ public partial class HomingRockets : AutoWeapon
                 },
             });
         }
-        // дымный след (24.11): серые частицы позади ракеты
-        var curve = new Curve();
-        curve.AddPoint(new Vector2(0, 1));
-        curve.AddPoint(new Vector2(1, 0));
-        root.AddChild(new GpuParticles3D
+        // Дымный след — спецснаряд: High полный, Medium реже, Low выключен.
+        if (VfxBudget.AllowsSpecialGpuTrail(true))
         {
-            Amount = 30,
-            Lifetime = 0.5f,
-            ProcessMaterial = new ParticleProcessMaterial
+            int count = VfxBudget.ScaleParticleCount(30, VfxPriority.Standard);
+            var curve = new Curve();
+            curve.AddPoint(new Vector2(0, 1));
+            curve.AddPoint(new Vector2(1, 0));
+            root.AddChild(new GpuParticles3D
             {
-                Direction = new Vector3(0, 0, 1),
-                Spread = 25f,
-                InitialVelocityMin = 0.3f,
-                InitialVelocityMax = 1.0f,
-                Gravity = new Vector3(0, 0.6f, 0),
-                ScaleCurve = new CurveTexture { Curve = curve },
-            },
-            LocalCoords = false,
-            DrawPass1 = new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 4 },
-            MaterialOverride = new StandardMaterial3D
-            {
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                AlbedoColor = new Color(0.75f, 0.75f, 0.78f, 0.4f),
-            },
-        });
+                Amount = count,
+                Lifetime = 0.5f,
+                ProcessMaterial = new ParticleProcessMaterial
+                {
+                    Direction = new Vector3(0, 0, 1),
+                    Spread = 25f,
+                    InitialVelocityMin = 0.3f,
+                    InitialVelocityMax = 1.0f,
+                    Gravity = new Vector3(0, 0.6f, 0),
+                    ScaleCurve = new CurveTexture { Curve = curve },
+                },
+                LocalCoords = false,
+                DrawPass1 = new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 4 },
+                MaterialOverride = new StandardMaterial3D
+                {
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                    AlbedoColor = new Color(0.75f, 0.75f, 0.78f, 0.4f),
+                },
+            });
+        }
         return root;
     }
 }

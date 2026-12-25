@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://bossgoliath0000001"]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/GoliathEnemy.cs" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Bosses/goliath/goliath.glb" id="2_visual"]
+[ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3_anim"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4_particles"]
+[ext_resource type="PackedScene" path="res://Prefabs/Enemies/enemy_health_bar.tscn" id="6_hpbar"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_boss"]
+radius = 1.0
+
+[node name="BossGoliath" type="CharacterBody3D"]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1_enemy")
+Lifepoints = 140
+HpPerPlayerLevel = 70.0
+Damages = 15
+DamagePerPlayerLevel = 5.0
+Armor = 8
+MovementSpeed = 4.0
+Experience = 20
+GoldCoins = 10
+ChestChance = 1.0
+AttackRangeOverrideMeters = 14.0
+JumpTriggerMeters = 14.0
+JumpRadiusMeters = 3.0
+JumpWindupSec = 1.0
+JumpFlightSec = 0.45
+JumpDamageMultiplier = 2.0
+DoubleJumpHpFraction = 0.66
+SpawnRadiusMinMeters = 20.0
+SpawnRadiusMaxMeters = 24.0
+
+[node name="Visual" parent="." instance=ExtResource("2_visual")]
+script = ExtResource("3_anim")
+RunForwardClip = "walk"
+IdleClip = "walk"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_boss")
+
+[node name="DamageParticles" parent="." instance=ExtResource("4_particles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="."]
+wait_time = 6.0
+one_shot = true
+autostart = true
+
+[node name="HealthBar" parent="." instance=ExtResource("6_hpbar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)

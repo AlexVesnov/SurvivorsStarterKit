@@ -1,5 +1,6 @@
 using Godot;
 using SuperheroSurvivors.Combat;
+using SuperheroSurvivors.Diagnostics;
 
 /// Блокировка снаряда высокими объектами окружения (решение 22.11):
 /// автобус, пикап, минивэн, киоск сидят на слое 5 (mask 16) — снаряд
@@ -37,6 +38,7 @@ public partial class EnvBlockProjectile : RigidBody3D
         {
             var query = PhysicsRayQueryParameters3D.Create(_prevPos, to, TallEnvMask);
             query.CollideWithAreas = false;
+            if (PerfCounters.Enabled) PerfCounters.Raycasts++;
             var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
             if (hit.Count > 0)
             {

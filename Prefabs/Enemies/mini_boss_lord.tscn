@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://w8ilw4d1td6a"]
 
-[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
+[ext_resource type="Script" path="res://Scripts/Enemies/CommanderEnemy.cs" id="1"]
 [ext_resource type="PackedScene" uid="uid://bsb2de068ubrd" path="res://Objects/Models/Enemies/Bandits/mini_boss_lord.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
 [ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6"]
-[ext_resource type="PackedScene" uid="uid://c3wy3xnmmfvol" path="res://Objects/Models/Enemies/Props/wpn_lord_revolver.glb" id="7"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_golden_riffle.glb" id="7"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_minibosslord"]
 radius = 1.0
@@ -15,18 +15,37 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-TargetDistanceMeters = 12.0
-ProjectileSpeedMps = 12.0
+Lifepoints = 50
+HpPerPlayerLevel = 20.0
+Damages = 20
+DamagePerPlayerLevel = 4.0
+Armor = 2
+MovementSpeed = 5.0
+Experience = 16
+GoldCoins = 8
+ChestChance = 0.5
+KeepMinMeters = 14.0
+KeepMaxMeters = 18.0
+TargetDistanceMeters = 16.0
+ProjectileSpeedMps = 15.0
+BurstCount = 1
+FanCount = 5
+FanSpreadDegrees = 40.0
+FirstPhaseHpFraction = 0.66
+SummonIntervalSec = 10.0
+SummonedRiflemen = 1
+SummonedZappers = 1
+SummonedWardens = 1
+SummonedRams = 0
+AuraRadiusMeters = 5.0
+AuraDamageBonus = 2.0
+AuraArmorBonus = 0
+SecondPhaseHpFraction = 0.0
+SpawnRadiusMinMeters = 16.0
+SpawnRadiusMaxMeters = 18.0
 ProjectilePrefab = ExtResource("5")
 ProjectileColor = Color(1, 0.85, 0.3, 1)
 Class = 50
-Lifepoints = 40
-HpPerPlayerLevel = 20.0
-GoldCoins = 8
-ChestChance = 0.5
-Damages = 8
-MovementSpeed = 5.0
-Experience = 16
 
 [node name="Visual" parent="." unique_id=1916597190 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
@@ -42,10 +61,10 @@ HitMoveClip = "lord_hit_run"
 [node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=801302647]
 transform = Transform3D(5.0096452e-05, -0.009999002, 0.00013217976, -0.009993499, -5.4778044e-05, -0.0003562371, 0.00035692594, -0.00013031004, -0.009992776, -0.36685914, 0.015616059, 0.68127745)
 script = ExtResource("6")
-prop_path = NodePath("LordRevolver")
+prop_path = NodePath("GoldenRiffle")
 
-[node name="LordRevolver" parent="Visual/BoneFollower3D" unique_id=1157574224 instance=ExtResource("7")]
-transform = Transform3D(-6.220843, 29.34709, 0.22230756, 29.06956, 6.1304355, 4.1687255, 4.03257, 1.0798458, -29.708115, -7.3915243, 15.242172, 3.0886002)
+[node name="GoldenRiffle" parent="Visual/BoneFollower3D" unique_id=1157574224 instance=ExtResource("7")]
+transform = Transform3D(-8.673172, 48.910423, 5.704799, 49.21076, 8.815621, -0.764721, -1.7538853, 5.4821053, -49.66757, -12.3239975, 15.68091, 0.20399368)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1661819823]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
@@ -55,6 +74,6 @@ shape = SubResource("SphereShape3D_minibosslord")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=1822328081]
-wait_time = 2.0
+wait_time = 5.0
 one_shot = true
 autostart = true

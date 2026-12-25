@@ -1,0 +1,142 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[sub_resource type="Resource" id="sta"]
+script = ExtResource("1_sta")
+Type = 3
+Chance = 0.5
+DurationSec = 1.5
+Stacks = 1
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 6
+CooldownSec = 0.45
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Базовый образец."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 6.6
+CooldownSec = 0.45
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 7.2
+CooldownSec = 0.45
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 7.8
+CooldownSec = 0.43
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 8.4
+CooldownSec = 0.43
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Ещё больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 9
+CooldownSec = 0.43
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Эффективность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 9.6
+CooldownSec = 0.41
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 10.2
+CooldownSec = 0.41
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 10.8
+CooldownSec = 0.41
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 11.4
+CooldownSec = 0.38
+AttackRange = 13
+Amount = 1
+ProjectileSpeed = 28
+Lifetime = 0.8
+Knockback = 0
+Note = "Максимум прокачки."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "elem_icicle"
+DisplayName = "Сосулька"
+Symbol = "❄"
+Slot = 0
+Price = 25
+Description = "Ледяной кинжал-метатель: быстрые броски, замедляют цель."
+DamageType = 0
+Style = 1
+DamageScale = 0
+Tint = Color(0.6, 0.85, 1.0, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/elem_icicle.tscn"
+ModelPath = "res://Objects/Models/Heroes/The Elementalist/weapon/wpn_elementalist_icicle.glb"
+ProjectileModelPath = ""
+Branch = 1
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

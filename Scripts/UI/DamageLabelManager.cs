@@ -2,6 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Diagnostics;
 
 /// Корень HUD + пул вылетающих цифр урона.
 /// Скрипт висит на корне HUD (instance в main_scene.tscn) — пути относительно него.
@@ -63,6 +64,7 @@ public partial class DamageLabelManager : Control
 
     public Label GetLabel()
     {
+        if (PerfCounters.Enabled) PerfCounters.LabelsShown++;
         var label = _queue.Count == 0 ? NewPooledLabel() : _queue.Dequeue();
         label.Modulate = new Color(1, 1, 1, 1);
         _displayedLabels.Add(label);
@@ -72,21 +74,26 @@ public partial class DamageLabelManager : Control
 
     public void ReturnToPool(Label label)
     {
+        if (PerfCounters.Enabled) PerfCounters.LabelsReturned++;
         _queue.Enqueue(label);
         _displayedLabels.Remove(label);
         RemoveChild(label);
     }
 
-    private void OnEnemyDamaged(Enemy enemy, DamageInfo info)
+    private void OnEnemyDamaged(Enemy enemy, DamageResult result)
     {
+        var info = result.Info;
         if (!GodotObject.IsInstanceValid(enemy)) return;
         // Служебные источники не рисуют цифр: казнь (миллионное число
-        // мешает читать бой) и тики горения (спам «1» на каждом дот-тике
-        // каждого врага — засоряет экран и съедает пул лейблов).
-        if (info.SourceId == ComboSystem.ExecuteSourceId || info.SourceId == "burning") return;
+        // мешает читать бой) и любые DoT-тики (после перехода на дробный урон
+        // иначе каждый малый тик рисовал бы «0» и засорял пул лейблов).
+        if (info.SourceId == ComboSystem.ExecuteSourceId || info.IsPeriodic) return;
 
         var label = GetLabel();
-        label.Text = Mathf.RoundToInt(info.Amount).ToString();
+        // Показываем полную силу попадания после защиты, ДО ограничения
+        // оставшимися HP: 10 по 9 HP и добивание 2 HP ударом 10 оба дают «10».
+        // ActualHpRemoved остаётся в боевой математике, лечении и телеметрии.
+        label.Text = Mathf.RoundToInt(result.AfterMitigation).ToString();
         label.LabelSettings = new LabelSettings
         {
             FontSize = info.IsCrit ? 42 : 26,

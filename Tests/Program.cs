@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Diagnostics;
 
 namespace SuperheroSurvivors.Tests;
 
@@ -14,16 +15,27 @@ internal static class Program
     private static int _passed;
     private static int _failed;
 
-    private static bool Eq(float a, float b) => Math.Abs(a - b) < 1e-4f;
+    internal static bool Eq(float a, float b) => Math.Abs(a - b) < 1e-4f;
 
-    private static void Check(string name, bool condition)
+    internal static void Check(string name, bool condition)
     {
         if (condition) { _passed++; Console.WriteLine($"  ok   {name}"); }
         else { _failed++; Console.WriteLine($"  FAIL {name}"); }
     }
 
-    private static void Main()
+    private static void Main(string[] args)
     {
+        bool legacy = args.Contains("--legacy");
+        if (legacy)
+        {
+            Console.WriteLine("LEGACY: исторические проверки 20-уровневой модели, не текущий контракт.");
+            LegacyWeaponProgression.Run();
+            Console.WriteLine();
+            Console.WriteLine($"Legacy итого: {_passed} ок, {_failed} не ок");
+            Environment.ExitCode = _failed == 0 ? 0 : 1;
+            return;
+        }
+
         Console.WriteLine("StatBlock:");
         TestStatBlock();
 
@@ -32,6 +44,13 @@ internal static class Program
 
         Console.WriteLine("DamageInfo + статусы:");
         TestStatuses();
+
+        Console.WriteLine("DamageResult / DamageFilterPipeline:");
+        TestDamageResolution();
+        TestDamageFilterPipeline();
+
+        Console.WriteLine("RunState (permanent/runtime и InstanceId):");
+        TestRunState();
 
         Console.WriteLine("TargetingMath:");
         TestTargetingMath();
@@ -45,6 +64,10 @@ internal static class Program
         Console.WriteLine("ScalingMath (матмодель прогрессии M3):");
         TestScalingMath();
 
+        Console.WriteLine("XpMath / EnemyAbilityMath (пакеты F–H):");
+        TestXpOverflow();
+        TestEnemyAbilityMath();
+
         Console.WriteLine("ChannelMath (канал времени в зоне, M4):");
         TestChannelMath();
 
@@ -54,8 +77,9 @@ internal static class Program
         Console.WriteLine("ItemMath (предметы и смешанная витрина, шаг 2-4):");
         TestItemMath();
 
-        Console.WriteLine("WeaponGrade (грейды оружия 1–20, M9.1в):");
+        Console.WriteLine("WeaponGrade/ProgressionSchema (база 0 + улучшения 1–10):");
         TestWeaponGrade();
+        TestWeaponProgressionSchema();
 
         Console.WriteLine("GameFeelMath (hit-stop/тряска, M7):");
         TestGameFeelMath();
@@ -69,9 +93,285 @@ internal static class Program
         Console.WriteLine("M9.1г–ж: скорость флэт-урона, добивание, ранги сундуков:");
         TestGradeBlock();
 
+        Console.WriteLine("PERF-01: сброс накопителей и активные gauges:");
+        TestPerfCounters();
+
+        Console.WriteLine("VFX-01: пресеты, приоритеты и бюджет коротких огней:");
+        TestVfxBudget();
+
+        Console.WriteLine("VFX-02/03: residual lifetime, поколения и ёмкость пулов:");
+        TestVfxLifecycle();
+
+        Console.WriteLine("VFX-04: вертикальный образец «Гром»:");
+        TestGromVfx();
+
+        Console.WriteLine("VFX-04: многофазный монтаж взрыва:");
+        TestExplosionVfx();
+
         Console.WriteLine();
         Console.WriteLine($"Итого: {_passed} ок, {_failed} не ок");
         Environment.ExitCode = _failed == 0 ? 0 : 1;
+    }
+
+    private static void TestExplosionVfx()
+    {
+        Check("Взрыв: огненные языки High/Medium/Low = 4/3/2",
+            ExplosionVfxMath.FireLobeCount(VfxQualityLevel.High) == 4
+            && ExplosionVfxMath.FireLobeCount(VfxQualityLevel.Medium) == 3
+            && ExplosionVfxMath.FireLobeCount(VfxQualityLevel.Low) == 2);
+        Check("Взрыв: белая вспышка короче 0.09 с и завершается раньше ядра",
+            Eq(ExplosionVfxMath.FlashLife(0.45f), 0.09f)
+            && ExplosionVfxMath.FlashLife(0.25f) < 0.25f);
+        Check("Взрыв: ударное кольцо затухает за 0.22 с, не дожидаясь residual",
+            Eq(ExplosionVfxMath.RingLife(0.45f), 0.22f)
+            && ExplosionVfxMath.RingLife(0.25f) < 0.25f);
+        Check("Взрыв: новый монтаж сохраняет прежний smoke residual 1.485 с",
+            Eq(VfxLifecycleMath.RootLifetime(0.35f,
+                VfxLifecycleMath.ParticleResidual(0.55f, 0.9f),
+                VfxLifecycleMath.ParticleResidual(0.32f, 0.8f),
+                VfxLifecycleMath.ParticleResidual(0.9f, 0.35f)), 1.485f));
+    }
+
+    private static void TestGromVfx()
+    {
+        Check("Гром: release сохраняет 3/2/1 направленных штриха на High/Medium/Low",
+            GromVfxMath.ReleaseStreakCount(VfxQualityLevel.High) == 3
+            && GromVfxMath.ReleaseStreakCount(VfxQualityLevel.Medium) == 2
+            && GromVfxMath.ReleaseStreakCount(VfxQualityLevel.Low) == 1);
+        Check("Гром: impact сохраняет 4/3/2 контактных штриха без AoE-кольца",
+            GromVfxMath.ImpactStreakCount(VfxQualityLevel.High) == 4
+            && GromVfxMath.ImpactStreakCount(VfxQualityLevel.Medium) == 3
+            && GromVfxMath.ImpactStreakCount(VfxQualityLevel.Low) == 2);
+        Check("Гром: impact residual 0.24 с переживает контактную вспышку 0.07 с",
+            Eq(VfxLifecycleMath.RootLifetime(GromVfxMath.ImpactCoreLife,
+                GromVfxMath.ImpactResidualLife), 0.24f));
+        Check("Гром: release остаётся компактной автоатакой длительностью 0.1 с",
+            Eq(GromVfxMath.ReleaseLife, 0.1f));
+    }
+
+    private static void TestVfxLifecycle()
+    {
+        Check("VFX: smoke residual сохраняет emission + lifetime (1.485 с)",
+            Eq(VfxLifecycleMath.ParticleResidual(0.9f, 0.35f), 1.485f));
+        Check("VFX: sparks residual 0.605 с длиннее прежнего core 0.45 с",
+            Eq(VfxLifecycleMath.ParticleResidual(0.55f, 0.9f), 0.605f));
+        Check("VFX: root живёт до самого долгого residual, а не до исчезновения ядра",
+            Eq(VfxLifecycleMath.RootLifetime(0.45f, 0.605f, 0.384f, 1.485f), 1.485f));
+        Check("VFX: burst без частиц сохраняет core lifetime",
+            Eq(VfxLifecycleMath.RootLifetime(0.16f), 0.16f));
+        Check("VFX: generation token принимает только активное поколение сцены и узла",
+            VfxLifecycleMath.IsCurrentGeneration(8, 8, 4, 4));
+        Check("VFX: поздний release старого узла отклоняется",
+            !VfxLifecycleMath.IsCurrentGeneration(9, 8, 4, 4));
+        Check("VFX: callback прошлой сцены и нулевое поколение отклоняются",
+            !VfxLifecycleMath.IsCurrentGeneration(8, 8, 5, 4)
+            && !VfxLifecycleMath.IsCurrentGeneration(0, 0, 4, 4));
+        Check("VFX: пул принимает узел только при свободной per-key и общей ёмкости",
+            VfxLifecycleMath.CanStore(23, 95, 24, 96)
+            && !VfxLifecycleMath.CanStore(24, 95, 24, 96)
+            && !VfxLifecycleMath.CanStore(20, 96, 24, 96)
+            && !VfxLifecycleMath.CanStore(-1, 0, 24, 96));
+    }
+
+    private static void TestVfxBudget()
+    {
+        var high = VfxBudget.For(VfxQualityLevel.High);
+        var medium = VfxBudget.For(VfxQualityLevel.Medium);
+        var low = VfxBudget.For(VfxQualityLevel.Low);
+        Check("VFX: стартовый лимит коротких огней High/Medium/Low = 6/3/0",
+            high.MaxShortLights == 6 && medium.MaxShortLights == 3 && low.MaxShortLights == 0);
+        Check("VFX: Low запрещает distortion, вторичные спрайты и GPU-хвосты",
+            !low.Distortion && !low.SecondarySprites && !low.ExtraGlow && !low.SpecialGpuTrails);
+        Check("VFX: Medium сохраняет основу и избранные спецхвосты без extra glow",
+            medium.SecondarySprites && medium.SpecialGpuTrails && !medium.ExtraGlow && !medium.Distortion);
+
+        var savedQuality = VfxBudget.Current;
+        bool savedEnabled = PerfCounters.Enabled;
+        PerfCounters.Enabled = false;
+        VfxBudget.Current = VfxQualityLevel.High;
+        Check("VFX: Critical не зависит от пресета, High сохраняет исходную плотность",
+            VfxBudget.ScaleParticleCount(22, VfxPriority.Critical) == 22
+            && VfxBudget.ScaleParticleCount(22, VfxPriority.Decorative) == 22);
+        VfxBudget.Current = VfxQualityLevel.Medium;
+        Check("VFX: Medium уменьшает standard/decorative слои до 75/50 процентов",
+            VfxBudget.ScaleParticleCount(22, VfxPriority.Standard) == 16
+            && VfxBudget.ScaleParticleCount(22, VfxPriority.Decorative) == 11);
+        VfxBudget.Current = VfxQualityLevel.Low;
+        Check("VFX: Low оставляет standard и critical, но убирает decorative-слой",
+            VfxBudget.ScaleParticleCount(22, VfxPriority.Standard) == 11
+            && VfxBudget.ScaleParticleCount(22, VfxPriority.Decorative) == 0
+            && VfxBudget.ScaleParticleCount(22, VfxPriority.Critical) == 22);
+        Check("VFX: Standard не исчезает из-за округления малого слоя",
+            VfxBudget.ScaleParticleCount(1, VfxPriority.Standard) == 1);
+        Check("VFX: Low отклоняет запрошенный спецхвост, пустой запрос не считается спецснарядом",
+            !VfxBudget.AllowsSpecialGpuTrail(true) && !VfxBudget.AllowsSpecialGpuTrail(false));
+
+        while (VfxBudget.ActiveShortLights > 0) VfxBudget.ReleaseShortLight();
+        VfxBudget.Current = VfxQualityLevel.High;
+        bool firstSix = true;
+        for (int i = 0; i < 6; i++) firstSix &= VfxBudget.TryAcquireShortLight();
+        Check("VFX: High допускает ровно шесть одновременных аренд света",
+            firstSix && VfxBudget.ActiveShortLights == 6 && !VfxBudget.TryAcquireShortLight());
+        while (VfxBudget.ActiveShortLights > 0) VfxBudget.ReleaseShortLight();
+        VfxBudget.Current = VfxQualityLevel.Medium;
+        Check("VFX: Medium ограничивает новые огни тремя",
+            VfxBudget.TryAcquireShortLight() && VfxBudget.TryAcquireShortLight()
+            && VfxBudget.TryAcquireShortLight() && !VfxBudget.TryAcquireShortLight());
+        while (VfxBudget.ActiveShortLights > 0) VfxBudget.ReleaseShortLight();
+        VfxBudget.Current = VfxQualityLevel.Low;
+        Check("VFX: Low не выдаёт короткий свет, Release не уводит gauge ниже нуля",
+            !VfxBudget.TryAcquireShortLight() && VfxBudget.ActiveShortLights == 0);
+        VfxBudget.ReleaseShortLight();
+        Check("VFX: повторный Release без аренды безопасен", VfxBudget.ActiveShortLights == 0);
+
+        VfxBudget.Current = savedQuality;
+        PerfCounters.Enabled = savedEnabled;
+    }
+
+    private static void TestPerfCounters()
+    {
+        PerfCounters.Enabled = false;
+        PerfCounters.SuppressDecorativeFx = true;
+        PerfCounters.Hits = 7;
+        PerfCounters.ElemProjectilesActive = 4;
+        PerfCounters.ResetForScenario();
+        Check("PERF: новый сценарий очищает totals/gauge/suppression, не включая production",
+            !PerfCounters.Enabled && !PerfCounters.SuppressDecorativeFx
+            && PerfCounters.Hits == 0 && PerfCounters.ElemProjectilesActive == 0);
+
+        PerfCounters.Enabled = true;
+        PerfCounters.SuppressDecorativeFx = true;
+        PerfCounters.Hits = 11;
+        PerfCounters.LabelsShown = 5;
+        PerfCounters.ElemProjectilesActive = 3;
+        PerfCounters.ResetTotals();
+        Check("PERF: граница measurement сохраняет flags и активные снаряды",
+            PerfCounters.Enabled && PerfCounters.SuppressDecorativeFx
+            && PerfCounters.ElemProjectilesActive == 3);
+        Check("PERF: граница measurement очищает только накопители",
+            PerfCounters.Hits == 0 && PerfCounters.LabelsShown == 0);
+
+        PerfCounters.Hits = 12;
+        var snapshot = PerfCounters.Snapshot();
+        Check("PERF: Snapshot содержит игровые и пулевые метрики",
+            snapshot["hits"] == 12 && snapshot.ContainsKey("pool_acquires")
+            && snapshot.ContainsKey("separation_pairs") && snapshot.ContainsKey("pooled_shot_timers")
+            && snapshot.ContainsKey("vfx_light_rejected") && snapshot.ContainsKey("vfx_gpu_trails_skipped")
+            && snapshot.ContainsKey("vfx_pool_generation_rejects") && snapshot.ContainsKey("vfx_pool_dropped"));
+        PerfCounters.ResetForScenario();
+        PerfCounters.Enabled = false;
+    }
+
+    private static void TestXpOverflow()
+    {
+        Check("XP: пороги 18/37/62/93", Eq(XpMath.Threshold(1), 18f)
+            && Eq(XpMath.Threshold(2), 37f) && Eq(XpMath.Threshold(3), 62f)
+            && Eq(XpMath.Threshold(4), 93f));
+        var small = XpMath.ResolveChain(1, 20f);
+        Check("XP: 20 при пороге 18 = уровень 2 и 2 XP",
+            small.Level == 2 && Eq(small.RemainingXp, 2f) && small.Choices == 1);
+        var chain = XpMath.ResolveChain(1, 200f);
+        Check("XP: 200 = уровень 4, остаток 83, три выбора",
+            chain.Level == 4 && Eq(chain.RemainingXp, 83f) && chain.Choices == 3);
+        var exact = XpMath.ResolveChain(1, 18f);
+        Check("XP: точный порог даёт один выбор без остатка",
+            exact.Level == 2 && Eq(exact.RemainingXp, 0f) && exact.Choices == 1);
+    }
+
+    private static void TestEnemyAbilityMath()
+    {
+        Check("Рывок: 10 м до цели + 6 м = 16 м", Eq(EnemyAbilityMath.RushDistance(10f), 16f));
+        Check("Рывок: +6 м не обрезается старым cap 16", Eq(EnemyAbilityMath.RushDistance(14f), 20f));
+        Check("Рывок: настраиваемый запас общий для всех префабов",
+            Eq(EnemyAbilityMath.RushDistance(10f, 6f), 16f)
+            && Eq(EnemyAbilityMath.RushDistance(10f, 8f), 18f));
+        Check("Рывок: отрицательные дистанция и запас не дают обратный ход",
+            Eq(EnemyAbilityMath.RushDistance(-2f, -6f), 0f));
+        Check("Рывок: контакт пола не обрывает бросок в кадре Windup→Dashing",
+            !EnemyAbilityMath.IsRushBlockingContact(0f));
+        Check("Рывок: встречная стена завершает бросок",
+            EnemyAbilityMath.IsRushBlockingContact(-1f));
+        Check("Рывок: наклонное встречное препятствие завершает бросок",
+            EnemyAbilityMath.IsRushBlockingContact(-0.5f));
+        Check("Рывок: касательный контакт и численный шум не обрывают бросок",
+            !EnemyAbilityMath.IsRushBlockingContact(0f)
+            && !EnemyAbilityMath.IsRushBlockingContact(-0.05f));
+        Check("Рывок: поверхность по направлению движения не является встречной стеной",
+            !EnemyAbilityMath.IsRushBlockingContact(1f));
+        Check("Рывок: кулдаун оставляет обычное поведение",
+            EnemyAbilityMath.ResolveRushIntent(9.9, 10.0, 18f, 2f, 20f, 2f)
+            == EnemyAbilityMath.RushMovementIntent.Normal);
+        Check("Рывок: внутри trigger замах начинается сразу по готовности",
+            EnemyAbilityMath.ResolveRushIntent(10.0, 10.0, 18f, 2f, 20f, 2f)
+            == EnemyAbilityMath.RushMovementIntent.BeginWindup);
+        Check("Рывок: слишком близко сохраняется обычная атака/отход",
+            EnemyAbilityMath.ResolveRushIntent(10.0, 10.0, 0.5f, 2f, 20f, 2f)
+            == EnemyAbilityMath.RushMovementIntent.Normal);
+
+        // Реальные trigger/attack range четырёх префабов. Дальняя цель сначала
+        // даёт Pursue, но через 2 с замах обязателен даже если герой отошёл.
+        var rushers = new[]
+        {
+            (Name: "Leaper", Attack: 2f, Trigger: 26f),
+            (Name: "Ram", Attack: 2f, Trigger: 20f),
+            (Name: "Bastion", Attack: 2f, Trigger: 20f),
+            (Name: "Siege", Attack: 20f, Trigger: 20f),
+        };
+        foreach (var rusher in rushers)
+        {
+            float distant = rusher.Trigger + 10f;
+            Check($"Рывок {rusher.Name}: готовый враг преследует вне trigger",
+                EnemyAbilityMath.ResolveRushIntent(10.5, 10.0, distant,
+                    rusher.Attack, rusher.Trigger, 2f)
+                == EnemyAbilityMath.RushMovementIntent.Pursue);
+            Check($"Рывок {rusher.Name}: отход героя не откладывает замах дольше timeout",
+                EnemyAbilityMath.ResolveRushIntent(12.0, 10.0, distant,
+                    rusher.Attack, rusher.Trigger, 2f)
+                == EnemyAbilityMath.RushMovementIntent.BeginWindup);
+        }
+        Check("Рывок Siege: вблизи сохраняется дистанционное поведение",
+            EnemyAbilityMath.ResolveRushIntent(10.0, 10.0, 5f, 20f, 20f, 2f)
+            == EnemyAbilityMath.RushMovementIntent.Normal);
+        Check("Рывок: нулевой timeout запускает замах немедленно",
+            EnemyAbilityMath.ResolveRushIntent(10.0, 10.0, 40f, 2f, 12f, 0f)
+            == EnemyAbilityMath.RushMovementIntent.BeginWindup);
+        Check("Дробовик: первая цель полный урон", Eq(EnemyAbilityMath.ShotgunDamageAtDepth(10f, 0, 1, 0.75f), 10f));
+        Check("Дробовик: Pierce 1 = две полные цели", Eq(EnemyAbilityMath.ShotgunDamageAtDepth(10f, 1, 1, 0.75f), 10f));
+        Check("Дробовик: глубина сверх Pierce = 25% при falloff 75%", Eq(EnemyAbilityMath.ShotgunDamageAtDepth(10f, 2, 1, 0.75f), 2.5f));
+        Check("Дробовик: рост Pierce реально расширяет полный урон", Eq(EnemyAbilityMath.ShotgunDamageAtDepth(10f, 2, 2, 0.75f), 10f));
+        Check("Веер 5: углы симметричны, центр точно в цель",
+            Eq(EnemyAbilityMath.FanOffsetDegrees(0, 5, 40f), -20f)
+            && Eq(EnemyAbilityMath.FanOffsetDegrees(2, 5, 40f), 0f)
+            && Eq(EnemyAbilityMath.FanOffsetDegrees(4, 5, 40f), 20f));
+        Check("Сектор 120°: центр внутри, 80° снаружи",
+            EnemyAbilityMath.InsideSector(6f, 1f, 6f, 120f)
+            && !EnemyAbilityMath.InsideSector(6f, MathF.Cos(MathF.PI * 80f / 180f), 6f, 120f));
+        double until = EnemyAbilityMath.TimedEffectUntil(10, 0, 0.25f);
+        Check("Микростан: срок 0,25 с", Eq((float)until, 10.25f));
+        Check("Микростан: слабый повтор не суммирует длительность",
+            Eq((float)EnemyAbilityMath.TimedEffectUntil(10.1, until, 0.25f), 10.35f));
+        Check("Микростан: после истечения начинается новый интервал",
+            Eq((float)EnemyAbilityMath.TimedEffectUntil(11, until, 0.25f), 11.25f));
+        Check("Близнецы: фаза считается от суммарных HP пары",
+            Eq(EnemyAbilityMath.SharedHealthFraction(50f + 20f, 100f + 100f), 0.35f)
+            && Eq(EnemyAbilityMath.SharedHealthFraction(0f, 0f), 1f));
+        Check("Исходящий урон: flat-аура до общих множителей и ослабления",
+            Eq(EnemyAbilityMath.OutgoingDamage(10f, 3f, 1.5f, 1.2f, 0.5f), 11.7f));
+        Check("Голиаф: ниже 66% два прыжка, на пороге один",
+            EnemyAbilityMath.GoliathJumpCount(0.659f) == 2
+            && EnemyAbilityMath.GoliathJumpCount(0.66f) == 1);
+        Check("Луч: дальность и ширина совпадают с геометрией попадания",
+            EnemyAbilityMath.InsideBeam(9f, 0.39f, 18f, 0.8f)
+            && !EnemyAbilityMath.InsideBeam(-1f, 0f, 18f, 0.8f)
+            && !EnemyAbilityMath.InsideBeam(19f, 0f, 18f, 0.8f)
+            && !EnemyAbilityMath.InsideBeam(9f, 0.41f, 18f, 0.8f));
+        Check("Осадник: фаза задаёт интервал 1,8 с, Близнецы — темп ×1,3",
+            Eq(EnemyAbilityMath.AttackInterval(7f, 1.8f, 1f, 1f), 1.8f)
+            && Eq(EnemyAbilityMath.AttackInterval(2f, -1f, 1.3f, 1f), 2f / 1.3f));
+        Check("Веер 7: центральный снаряд и симметричные края",
+            Eq(EnemyAbilityMath.FanOffsetDegrees(3, 7, 65f), 0f)
+            && Eq(EnemyAbilityMath.FanOffsetDegrees(0, 7, 65f), -32.5f)
+            && Eq(EnemyAbilityMath.FanOffsetDegrees(6, 7, 65f), 32.5f));
     }
 
     private static void TestShopMath()
@@ -151,23 +451,18 @@ internal static class Program
         Check("Рука: после порога — капс 2", ShopMath.HandCap(2, 1, 1) == 2);
         Check("Рука: порог 0 — всегда полный капс", ShopMath.HandCap(2, 0, 0) == 2);
 
-        // ── Шаг 2-2: цены уровней оружия и витрина уровней ──────────────
-
-        // Сегментная шкала 25/50/100/175 (решение владельца 18.10)
-        Check("Цена ур.: 2→25", ShopMath.WeaponLevelPrice(2) == 25);
-        Check("Цена ур.: 5→25", ShopMath.WeaponLevelPrice(5) == 25);
-        Check("Цена ур.: 6→50", ShopMath.WeaponLevelPrice(6) == 50);
-        Check("Цена ур.: 10→50", ShopMath.WeaponLevelPrice(10) == 50);
-        Check("Цена ур.: 11→100", ShopMath.WeaponLevelPrice(11) == 100);
-        Check("Цена ур.: 15→100", ShopMath.WeaponLevelPrice(15) == 100);
-        Check("Цена ур.: 16→175", ShopMath.WeaponLevelPrice(16) == 175);
-        Check("Цена ур.: 20→175", ShopMath.WeaponLevelPrice(20) == 175);
-        Check("Цена ур.: 1 (покупка оружия) = 0", ShopMath.WeaponLevelPrice(1) == 0);
-        Check("Цена ур.: 21 (нет уровней) = 0", ShopMath.WeaponLevelPrice(21) == 0);
-
-        // Своя шкала из ShopData
-        var custom = ShopMath.WeaponLevelPrice(12, new[] { 10, 20, 40, 80 });
-        Check("Цена ур.: своя шкала 12→40", custom == 40);
+        // Схема 2: следующий уровень 1…10, база 0 покупается отдельно/бесплатно.
+        Check("Цена улучшения: 0→1 = 25", ShopMath.WeaponLevelPrice(1) == 25);
+        Check("Цена улучшения: 4→5 = 25", ShopMath.WeaponLevelPrice(5) == 25);
+        Check("Цена улучшения: 5→6 = 50", ShopMath.WeaponLevelPrice(6) == 50);
+        Check("Цена улучшения: 9→10 = 50", ShopMath.WeaponLevelPrice(10) == 50);
+        Check("Цена улучшения: выше 10 недоступно", ShopMath.WeaponLevelPrice(11) == 0);
+        Check("Цена улучшения: уровень 0 не продаётся как апгрейд", ShopMath.WeaponLevelPrice(0) == 0);
+        Check("Цена улучшения: старые 4 сегмента читают первые два",
+            ShopMath.WeaponLevelPrice(10, new[] { 10, 20, 40, 80 }) == 20);
+        Check("Цена улучшения: свои сегменты 1/6",
+            ShopMath.WeaponLevelPrice(1, new[] { 10, 20 }) == 10
+            && ShopMath.WeaponLevelPrice(6, new[] { 10, 20 }) == 20);
 
         // Витрина уровней: слот 0 с шансом оружия, остальное — пул
         var el = new List<int> { 0, 1, 2, 3, 4 }; // 5 экипированных оружий
@@ -373,47 +668,48 @@ internal static class Program
 
     private static void TestWeaponGrade()
     {
-        // Грейд по уровню: 1–5 серый, 6–10 зелёный, 11–15 синий, 16–20 фиолетовый
-        Check("Grade: ур.1 = серый", WeaponGrade.GradeForLevel(1) == 0);
-        Check("Grade: ур.5 = серый", WeaponGrade.GradeForLevel(5) == 0);
-        Check("Grade: ур.6 = зелёный", WeaponGrade.GradeForLevel(6) == 1);
-        Check("Grade: ур.10 = зелёный", WeaponGrade.GradeForLevel(10) == 1);
-        Check("Grade: ур.11 = синий", WeaponGrade.GradeForLevel(11) == 2);
-        Check("Grade: ур.15 = синий", WeaponGrade.GradeForLevel(15) == 2);
-        Check("Grade: ур.16 = фиолетовый", WeaponGrade.GradeForLevel(16) == 3);
-        Check("Grade: ур.20 = фиолетовый (не оранжевый!)", WeaponGrade.GradeForLevel(20) == 3);
-
-        // Множители грейдов
-        Check("Mult: серый = 1.0", Eq(WeaponGrade.Mult(0), 1.00f));
-        Check("Mult: зелёный = 1.15", Eq(WeaponGrade.Mult(1), 1.15f));
+        Check("Grade: до ур.5 первый недоступен", !WeaponGrade.CanGradeUp(4, 1));
+        Check("Grade: после ур.5 первый доступен", WeaponGrade.CanGradeUp(5, 1));
+        Check("Grade: первый доступен и на ур.6 без него", WeaponGrade.CanGradeUp(6, 1));
+        Check("Grade: повторная покупка первого запрещена", !WeaponGrade.CanGradeUp(5, 2));
+        Check("Grade: на ур.10 без грейдов доступен именно первый", WeaponGrade.CanGradeUp(10, 1)
+            && !WeaponGrade.EffectEnhanced(1));
+        Check("Grade: второй до ур.10 запрещён", !WeaponGrade.CanGradeUp(9, 2));
+        Check("Grade: второй после ур.10 и первого доступен", WeaponGrade.CanGradeUp(10, 2));
+        Check("Grade: повторная покупка второго запрещена", !WeaponGrade.CanGradeUp(10, 3));
+        Check("Mult: зелёный = 1.0", Eq(WeaponGrade.Mult(1), 1.00f));
         Check("Mult: синий = 1.35", Eq(WeaponGrade.Mult(2), 1.35f));
-        Check("Mult: фиолетовый = 1.6", Eq(WeaponGrade.Mult(3), 1.60f));
-        Check("Mult: оранжевый = 2.0", Eq(WeaponGrade.Mult(4), 2.00f));
+        Check("Mult: фиолетовый = 1.75", Eq(WeaponGrade.Mult(3), 1.75f));
+        Check("Mult: оранжевый legacy = 2.0", Eq(WeaponGrade.Mult(4), 2.00f));
+        Check("Эффект: зелёный — нет", !WeaponGrade.EffectActive(1));
+        Check("Эффект: синий — есть", WeaponGrade.EffectActive(2));
+        Check("Эффект: синий — не усилен", !WeaponGrade.EffectEnhanced(2));
+        Check("Эффект: фиолетовый — усилен", WeaponGrade.EffectEnhanced(3));
+    }
 
-        // Гейты: следующий уровень закрыт, пока грейд не куплен
-        Check("Гейт: ур.5 при сером — нужен ап", WeaponGrade.NeedsTierUp(5, 0));
-        Check("Гейт: ур.5 при зелёном — не нужен", !WeaponGrade.NeedsTierUp(5, 1));
-        Check("Гейт: ур.10 при зелёном — нужен ап", WeaponGrade.NeedsTierUp(10, 1));
-        Check("Гейт: ур.15 при синем — нужен ап", WeaponGrade.NeedsTierUp(15, 2));
-        Check("Гейт: не гейт — никогда не блокирует", !WeaponGrade.NeedsTierUp(7, 1));
-
-        // Цены апов (первичная калибровка 17.10)
-        Check("Цена: ап на 5 = 100", WeaponGrade.TierUpCost(5) == 100);
-        Check("Цена: ап на 10 = 200", WeaponGrade.TierUpCost(10) == 200);
-        Check("Цена: ап на 15 = 350", WeaponGrade.TierUpCost(15) == 350);
-        Check("Цена: ап на 20 = 550", WeaponGrade.TierUpCost(20) == 550);
-        Check("Цена: не гейт = 0", WeaponGrade.TierUpCost(7) == 0);
-
-        // Мастер-ап: только 20-й уровень + фиолетовый грейд
-        Check("Мастер: ур.20 фиолетовый — можно", WeaponGrade.CanMasterUp(20, 3));
-        Check("Мастер: ур.20 синий — нельзя", !WeaponGrade.CanMasterUp(20, 2));
-        Check("Мастер: ур.19 фиолетовый — нельзя", !WeaponGrade.CanMasterUp(19, 3));
-
-        // Эффекты грейдов: фиолетовый открывает, оранжевый усиливает
-        Check("Эффект: серый/синий — нет", !WeaponGrade.EffectActive(2));
-        Check("Эффект: фиолетовый — есть", WeaponGrade.EffectActive(3));
-        Check("Эффект: оранжевый — усилен", WeaponGrade.EffectEnhanced(4));
-        Check("Эффект: фиолетовый — не усилен", !WeaponGrade.EffectEnhanced(3));
+    private static void TestWeaponProgressionSchema()
+    {
+        Check("Schema: текущая версия 3", WeaponProgressionSchema.CurrentVersion == 3);
+        Check("Schema: база 0", WeaponProgressionSchema.BaseLevel == 0);
+        Check("Schema: десять улучшений", WeaponProgressionSchema.UpgradeCount == 10);
+        Check("Schema: 0→1 стоит 25", WeaponProgressionSchema.UpgradePrice(0) == 25);
+        Check("Schema: 4→5 стоит 25", WeaponProgressionSchema.UpgradePrice(4) == 25);
+        Check("Schema: 5→6 стоит 50", WeaponProgressionSchema.UpgradePrice(5) == 50);
+        Check("Schema: 9→10 стоит 50", WeaponProgressionSchema.UpgradePrice(9) == 50);
+        Check("Schema: грейд после 5 = 100", WeaponProgressionSchema.GradePrice(5) == 100);
+        Check("Schema: мастерство после 10 = 350", WeaponProgressionSchema.GradePrice(10) == 350);
+        Check("Schema: после обычного уровня грейд не покупается", WeaponProgressionSchema.GradePrice(4) == 0);
+        Check("Schema: полное вложение в бесплатное = 825",
+            WeaponProgressionSchema.FullProgressionInvestment() == WeaponProgressionSchema.FreeWeaponFullInvestment
+            && WeaponProgressionSchema.FullInvestment(0) == 825);
+        Check("Schema: индивидуальные цены 180/550 учитываются",
+            WeaponProgressionSchema.GradePrice(5, 180, 550) == 180
+            && WeaponProgressionSchema.GradePrice(10, 180, 550) == 550
+            && WeaponProgressionSchema.FullProgressionInvestment(180, 550) == 1105);
+        bool invalidLevelRejected = false;
+        try { WeaponProgressionSchema.UpgradePrice(10); }
+        catch (ArgumentOutOfRangeException) { invalidLevelRejected = true; }
+        Check("Schema: улучшение выше 10 отклоняется", invalidLevelRejected);
     }
 
     private static void TestChannelMath()
@@ -503,11 +799,12 @@ internal static class Program
         Check("EnrageStage: +29 с = 1", ScalingMath.EnrageStage(269, 240, 30) == 1);
         Check("EnrageStage: +30 с = 2", ScalingMath.EnrageStage(270, 240, 30) == 2);
 
-        // HP орды: линейный рост + ускорение ступеней
+        // HP орды: первые 30 с роста времени нет, затем линейный рост + enrage.
         Check("HordeHp: старт = 1", Eq(ScalingMath.HordeHpMultiplier(0, 1f, 0, 1f), 1f));
-        Check("HordeHp: 1 минута = ×2", Eq(ScalingMath.HordeHpMultiplier(60, 1f, 0, 1f), 2f));
-        Check("HordeHp: 3 минуты = ×4", Eq(ScalingMath.HordeHpMultiplier(180, 1f, 0, 1f), 4f));
-        Check("HordeHp: enrage +1 ступень = +1 к множителю", Eq(ScalingMath.HordeHpMultiplier(60, 1f, 1, 1f), 3f));
+        Check("HordeHp: до 30 с = 1", Eq(ScalingMath.HordeHpMultiplier(30, 1f, 0, 1f), 1f));
+        Check("HordeHp: 1 минута = ×1.5 после задержки", Eq(ScalingMath.HordeHpMultiplier(60, 1f, 0, 1f), 1.5f));
+        Check("HordeHp: 3 минуты = ×3.5 после задержки", Eq(ScalingMath.HordeHpMultiplier(180, 1f, 0, 1f), 3.5f));
+        Check("HordeHp: enrage +1 ступень = +1 к множителю", Eq(ScalingMath.HordeHpMultiplier(60, 1f, 1, 1f), 2.5f));
 
         // Урон орды растёт медленнее HP
         Check("HordeDamage: 0.25/мин, 2 минуты = ×1.5", Eq(ScalingMath.HordeDamageMultiplier(120, 0.25f, 0, 0.2f), 1.5f));
@@ -539,28 +836,69 @@ internal static class Program
         Check("EnrageSpeedMultiplier: 1.1×5/4 = 1.375 (орда догоняет)", Eq(ScalingMath.EnrageSpeedMultiplier(1.1f, 5f, 4f), 1.375f));
         Check("EnrageSpeedMultiplier: медленный тип догоняет пропорционально", Eq(ScalingMath.EnrageSpeedMultiplier(1.1f, 5f, 2f), 2.75f));
         Check("EnrageSpeedMultiplier: нулевая база = защита 1", Eq(ScalingMath.EnrageSpeedMultiplier(1.1f, 5f, 0f), 1f));
+        Check("EnrageSpeedMultiplier: текущая скорость 5,5 после buff учитывается",
+            Eq(ScalingMath.EnrageSpeedMultiplier(0.9f, 5.5f, 4f), 1.2375f));
+        Check("EnrageSpeedMultiplier: после снятия buff цель возвращается к 5",
+            Eq(ScalingMath.EnrageSpeedMultiplier(0.9f, 5f, 4f), 1.125f));
+
+        // Замедление: активное берёт максимум, истёкшее не оставляет старую силу.
+        float slow = ScalingMath.MergeStrongestTimedEffect(0.6f, 10.0, 0.1f, 2.0, 5.0, out double slowUntil);
+        Check("Slow: активные 60% не заменяются слабыми 10%", Eq(slow, 0.6f) && Eq((float)slowUntil, 10f));
+        slow = ScalingMath.MergeStrongestTimedEffect(slow, slowUntil, 0.1f, 3.0, 12.0, out slowUntil);
+        Check("Slow: после истечения 60% новое замедление ровно 10%", Eq(slow, 0.1f) && Eq((float)slowUntil, 15f));
+        slow = ScalingMath.MergeStrongestTimedEffect(0.2f, 10.0, 0.1f, 8.0, 5.0, out slowUntil);
+        Check("Slow: слабое обновление продлевает срок, не снижая силу", Eq(slow, 0.2f) && Eq((float)slowUntil, 13f));
 
         // Автобаланс от уровня игрока (VS)
         Check("EliteHp: база + k×уровень", ScalingMath.EliteHp(20f, 10, 12f) == 140);
         Check("MiniBossHp: k×уровень", ScalingMath.MiniBossHp(10, 45f) == 450);
         Check("BossHp: k×уровень×множитель", ScalingMath.BossHp(10, 120f, 1.5f) == 1800);
 
-        // Фазы босса: ПРЕФИКСНАЯ семантика — пороги срабатывают по порядку,
-        // незапущенный порог блокирует последующие (иначе падение до 60% HP
-        // джампануло бы сразу все мутации). Таймер-порог в данных стоит
-        // последним — добирает HP-пороги.
+        // Фазы босса: HP-пороги последовательны, timer-only независим.
         var phases = new List<(float HpFraction, float AfterSec)>
         {
             (0.66f, 0f),   // 0: на 66% HP
             (0.33f, 0f),   // 1: на 33% HP
-            (0f, 25f),     // 2: через 25 с боя (после HP-порогов)
+            (0f, 25f),     // 2: через 25 с боя при ЛЮБОМ HP
         };
-        Check("Phase: полное HP, бой 0 с = фаза 0", ScalingMath.CurrentPhase(1f, 0, phases) == 0);
-        Check("Phase: 60% HP = фаза 1", ScalingMath.CurrentPhase(0.6f, 0, phases) == 1);
-        Check("Phase: 30% HP = фаза 2", ScalingMath.CurrentPhase(0.3f, 0, phases) == 2);
-        Check("Phase: таймер без HP-порогов не срабатывает (префикс)", ScalingMath.CurrentPhase(1f, 25, phases) == 0);
-        Check("Phase: таймер + все HP-пороги = фаза 3", ScalingMath.CurrentPhase(0.3f, 25, phases) == 3);
-        Check("Phase: пустой список = 0", ScalingMath.CurrentPhase(0.1f, 999, new List<(float, float)>()) == 0);
+        var triggered = new HashSet<int>();
+        var due = new List<int>();
+        ScalingMath.CollectDueBossPhases(1f, 0, phases, triggered, due);
+        Check("Phase: полное HP, бой 0 с = событий нет", due.Count == 0);
+        ScalingMath.CollectDueBossPhases(0.6f, 0, phases, triggered, due);
+        Check("Phase: 60% HP = только первая HP-фаза", due.SequenceEqual(new[] { 0 }));
+        ScalingMath.CollectDueBossPhases(0.3f, 0, phases, triggered, due);
+        Check("Phase: 30% HP = вторая HP-фаза", due.SequenceEqual(new[] { 1 }));
+        ScalingMath.CollectDueBossPhases(0.3f, 25, phases, triggered, due);
+        Check("Phase: таймер срабатывает после HP-фаз", due.SequenceEqual(new[] { 2 }));
+        ScalingMath.CollectDueBossPhases(0.3f, 30, phases, triggered, due);
+        Check("Phase: повторный тик не повторяет события", due.Count == 0 && triggered.Count == 3);
+
+        triggered.Clear();
+        ScalingMath.CollectDueBossPhases(1f, 25, phases, triggered, due);
+        Check("Phase: таймер срабатывает при полном HP без HP-фаз", due.SequenceEqual(new[] { 2 }));
+        ScalingMath.CollectDueBossPhases(0.2f, 26, phases, triggered, due);
+        Check("Phase: поздний большой урон проходит обе HP-фазы, таймер не повторяется",
+            due.SequenceEqual(new[] { 0, 1 }));
+
+        triggered.Clear();
+        ScalingMath.CollectDueBossPhases(0.2f, 25, phases, triggered, due);
+        Check("Phase: большой скачок HP и таймер за один тик = три однократных события",
+            due.SequenceEqual(new[] { 0, 1, 2 }) && triggered.Count == 3);
+        ScalingMath.CollectDueBossPhases(0.1f, 999, phases, triggered, due);
+        Check("Phase: ни HP, ни время не реактивируют старые фазы", due.Count == 0);
+        ScalingMath.CollectDueBossPhases(0.1f, 999, new List<(float, float)>(), triggered, due);
+        Check("Phase: пустой список = событий нет", due.Count == 0);
+
+        var mixed = new List<(float HpFraction, float AfterSec)> { (0.5f, 10f), (0f, 20f), (0.25f, 0f) };
+        triggered.Clear();
+        ScalingMath.CollectDueBossPhases(1f, 10, mixed, triggered, due);
+        Check("Phase: смешанная запись срабатывает по первому условию", due.SequenceEqual(new[] { 0 }));
+        ScalingMath.CollectDueBossPhases(0.2f, 20, mixed, triggered, due);
+        Check("Phase: смешанная запись не повторяется по HP; остальные независимы",
+            due.SequenceEqual(new[] { 1, 2 }));
+        Check("Phase: HP-множитель × таймер = 1,8 × 1,6 = 2,88",
+            Eq(ScalingMath.BossOutgoingDamage(1.8f, 1.6f), 2.88f));
 
         // Казнь: орда — смерть, элита+ — доля макс. HP
         Check("Execute: орда = 1 000 000", Eq(ScalingMath.ExecuteDamage(100, false, 0.15f), 1_000_000f));
@@ -633,60 +971,47 @@ internal static class Program
 
     private static void TestComboRow()
     {
-        // Мостики: классификация пар веток
         Check("мостик: та же ветка", ComboMath.ClassifyBridge(ComboBranch.Arsenal, ComboBranch.Arsenal) == ComboMath.BridgeKind.SameBranch);
         Check("мостик: антипод Оружейная↔Мили", ComboMath.ClassifyBridge(ComboBranch.Arsenal, ComboBranch.Melee) == ComboMath.BridgeKind.Antipode);
-        Check("мостик: антипод Мили↔Оружейная (симметрия)", ComboMath.ClassifyBridge(ComboBranch.Melee, ComboBranch.Arsenal) == ComboMath.BridgeKind.Antipode);
-        Check("мостик: антипод Техно↔Робо", ComboMath.ClassifyBridge(ComboBranch.Tech, ComboBranch.Robo) == ComboMath.BridgeKind.Antipode);
-        Check("мостик: Оружейная↔Техно нейтральный", ComboMath.ClassifyBridge(ComboBranch.Arsenal, ComboBranch.Tech) == ComboMath.BridgeKind.Neutral);
+        Check("мостик: Техно↔Робо", ComboMath.ClassifyBridge(ComboBranch.Tech, ComboBranch.Robo) == ComboMath.BridgeKind.Antipode);
 
-        // Множители связок
         var p = ComboTuningParams.Default;
-        Check("моно-5: 1+4×0.075=1.30", Eq((float)ComboMath.BridgeMultiplier(4, 0, 0, p.GreenBonus, p.YellowBonus, p.RedBonus), 1.30f));
-        Check("чередование антиподов: 1+4×(−0.075)=0.70", Eq((float)ComboMath.BridgeMultiplier(0, 0, 4, p.GreenBonus, p.YellowBonus, p.RedBonus), 0.70f));
-        Check("AABBB: 1+2×0.075+1×0=1.15", Eq((float)ComboMath.BridgeMultiplier(2, 1, 0, p.GreenBonus, p.YellowBonus, p.RedBonus), 1.15f));
-        Check("красный по одному = 0.925", Eq((float)ComboMath.BridgeMultiplier(0, 0, 1, p.GreenBonus, p.YellowBonus, p.RedBonus), 0.925f));
-
-        // Окно: удары внутри 1.5 с — та же связка
         var row = new ComboRow(p);
-        Check("ряд закрыт изначально", !row.IsOpen);
-        Check("первый удар не закрывает связку", !row.TryRegisterHit(ComboBranch.Arsenal, "grom", 'Г', 10.0, out _));
-        Check("ряд открыт, длина 1", row.IsOpen && row.OpenLength == 1);
-        Check("второй удар в окне — та же связка", !row.TryRegisterHit(ComboBranch.Arsenal, "grom", 'Г', 11.0, out _));
-        Check("длина 2, один зелёный мостик", row.OpenLength == 2 && row.OpenBridges.g == 1);
-        Check("доля окна на t=10.5 = 2/3", Eq((float)row.WindowFraction(10.5), 2f / 3f));
+        Check("одиночный каст не закрывает ряд", !row.TryRegisterHit(0, ComboBranch.Arsenal, "b#1", 'Б', 10.0, out _));
+        Check("одиночный каст по таймеру без финишера", !row.Tick(12.0, out var res) && res == null && !row.IsOpen);
 
-        // Удар после истечения окна закрывает старую связку и открывает новую
-        bool closed = row.TryRegisterHit(ComboBranch.Melee, "aegis", 'Э', 13.0, out var res); // 13.0-10.0=3.0 > 1.5
-        Check("удар после окна закрывает связку", closed && res != null);
-        Check("resolution: длина 2, 1 зелёный, множитель 1.075", res.Length == 2 && res.Green == 1 && Eq((float)res.Multiplier, 1.075f));
-        Check("resolution: последнее оружие/символ", res.LastWeaponId == "grom" && res.LastSymbol == 'Г');
-        Check("после закрытия открыта новая связка длины 1", row.IsOpen && row.OpenLength == 1);
+        row.TryRegisterHit(0, ComboBranch.Arsenal, "b#1", 'Б', 20.0, out _);
+        row.TryRegisterHit(1, ComboBranch.Melee, "c#1", 'Ц', 20.1, out _);
+        Check("две возрастающие пары финишируют по окну", row.Tick(22.0, out res)
+            && res.Length == 2 && res.LastWeaponInstanceId == "c#1" && res.LastSymbol == 'Ц');
 
-        // Закрытие по Tick (без новых ударов)
-        Check("Tick в окне не закрывает", !row.Tick(13.5, out _));
-        Check("Tick после окна закрывает", row.Tick(14.6, out res) && res.Length == 1);
-        Check("после Tick связки нет", !row.IsOpen);
-
-        // Закрытие по 5 ударов
         row = new ComboRow(p);
-        double t = 100.0;
-        row.TryRegisterHit(ComboBranch.Arsenal, "a", 'А', t, out _);
-        row.TryRegisterHit(ComboBranch.Melee, "b", 'Б', t + 0.1, out _);
-        row.TryRegisterHit(ComboBranch.Arsenal, "c", 'В', t + 0.2, out _);
-        row.TryRegisterHit(ComboBranch.Melee, "d", 'Г', t + 0.3, out _);
-        bool five = row.TryRegisterHit(ComboBranch.Arsenal, "e", 'Д', t + 0.4, out res);
-        Check("5-й удар закрывает связку", five && res != null);
-        Check("resolution 5 ударов: 4 красных мостика = 0.70", res.Length == 5 && res.Red == 4 && res.Yellow == 0
-            && Eq((float)res.Multiplier, 0.70f));
-        Check("после закрытия по 5 ударам ряд пуст", !row.IsOpen);
+        row.TryRegisterHit(0, ComboBranch.Arsenal, "b#1", 'Б', 30.0, out _);
+        Check("повтор не выдаёт финишер", !row.TryRegisterHit(0, ComboBranch.Arsenal, "b#1", 'Б', 30.1, out res)
+            && res == null && row.OpenLength == 1 && row.ExpectedPairIndex == 1);
+        Check("нарушение порядка сбрасывает без финишера", !row.TryRegisterHit(2, ComboBranch.Tech, "d#1", 'Г', 30.2, out res)
+            && res == null && row.OpenLength == 1 && row.ExpectedPairIndex == 3);
 
-        // Одиночный удар — связка длины 1, множитель 1.0
-        row.TryRegisterHit(ComboBranch.Melee, "solo", 'С', 200.0, out _);
-        Check("Tick закрывает одиночный удар", row.Tick(202.0, out res) && res.Length == 1 && Eq((float)res.Multiplier, 1.0f));
+        row = new ComboRow(p);
+        row.TryRegisterHit(0, ComboBranch.Arsenal, "b#1", 'Б', 40.0, out _);
+        row.TryRegisterHit(1, ComboBranch.Melee, "c#1", 'Ц', 40.1, out _);
+        row.TryRegisterHit(2, ComboBranch.Tech, "d#1", 'Д', 40.2, out _);
+        bool full = row.TryRegisterHit(3, ComboBranch.Robo, "e#1", 'Е', 40.3, out res);
+        Check("строгая цепь четырёх пар закрывается сразу", full && res.Length == 4
+            && res.LastWeaponInstanceId == "e#1" && !row.IsOpen);
 
-        // Reset
-        row.TryRegisterHit(ComboBranch.Melee, "x", 'Х', 300.0, out _);
+        row = new ComboRow(p);
+        row.TryRegisterHit(1, ComboBranch.Arsenal, "c#1", 'Ц', 50.0, out _);
+        row.TryRegisterHit(2, ComboBranch.Arsenal, "d#1", 'Д', 50.1, out _);
+        Check("последняя доступная пара закрывает короткую цепь", row.TryRegisterHit(3, ComboBranch.Arsenal, "e#1", 'Е', 50.2, out res)
+            && res.Length == 3);
+
+        row = new ComboRow(p);
+        row.TryRegisterHit(0, ComboBranch.Arsenal, "a#1", 'А', 60.0, out _);
+        Check("дубликаты остаются разными InstanceId", row.OpenWeaponInstanceIds[0] == "a#1");
+        row.TryRegisterHit(1, ComboBranch.Arsenal, "a#2", 'А', 60.1, out _);
+        row.TryRegisterHit(2, ComboBranch.Arsenal, "b#1", 'Б', 60.2, out _);
+        Check("A+A+B сохраняет оба экземпляра", row.OpenWeaponInstanceIds.SequenceEqual(new[] { "a#1", "a#2", "b#1" }));
         row.Reset();
         Check("Reset сбрасывает ряд", !row.IsOpen && row.OpenLength == 0);
     }
@@ -745,12 +1070,41 @@ internal static class Program
         // Резист отброса (плейтест 16.10): элита/боссы не улетают от дроби.
         Check("отброс: без резиста — импульс как есть",
             Eq(ScalingMath.ResistedKnockback(3f, 0f), 3f));
-        Check("отброс: резист 0.6 режет до 40 %",
-            Eq(ScalingMath.ResistedKnockback(3f, 0.6f), 1.2f));
-        Check("отброс: резист 0.9 у босса — треть импульса",
-            Eq(ScalingMath.ResistedKnockback(3f, 0.9f), 0.3f));
+        Check("отброс: резист 0.6 оставляет √40 % скорости = 40 % дистанции",
+            Eq(ScalingMath.ResistedKnockback(3f, 0.6f), 3f * MathF.Sqrt(0.4f)));
+        Check("отброс: резист 0.9 оставляет √10 % скорости = 10 % дистанции",
+            Eq(ScalingMath.ResistedKnockback(3f, 0.9f), 3f * MathF.Sqrt(0.1f)));
         Check("отброс: резист капается на 95 % — не ноль",
-            Eq(ScalingMath.ResistedKnockback(3f, 1.5f), 0.15f));
+            Eq(ScalingMath.ResistedKnockback(3f, 1.5f), 3f * MathF.Sqrt(0.05f)));
+
+        // Номинальные 4 м: v²/(2a) после резиста; кап не режет одиночный удар.
+        float knock4 = ScalingMath.KnockbackImpulseForMeters(4f);
+        Check("отброс: 4 м = импульс √80 ≈ 8,944", Eq(knock4, 8.944272f));
+        Check("отброс: кап одиночных 4 м не ниже импульса",
+            ScalingMath.KnockbackAccumulationCap(knock4, 8f) >= knock4);
+        Check("отброс: малые импульсы по-прежнему ограничены капом 8",
+            Eq(ScalingMath.KnockbackAccumulationCap(3f, 8f), 8f));
+        float[] knockResists = { 0f, 0.6f, 0.8f, 0.9f };
+        float[] knockMeters = { 4f, 1.6f, 0.8f, 0.4f };
+        for (int i = 0; i < knockResists.Length; i++)
+        {
+            float resisted = ScalingMath.ResistedKnockback(knock4, knockResists[i]);
+            float distance = resisted * resisted / (2f * ScalingMath.KnockbackDecayPerSec);
+            Check($"отброс: 4 м при резисте {knockResists[i]:0.0} = {knockMeters[i]:0.0} м",
+                Eq(distance, knockMeters[i]));
+        }
+
+        // Призыв: стабильное кольцо 2–4 м и кламп X/Z внутри арены.
+        var summon0 = ScalingMath.SummonOffset(0, 6, 2f, 4f);
+        var summon1 = ScalingMath.SummonOffset(1, 6, 2f, 4f);
+        float summonRadius = MathF.Sqrt(summon1.X * summon1.X + summon1.Z * summon1.Z);
+        Check("призыв: offset детерминирован", Eq(summon0.X, 2f) && Eq(summon0.Z, 0f));
+        Check("призыв: радиус в пределах 2–4 м", summonRadius >= 2f && summonRadius <= 4f);
+        Check("призыв: соседние миньоны не совпадают",
+            Math.Abs(summon0.X - summon1.X) > 0.01f || Math.Abs(summon0.Z - summon1.Z) > 0.01f);
+        var clamped = ScalingMath.ClampSummonPosition(65f, 0.7f, -63f, 60f);
+        Check("призыв: позиция зажата в арену, Y владельца сохранён",
+            Eq(clamped.X, 60f) && Eq(clamped.Y, 0.7f) && Eq(clamped.Z, -60f));
 
         // Смещение: амплитуда не превышает заявленную (|sin| ≤ 1, Y занижен)
         var o = GameFeelMath.ShakeOffset(0.2f, 3.7);
@@ -846,16 +1200,8 @@ internal static class Program
 
     private static void TestGradeBlock()
     {
-        // 1г: коэффициент скорости оружия для флэт-урона — sqrt(кулдаун),
-        // кламп 0,4–1,0 (кулдаун 1 с = полный флэт).
-        Check("флэт-скорость: кулдаун 1 с = 1.0", Eq(HeroMath.FlatDamageSpeedCoeff(1f), 1f));
-        Check("флэт-скорость: кулдаун 4 с = 1.0 (верхний кламп)",
-            Eq(HeroMath.FlatDamageSpeedCoeff(4f), 1f));
-        Check("флэт-скорость: кулдаун 0,25 с = 0.5", Eq(HeroMath.FlatDamageSpeedCoeff(0.25f), 0.5f));
-        Check("флэт-скорость: кулдаун 0,04 с = 0.4 (нижний кламп)",
-            Eq(HeroMath.FlatDamageSpeedCoeff(0.04f), 0.4f));
-        Check("флэт-скорость: кулдаун 0 = 0.4 (защита от края)",
-            Eq(HeroMath.FlatDamageSpeedCoeff(0f), 0.4f));
+        // Старый FlatDamageSpeedCoeff выведен из формулы 22.12; его проверки
+        // удалены вместо возврата отменённой механики ради совместимости тестов.
 
         // 1д: порог добивания — 1 ед. стата = 1 %, кап 20 %.
         Check("добивание: 0 статов = 0 %", Eq(HeroMath.ExecuteThresholdPercent(0f), 0f));
@@ -944,6 +1290,86 @@ internal static class Program
         Check("ранг-значение: фиолетовый = третий", Eq(RarityMath.RankValue(armor, RarityRank.Purple), 3f));
         Check("ранг-значение: оранжевый кламп к фиолетовому", Eq(RarityMath.RankValue(armor, RarityRank.Orange), 3f));
         Check("ранг-значение: пустая шкала = 0", Eq(RarityMath.RankValue(null, RarityRank.Green), 0f));
+    }
+
+    private static void TestDamageResolution()
+    {
+        var dot = EnemyDamageMath.Resolve(DamageInfo.Auto("burn", 0.25f, DamageType.Fire).AsPeriodic(),
+            hpBefore: 5f, vulnerablePct: 0f, markedPct: 0f, armorUnits: 0);
+        Check("DoT сохраняет дробный урон", Eq(dot.ActualHpRemoved, 0.25f) && !dot.Killed);
+
+        var direct = EnemyDamageMath.Resolve(DamageInfo.Auto("hit", 0.25f, DamageType.Kinetic),
+            5f, 0f, 0f, 0);
+        Check("прямой положительный удар имеет минимум 1", Eq(direct.ActualHpRemoved, 1f));
+
+        var kill = EnemyDamageMath.Resolve(DamageInfo.Auto("hit", 10f, DamageType.Kinetic),
+            4f, 0f, 0f, 0);
+        Check("actual отделён от overkill", Eq(kill.ActualHpRemoved, 4f) && Eq(kill.Overkill, 6f) && kill.Killed);
+        Check("отображение: смертельный удар 10 по 4 HP сохраняет полную сумму 10",
+            Eq(kill.AfterMitigation, 10f) && !Eq(kill.AfterMitigation, kill.ActualHpRemoved));
+
+        var execute = EnemyDamageMath.Resolve(DamageInfo.Auto("execute", 1f, DamageType.Kinetic).AsExecute(),
+            7f, 0f, 0f, 1000);
+        Check("typed execute снимает HP независимо от брони", Eq(execute.ActualHpRemoved, 7f) && execute.Killed);
+
+        var ignored = EnemyDamageMath.Resolve(DamageInfo.Auto("hit", 10f, DamageType.Kinetic),
+            0f, 0f, 0f, 0);
+        Check("повтор по нулю HP возвращает ignored/zero", ignored.Ignored && ignored.ActualHpRemoved == 0f && !ignored.Killed);
+
+        var scaled = DamageInfo.Auto("weapon", 12f, DamageType.Kinetic)
+            .WithInstance("weapon#7").WithAmount(30f).AsCrit();
+        var result = EnemyDamageMath.Resolve(scaled, 100f, 0f, 0f, 0);
+        Check("результат хранит requested/offensive/actual", Eq(result.RequestedAmount, 12f)
+            && Eq(result.OffensiveAmount, 30f) && Eq(result.ActualHpRemoved, 30f));
+        Check("криты перемножаются: 1,75 × 1,1 = 1,925", Eq(HeroMath.CritMultiplier(1.75f, 1.1f), 1.925f));
+    }
+
+    private static void TestDamageFilterPipeline()
+    {
+        var pipeline = new DamageFilterPipeline<string, string>();
+        pipeline.Register((w, t, i) => i.WithAmount(i.Amount * 2f), priority: 20);
+        var registration = pipeline.Register((w, t, i) => i.WithAmount(i.Amount + 3f), priority: 10);
+        var result = pipeline.Apply("w", "e", DamageInfo.Auto("x", 1f, DamageType.Kinetic));
+        Check("pipeline: priority и все фильтры, (1+3)×2=8", Eq(result.Amount, 8f));
+        registration.Dispose();
+        result = pipeline.Apply("w", "e", DamageInfo.Auto("x", 1f, DamageType.Kinetic));
+        Check("pipeline: удалённая регистрация больше не действует", Eq(result.Amount, 2f));
+
+        int calls = 0;
+        IDisposable once = null;
+        once = pipeline.Register((w, t, i) => { calls++; once.Dispose(); return i; });
+        pipeline.Apply("w", "e", DamageInfo.Auto("x", 1f, DamageType.Kinetic));
+        pipeline.Apply("w", "e", DamageInfo.Auto("x", 1f, DamageType.Kinetic));
+        Check("pipeline: одноразовый фильтр расходуется один раз", calls == 1);
+    }
+
+    private static void TestRunState()
+    {
+        RunState.Reset();
+        RunState.SyncComboOrder(new[] { "a#1", "a#2", "b#1" });
+        Check("RunState: дубликаты WeaponId не схлопываются по InstanceId", RunState.ComboOrder.Count == 3);
+        RunState.SyncComboOrder(new[] { "a#2", "b#1" });
+        Check("RunState: проданный экземпляр удаляется отдельно",
+            RunState.ComboOrder.SequenceEqual(new[] { "a#2", "b#1" }));
+
+        Check("RunState: постоянные источники сохраняются",
+            RunState.IsPersistentStatSource("item:armor:0") && RunState.IsPersistentStatSource("hero_spec")
+            && RunState.IsPersistentStatSource("ab12cd34"));
+        Check("RunState: runtime источники не сериализуются",
+            !RunState.IsPersistentStatSource("itemdyn:center") && !RunState.IsPersistentStatSource("ricmod_x")
+            && !RunState.IsPersistentStatSource("tarsense_x") && !RunState.IsPersistentStatSource("elemunity_x")
+            && !RunState.IsPersistentStatSource("siege_mode") && !RunState.IsPersistentStatSource(""));
+
+        RunState.HeroPicked = true;
+        RunState.HeroIndex = 2;
+        RunState.SpecializationIndex = 1;
+        RunState.DifficultyIndex = 3;
+        RunState.StartWeaponId = "elem_fire";
+        RunState.Reset();
+        Check("RunState.Reset очищает билд, сохраняя выбор стартового UI",
+            RunState.ComboOrder.Count == 0 && RunState.Weapons.Count == 0 && RunState.Stats.Count == 0
+            && RunState.HeroPicked && RunState.HeroIndex == 2 && RunState.SpecializationIndex == 1
+            && RunState.DifficultyIndex == 3 && RunState.StartWeaponId == "elem_fire");
     }
 
     private static void TestDamageInfo()

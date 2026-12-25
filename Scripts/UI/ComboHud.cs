@@ -11,8 +11,8 @@ namespace SuperheroSurvivors.UI;
 ///  • верхняя строка — открытая связка: символы ударов + цветные «мостики»
 ///    между соседними ударами (зелёный — та же ветка, жёлтый — нейтральный,
 ///    красный — антиподы); строка гаснет по мере истечения окна 1.5 с;
-///  • нижний ряд — пять квадратов слотов (рука/рука/плечо/плечо/спина):
-///    символ оружия, подпись кнопки, тёмный оверлей с секундами кулдауна.
+///  • нижний ряд — четыре квадрата соседних пар оружий:
+///    символы A+B, кнопка ЛКМ/ПКМ/Q/E и оверлей кулдауна.
 /// Опрос состояния — каждый _Process (дешевле событийной синхронизации).
 public partial class ComboHud : Control
 {
@@ -35,8 +35,7 @@ public partial class ComboHud : Control
         public Label Key;
         public ColorRect Overlay;
         public Label Cooldown;
-        public WeaponSlot Slot;
-        public int Index;
+        public int PairIndex;
     }
 
     public override void _Ready()
@@ -83,28 +82,29 @@ public partial class ComboHud : Control
     {
         if (_gm?.Player == null) return;
         var weapons = _gm.Player.GetChildren().OfType<AutoWeapon>().ToList();
-        if (weapons.Count != _weaponCount)
+        int abilityCount = _gm.Combos?.Abilities.Count ?? 0;
+        if (abilityCount != _weaponCount)
         {
-            _weaponCount = weapons.Count;
-            RebuildSquares(weapons);
+            _weaponCount = abilityCount;
+            RebuildSquares();
         }
         UpdateChain();
         UpdatePlan(weapons);
-        UpdateSquares(weapons);
+        UpdateSquares();
     }
 
     // ── План связки (постоянная полоса) ──────────────────────────────────
 
     private void UpdatePlan(List<AutoWeapon> weapons)
     {
-        RunState.SyncComboOrder(weapons.Select(w => w.WeaponId));
+        RunState.SyncComboOrder(weapons.Select(w => w.InstanceId));
         string signature = string.Join("|", RunState.ComboOrder);
         if (signature == _planSignature) return;
         _planSignature = signature;
 
         foreach (var child in _planRow.GetChildren()) child.QueueFree();
         var ordered = RunState.ComboOrder
-            .Select(id => weapons.FirstOrDefault(w => w.WeaponId == id))
+            .Select(id => weapons.FirstOrDefault(w => w.InstanceId == id))
             .Where(w => w != null).ToList();
 
         for (int i = 0; i < ordered.Count; i++)
@@ -127,7 +127,7 @@ public partial class ComboHud : Control
             }
         }
 
-        if (ordered.Count >= 2)
+        if (ordered.Count >= 3)
         {
             var fin = new Label { Text = "Ф" };
             fin.AddThemeFontSizeOverride("font_size", 16);
@@ -158,9 +158,10 @@ public partial class ComboHud : Control
     private static string FinisherText(List<AutoWeapon> ordered)
     {
         string ability = AbilityName(ordered[^1].Config);
-        return ordered.Count <= 3
-            ? $"Финишер связки: «{ability}» — эффект на сильнейшего врага в радиусе."
-            : $"Финишер связки: большой урон ×3 (связки 4–5 эффект не применяют). Последний удар — «{ability}».";
+        int abilities = ordered.Count - 1;
+        return abilities <= 3
+            ? $"Возрастающая цепь 2–3 способностей: «{ability}» — эффект на сильнейшего врага."
+            : "Строгая цепь ЛКМ → ПКМ → Q → E: большой урон ×3.";
     }
 
     // ── Открытая связка ──────────────────────────────────────────────────
@@ -218,18 +219,16 @@ public partial class ComboHud : Control
 
     // ── Квадраты слотов ──────────────────────────────────────────────────
 
-    private void RebuildSquares(List<AutoWeapon> weapons)
+    private void RebuildSquares()
     {
         foreach (var child in _slotsRow.GetChildren()) child.QueueFree();
         _squares.Clear();
 
-        var defs = new (WeaponSlot slot, int index, string key)[]
+        var defs = new (int pairIndex, string key)[]
         {
-            (WeaponSlot.Hand, 0, "ЛКМ"), (WeaponSlot.Hand, 1, "ПКМ"),
-            (WeaponSlot.Shoulder, 0, "Q"), (WeaponSlot.Shoulder, 1, "E"),
-            (WeaponSlot.Back, 0, "ПРОБЕЛ"),
+            (0, "ЛКМ"), (1, "ПКМ"), (2, "Q"), (3, "E"),
         };
-        foreach (var (slot, index, key) in defs)
+        foreach (var (pairIndex, key) in defs)
         {
             var panel = new PanelContainer { CustomMinimumSize = new Vector2(56, 56) };
             panel.AddThemeStyleboxOverride("panel", SquareStyle(new Color(ComicTheme.Paper, 0.95f)));
@@ -294,64 +293,46 @@ public partial class ComboHud : Control
             _squares.Add(new SlotSquare
             {
                 Panel = panel, Symbol = symbol, Key = keyLabel,
-                Overlay = overlay, Cooldown = cooldown, Slot = slot, Index = index,
+                Overlay = overlay, Cooldown = cooldown, PairIndex = pairIndex,
             });
         }
     }
 
-    private void UpdateSquares(List<AutoWeapon> weapons)
+    private void UpdateSquares()
     {
-        // Индикация продолжения связки: пока ряд открыт, кнопки слотов,
-        // которыми связку ещё можно продолжить, подсвечены золотым;
-        // использованные в связке — приглушены.
-        var used = new HashSet<string>();
+        var abilities = _gm.Combos?.Abilities;
         bool chainOpen = _gm.Row != null && _gm.Row.IsOpen;
-        if (chainOpen)
-            foreach (var id in _gm.Row.OpenWeaponIds) used.Add(id);
+        int expected = _gm.Row?.ExpectedPairIndex ?? 0;
 
         foreach (var sq in _squares)
         {
-            var weapon = weapons.FirstOrDefault(w =>
-                w.Config != null && w.Config.Slot == sq.Slot && SlotIndex(weapons, w) == sq.Index);
+            var ability = abilities != null && sq.PairIndex < abilities.Count
+                ? abilities[sq.PairIndex] : null;
+            bool equipped = ability != null && GodotObject.IsInstanceValid(ability)
+                && ability.First != null && ability.Second != null;
+            bool isNext = equipped && sq.PairIndex == expected;
+            sq.Symbol.Text = equipped
+                ? $"{FirstSymbol(ability.First.Config.Symbol)}+{FirstSymbol(ability.Second.Config.Symbol)}"
+                : "";
+            sq.Symbol.AddThemeFontSizeOverride("font_size", 18);
+            sq.Symbol.TooltipText = equipped
+                ? $"{ability.First.Config.DisplayName} + {ability.Second.Config.DisplayName}"
+                : "";
 
-            bool equipped = weapon != null;
-            bool usedInChain = equipped && chainOpen && used.Contains(weapon.WeaponId);
-            sq.Symbol.Text = equipped ? FirstSymbol(weapon.Config.Symbol) : "";
+            sq.Key.SelfModulate = !equipped ? new Color(1, 1, 1, 0.35f)
+                : isNext ? new Color(1f, 0.82f, 0.25f)
+                : chainOpen ? new Color(1, 1, 1, 0.4f)
+                : new Color(1, 1, 1, 1);
+            sq.Key.AddThemeColorOverride("font_color", isNext
+                ? new Color(1f, 0.82f, 0.25f)
+                : new Color(1, 1, 1, 0.55f));
 
-            if (!equipped)
-                sq.Key.SelfModulate = new Color(1, 1, 1, 0.35f);
-            else if (chainOpen && !usedInChain)
-                sq.Key.SelfModulate = new Color(1f, 0.82f, 0.25f); // золото: продолжи связку этой кнопкой
-            else if (chainOpen)
-                sq.Key.SelfModulate = new Color(1, 1, 1, 0.4f); // уже била в этой связке
-            else
-                sq.Key.SelfModulate = new Color(1, 1, 1, 1);
-            sq.Key.AddThemeColorOverride("font_color",
-                equipped && chainOpen && !usedInChain
-                    ? new Color(1f, 0.82f, 0.25f)
-                    : new Color(1, 1, 1, 0.55f));
-
-            var ability = equipped ? weapon.ActiveAbility : null;
-            bool onCooldown = ability != null && GodotObject.IsInstanceValid(ability)
-                && ability.CooldownLeft > 0.05f;
+            bool onCooldown = equipped && ability.CooldownLeft > 0.05f;
             sq.Overlay.Visible = onCooldown;
             sq.Cooldown.Visible = onCooldown;
             if (onCooldown)
                 sq.Cooldown.Text = Mathf.CeilToInt(ability.CooldownLeft).ToString();
         }
-    }
-
-    /// Индекс экземпляра оружия в своём слоте — тот же порядок, что и
-    /// SlotActionName у AutoWeapon: считаем оружия этого слота до него.
-    private static int SlotIndex(List<AutoWeapon> weapons, AutoWeapon self)
-    {
-        int index = 0;
-        foreach (var w in weapons)
-        {
-            if (w == self) break;
-            if (w.Config != null && self.Config != null && w.Config.Slot == self.Config.Slot) index++;
-        }
-        return index;
     }
 
     private static string FirstSymbol(string symbol)

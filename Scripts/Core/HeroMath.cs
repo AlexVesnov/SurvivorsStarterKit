@@ -8,6 +8,10 @@ namespace SuperheroSurvivors.Core;
 /// пробивании (множители перемножаются — считают снаряды).
 public static class HeroMath
 {
+    /// Итоговый крит: оружие × герой (например, 1,75 × 1,1 = 1,925).
+    public static float CritMultiplier(float weaponMultiplier, float heroMultiplier)
+        => System.Math.Max(weaponMultiplier, 0.01f) * heroMultiplier;
+
     /// Флэт-бонус за попадание по шкале урона оружия (DamageScale).
     public static float FlatBonusFor(DamageScale scale, float melee, float ranged,
         float elemental, float command) => scale switch
@@ -25,14 +29,9 @@ public static class HeroMath
         => (baseAmount + flat) * (1f + System.Math.Max(0f, pctDamage))
              * (isExplosive ? 1f + System.Math.Max(0f, pctExplosion) : 1f);
 
-    /// Коэффициент скорости оружия для флэт-бонуса (дизайн v2.1, 1г):
-    /// быстрые оружия получают меньше от «+N к урону» — иначе скорострельное
-    /// оружие с флэтом обгоняет медленное в разы (плейтест-аргументация
-    /// владельца 17.10; пример из Brotato: SMG получает меньше, чем пистолет).
-    /// sqrt от базового кулдауна (сек), кламп 0,4–1,0: кулдаун ≥ 1 с —
-    /// полный флэт, 0,16 с и быстрее — нижний кламп 0,4.
-    public static float FlatDamageSpeedCoeff(float baseCooldownSec)
-        => System.Math.Clamp(System.MathF.Sqrt(System.MathF.Max(baseCooldownSec, 0f)), 0.4f, 1.0f);
+    /// Коэффициент скорости оружия для флэт-бонуса ВЫВЕДЕН (22.12,
+    /// оружие-v2): вместо него — коэффициенты влияния ModDamage/
+    /// ModAttackSpeed/ModRange в конфиге оружия.
 
     /// Порог добивания «Самосовершенствованием» (дизайн 4б, 1д): доля
     /// от базовых ОЗ = стату (1 ед. = 1 %), кап 20 % на обычных врагах.

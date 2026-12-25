@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 2
+CooldownSec = 1.6
+AttackRange = 5
+Knockback = 6
+Note = "Периодически отбрасывает всех врагов в радиусе от героя."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 2.16
+CooldownSec = 1.552
+AttackRange = 5.1
+Knockback = 6
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 2.3328
+CooldownSec = 1.5054
+AttackRange = 5.2
+Knockback = 6
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 2.5194
+CooldownSec = 1.4603
+AttackRange = 5.3
+Knockback = 6
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 2.721
+CooldownSec = 1.4165
+AttackRange = 5.4
+Knockback = 6
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 2.9387
+CooldownSec = 1.374
+AttackRange = 5.5
+Knockback = 6
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 3.1737
+CooldownSec = 1.3328
+AttackRange = 5.6
+Knockback = 6
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 3.4276
+CooldownSec = 1.2928
+AttackRange = 5.7
+Knockback = 6
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 3.7019
+CooldownSec = 1.254
+AttackRange = 5.8
+Knockback = 6
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 3.998
+CooldownSec = 1.2164
+AttackRange = 5.9
+Knockback = 6
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "elem_hurricane"
+DisplayName = "Ураган"
+Symbol = "❂"
+Slot = 2
+Price = 150
+Description = "Периодически отбрасывает всех врагов в радиусе от героя."
+DamageType = 0
+Style = 0
+DamageScale = 2
+Tint = Color(0.75, 0.95, 0.9, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/elem_hurricane.tscn"
+ModelPath = ""
+ProjectileModelPath = ""
+Branch = 2
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

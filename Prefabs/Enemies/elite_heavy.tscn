@@ -12,18 +12,24 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Class = 20
-Lifepoints = 16
+Lifepoints = 60
 HpPerPlayerLevel = 8.0
-Damages = 10
+Damages = 20
+DamagePerPlayerLevel = 0.0
+Armor = 5
 MovementSpeed = 4.5
 Experience = 6
 GoldCoins = 3
 ChestChance = 0.05
+AttackRangeOverrideMeters = 2.0
+SpawnRadiusMinMeters = 10.0
+SpawnRadiusMaxMeters = 14.0
+Class = 20
 [node name="Visual" parent="." instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 script = ExtResource("3")
 RunForwardClip = "heavy_walk_4m"
+AttackClip = "heavy_attack"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)

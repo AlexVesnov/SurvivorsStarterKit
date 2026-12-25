@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1"]
+[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/WardenEnemy.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/enemy_warden.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
@@ -14,11 +14,19 @@ collision_mask = 15
 script = ExtResource("1")
 Lifepoints = 15
 HpPerPlayerLevel = 1.0
-Damages = 4
+Damages = 0
+DamagePerPlayerLevel = 0.0
+Armor = 1
 MovementSpeed = 4.5
 Experience = 4
 GoldCoins = 2
 ChestChance = 0.01
+AttackRangeOverrideMeters = 0.0
+HoldMinMeters = 16.0
+HoldMaxMeters = 20.0
+SpawnRadiusMinMeters = 16.0
+SpawnRadiusMaxMeters = 20.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 1, 1])
 
 [node name="Visual" parent="." instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)

@@ -68,6 +68,7 @@ public static class ComboSystem
     public static void Initialize(IEnumerable<ComboDefinition> definitions)
     {
         Definitions.Clear();
+        ResetTransient();
         if (definitions != null) Definitions.AddRange(definitions);
 
         if (_initialized) return;
@@ -122,8 +123,15 @@ public static class ComboSystem
         return null;
     }
 
-    private static void OnEnemyDamaged(Enemy enemy, DamageInfo info)
+    public static void ResetTransient()
     {
+        _executeBudget.Clear();
+        _executeBudgetAt.Clear();
+    }
+
+    private static void OnEnemyDamaged(Enemy enemy, DamageResult result)
+    {
+        var info = result.Info;
         if (!info.IsAbility) return;                       // только способности
         if (info.SourceId == ExecuteSourceId) return;      // казнь не триггерит казнь
         if (!GodotObject.IsInstanceValid(enemy)) return;

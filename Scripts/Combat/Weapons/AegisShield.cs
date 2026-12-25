@@ -17,6 +17,7 @@ public partial class AegisShield : AutoWeapon
 
     public override void _Ready()
     {
+        base._Ready();
         var tint = Config != null ? Config.Tint : new Color(0.4f, 0.7f, 1f);
         _bubble = new MeshInstance3D
         {
@@ -129,7 +130,7 @@ public partial class AegisShield : AutoWeapon
             to.Y = 0;
             if (to.LengthSquared() > radiusSq) continue;
             if (to.LengthSquared() > 0.0001f)
-                enemy.ApplyKnockback(to.Normalized() * knock);
+                enemy.ApplyKnockback(to.Normalized() * ScalingMath.KnockbackImpulseForMeters(knock));
             if (GradeEffectEnhanced)
                 DealDamage(enemy, Current.Damage);
         }

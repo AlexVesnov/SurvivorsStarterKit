@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://064tnlpfw7di"]
 
-[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
+[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/SummonerEnemy.cs" id="1"]
 [ext_resource type="PackedScene" uid="uid://dkigtn8grewiv" path="res://Objects/Models/Enemies/Bandits/enemy_enforcer.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
@@ -15,16 +15,29 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-ProjectileSpeedMps = 12.0
-ProjectilePrefab = ExtResource("5")
-ProjectileColor = Color(0.75, 0.3, 1, 1)
-Lifepoints = 18
-HpPerPlayerLevel = 1.0
-GoldCoins = 2
-ChestChance = 0.005
+Lifepoints = 24
+HpPerPlayerLevel = 2.0
 Damages = 12
+DamagePerPlayerLevel = 0.5
+Armor = 2
 MovementSpeed = 5.0
 Experience = 4
+GoldCoins = 2
+ChestChance = 0.005
+KeepMinMeters = 12.0
+KeepMaxMeters = 16.0
+TargetDistanceMeters = 14.0
+ProjectileSpeedMps = 12.0
+SpawnRadiusMinMeters = 14.0
+SpawnRadiusMaxMeters = 16.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 1, 1])
+ProjectilePrefab = ExtResource("5")
+ProjectileColor = Color(0.75, 0.3, 1, 1)
+FirstSummonDelaySec = 3.0
+SummonIntervalSec = 10.0
+SummonedMinions = 2
+SummonedWarriors = 0
+SummonedGunners = 0
 
 [node name="Visual" parent="." unique_id=1331903498 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
@@ -41,7 +54,7 @@ transform = Transform3D(-8.458714e-06, -0.00999862, -0.00016603668, -0.009980896
 script = ExtResource("6")
 
 [node name="Pistol" parent="Visual/BoneFollower3D" unique_id=1263689881 instance=ExtResource("7")]
-transform = Transform3D(-38.79075, 76.54443, 51.344162, -5.724929, 53.59748, -84.22904, -91.99187, -35.612488, -16.408796, -1.6313739, 5.724373, 1.8406601)
+transform = Transform3D(5.4069934, 74.876976, 27.64423, 4.5434356, 27.373917, -75.03356, -79.68767, 6.6413207, -2.4023564, -0.2196579, 5.3550243, 1.5016248)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=237135072]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
@@ -51,5 +64,6 @@ shape = SubResource("SphereShape3D_enforcer")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=110192400]
+wait_time = 3.0
 one_shot = true
 autostart = true

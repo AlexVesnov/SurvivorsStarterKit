@@ -18,6 +18,15 @@ const SHOULDER := ["dalnoboy", "krio_blaster", "kuvarda", "relsotron", "chain_bl
 const BACK := ["zalp", "tolchok", "emi_morta"]
 const MOUNT_IDS := ["cyclon", "plazmagan"]
 
+# Ветка «Роботизированная» (16.12): турели/дроны/мина — размещаемые юниты,
+# НЕ экипировка на костях. В калибровочной сцене — в ряд у корня (группа
+# «Robo»): турели и мина на полу, дроны — на высоте полёта.
+const ROBO_FLOOR := [
+	"oma_mine", "oma_auto_turret", "oma_tesla_turret",
+	"oma_mortar_turret", "oma_minigun_turret",
+]
+const ROBO_FLYING := ["oma_gun_drone", "oma_support_drone", "oma_siege_drone"]
+
 # Стартовые масштабы (мировые) — просто прикидка, подгоняется гизмо.
 const INIT_SCALE := {
 	"grom": 0.35, "myasorubka": 0.35, "titan_blades": 0.35, "electro_sabres": 0.35,
@@ -94,6 +103,18 @@ func _run() -> void:
 		if mount_model_root:
 			_add_weapon(mount_model_root, wid, "B", internals)
 
+	# Роботизированная ветка — размещаемые юниты в ряд у корня (не на сокетах).
+	var robo := Node3D.new()
+	robo.name = "Robo"
+	scene_root.add_child(robo)
+	var rx := -3.0
+	for fid in ROBO_FLOOR:
+		_add_robo(robo, fid, Vector3(rx, 0.0, 1.8), internals)
+		rx += 1.2
+	for fid in ROBO_FLYING:
+		_add_robo(robo, fid, Vector3(rx, 1.5, 1.8), internals)
+		rx += 1.2
+
 	visual.set_script(null)
 	_set_owner(scene_root, scene_root, internals)
 
@@ -128,6 +149,17 @@ func _add_weapon(parent: Node3D, wid: String, side: String, internals: Array) ->
 	var sc: float = INIT_SCALE.get(wid, 0.35)
 	m.scale = Vector3(sc, sc, sc)
 	m.visible = false  # показывать глазиком по одной при калибровке
+	parent.add_child(m)
+	_collect_descendants(m, internals)
+
+func _add_robo(parent: Node3D, fid: String, pos: Vector3, internals: Array) -> void:
+	var scene: PackedScene = load(WPN_DIR + "/%s.glb" % fid)
+	if scene == null:
+		print("WARN: не загрузилась робо-модель ", fid)
+		return
+	var m := scene.instantiate()
+	m.name = fid.trim_prefix("oma_")
+	m.position = pos
 	parent.add_child(m)
 	_collect_descendants(m, internals)
 

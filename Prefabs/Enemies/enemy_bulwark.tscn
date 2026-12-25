@@ -12,13 +12,19 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Lifepoints = 30
+Lifepoints = 40
 HpPerPlayerLevel = 2.0
 Damages = 12
+DamagePerPlayerLevel = 0.5
+Armor = 2
 MovementSpeed = 3.5
 Experience = 3
 GoldCoins = 2
 ChestChance = 0.01
+AttackRangeOverrideMeters = 2.0
+SpawnRadiusMinMeters = 10.0
+SpawnRadiusMaxMeters = 14.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 2, 3])
 
 [node name="Visual" parent="." instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)

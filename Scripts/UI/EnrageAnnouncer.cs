@@ -52,7 +52,7 @@ public partial class EnrageAnnouncer : Label
 
     private void OnEnrageStage(int stage) => ShowText($"!! ЭСКАЛАЦИЯ {stage} !!");
 
-    private void OnBossPhase(string phaseName, Vector3 _, int _summons)
+    private void OnBossPhase(Enemy _source, string phaseName, Vector3 _, int _summons)
     {
         if (phaseName.Length > 0) ShowText($"Босс: {phaseName}");
     }

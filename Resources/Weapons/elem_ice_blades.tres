@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 8
+CooldownSec = 1
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Ледяные клинки вращаются вокруг героя и ранят по касанию."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 8.64
+CooldownSec = 0.97
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 9.3312
+CooldownSec = 0.9409
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 10.0777
+CooldownSec = 0.9127
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 10.8839
+CooldownSec = 0.8853
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 11.7546
+CooldownSec = 0.8587
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 12.695
+CooldownSec = 0.833
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 13.7106
+CooldownSec = 0.808
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 14.8074
+CooldownSec = 0.7837
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 15.992
+CooldownSec = 0.7602
+AreaRadius = 2.2
+Amount = 2
+OrbitSpeed = 160
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "elem_ice_blades"
+DisplayName = "Ледяные клинки"
+Symbol = "❋"
+Slot = 2
+Price = 150
+Description = "Ледяные клинки вращаются вокруг героя и ранят по касанию."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.7, 0.9, 1.0, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/elem_ice_blades.tscn"
+ModelPath = "res://Objects/Models/Heroes/The Elementalist/weapon/wpn_elementalist_ice_blades.glb"
+ProjectileModelPath = ""
+Branch = 1
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

@@ -15,18 +15,23 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-KeepMinMeters = 10.0
-TargetDistanceMeters = 12.0
-ProjectileSpeedMps = 15.0
-ProjectilePrefab = ExtResource("5")
-ProjectileColor = Color(1, 0.9, 0.2, 1)
-Lifepoints = 6
-HpPerPlayerLevel = 0.5
-GoldCoins = 1
-ChestChance = 0.005
-Damages = 10
+Lifepoints = 14
+HpPerPlayerLevel = 1.0
+Damages = 30
+DamagePerPlayerLevel = 0.8
 MovementSpeed = 3.5
 Experience = 2
+GoldCoins = 2
+ChestChance = 0.005
+KeepMinMeters = 20.0
+KeepMaxMeters = 30.0
+TargetDistanceMeters = 25.0
+ProjectileSpeedMps = 16.0
+SpawnRadiusMinMeters = 26.0
+SpawnRadiusMaxMeters = 30.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 1, 1])
+ProjectilePrefab = ExtResource("5")
+ProjectileColor = Color(1, 0.9, 0.2, 1)
 
 [node name="Visual" parent="." unique_id=1831615595 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
@@ -45,7 +50,7 @@ script = ExtResource("6")
 prop_path = NodePath("SniperRifle")
 
 [node name="SniperRifle" parent="Visual/BoneFollower3D" unique_id=1084284641 instance=ExtResource("7")]
-transform = Transform3D(-35.352436, 32.241077, 14.516154, 19.734404, 35.024277, -29.729717, -29.338713, -15.291008, -37.489037, -17.444712, 4.3503036, 8.934006)
+transform = Transform3D(-30.877989, 27.631014, 17.552025, 10.115215, 31.001793, -31.00919, -31.132458, -17.332434, -27.483734, -13.590469, 6.2469482, 5.1046867)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1502307719]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
@@ -55,6 +60,6 @@ shape = SubResource("SphereShape3D_sniper")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=1326195914]
-wait_time = 4.0
+wait_time = 6.0
 one_shot = true
 autostart = true

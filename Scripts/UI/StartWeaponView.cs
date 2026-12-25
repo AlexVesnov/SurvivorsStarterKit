@@ -273,14 +273,18 @@ public partial class StartWeaponView : Control
     /// «стиль · тип», строки статов и бейдж «ВЫБРАНО». Рамка выбранной —
     /// жёлтая (как цветные рамки редкости в магазине).
     private const int CardColumns = 3;
+    /// Число колонок по размеру каталога: у Рикошета 12 ручных оружий —
+    /// четыре колонки вместо трёх, иначе сетка не влезает по высоте.
+    private int ColumnsFor(int count) => count > 6 ? 4 : CardColumns;
 
     private void BuildWeaponCards(VBoxContainer grid)
     {
         _handWeapons.Clear();
-        foreach (var config in _gm.Shop.Catalog)
+        foreach (var config in _gm.Shop.CatalogFor(RunState.HeroIndex))
             if (config != null && config.Slot == WeaponSlot.Hand)
                 _handWeapons.Add(config);
         if (_handWeapons.Count == 0) return;
+        int columns = ColumnsFor(_handWeapons.Count);
 
         // Восстанавливаем прошлый выбор, иначе — первое ручное.
         _selectedWeapon = _handWeapons.FirstOrDefault(c => c.WeaponId == RunState.StartWeaponId)
@@ -289,7 +293,7 @@ public partial class StartWeaponView : Control
         HBoxContainer row = null;
         for (int i = 0; i < _handWeapons.Count; i++)
         {
-            if (i % CardColumns == 0)
+            if (i % columns == 0)
             {
                 row = new HBoxContainer();
                 row.AddThemeConstantOverride("separation", 12);
@@ -343,23 +347,39 @@ public partial class StartWeaponView : Control
         box.MouseFilter = MouseFilterEnum.Ignore;
         margins.AddChild(box);
 
-        // ART-блок: светлая «картинка» с тонкой рамкой и крупным значком
-        // в акцентном цвете оружия (Tint).
-        var art = new PanelContainer { CustomMinimumSize = new Vector2(0, 104) };
+        // ART-блок: рендер 3D-модели оружия (UI/WeaponArt); фолбэк — значок
+        // в акцентном цвете оружия (Tint), если рендера ещё нет.
+        var art = new PanelContainer { CustomMinimumSize = new Vector2(0, 104), ClipContents = true };
         art.AddThemeStyleboxOverride("panel", ArtBoxStyle());
-        var artCenter = new CenterContainer();
-        art.AddChild(artCenter);
-        var sym = new Label
+        var artTex = ShopView.WeaponArt(config.WeaponId);
+        if (artTex != null)
         {
-            Text = config.Symbol,
-            HorizontalAlignment = HorizontalAlignment.Center,
-        };
-        sym.AddThemeFontOverride("font", ComicTheme.Russo());
-        sym.AddThemeFontSizeOverride("font_size", 52);
-        var tint = config.Tint;
-        sym.AddThemeColorOverride("font_color",
-            tint.R > 0.95f && tint.G > 0.95f && tint.B > 0.95f ? ComicTheme.Ink : tint.Darkened(0.05f));
-        artCenter.AddChild(sym);
+            var tr = new TextureRect
+            {
+                Texture = artTex,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspect,
+            };
+            tr.SetAnchorsPreset(LayoutPreset.FullRect);
+            tr.OffsetLeft = 6; tr.OffsetRight = -6; tr.OffsetTop = 6; tr.OffsetBottom = -6;
+            art.AddChild(tr);
+        }
+        else
+        {
+            var artCenter = new CenterContainer();
+            art.AddChild(artCenter);
+            var sym = new Label
+            {
+                Text = config.Symbol,
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            sym.AddThemeFontOverride("font", ComicTheme.Russo());
+            sym.AddThemeFontSizeOverride("font_size", 52);
+            var tint = config.Tint;
+            sym.AddThemeColorOverride("font_color",
+                tint.R > 0.95f && tint.G > 0.95f && tint.B > 0.95f ? ComicTheme.Ink : tint.Darkened(0.05f));
+            artCenter.AddChild(sym);
+        }
         box.AddChild(art);
 
         var nm = new Label
@@ -383,8 +403,10 @@ public partial class StartWeaponView : Control
         slotLine.AddThemeColorOverride("font_color", ComicTheme.SubText);
         box.AddChild(slotLine);
 
-        // Ключевые статы 1-го уровня.
-        var level = config.Levels != null && config.Levels.Count > 0 ? config.Levels[0] : null;
+        // Ключевые статы общей боеспособной базы 0; Levels[0] — временный
+        // fallback для конфигов, у которых отдельная BaseLevel ещё не выгружена.
+        var level = config.BaseLevel
+            ?? (config.Levels != null && config.Levels.Count > 0 ? config.Levels[0] : null);
         if (level != null)
         {
             var stats = new VBoxContainer();

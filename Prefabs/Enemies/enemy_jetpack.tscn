@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Bandits/enemy_jetpack.glb" id="2"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6_follower"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_jetpack_smg.glb" id="7_smg"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_jetpack"]
 radius = 1.0
@@ -12,22 +14,39 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-KeepMinMeters = 6.0
-KeepMaxMeters = 10.0
-TargetDistanceMeters = 8.0
-ProjectileSpeedMps = 10.0
-ProjectilePrefab = ExtResource("5")
-ProjectileColor = Color(0.95, 0.61, 0.07, 1)
-Lifepoints = 10
-HpPerPlayerLevel = 0.5
-Damages = 6
+Lifepoints = 18
+HpPerPlayerLevel = 1.5
+Damages = 8
+DamagePerPlayerLevel = 0.5
 MovementSpeed = 5.0
 Experience = 2
 GoldCoins = 1
 ChestChance = 0.005
+KeepMinMeters = 6.0
+KeepMaxMeters = 10.0
+TargetDistanceMeters = 8.0
+ProjectileSpeedMps = 12.0
+BurstCount = 1
+FanCount = 3
+FanSpreadDegrees = 10.0
+ImmuneToSlow = true
+SpawnRadiusMinMeters = 14.0
+SpawnRadiusMaxMeters = 16.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 1, 1])
+ProjectilePrefab = ExtResource("5")
+ProjectileColor = Color(0.95, 0.61, 0.07, 1)
 
 [node name="Visual" parent="." instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual"]
+transform = Transform3D(0.0041312734, 0.0016914958, 0.00894826, 0.008449895, 0.0029520527, -0.004459215, -0.0033958473, 0.009403413, -0.00020972265, -0.06813499, 0.6777623, 0.2437456)
+script = ExtResource("6_follower")
+bone_name = &"mixamorig_RightHand"
+prop_path = NodePath("JetpackSmg")
+
+[node name="JetpackSmg" parent="Visual/BoneFollower3D" instance=ExtResource("7_smg")]
+transform = Transform3D(1.1647544, 24.958391, -0.8503454, 24.95108, -1.1986251, -1.0040939, -1.0431947, -0.80189484, -24.965364, -9.886672, 14.3703, 1.3396301)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
@@ -37,6 +56,6 @@ shape = SubResource("SphereShape3D_jetpack")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="."]
-wait_time = 2.2
+wait_time = 3.0
 one_shot = true
 autostart = true

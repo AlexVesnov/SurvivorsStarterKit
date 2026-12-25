@@ -3,12 +3,12 @@ using SuperheroSurvivors.Core;
 using SuperheroSurvivors.Enemies;
 
 /// M7: game feel — hit-stop, слоу-мо, скриншейк одной точкой.
-/// Подписан на GameEvents, крутит Engine.TimeScale (hit-stop/слоу-мо) и
-/// трясёт камеру героя с затуханием. ProcessMode Always: отсчёт эффектов
-/// идёт в реальном времени — таймскейл не «зависает» после паузы (магазин,
-/// левел-ап) и корректно восстанавливается. На паузе новые эффекты не стартуют.
+/// VFX-03: единственный владелец итогового Camera3D.Position. Обычный
+/// deterministic shake и explosion trauma суммируются и ограничиваются здесь.
 public partial class GameFeel : Node
 {
+    public static GameFeel Instance { get; private set; }
+
     [Export] public float HitStopDurationSec { get; set; } = 0.045f;
     [Export] public float HitStopScale { get; set; } = 0.25f;
     [Export] public float HitStopMinDamage { get; set; } = 12f;
@@ -17,9 +17,8 @@ public partial class GameFeel : Node
     [Export] public float ShakeMax { get; set; } = 0.35f;
     [Export] public float ShakeDecayPerSec { get; set; } = 5f;
     [Export] public float ShakeMaxOffsetMeters { get; set; } = 0.22f;
+    [Export] public float CombinedShakeMaxOffsetMeters { get; set; } = 0.3f;
 
-    /// Минимум между стопами одного каста: AoE бьёт 20 врагов за кадр —
-    /// стоп должен сработать один раз на применение способности.
     private const float CastStopWindowSec = 0.12f;
 
     private float _tsScale = 1f;
@@ -29,12 +28,17 @@ public partial class GameFeel : Node
 
     private float _shake;
     private double _shakeT;
+    private float _explosionTrauma;
+    private float _explosionDecay = 1.7f;
+    private int _explosionPriority;
+    private Vector3 _explosionOffset;
     private Camera3D _camera;
     private Vector3 _cameraBase;
     private bool _hasCameraBase;
 
     public override void _Ready()
     {
+        Instance = this;
         ProcessMode = ProcessModeEnum.Always;
         GameEvents.EnemyDamaged += OnEnemyDamaged;
         GameEvents.EnemyDied += OnEnemyDied;
@@ -44,19 +48,15 @@ public partial class GameFeel : Node
 
     public override void _ExitTree()
     {
-        // Чеклист плейтеста: подписка на статический GameEvents без отписки
-        // даёт ObjectDisposedException после рестарта сцены.
+        if (Instance == this) Instance = null;
         GameEvents.EnemyDamaged -= OnEnemyDamaged;
         GameEvents.EnemyDied -= OnEnemyDied;
         GameEvents.ComboTriggered -= OnComboTriggered;
         GameEvents.PlayerDamaged -= OnPlayerDamaged;
+        RestoreCamera();
         Engine.TimeScale = 1.0;
     }
 
-    /// Публичный API (в т.ч. для headless-чеков): запрос hit-stop/слоу-мо.
-    /// Стражи: нулевой/отрицательный масштаб или длительность игнорируем —
-    /// баг 28.10: экспорты, сохранённые в сцене как null, читались как 0,
-    /// TimeScale вставал в 0 навсегда (восстановление не отрабатывало).
     public void HitStop(float durationSec, float scale)
     {
         if (GetTree().Paused) return;
@@ -70,12 +70,33 @@ public partial class GameFeel : Node
 
     public void Shake(float strength) => _shake = Mathf.Min(_shake + strength, ShakeMax);
 
+    /// Мировой VFX передаёт силу, дистанционный радиус, длительность и приоритет.
+    /// Камера здесь не ищется: дистанция вычисляется от уже известного Player.
+    public void ShakeWorld(Vector3 source, float strength, float reach,
+        float durationSec, int priority = 0)
+    {
+        var player = GameManager.Instance?.Player;
+        if (player == null || !GodotObject.IsInstanceValid(player) || reach <= 0f) return;
+        float distance = (player.GlobalPosition - source).Length();
+        if (distance >= reach) return;
+        AddExplosionTrauma(strength * (1f - distance / reach), durationSec, priority);
+    }
+
+    public void AddExplosionTrauma(float amount, float durationSec, int priority = 0)
+    {
+        if (amount <= 0f || durationSec <= 0f) return;
+        if (_explosionTrauma > 0f && priority < _explosionPriority) return;
+        bool wasActive = _explosionTrauma > 0f;
+        _explosionTrauma = Mathf.Min(1f, _explosionTrauma + amount);
+        _explosionDecay = wasActive
+            ? Mathf.Max(_explosionDecay, 1f / durationSec)
+            : 1f / durationSec;
+        _explosionPriority = priority;
+    }
+
     public override void _Process(double delta)
     {
-        // delta приходит уже умноженным на таймскейл — реальное время
-        // восстанавливаем делением, чтобы эффект длился секунды, а не кадры.
         double realDelta = Engine.TimeScale > 0.0001 ? delta / Engine.TimeScale : delta;
-
         if (_tsLeftSec > 0f)
         {
             _tsLeftSec -= (float)realDelta;
@@ -86,31 +107,24 @@ public partial class GameFeel : Node
                 Engine.TimeScale = 1.0;
             }
         }
-
-        UpdateShake(realDelta);
+        UpdateShake(realDelta, delta);
     }
 
-    private void OnEnemyDamaged(Enemy enemy, DamageInfo info)
+    private void OnEnemyDamaged(Enemy enemy, DamageResult info)
     {
-        if (!GameFeelMath.ShouldHitStop(info.Amount, info.IsAbility, info.IsCrit, HitStopMinDamage))
+        if (!GameFeelMath.ShouldHitStop(info.ActualHpRemoved, info.IsAbility, info.IsCrit, HitStopMinDamage))
             return;
-
-        // Один стоп на каст (CastId общий у всех попаданий применения).
         ulong now = Time.GetTicksMsec();
-        if (info.CastId.Length > 0
-            && info.CastId == _lastStopCastId
-            && now - _lastStopCastMsec < (ulong)(CastStopWindowSec * 1000f))
-            return;
-
+        if (info.CastId.Length > 0 && info.CastId == _lastStopCastId
+            && now - _lastStopCastMsec < (ulong)(CastStopWindowSec * 1000f)) return;
         _lastStopCastId = info.CastId;
         _lastStopCastMsec = now;
         HitStop(HitStopDurationSec, HitStopScale);
-        Shake(Mathf.Min(info.Amount * 0.006f, 0.15f));
+        Shake(Mathf.Min(info.ActualHpRemoved * 0.006f, 0.15f));
     }
 
-    private void OnEnemyDied(Enemy enemy, DamageInfo info)
+    private void OnEnemyDied(Enemy enemy, DamageResult info)
     {
-        // Именные элиты/мини-боссы (21+/51+) — по диапазону класса.
         if (enemy.Class.IsBoss())
         {
             Shake(0.35f);
@@ -121,47 +135,65 @@ public partial class GameFeel : Node
             Shake(0.2f);
             HitStop(0.03f, 0.35f);
         }
-        else if (enemy.Class.IsElite())
-        {
-            Shake(0.08f);
-        }
+        else if (enemy.Class.IsElite()) Shake(0.08f);
     }
 
     private void OnComboTriggered(string comboName, Vector3 position)
     {
-        // Слоу-мо на финишерах и детонациях — драматургия комбо (раздел 8).
         HitStop(SlowMoDurationSec, SlowMoScale);
         Shake(0.15f);
     }
 
     private void OnPlayerDamaged(float amount)
-    {
-        // Получили по морде — отклик чуть сильнее обычной тряски.
-        Shake(Mathf.Min(0.08f + amount * 0.008f, 0.3f));
-    }
+        => Shake(Mathf.Min(0.08f + amount * 0.008f, 0.3f));
 
-    private void UpdateShake(double realDelta)
+    private void UpdateShake(double realDelta, double scaledDelta)
     {
-        if (_shake <= 0.0001f)
+        bool regularActive = _shake > 0.0001f;
+        bool explosionActive = _explosionTrauma > 0f;
+        if (!regularActive && !explosionActive)
         {
             if (_shake != 0f || _hasCameraBase) { _shake = 0f; RestoreCamera(); }
             return;
         }
 
         var cam = ResolveCamera();
-        if (cam == null) { _shake = 0f; return; }
-
+        if (cam == null)
+        {
+            _shake = 0f;
+            _explosionTrauma = 0f;
+            return;
+        }
         if (!_hasCameraBase)
         {
             _cameraBase = cam.Position;
             _hasCameraBase = true;
         }
 
-        _shakeT += realDelta * 30.0;
-        float amp = Mathf.Min(_shake, ShakeMaxOffsetMeters);
-        var (x, y, z) = GameFeelMath.ShakeOffset(amp, _shakeT);
-        cam.Position = _cameraBase + new Vector3(x, y, z);
-        _shake = GameFeelMath.Decay(_shake, ShakeDecayPerSec, (float)realDelta);
+        Vector3 offset = Vector3.Zero;
+        if (regularActive)
+        {
+            _shakeT += realDelta * 30.0;
+            float amp = Mathf.Min(_shake, ShakeMaxOffsetMeters);
+            var (x, y, z) = GameFeelMath.ShakeOffset(amp, _shakeT);
+            offset += new Vector3(x, y, z);
+            _shake = GameFeelMath.Decay(_shake, ShakeDecayPerSec, (float)realDelta);
+        }
+        if (explosionActive && !GetTree().Paused)
+        {
+            // Сохраняем старую trauma-формулу, scaled delta и ровно два RNG-roll
+            // на активный кадр старого CameraShaker, включая финальный кадр.
+            _explosionTrauma = Mathf.Max(0f,
+                _explosionTrauma - (float)scaledDelta * _explosionDecay);
+            float s = _explosionTrauma * _explosionTrauma * 0.3f;
+            float x = (float)GD.RandRange(-s, s);
+            float z = (float)GD.RandRange(-s, s);
+            _explosionOffset = _explosionTrauma > 0f ? new Vector3(x, 0f, z) : Vector3.Zero;
+            if (_explosionTrauma <= 0f) _explosionPriority = 0;
+        }
+        offset += _explosionOffset;
+        if (!explosionActive) _explosionOffset = Vector3.Zero;
+        cam.Position = _cameraBase + offset.LimitLength(CombinedShakeMaxOffsetMeters);
     }
 
     private void RestoreCamera()

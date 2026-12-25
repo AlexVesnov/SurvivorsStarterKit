@@ -1,293 +1,293 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=21 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
-[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
-[ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
 
-[sub_resource type="Resource" id="burn"]
-script = ExtResource("1_sta")
-Type = 0
-Chance = 0.4
-DurationSec = 3
-Stacks = 1
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 25
+CooldownSec = 2.4
+AttackRange = 14
+ProjectileSpeed = 14
+Lifetime = 1
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 8
+PlasmaStripWidth = 2
+Note = "База (уровень 0)"
 
 [sub_resource type="Resource" id="lvl1"]
 script = ExtResource("1_lvl")
-Damage = 25.0
-CooldownSec = 2.2
-AttackRange = 18
-AreaRadius = 3.5
-Amount = 1
+Damage = 27
+CooldownSec = 2.4
+AttackRange = 14
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = "Плазменный сгусток: всплеск по площади и поджог."
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 8
+PlasmaStripWidth = 2
+Note = "+ 2 урона"
 
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
-Damage = 26.8
-CooldownSec = 2.16
-AttackRange = 18
-AreaRadius = 3.6
-Amount = 1
+Damage = 27
+CooldownSec = 2.4
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 8
+PlasmaStripWidth = 2
+Note = "+ 2 м дальность атаки"
 
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
-Damage = 28.5
-CooldownSec = 2.13
-AttackRange = 18
-AreaRadius = 3.7
-Amount = 1
+Damage = 27
+CooldownSec = 2.285714
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 8
+PlasmaStripWidth = 2
+Note = "+ 5% к скорости атаки"
 
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
-Damage = 30.2
-CooldownSec = 2.09
-AttackRange = 18
-AreaRadius = 3.8
-Amount = 1
+Damage = 27
+CooldownSec = 2.285714
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 10
+PlasmaStripWidth = 2
+Note = "+ 2 пробивание"
 
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
-Damage = 32.0
-CooldownSec = 2.05
-AttackRange = 18
-AreaRadius = 3.9
-Amount = 1
+Damage = 29
+CooldownSec = 2.285714
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 10
+PlasmaStripWidth = 2
+Note = "+ 2 урона"
 
 [sub_resource type="Resource" id="lvl6"]
 script = ExtResource("1_lvl")
-Damage = 34.4
-CooldownSec = 2.02
-AttackRange = 18
-AreaRadius = 4.1
-Amount = 1
+Damage = 29
+CooldownSec = 2.285714
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 13
+PlasmaStripWidth = 2
+Note = "+ 3 пробитие"
 
 [sub_resource type="Resource" id="lvl7"]
 script = ExtResource("1_lvl")
-Damage = 36.8
-CooldownSec = 1.98
-AttackRange = 18
-AreaRadius = 4.2
-Amount = 1
+Damage = 29
+CooldownSec = 2.136182
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 13
+PlasmaStripWidth = 2
+Note = "+ 7% скорости атаки"
 
 [sub_resource type="Resource" id="lvl8"]
 script = ExtResource("1_lvl")
-Damage = 39.2
-CooldownSec = 1.94
-AttackRange = 18
-AreaRadius = 4.3
-Amount = 1
+Damage = 29
+CooldownSec = 2.136182
+AttackRange = 20
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 13
+PlasmaStripWidth = 2
+Note = "+4 м дальность"
 
 [sub_resource type="Resource" id="lvl9"]
 script = ExtResource("1_lvl")
-Damage = 41.6
-CooldownSec = 1.91
-AttackRange = 18
-AreaRadius = 4.4
-Amount = 1
+Damage = 33
+CooldownSec = 2.136182
+AttackRange = 20
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 13
+PlasmaStripWidth = 2
+Note = "+ 4 урона"
 
 [sub_resource type="Resource" id="lvl10"]
 script = ExtResource("1_lvl")
-Damage = 44.0
-CooldownSec = 1.87
-AttackRange = 18
-AreaRadius = 4.5
-Amount = 1
+Damage = 33
+CooldownSec = 2.136182
+AttackRange = 20
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = "Шире всплеск, выше урон."
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 16
+PlasmaStripWidth = 2
+Note = "+ 3 пробитие"
 
-[sub_resource type="Resource" id="lvl11"]
+[sub_resource type="Resource" id="grade1_lvl5"]
 script = ExtResource("1_lvl")
-Damage = 46.8
-CooldownSec = 1.83
-AttackRange = 18
-AreaRadius = 4.5
-Amount = 1
+Damage = 29
+CooldownSec = 2.285714
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 10
+PlasmaStripWidth = 2
+PlasmaArmorEnabled = true
+ArmorBonus = -2
+ArmorEffectDurationSec = 4
+Note = "+ 2 урона | −2 брони у целей, получивших урон, на 4 с; эффект не суммируется, повторное попадание обновляет длительность"
 
-[sub_resource type="Resource" id="lvl12"]
+[sub_resource type="Resource" id="grade1_lvl6"]
 script = ExtResource("1_lvl")
-Damage = 49.6
-CooldownSec = 1.79
-AttackRange = 18
-AreaRadius = 4.6
-Amount = 1
+Damage = 29
+CooldownSec = 2.285714
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 13
+PlasmaStripWidth = 2
+PlasmaArmorEnabled = true
+ArmorBonus = -2
+ArmorEffectDurationSec = 4
+Note = "+ 3 пробитие | −2 брони у целей, получивших урон, на 4 с; эффект не суммируется, повторное попадание обновляет длительность"
 
-[sub_resource type="Resource" id="lvl13"]
+[sub_resource type="Resource" id="grade1_lvl7"]
 script = ExtResource("1_lvl")
-Damage = 52.4
-CooldownSec = 1.76
-AttackRange = 18
-AreaRadius = 4.7
-Amount = 1
+Damage = 29
+CooldownSec = 2.136182
+AttackRange = 16
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 13
+PlasmaStripWidth = 2
+PlasmaArmorEnabled = true
+ArmorBonus = -2
+ArmorEffectDurationSec = 4
+Note = "+ 7% скорости атаки | −2 брони у целей, получивших урон, на 4 с; эффект не суммируется, повторное попадание обновляет длительность"
 
-[sub_resource type="Resource" id="lvl14"]
+[sub_resource type="Resource" id="grade1_lvl8"]
 script = ExtResource("1_lvl")
-Damage = 55.2
-CooldownSec = 1.72
-AttackRange = 18
-AreaRadius = 4.7
-Amount = 1
+Damage = 29
+CooldownSec = 2.136182
+AttackRange = 20
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 13
+PlasmaStripWidth = 2
+PlasmaArmorEnabled = true
+ArmorBonus = -2
+ArmorEffectDurationSec = 4
+Note = "+4 м дальность | −2 брони у целей, получивших урон, на 4 с; эффект не суммируется, повторное попадание обновляет длительность"
 
-[sub_resource type="Resource" id="lvl15"]
+[sub_resource type="Resource" id="grade1_lvl9"]
 script = ExtResource("1_lvl")
-Damage = 58.0
-CooldownSec = 1.68
-AttackRange = 18
-AreaRadius = 4.8
-Amount = 1
+Damage = 33
+CooldownSec = 2.136182
+AttackRange = 20
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 13
+PlasmaStripWidth = 2
+PlasmaArmorEnabled = true
+ArmorBonus = -2
+ArmorEffectDurationSec = 4
+Note = "+ 4 урона | −2 брони у целей, получивших урон, на 4 с; эффект не суммируется, повторное попадание обновляет длительность"
 
-[sub_resource type="Resource" id="lvl16"]
+[sub_resource type="Resource" id="grade1_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 60.8
-CooldownSec = 1.65
-AttackRange = 18
-AreaRadius = 4.8
-Amount = 1
+Damage = 33
+CooldownSec = 2.136182
+AttackRange = 20
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 16
+PlasmaStripWidth = 2
+PlasmaArmorEnabled = true
+ArmorBonus = -2
+ArmorEffectDurationSec = 4
+Note = "+ 3 пробитие | −2 брони у целей, получивших урон, на 4 с; эффект не суммируется, повторное попадание обновляет длительность"
 
-[sub_resource type="Resource" id="lvl17"]
+[sub_resource type="Resource" id="grade2_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 63.6
-CooldownSec = 1.61
-AttackRange = 18
-AreaRadius = 4.8
-Amount = 1
+Damage = 33
+CooldownSec = 2.136182
+AttackRange = 20
 ProjectileSpeed = 14
 Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
-
-[sub_resource type="Resource" id="lvl18"]
-script = ExtResource("1_lvl")
-Damage = 66.4
-CooldownSec = 1.57
-AttackRange = 18
-AreaRadius = 4.9
-Amount = 1
-ProjectileSpeed = 14
-Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
-
-[sub_resource type="Resource" id="lvl19"]
-script = ExtResource("1_lvl")
-Damage = 69.2
-CooldownSec = 1.54
-AttackRange = 18
-AreaRadius = 5
-Amount = 1
-ProjectileSpeed = 14
-Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = ""
-
-[sub_resource type="Resource" id="lvl20"]
-script = ExtResource("1_lvl")
-Damage = 72.0
-CooldownSec = 1.5
-AttackRange = 18
-AreaRadius = 5
-Amount = 1
-ProjectileSpeed = 14
-Lifetime = 1
-Knockback = 6
-StatusApplications = Array[StatusApplicationSpec]([SubResource("burn")])
-Note = "Тяжёлый плазменный артиллерийский режим."
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 16
+PlasmaStripWidth = 2
+PlasmaArmorEnabled = true
+ArmorBonus = -2
+ArmorEffectDurationSec = 4
+PlasmaStripEnabled = true
+PlasmaStripLifetimeSec = 4
+PlasmaStripTickSec = 2
+PlasmaStripDamageFraction = 0.5
+Note = "+ 3 пробитие | −2 брони у целей, получивших урон, на 4 с; эффект не суммируется, повторное попадание обновляет длительность | Статичная плазменная полоса от позиции героя в момент выстрела до самой дальней поражённой цели: ширина 2 м, жизнь 4 с; 50% текущего урона оружия на 2/4 с"
 
 [resource]
 script = ExtResource("1_cfg")
+SchemaVersion = 3
 WeaponId = "plazmagan"
 DisplayName = "Плазмаган"
 Symbol = "◉"
 Slot = 2
 Price = 80
-Description = "Тяжёлые плазменные сгустки со всплеском по площади и поджогом."
+Description = "Плазменные выстрелы с пробиванием, снижением брони и статичной полосой."
 DamageType = 2
 Style = 1
 DamageScale = 2
 Tint = Color(0.7, 0.3, 1.0, 1)
-GradeEffect = 3
-GradeEffectParam1 = 2
-GradeEffectParam2 = 4
+ModDamage = 1.0
+ModAttackSpeed = 1.0
+ModRange = 1.0
 WeaponScenePath = "res://Prefabs/Powerups/plazmagan.tscn"
 ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_plazmagan.glb"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Grade1Price = 200
+Grade2Price = 650
+Grade1Description = "−2 брони у целей, получивших урон, на 4 с; эффект не суммируется, повторное попадание обновляет длительность"
+Grade2Description = "Статичная плазменная полоса от позиции героя в момент выстрела до самой дальней поражённой цели: ширина 2 м, жизнь 4 с; 50% текущего урона оружия на 2/4 с"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
 Branch = 2
 AbilityConfigPath = "res://Resources/Abilities/plazmagan.tres"

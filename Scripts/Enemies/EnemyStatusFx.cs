@@ -1,4 +1,5 @@
 using Godot;
+using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Enemies;
 
@@ -6,8 +7,8 @@ namespace SuperheroSurvivors.Enemies;
 /// оранжевое пламя над врагом, замедление — падающие ледяные искры
 /// вокруг тела. Узел создаётся лениво (первый статус), дальше владелец
 /// (Enemy) только переключает Emitting — без аллокаций в бою. Умирает
-/// вместе с врагом как ребёнок. Бюджет частиц сдержанный (14/10 на
-/// врага — с учётом капа 200 врагов горящая+замедленная орда редкость).
+/// вместе с врагом как ребёнок. Стартовые 12/10 частиц масштабируются
+/// VfxBudget как Standard: статус не исчезает целиком даже на Low.
 public partial class EnemyStatusFx : Node3D
 {
     private GpuParticles3D _flame;
@@ -35,7 +36,7 @@ public partial class EnemyStatusFx : Node3D
         return new GpuParticles3D
         {
             Position = new Vector3(0, 0.85f, 0),
-            Amount = 12,
+            Amount = VfxBudget.ScaleParticleCount(12, VfxPriority.Standard),
             Lifetime = 0.35f,
             LocalCoords = true, // следует за врагом
             ProcessMaterial = new ParticleProcessMaterial
@@ -61,7 +62,7 @@ public partial class EnemyStatusFx : Node3D
         return new GpuParticles3D
         {
             Position = new Vector3(0, 0.7f, 0),
-            Amount = 10,
+            Amount = VfxBudget.ScaleParticleCount(10, VfxPriority.Standard),
             Lifetime = 0.5f,
             LocalCoords = true,
             ProcessMaterial = new ParticleProcessMaterial

@@ -1,5 +1,6 @@
 using Godot;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Diagnostics;
 using SuperheroSurvivors.Enemies;
 using SuperheroSurvivors.Levels;
 using System.Collections.Generic;
@@ -32,24 +33,18 @@ internal class EnemyManager
     /// Матмодель прогрессии — читают GameManager (enrage) и телеметрия.
     public ScalingModel Model => _model;
 
-    /// Ростер орды — гейт по матрице владельца 28.10 (блок (а), орда 14):
-    /// Головорез — всегда; Громила — с 20 с уровня; Пистолетчик — с 1 с;
-    /// Автоматчик — с 30 с; Скачок — со 2-го уровня; Кремень — с 3-го.
-    /// ТЕСТОВЫЙ ПРОГОН 28.10 (решение владельца): типы матрицы «с 6-го»
-    /// (Таран/Подрывник/Снайпер/Летяга) и «с 11-го» (Неудержимый/Стукач/
-    /// Дубинка/Авторитет) стартуют на 3-М УРОВНЕ 1-го блока, по одному
-    /// каждые 5 с (Таран 0 с … Авторитет 35 с). Элиты и мини-боссы матрицы
-    /// (канон: гейты 6/8 уровней) стартуют на 5-М УРОВНЕ, по одному каждые
-    /// 5 с (Палач 0 с … Пламень 45 с). См. «документы/spawn_gates_test.md»:
-    /// после тестов восстанавливаем канон.
-    /// Веса нормируются по РАЗБЛОКИРОВАННЫМ типам.
-    private EnemyClass PickClass(double levelTimeSec)
+    /// Production-ростер по матрице: новые семейства орды открываются на
+    /// 6-м и 11-м уровнях, именные элиты — на 6-м с 20-й секунды,
+    /// мини-боссы — на 8-м с 60-й секунды. Веса нормируются только по
+    /// разблокированным типам; generic-элита именные префабы не выбирает.
+    private EnemyClass PickClass(double levelTimeSec, bool allowNamed = true)
     {
         int runLevel = RunState.LevelIndex + 1;
-        float roll = GD.Randf() * TotalWeight(levelTimeSec, runLevel);
+        float roll = GD.Randf() * TotalWeight(levelTimeSec, runLevel, allowNamed);
         float acc = 0f;
         foreach (var (cls, weight, gateSec, gateLevel, stagedSec) in HordeRoster)
         {
+            if (!allowNamed && (cls.IsElite() || cls.IsMiniBossOrAbove())) continue;
             if (!Unlocked(gateSec, gateLevel, stagedSec, levelTimeSec, runLevel)) continue;
             acc += weight;
             if (roll < acc) return cls;
@@ -58,8 +53,7 @@ internal class EnemyManager
     }
 
     /// Разблокирован ли тип. Ступенчатый старт применяется только на
-    /// уровне гейта (3-й — тестовый), дальше действуют секундные гейты
-    /// как обычно (Громила 20 с, автоматчик 30 с — на каждом уровне).
+    /// уровне гейта, дальше действуют обычные секундные гейты.
     private static bool Unlocked(double gateSec, int gateLevel, double stagedSec,
         double levelTimeSec, int runLevel)
     {
@@ -78,36 +72,34 @@ internal class EnemyManager
         (EnemyClass.Rifleman,   10f, 30.0, 1, 30.0),
         (EnemyClass.Leaper,     12f, 0.0,  2, 0.0),
         (EnemyClass.Bulwark,     8f, 0.0,  3, 0.0),
-        (EnemyClass.Ram,         8f, 0.0,  3, 0.0),
-        (EnemyClass.Demolition,  8f, 0.0,  3, 5.0),
-        (EnemyClass.Sniper,      8f, 0.0,  3, 10.0),
-        (EnemyClass.Jetpack,     6f, 0.0,  3, 15.0),
-        (EnemyClass.Juggernaut,  8f, 0.0,  3, 20.0),
-        (EnemyClass.Warden,      5f, 0.0,  3, 25.0),
-        (EnemyClass.Zapper,      8f, 0.0,  3, 30.0),
-        (EnemyClass.Enforcer,    5f, 0.0,  3, 35.0),
-        // Элиты и мини-боссы — ТЕСТ на 5-м уровне 1-го блока (решение
-        // владельца 28.10), ступени по 5 с: Палач 0 с … Пламень 45 с.
-        // Канон: элиты — гейт 6-го уровня (первая на 20 с, далее каждые
-        // 10 с), мини-боссы — гейт 8-го (60 с/60 с), см. документы/
-        // spawn_gates_test.md. Веса низкие: редкая приправа к орде.
-        (EnemyClass.Executioner, 3f, 0.0,  5, 0.0),
-        (EnemyClass.Heavyweight, 3f, 0.0,  5, 5.0),
-        (EnemyClass.Crusher,     3f, 0.0,  5, 10.0),
-        (EnemyClass.Sergeant,    3f, 0.0,  5, 15.0),
-        (EnemyClass.Drone,       3f, 0.0,  5, 20.0),
-        (EnemyClass.Bastion,     2f, 0.0,  5, 25.0),
-        (EnemyClass.Lord,        2f, 0.0,  5, 30.0),
-        (EnemyClass.Siege,       2f, 0.0,  5, 35.0),
-        (EnemyClass.TwinStrike,  2f, 0.0,  5, 40.0),
-        (EnemyClass.TwinBlaze,   2f, 0.0,  5, 45.0),
+        (EnemyClass.Ram,         8f, 0.0,  6, 0.0),
+        (EnemyClass.Demolition,  8f, 0.0,  6, 0.0),
+        (EnemyClass.Sniper,      8f, 0.0,  6, 0.0),
+        (EnemyClass.Jetpack,     6f, 0.0,  6, 0.0),
+        (EnemyClass.Juggernaut,  8f, 0.0, 11, 0.0),
+        (EnemyClass.Warden,      5f, 0.0, 11, 0.0),
+        (EnemyClass.Zapper,      8f, 0.0, 11, 0.0),
+        (EnemyClass.Enforcer,    5f, 0.0, 11, 0.0),
+        // Production-гейты: именные элиты — с 6-го уровня и 20 с,
+        // мини-боссы — с 8-го и 60 с. TwinBlaze не имеет самостоятельного
+        // слота: выбор TwinStrike создаёт связанную пару целиком.
+        (EnemyClass.Executioner, 3f, 0.0,  6, 20.0),
+        (EnemyClass.Heavyweight, 3f, 0.0,  6, 20.0),
+        (EnemyClass.Crusher,     3f, 0.0,  6, 20.0),
+        (EnemyClass.Sergeant,    3f, 0.0,  6, 20.0),
+        (EnemyClass.Drone,       3f, 0.0,  6, 20.0),
+        (EnemyClass.Bastion,     2f, 0.0,  8, 60.0),
+        (EnemyClass.Lord,        2f, 0.0,  8, 60.0),
+        (EnemyClass.Siege,       2f, 0.0,  8, 60.0),
+        (EnemyClass.TwinStrike,  2f, 0.0,  8, 60.0),
     };
 
-    private static float TotalWeight(double levelTimeSec, int runLevel)
+    private static float TotalWeight(double levelTimeSec, int runLevel, bool allowNamed)
     {
         float total = 0f;
-        foreach (var (_, weight, gateSec, gateLevel, stagedSec) in HordeRoster)
-            if (Unlocked(gateSec, gateLevel, stagedSec, levelTimeSec, runLevel)) total += weight;
+        foreach (var (cls, weight, gateSec, gateLevel, stagedSec) in HordeRoster)
+            if ((allowNamed || (!cls.IsElite() && !cls.IsMiniBossOrAbove()))
+                && Unlocked(gateSec, gateLevel, stagedSec, levelTimeSec, runLevel)) total += weight;
         return total;
     }
 
@@ -200,11 +192,10 @@ internal class EnemyManager
     public bool ShouldSpawnElite(double levelTimeSec)
         => RunState.LevelIndex + 1 >= 6 && IsDue(levelTimeSec, _model.EliteFirstAtSec, _model.EliteIntervalSec, ref _nextEliteAt);
 
-    /// Пора ли спавнить очередного мини-босса (M3). Гейт «с 6-го уровня»
-    /// — как у элиты (плейтест 18.10): ранний забег с одним оружием не
-    /// тянет две мини-боссовые встречи за уровень.
+    /// Пора ли спавнить очередного generic-мини-босса: production-гейт
+    /// матрицы — с 8-го уровня, далее по расписанию ScalingModel.
     public bool ShouldSpawnMiniBoss(double levelTimeSec)
-        => RunState.LevelIndex + 1 >= 6 && IsDue(levelTimeSec, _model.MiniBossFirstAtSec, _model.MiniBossIntervalSec, ref _nextMiniBossAt);
+        => RunState.LevelIndex + 1 >= 8 && IsDue(levelTimeSec, _model.MiniBossFirstAtSec, _model.MiniBossIntervalSec, ref _nextMiniBossAt);
 
     private double _nextEliteAt = -1;
     private double _nextMiniBossAt = -1;
@@ -237,8 +228,46 @@ internal class EnemyManager
 
     /// Обычный спавн по времени: класс из ростера, HP/урон — ScalingMath
     /// (линейный рост + enrage + сложность). Скорость не скейлится НИКОГДА.
+    /// «Появление ордой» (матрица 20.12): по готовому первому врагу читаем
+    /// GroupSizesByDifficulty текущей сложности и спавним остальных в тот же
+    /// кластер (кольцо у всех одинаковое — дистанция до героя общая).
     public Enemy SpawnEnemy(double levelTimeSec, int playerLevel, int enrageStage)
-        => SpawnHorde(PickClass(levelTimeSec), levelTimeSec, playerLevel, enrageStage);
+    {
+        EnemyClass selected = PickClass(levelTimeSec);
+        if (selected == EnemyClass.TwinStrike || selected == EnemyClass.TwinBlaze)
+            return SpawnTwinPair(levelTimeSec, playerLevel, enrageStage);
+
+        var first = SpawnHorde(selected, levelTimeSec, playerLevel, enrageStage);
+        int group = first.GroupSizeFor(_model.DifficultyIndex);
+        for (int i = 1; i < group && _enemies.Count < MaxEnemies; i++)
+        {
+            var extra = SpawnHorde(first.Class, levelTimeSec, playerLevel, enrageStage);
+            var offset = new Vector3((float)GD.RandRange(-2f, 2f), 0f, (float)GD.RandRange(-2f, 2f));
+            if (offset.LengthSquared() < 0.04f) offset = Vector3.Right * 1.5f;
+            extra.Position = first.Position + offset;
+        }
+        return first;
+    }
+
+    /// Близнецы — одна боевая встреча из двух связанных тел. Любой из двух
+    /// классов перенаправляется сюда, поэтому одиночный Blaze из ростера или
+    /// внешнего вызова больше не появляется. Групповой множитель не применяется.
+    private Enemy SpawnTwinPair(double levelTimeSec, int playerLevel, int enrageStage)
+    {
+        if (_enemies.Count > MaxEnemies - 2)
+            return SpawnHorde(EnemyClass.Minion, levelTimeSec, playerLevel, enrageStage);
+
+        var strike = (TwinStrikeEnemy)SpawnHorde(EnemyClass.TwinStrike,
+            levelTimeSec, playerLevel, enrageStage);
+        var blaze = (TwinBlazeEnemy)SpawnHorde(EnemyClass.TwinBlaze,
+            levelTimeSec, playerLevel, enrageStage);
+        strike.SetTwinPartner(blaze);
+        blaze.SetTwinPartner(strike);
+        Vector3 center = strike.Position;
+        strike.Position = center + Vector3.Left * 1.5f;
+        blaze.Position = center + Vector3.Right * 1.5f;
+        return strike;
+    }
 
     public Enemy SpawnBoss(int playerLevel) => SpawnBossInternal(playerLevel, EnemyClass.Boss);
 
@@ -263,7 +292,7 @@ internal class EnemyManager
     public Enemy SpawnElite(double levelTimeSec, int playerLevel, int enrageStage)
     {
         var affix = _model.PickRandomAffix();
-        var enemy = SpawnHorde(PickClass(levelTimeSec), levelTimeSec, playerLevel, enrageStage);
+        var enemy = SpawnHorde(PickClass(levelTimeSec, allowNamed: false), levelTimeSec, playerLevel, enrageStage);
         enemy.Class = EnemyClass.Elite;
         enemy.Name = $"Elite_{enemy.Name}";
         if (affix != null)
@@ -344,35 +373,104 @@ internal class EnemyManager
     }
 
     /// Финальный супербосс последнего уровня — его смерть = победа в забеге.
+    /// Модель зависит от блока забега (5 уровней = блок): 1-й — Голиаф,
+    /// 2-й — Король преступного мира, 3-й — Доктор Катаклизм. Мини-боссы
+    /// и манекен F9 — прежний
+    /// скелет-воин (enemy_boss.tscn).
     public Enemy SpawnFinalBoss(int playerLevel)
     {
-        var enemy = SpawnBossInternal(playerLevel, EnemyClass.Boss);
+        var enemy = SpawnBossInternal(playerLevel, EnemyClass.Boss, FinalBossSceneForBlock());
         enemy.DropsChest = true; // сундук с мёртвого супербосса уже ни на что
         return enemy;
     }
 
-    private Enemy SpawnBossInternal(int playerLevel, EnemyClass cls)
+    private static readonly Dictionary<int, PackedScene> FinalBossScenes = new()
     {
-        var enemy = _enemyPrefabs[EnemyClass.Boss].Instantiate<Enemy>();
+        { 0, GD.Load<PackedScene>("res://Prefabs/Enemies/boss_goliath.tscn") },
+        { 1, GD.Load<PackedScene>("res://Prefabs/Enemies/boss_crime_king.tscn") },
+        { 2, GD.Load<PackedScene>("res://Prefabs/Enemies/boss_dr_cataclysm.tscn") },
+    };
+
+    private static PackedScene FinalBossSceneForBlock()
+    {
+        int block = Mathf.Clamp(RunState.LevelIndex / 5, 0, 2);
+        return FinalBossScenes[block];
+    }
+
+    private Enemy SpawnBossInternal(int playerLevel, EnemyClass cls, PackedScene prefabOverride = null)
+    {
+        var enemy = (prefabOverride ?? _enemyPrefabs[EnemyClass.Boss]).Instantiate<Enemy>();
         enemy.Name = cls.ToString();
         enemy.Class = cls; // приоритет для комбо (боссы/элиты первыми)
-        enemy.Lifepoints = ScalingMath.BossHp(playerLevel, _model.BossHpPerPlayerLevel, _model.BossHpMultiplier);
-        // Урон от уровня игрока: элита/босс обязаны пробивать танкование
-        // (плейтест M3). Фазовые мутации домножают OutgoingDamageMultiplier.
-        enemy.Damages = (uint)(enemy.Damages + playerLevel *
-            (cls == EnemyClass.MiniBoss ? _model.MiniBossDamagePerPlayerLevel : _model.BossDamagePerPlayerLevel));
+        // HP (матрица 20.12): у супербоссов своя калибровка в префабе
+        // (HpPerPlayerLevel >= 0) — «база + коэф × уровень» × сложность;
+        // иначе legacy-формула модели (скелет-воин enemy_boss.tscn).
+        if (enemy.HpPerPlayerLevel >= 0f)
+            enemy.Lifepoints = Mathf.CeilToInt(
+                (enemy.Lifepoints + enemy.HpPerPlayerLevel * playerLevel) * _model.DifficultyHpMultiplier);
+        else
+            enemy.Lifepoints = ScalingMath.BossHp(playerLevel, _model.BossHpPerPlayerLevel, _model.BossHpMultiplier);
+        // Урон: префабная прогрессия (матрица 20.12, «+5 × уровень» у
+        // супербоссов) в приоритете; иначе модельная k (элита/босс обязаны
+        // пробивать танкование, плейтест M3). Фазы домножают поверх.
+        if (enemy.DamagePerPlayerLevel >= 0f)
+            enemy.Damages = (uint)Mathf.Max(1, Mathf.CeilToInt(
+                enemy.Damages + playerLevel * enemy.DamagePerPlayerLevel));
+        else
+            enemy.Damages = (uint)(enemy.Damages + playerLevel *
+                (cls == EnemyClass.MiniBoss ? _model.MiniBossDamagePerPlayerLevel : _model.BossDamagePerPlayerLevel));
         enemy.SetPhases(cls == EnemyClass.MiniBoss ? _model.MiniBossPhases : _model.BossPhases);
         enemy.SetupMaxLifepoints();
         Place(enemy);
         return enemy;
     }
 
-    /// Призыв миньонов фазой босса (M3): телеграфированная стая рядом с боссом.
-    /// Уважает общий потолок MaxEnemies.
-    public void SummonMinions(Vector3 around, int count, double levelTimeSec, int playerLevel, int enrageStage)
+    /// Призыв миньонов фазой босса: детерминированное кольцо 2–4 м вокруг
+    /// владельца, кламп границ арены. Одновременно действуют общий лимит
+    /// MaxEnemies и не более SummonAliveCap живых призывов на каждого босса.
+    public const int SummonAliveCap = 6;
+    private const float SummonMinRadius = 2f;
+    private const float SummonMaxRadius = 4f;
+
+    public void SummonMinions(Enemy source, Vector3 around, int count,
+        double levelTimeSec, int playerLevel, int enrageStage)
     {
-        for (int i = 0; i < count && _enemies.Count < MaxEnemies; i++)
-            SpawnHorde(EnemyClass.Minion, levelTimeSec, playerLevel, enrageStage);
+        var composition = new EnemyClass[Mathf.Max(0, count)];
+        for (int i = 0; i < composition.Length; i++) composition[i] = EnemyClass.Minion;
+        Summon(source, around, composition, levelTimeSec, playerLevel, enrageStage);
+    }
+
+    /// Призыв заданного состава обычным врагом или фазой босса. Капы ренджей
+    /// относятся к естественному спавну орды и здесь не подменяют Gunner миньоном.
+    public void Summon(Enemy source, Vector3 around, IReadOnlyList<EnemyClass> composition,
+        double levelTimeSec, int playerLevel, int enrageStage)
+    {
+        if (source == null || !GodotObject.IsInstanceValid(source) || source.IsDead
+            || composition == null) return;
+        ulong ownerId = source.GetInstanceId();
+        int alive = CountAliveSummons(ownerId);
+        int allowed = Mathf.Min(composition.Count, SummonAliveCap - alive);
+        for (int i = 0; i < allowed && _enemies.Count < MaxEnemies; i++)
+        {
+            var minion = SpawnHorde(composition[i], levelTimeSec, playerLevel, enrageStage,
+                respectRangedCaps: false);
+            minion.SummonedByInstanceId = ownerId;
+            var offset = ScalingMath.SummonOffset(alive + i,
+                System.Math.Max(SummonAliveCap, alive + allowed), SummonMinRadius, SummonMaxRadius);
+            var position = ScalingMath.ClampSummonPosition(around.X + offset.X, around.Y,
+                around.Z + offset.Z, GameManager.ArenaHalfExtent);
+            minion.Position = new Vector3(position.X, position.Y, position.Z);
+        }
+    }
+
+    private int CountAliveSummons(ulong ownerId)
+    {
+        int count = 0;
+        foreach (var enemy in _enemies)
+            if (GodotObject.IsInstanceValid(enemy) && !enemy.IsDead
+                && enemy.SummonedByInstanceId == ownerId)
+                count++;
+        return count;
     }
 
     /// Debug (F10): начать доливку орды миньонами до targetCount — стресс-тест
@@ -402,24 +500,32 @@ internal class EnemyManager
         if (_enemies.Count >= _fillTo) _fillTo = 0;
     }
 
-    private Enemy SpawnHorde(EnemyClass enemyClass, double levelTimeSec, int playerLevel, int enrageStage)
+    /// PERF-00: точный тип без production-ростера и группового множителя.
+    public Enemy SpawnDiagnostic(EnemyClass enemyClass, double levelTimeSec, int playerLevel, int enrageStage)
+        => SpawnHorde(enemyClass, levelTimeSec, playerLevel, enrageStage, respectRangedCaps: false);
+
+    private Enemy SpawnHorde(EnemyClass enemyClass, double levelTimeSec, int playerLevel, int enrageStage,
+        bool respectRangedCaps = true)
     {
         // Капы ренджей — свои для каждого типа (решение владельца 28.10).
-        if (RangedCaps.TryGetValue(enemyClass, out int cap) && CountAliveOfClass(enemyClass) >= cap)
+        if (respectRangedCaps && RangedCaps.TryGetValue(enemyClass, out int cap)
+            && CountAliveOfClass(enemyClass) >= cap)
             enemyClass = EnemyClass.Minion;
 
         var enemy = _enemyPrefabs[enemyClass].Instantiate<Enemy>();
         enemy.Name = enemyClass.ToString();
         enemy.Class = enemyClass; // приоритет для комбо (боссы/элиты первыми)
-        // HP (матрица 28.10): HpPerPlayerLevel >= 0 — формула «база +
-        // коэф × уровень игрока» × сложность × enrage-бонус; −1 — legacy-путь
-        // (HordeHpPerMinute + кривые уровня блока, баланс 16.10).
+        // HP (матрица 20.12): HpPerPlayerLevel >= 0 — формула «база +
+        // коэф × уровень игрока» × сложность × HP по минутам уровня
+        // (включает enrage-бонус ступеней — решение владельца №18:
+        // старая кривая по времени остаётся и домножается сверху);
+        // −1 — legacy-путь (кривые уровня блока, баланс 16.10).
         float hp;
         if (enemy.HpPerPlayerLevel >= 0f)
         {
-            float enrageHp = 1f + enrageStage * _model.EnrageHpBonusPerStage;
             hp = (enemy.Lifepoints + enemy.HpPerPlayerLevel * playerLevel)
-                 * _model.DifficultyHpMultiplier * enrageHp;
+                 * _model.DifficultyHpMultiplier
+                 * ScalingMath.HordeHpMultiplier(levelTimeSec, _model.HordeHpPerMinute, enrageStage, _model.EnrageHpBonusPerStage);
         }
         else
         {
@@ -429,10 +535,30 @@ internal class EnemyManager
                  * ScalingMath.LevelAt(_model.HordeHpFactorByLevel, LevelInBlock, 1f)
                  * _model.DifficultyHpMultiplier;
         }
-        float dmgMul = ScalingMath.HordeDamageMultiplier(levelTimeSec, _model.HordeDamagePerMinute, enrageStage, _model.EnrageDamageBonusPerStage)
-                       * _model.DifficultyDamageMultiplier;
-        enemy.Lifepoints = Mathf.CeilToInt(hp);
-        enemy.Damages = (uint)Mathf.Max(1, Mathf.CeilToInt(enemy.Damages * dmgMul));
+        // Урон (матрица 20.12): DamagePerPlayerLevel >= 0 — «база + коэф ×
+        // уровень игрока» × сложность × enrage-бонус ступеней (рост по
+        // времени уровня убран — вместо него прогрессия по уровню героя);
+        // −1 — legacy-путь (HordeDamagePerMinute).
+        if (enemy.DamagePerPlayerLevel >= 0f)
+        {
+            float enrageDmg = 1f + enrageStage * _model.EnrageDamageBonusPerStage;
+            enemy.Damages = enemy.Damages == 0
+                ? 0 // Стукач: без урона вообще (AttackRangeOverride 0 — не атакует)
+                : (uint)Mathf.Max(1, Mathf.CeilToInt(
+                    (enemy.Damages + enemy.DamagePerPlayerLevel * playerLevel)
+                    * enrageDmg * _model.DifficultyDamageMultiplier));
+        }
+        else
+        {
+            float dmgMul = ScalingMath.HordeDamageMultiplier(levelTimeSec, _model.HordeDamagePerMinute, enrageStage, _model.EnrageDamageBonusPerStage)
+                           * _model.DifficultyDamageMultiplier;
+            enemy.Damages = (uint)Mathf.Max(1, Mathf.CeilToInt(enemy.Damages * dmgMul));
+        }
+        // HP (матрица 20.12 + правки 20.12): округление ВНИЗ — порог
+        // «сколько попаданий» скачет реже, чем с математическим ceil
+        // (при ceil дробный шаг над целым сразу добавлял попадание).
+        // Минимум 1, чтобы крошечные значения не давали 0 HP.
+        enemy.Lifepoints = Mathf.Max(1, (int)Mathf.Floor(hp));
         enemy.SetupMaxLifepoints();
         Place(enemy);
         return enemy;
@@ -457,15 +583,33 @@ internal class EnemyManager
 
     private void Place(Enemy enemy)
     {
-        enemy.Position = _gameManager.GetRandomPosAroundPlayer(EnemySpawnMinRange, EnemySpawnMaxRange);
+        // Кольцо спавна (матрица 20.12): у каждого типа своё, дистанция —
+        // случайное ЦЕЛОЕ из интервала; 0/0 — глобальное 10–18 м.
+        float min = enemy.SpawnRadiusMinMeters > 0f ? enemy.SpawnRadiusMinMeters : EnemySpawnMinRange;
+        float max = enemy.SpawnRadiusMaxMeters > 0f ? enemy.SpawnRadiusMaxMeters : EnemySpawnMaxRange;
+        enemy.Position = _gameManager.GetRandomPosAroundPlayer(Mathf.Round(min), Mathf.Round(max));
         Track(enemy);
     }
 
     private void Track(Enemy enemy)
     {
-        enemy.TreeExiting += () => _enemies.Remove(enemy);
-        _gameManager.GetNode("/root/MainScene").AddChild(enemy);
+        // Зазор перезагрузки сцены: автолоад тикает, пока новой MainScene
+        // ещё нет — без защиты GetNode падает с NRE и весь забег вылетает
+        // (лог 20.12). Враг в этом кадре просто не спавнится.
+        var main = _gameManager.GetNodeOrNull("/root/MainScene");
+        if (main == null)
+        {
+            enemy.QueueFree();
+            return;
+        }
+        enemy.TreeExiting += () =>
+        {
+            _enemies.Remove(enemy);
+            if (PerfCounters.Enabled) PerfCounters.EnemiesFreed++;
+        };
+        main.AddChild(enemy);
         _enemies.Add(enemy);
+        if (PerfCounters.Enabled) PerfCounters.EnemiesSpawned++;
         GameEvents.RaiseEnemySpawned(enemy); // телеметрия TTK (M3)
     }
 
@@ -497,10 +641,12 @@ internal class EnemyManager
             {
                 var b = _enemies[j];
                 if (!GodotObject.IsInstanceValid(b)) continue;
+                if (PerfCounters.Enabled) PerfCounters.SeparationPairs++;
 
                 Vector3 diff = a.GlobalPosition - b.GlobalPosition;
                 float distSq = diff.LengthSquared();
                 if (distSq >= radiusSq || distSq < Mathf.Epsilon) continue;
+                if (PerfCounters.Enabled) PerfCounters.SeparationCandidates++;
 
                 Vector3 push = diff.Normalized() * SeparationForce * (1f - distSq / radiusSq);
                 a.SeparationPush += push;

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 WindowSec = 1.5
-MaxHits = 5
+MaxHits = 4
 GreenBonus = 0.075
 YellowBonus = 0.0
 RedBonus = -0.075

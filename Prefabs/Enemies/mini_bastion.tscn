@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://cf6bdkipipo3y"]
 
-[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1"]
+[ext_resource type="Script" path="res://Scripts/Enemies/BastionEnemy.cs" id="1"]
 [ext_resource type="PackedScene" uid="uid://diypxyybtbj3t" path="res://Objects/Models/Enemies/Bandits/mini_bastion.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="5_follower"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_bastion_shield.glb" id="6_shield"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_minibastion"]
 radius = 1.0
@@ -12,14 +14,27 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Class = 50
-Lifepoints = 55
-HpPerPlayerLevel = 28.0
-GoldCoins = 8
-ChestChance = 0.5
-Damages = 10
+Lifepoints = 80
+HpPerPlayerLevel = 16.0
+Damages = 16
+DamagePerPlayerLevel = 4.0
+Armor = 6
 MovementSpeed = 4.5
 Experience = 16
+GoldCoins = 8
+ChestChance = 0.5
+AttackRangeOverrideMeters = 2.0
+HoldMinMeters = 8.0
+HoldMaxMeters = 20.0
+RushCooldownSec = 8.0
+RushWindupSec = 2.0
+RushSpeedMultiplier = 3.0
+RushOvershootMeters = 6.0
+RushTriggerMeters = 20.0
+RushDamageMultiplier = 1.0
+SpawnRadiusMinMeters = 16.0
+SpawnRadiusMaxMeters = 20.0
+Class = 50
 
 [node name="Visual" parent="." unique_id=1140565002 instance=ExtResource("2")]
 transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, 0, 0, -0.09458387)
@@ -28,7 +43,16 @@ RunForwardClip = "bastion_walk_fwd"
 RunBackwardClip = "bastion_walk_back"
 StrafeLeftClip = "bastion_walk_left"
 StrafeRightClip = "bastion_walk_right"
-IdleClip = "bastion_idle"
+IdleClip = "shield_idle"
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual"]
+transform = Transform3D(0.01, 0, 0, 0, 0.001036457, -0.009946141, 0, 0.009946141, 0.001036457, 0, 0.00569451, 0.7517098)
+script = ExtResource("5_follower")
+bone_name = &"mixamorig_LeftHand"
+prop_path = NodePath("BastionShield")
+
+[node name="BastionShield" parent="Visual/BoneFollower3D" instance=ExtResource("6_shield")]
+transform = Transform3D(13.83513, -78.658554, -4.6290927, -75.903854, -14.565907, 20.650589, -21.14716, 0.8207767, -77.15006, 41.48608, 6.4191437, -2.42935)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=932695461]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
@@ -38,6 +62,6 @@ shape = SubResource("SphereShape3D_minibastion")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, -0.050084114)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=2042452101]
-wait_time = 1.5
+wait_time = 6.0
 one_shot = true
 autostart = true

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SuperheroSurvivors.Core;
 
@@ -14,6 +15,8 @@ public static class RunState
     public class WeaponBuild
     {
         public string NodeName;
+        /// Стабильный ID экземпляра: дубликаты одного WeaponId не схлопываются.
+        public string InstanceId;
         public string ConfigPath; // ожидаемый WeaponId после восстановления
         public int Level;
         public int Grade; // дизайн v2.1: грейд ставим ДО цикла Upgrade() при восстановлении
@@ -25,6 +28,9 @@ public static class RunState
     public class StatBuild
     {
         public StatType Stat;
+        /// Стабильный источник обязателен: без него нельзя снять/заменить
+        /// модификатор после перехода и гарантировать идемпотентность.
+        public string SourceId;
         public float Additive;
         public float Multiplicative;
     }
@@ -53,6 +59,21 @@ public static class RunState
 
     public static readonly List<WeaponBuild> Weapons = new();
     public static readonly List<StatBuild> Stats = new();
+
+    /// В снимок попадают только постоянные выборы игрока. Runtime/производные
+    /// модификаторы пересчитываются их владельцами после загрузки новой сцены.
+    public static bool IsPersistentStatSource(string sourceId)
+    {
+        if (string.IsNullOrEmpty(sourceId)) return false;
+        return !sourceId.StartsWith("itemdyn:", StringComparison.Ordinal)
+            && !sourceId.StartsWith("ricmod_", StringComparison.Ordinal)
+            && !sourceId.StartsWith("tarsense_", StringComparison.Ordinal)
+            && !sourceId.StartsWith("elemunity_", StringComparison.Ordinal)
+            && sourceId != "siege_mode";
+    }
+
+    /// Сброс нового забега: GameManager очищает static runtime-состояние.
+    public static event Action Resetting;
 
     /// Комбо-план (M6.3, решение владельца 15.10): порядок оружий в связке,
     /// который игрок расставил в магазине. Чисто справочный — порядок
@@ -100,5 +121,6 @@ public static class RunState
         ComboOrder.Clear();
         ItemCopies.Clear();
         LockedShowcase.Clear();
+        Resetting?.Invoke();
     }
 }

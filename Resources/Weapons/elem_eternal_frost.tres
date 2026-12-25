@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 1
+AttackRange = 6
+Note = "Аура ледника: все в радиусе сильно замедлены."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.97
+AttackRange = 6.12
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.9409
+AttackRange = 6.24
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.9127
+AttackRange = 6.36
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.8853
+AttackRange = 6.48
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.8587
+AttackRange = 6.6
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.833
+AttackRange = 6.72
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.808
+AttackRange = 6.84
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.7837
+AttackRange = 6.96
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 0
+CooldownSec = 0.7602
+AttackRange = 7.1
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "elem_eternal_frost"
+DisplayName = "Вечная мерзлота"
+Symbol = "✻"
+Slot = 2
+Price = 150
+Description = "Аура ледника: все в радиусе сильно замедлены."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.6, 0.85, 1.0, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/elem_eternal_frost.tscn"
+ModelPath = ""
+ProjectileModelPath = ""
+Branch = 1
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

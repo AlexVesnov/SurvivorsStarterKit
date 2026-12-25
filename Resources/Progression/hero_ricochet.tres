@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="HeroConfig" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Progression/HeroConfig.cs" id="1_hero"]
+
+[resource]
+script = ExtResource("1_hero")
+HeroId = "ricochet"
+DisplayName = "Рикошет"
+Symbol = "✚"
+Concept = "Болтливый наёмник с фактором регенерации. Классическое оружие трёх веток (рендж/мили/ниндзя), апгрейды на оружие и пассивные усиления. Несовместимость веток — фича и вызов."
+MaxHealth = 40.0
+Armor = 0.0
+HealthRegen = 1.0
+ShieldRegen = 0.0
+Dodge = 0.05
+Lifesteal = 0.0
+MoveSpeed = 9.0
+SpeedPercent = 0.0
+ExperiencePercent = 0.10
+PickupRadius = 2.5
+DurationPercent = 0.0
+Damage = 0.10
+MeleeDamage = 1.0
+RangedDamage = 1.0
+ElementalDamage = 0.0
+CommandDamage = 1.0
+AttackSpeed = 1.0
+CritChance = 0.05
+CritMultiplier = 1.5
+RangeBonus = 0.0
+ExplosionDamage = 0.0
+ExplosionRadius = 0.0
+KnockbackBonus = 0.0
+BounceBonus = 0.0
+PierceBonus = 0.0
+AreaScale = 1.0

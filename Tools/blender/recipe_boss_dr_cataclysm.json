@@ -1,0 +1,19 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\dr_cataclysm\\Standing Torch Walk Forward_dr_cataclysm.fbx",
+  "carrier_clip_name": null,
+  "max_tex_size": 1024,
+  "metallic_zero": true,
+  "apply_transform": true,
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\dr_cataclysm\\dr_cataclysm.glb",
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\dr_cataclysm",
+  "clips": [
+    {"name": "walk_fwd",   "file": "Standing Torch Walk Forward_dr_cataclysm.fbx", "loop": true},
+    {"name": "walk_back",  "file": "Standing Torch Walk Back.fbx",  "loop": true},
+    {"name": "strafe_right", "file": "Standing Torch Walk Right.fbx", "loop": true},
+    {"name": "strafe_left",  "file": "Standing Torch Walk Right.fbx", "loop": true, "reverse": true},
+    {"name": "idle",       "file": "Torch Idle_Dr_Cataclysm.fbx",   "loop": true},
+    {"name": "death",      "file": "Dying_Dr_Cataclysm.fbx",        "loop": false}
+  ],
+  "attach": "walk_fwd",
+  "attach_bone": "mixamorig:LeftHand"
+}

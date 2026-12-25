@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 1.4
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Каменный кулак крутится вокруг героя и периодически бьёт врагов вблизи."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 12.96
+CooldownSec = 1.358
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 13.9968
+CooldownSec = 1.3173
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 15.1165
+CooldownSec = 1.2777
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 16.3259
+CooldownSec = 1.2394
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 17.6319
+CooldownSec = 1.2022
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 19.0425
+CooldownSec = 1.1662
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 20.5659
+CooldownSec = 1.1312
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 22.2112
+CooldownSec = 1.0972
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 23.9881
+CooldownSec = 1.0643
+AreaRadius = 2.4
+OrbitSpeed = 90
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "elem_stone_fist"
+DisplayName = "Каменный кулак"
+Symbol = "◆"
+Slot = 1
+Price = 120
+Description = "Каменный кулак крутится вокруг героя и периодически бьёт врагов вблизи."
+DamageType = 0
+Style = 0
+DamageScale = 3
+Tint = Color(0.72, 0.62, 0.5, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/elem_stone_fist.tscn"
+ModelPath = "res://Objects/Models/Heroes/The Elementalist/weapon/wpn_elementalist_stone_fist.glb"
+ProjectileModelPath = ""
+Branch = 3
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

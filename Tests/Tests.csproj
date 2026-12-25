@@ -16,6 +16,8 @@
   <ItemGroup>
     <Compile Include="..\Scripts\Core\DamageType.cs" Link="Core\DamageType.cs" />
     <Compile Include="..\Scripts\Core\DamageInfo.cs" Link="Core\DamageInfo.cs" />
+    <Compile Include="..\Scripts\Core\DamageResult.cs" Link="Core\DamageResult.cs" />
+    <Compile Include="..\Scripts\Core\DamageFilterPipeline.cs" Link="Core\DamageFilterPipeline.cs" />
     <Compile Include="..\Scripts\Core\StatType.cs" Link="Core\StatType.cs" />
     <Compile Include="..\Scripts\Core\StatModifier.cs" Link="Core\StatModifier.cs" />
     <Compile Include="..\Scripts\Core\StatBlock.cs" Link="Core\StatBlock.cs" />
@@ -29,6 +31,7 @@
     <Compile Include="..\Scripts\Core\ChannelMath.cs" Link="Core\ChannelMath.cs" />
     <Compile Include="..\Scripts\Core\WeaponSlot.cs" Link="Core\WeaponSlot.cs" />
     <Compile Include="..\Scripts\Core\WeaponGrade.cs" Link="Core\WeaponGrade.cs" />
+    <Compile Include="..\Scripts\Core\WeaponProgressionSchema.cs" Link="Core\WeaponProgressionSchema.cs" />
     <Compile Include="..\Scripts\Core\WeaponGradeEffect.cs" Link="Core\WeaponGradeEffect.cs" />
     <Compile Include="..\Scripts\Core\ShopMath.cs" Link="Core\ShopMath.cs" />
     <Compile Include="..\Scripts\Core\ItemEntry.cs" Link="Core\ItemEntry.cs" />
@@ -36,11 +39,18 @@
     <Compile Include="..\Scripts\Core\ItemProcData.cs" Link="Core\ItemProcData.cs" />
     <Compile Include="..\Scripts\Core\RunState.cs" Link="Core\RunState.cs" />
     <Compile Include="..\Scripts\Core\GameFeelMath.cs" Link="Core\GameFeelMath.cs" />
+    <Compile Include="..\Scripts\Core\VfxBudget.cs" Link="Core\VfxBudget.cs" />
+    <Compile Include="..\Scripts\Core\VfxLifecycleMath.cs" Link="Core\VfxLifecycleMath.cs" />
+    <Compile Include="..\Scripts\Core\GromVfxMath.cs" Link="Core\GromVfxMath.cs" />
+    <Compile Include="..\Scripts\Core\ExplosionVfxMath.cs" Link="Core\ExplosionVfxMath.cs" />
     <Compile Include="..\Scripts\Core\DefenseMath.cs" Link="Core\DefenseMath.cs" />
     <Compile Include="..\Scripts\Core\HeroMath.cs" Link="Core\HeroMath.cs" />
     <Compile Include="..\Scripts\Core\EnemyMath.cs" Link="Core\EnemyMath.cs" />
+    <Compile Include="..\Scripts\Core\XpMath.cs" Link="Core\XpMath.cs" />
+    <Compile Include="..\Scripts\Core\EnemyAbilityMath.cs" Link="Core\EnemyAbilityMath.cs" />
     <Compile Include="..\Scripts\Core\RarityMath.cs" Link="Core\RarityMath.cs" />
     <Compile Include="..\Scripts\Combat\DamageScale.cs" Link="Combat\DamageScale.cs" />
+    <Compile Include="..\Scripts\Diagnostics\PerfCounters.cs" Link="Diagnostics\PerfCounters.cs" />
   </ItemGroup>
 
 </Project>

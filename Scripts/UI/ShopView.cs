@@ -16,7 +16,7 @@ namespace SuperheroSurvivors.UI;
 ///    ячейке; дубли разрешены между роллами, внутри одного — нет).
 ///    Покупка кладёт оружие в любой свободный слот его типа; карточка
 ///    становится слотом грейд-апа (текущий грейд + описание следующего).
-///    Для оружия на границах 5/10/15/20 грейд-слоты дублируются в ряду.
+///    Для оружия на границах 5/10 грейд-слоты дублируются в ряду.
 ///    Свой реролл (EquipmentRerollCost) — только некупленные карточки.
 /// 2. Ряд ЭКИПИРОВКИ — 5 ячеек слотов: занятые — оружие с ★ грейд-апом
 ///    и кнопкой «Продать» (50 % от ВСЕХ вложений, шаг 2-8), свободные —
@@ -33,7 +33,7 @@ namespace SuperheroSurvivors.UI;
 /// паузе). Весь UI из кода (урок дня 5); значки оружия — Symbol из конфига.
 public partial class ShopView : Control
 {
-    private const int WeaponOfferCount = 4;
+    private const int WeaponOfferCount = 5; // 5 оружий в ряду (решение владельца 19.12)
 
     private GameManager _gm;
     private ShopData _data;
@@ -269,8 +269,9 @@ public partial class ShopView : Control
     private string HeroSpecLine()
     {
         int spec = RunState.SpecializationIndex;
-        if (spec < 0 || spec >= Core.HeroSpec.All.Length) return "без специализации";
-        var sp = Core.HeroSpec.All[spec];
+        var specs = Core.HeroSpec.For(RunState.HeroIndex);
+        if (spec < 0 || spec >= specs.Length) return "без специализации";
+        var sp = specs[spec];
         return $"{sp.Icon} {sp.Name}";
     }
 
@@ -307,9 +308,9 @@ public partial class ShopView : Control
 
         var equipped = _gm.Player.GetChildren().OfType<AutoWeapon>()
             .Where(w => w.Config != null).ToList();
-        RunState.SyncComboOrder(equipped.Select(w => w.WeaponId));
+        RunState.SyncComboOrder(equipped.Select(w => w.InstanceId));
         var ordered = RunState.ComboOrder
-            .Select(id => equipped.FirstOrDefault(w => w.WeaponId == id))
+            .Select(id => equipped.FirstOrDefault(w => w.InstanceId == id))
             .Where(w => w != null).ToList();
 
         for (int i = 0; i < ordered.Count; i++)
@@ -368,6 +369,7 @@ public partial class ShopView : Control
         if (target < 0 || target >= RunState.ComboOrder.Count) return;
         (RunState.ComboOrder[index], RunState.ComboOrder[target]) =
             (RunState.ComboOrder[target], RunState.ComboOrder[index]);
+        _gm.RefreshComboLoadout();
         RebuildComboPlan();
     }
 
@@ -379,18 +381,19 @@ public partial class ShopView : Control
             _ => new Color(0.91f, 0.76f, 0.25f),
         };
 
-    /// Что даст финишер плана: связка 2–3 — эффект способности последнего
-    /// оружия, 4–5 — большой урон (эффект не применяется). План — справка,
-    /// в бою кнопки свободные (решение владельца 15.10).
+    /// N оружий образуют N−1 соседних способностей. Финишер требует строго
+    /// возрастающего порядка кнопок; одиночный удар финишера не создаёт.
     private static string FinisherText(List<AutoWeapon> ordered)
     {
         if (ordered.Count < 2)
-            return "Финишера нет — экипируй минимум два оружия.";
-        var last = ordered[^1];
-        string ability = AbilityName(last.Config);
-        return ordered.Count <= 3
-            ? $"Финишер связки: «{ability}» — эффект на сильнейшего врага в радиусе."
-            : $"Финишер связки: большой урон ×3 (связки 4–5 эффект не применяют). Последний удар — «{ability}».";
+            return "Способностей нет — экипируй минимум два оружия.";
+        int abilities = ordered.Count - 1;
+        string ability = AbilityName(ordered[^1].Config);
+        if (abilities == 1)
+            return $"Одна способность: {ordered[0].Config.DisplayName} + {ordered[1].Config.DisplayName}. Финишера нет.";
+        return abilities <= 3
+            ? $"Способностей: {abilities}. Возрастающая цепь 2–3: «{ability}» — эффект на сильнейшего врага."
+            : "4 способности. Строгая цепь ЛКМ → ПКМ → Q → E запускает большой урон ×3.";
     }
 
     private static string AbilityName(WeaponConfig config)
@@ -542,23 +545,21 @@ public partial class ShopView : Control
         var title = ComicTheme.Banner($"{weapon.Config.Symbol} {weapon.Config.DisplayName} ({weapon.SlotLabel})", 24);
         box.AddChild(title);
         var gradeLine = ComicTheme.Body(
-            $"{WeaponGrade.Name(weapon.Grade)} · ур. {weapon.Level} · ×{WeaponGrade.Mult(weapon.Grade):0.##} к характеристикам",
+            $"{WeaponGrade.Name(weapon.Grade)} · ур. {weapon.Level} · рамка редкости, рост — из уровней оружия",
             15, ComicTheme.SubText);
         gradeLine.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(gradeLine);
 
-        var stats = ComicTheme.Wrapped(TooltipFor(weapon.Config, weapon.Level), 15, 480);
+        var stats = ComicTheme.Wrapped(TooltipFor(weapon.Config, weapon.Level, weapon.Grade), 15, 480);
         box.AddChild(stats);
         string note = weapon.Current?.Note;
         if (WeaponGrade.EffectActive(weapon.Grade) && !string.IsNullOrEmpty(note))
             box.AddChild(ComicTheme.Wrapped($"Эффект: {note}", 14, 480, new Color(0.35f, 0.3f, 0.15f)));
 
-        // ★ Грейд-ап на границах 5/10/15/20 (гейт качения + мастерство).
-        bool gate = weapon.NeedsTierUp;
-        bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
-        if (gate || master)
+        // ★ Грейд — отдельная покупка после уровней 5/10, не гейт уровней.
+        if (weapon.GradeUpAvailable)
         {
-            int price = WeaponGrade.TierUpCost(weapon.Level);
+            int price = weapon.GradeUpPrice;
             int nextGrade = weapon.Grade + 1;
             var gradeBtn = ComicTheme.ComicButton(
                 $"★ ГРЕЙД-АП: {WeaponGrade.Name(nextGrade).ToUpper()} — {price} З.",
@@ -703,7 +704,7 @@ public partial class ShopView : Control
     /// 4 карточки предложений + грейд-слоты. Предложение: покупка в любой
     /// свободный слот типа оружия (кнопка неактивна, если таких нет или
     /// не хватает золота). Купленная карточка — слот грейд-апа: текущий
-    /// грейд и описание следующего; кнопка покупки — на границах 5/10/15/20.
+    /// грейд и описание следующего; кнопка покупки — на границах 5/10.
     /// Грейд-слоты дополнительно дублируются для ЛЮБОГО экипированного
     /// оружия на границе (решение владельца 18.10 — «как было раньше»).
     private void RebuildWeaponRow()
@@ -721,7 +722,7 @@ public partial class ShopView : Control
         foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
         {
             if (weapon.Config == null) continue;
-            if (!weapon.NeedsTierUp && !WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade)) continue;
+            if (!weapon.GradeUpAvailable) continue;
             if (_weaponOffers.Any(o => o.Bought == weapon)) continue; // уже есть слот
             _weaponRow.AddChild(BuildGradeCard(weapon));
         }
@@ -729,21 +730,13 @@ public partial class ShopView : Control
 
     private Control BuildOfferCard(WeaponConfig config)
     {
-        var card = new Button { CustomMinimumSize = new Vector2(212, 150) };
-        card.ClipText = true;
+        var card = new Button();
         int freeCells = FreeCellsOf(config.Slot);
         bool affordable = RunState.Gold >= config.Price;
-        card.Text = $"{config.Symbol}\n\n{config.DisplayName}\n{SlotNames[(int)config.Slot].ToLower()} · {config.Price} золота";
-        card.AddThemeFontOverride("font", ComicTheme.Russo());
-        card.AddThemeFontSizeOverride("font_size", 15);
-        card.AddThemeStyleboxOverride("normal", CardStyle(new Color(ComicTheme.Paper, 0.95f)));
-        card.AddThemeStyleboxOverride("hover", CardStyle(ComicTheme.Paper));
-        card.AddThemeStyleboxOverride("pressed", CardStyle(new Color(ComicTheme.Paper, 0.8f)));
-        card.AddThemeColorOverride("font_color", ComicTheme.Ink);
-        card.AddThemeColorOverride("font_hover_color", ComicTheme.Ink);
-        card.AddThemeColorOverride("font_pressed_color", ComicTheme.Ink);
-        card.AddThemeColorOverride("font_disabled_color", new Color(ComicTheme.Ink, 0.4f));
-        card.TooltipText = TooltipFor(config, 1);
+        var level = config.GetLevel(WeaponProgressionSchema.BaseLevel);
+        // Покупка даёт базу 0 любому герою; улучшение 1 оплачивается отдельно.
+        FillWeaponCard(card, config, level, WeaponProgressionSchema.BaseLevel, config.Price, GradeColor(1));
+        card.TooltipText = TooltipFor(config, WeaponProgressionSchema.BaseLevel);
         card.Disabled = freeCells <= 0 || !affordable;
         var captured = config;
         card.Pressed += () => Buy(captured);
@@ -751,36 +744,48 @@ public partial class ShopView : Control
     }
 
     /// Слот грейд-апа: текущий грейд, описание следующего, покупка
-    /// на границах 5/10/15/20 (мастерство на 20-м). Без гейта — справочно.
+    /// на границах 5/10 (мастерство на 10-м). Без гейта — справочно.
     private Control BuildGradeCard(AutoWeapon weapon)
     {
-        var card = new PanelContainer { CustomMinimumSize = new Vector2(212, 150) };
+        var card = new PanelContainer { CustomMinimumSize = new Vector2(240, 310) };
         card.AddThemeStyleboxOverride("panel",
             CardStyle(new Color(GradeColor(weapon.Grade), 0.20f)));
         var vbox = new VBoxContainer();
+        vbox.AddThemeConstantOverride("separation", 4);
         card.AddChild(vbox);
+
+        var art = ArtWindow(WeaponArt(weapon.Config.WeaponId), new Vector2(220, 116), weapon.Config.Symbol, light: true);
+        vbox.AddChild(art);
 
         var nameLabel = new Label
         {
-            Text = $"★ {weapon.Config.Symbol} {weapon.Config.DisplayName} ({weapon.SlotLabel})",
+            Text = $"{weapon.Config.Symbol} {weapon.Config.DisplayName} ({weapon.SlotLabel})",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.Word,
         };
         nameLabel.AddThemeFontOverride("font", ComicTheme.Russo());
         nameLabel.AddThemeFontSizeOverride("font_size", 14);
         nameLabel.AddThemeColorOverride("font_color", ComicTheme.Paper);
         vbox.AddChild(nameLabel);
 
-        var gradeLabel = new Label { Text = $"Грейд: {WeaponGrade.Name(weapon.Grade)}" };
+        var lvlBadge = LevelBadge(weapon.Level, weapon.Grade);
+        lvlBadge.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        vbox.AddChild(lvlBadge);
+
+        var gradeLabel = new Label
+        {
+            Text = $"Грейд: {WeaponGrade.Name(weapon.Grade)}",
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
         gradeLabel.AddThemeFontOverride("font", ComicTheme.Russo());
         gradeLabel.AddThemeFontSizeOverride("font_size", 13);
         gradeLabel.AddThemeColorOverride("font_color", GradeColor(weapon.Grade).Lightened(0.25f));
         vbox.AddChild(gradeLabel);
         card.TooltipText = GradeTooltip(weapon);
 
-        bool gate = weapon.NeedsTierUp;
-        bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
-        if (gate || master)
+        if (weapon.GradeUpAvailable)
         {
-            int price = WeaponGrade.TierUpCost(weapon.Level);
+            int price = weapon.GradeUpPrice;
             int nextGrade = weapon.Grade + 1;
             var buy = new Button
             {
@@ -797,7 +802,7 @@ public partial class ShopView : Control
         }
         else
         {
-            var hint = new Label { Text = "Грейд-ап: ур. 5/10/15/20" };
+            var hint = new Label { Text = "Грейд-ап: ур. 5/10" };
             hint.AddThemeFontOverride("font", ComicTheme.Russo());
             hint.AddThemeFontSizeOverride("font_size", 12);
             hint.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.45f));
@@ -806,22 +811,23 @@ public partial class ShopView : Control
         return card;
     }
 
-    /// Подсказка грейд-слота: текущий множитель, что даст следующий
-    /// грейд (множитель + открытие/усиление эффекта оружия).
+    /// Подсказка грейд-слота: текущий грейд, что даст следующий
+    /// (цвет рамки + открытие уникального эффекта оружия; численный
+    /// рост характеристик идёт из уровней — оружие-v2, 22.12).
     private static string GradeTooltip(AutoWeapon weapon)
     {
         int grade = weapon.Grade;
         var lines = new List<string>
         {
-            $"{weapon.Config.DisplayName} — грейд: {WeaponGrade.Name(grade)} (×{WeaponGrade.Mult(grade):0.##} к характеристикам)",
+            $"{weapon.Config.DisplayName} — грейд: {WeaponGrade.Name(grade)}",
             "",
         };
         if (grade < WeaponGrade.MaxGrade)
         {
             int next = grade + 1;
-            lines.Add($"Следующий: {WeaponGrade.Name(next)} — множитель ×{WeaponGrade.Mult(next):0.##}");
-            if (next == 3) lines.Add("Фиолетовый открывает уникальный эффект оружия.");
-            if (next == 4) lines.Add("Оранжевый усиливает уникальный эффект.");
+            lines.Add($"Следующий: {WeaponGrade.Name(next)} — новый цвет рамки.");
+            if (next == 2) lines.Add("Синий открывает первый уникальный эффект оружия.");
+            if (next == 3) lines.Add("Фиолетовый открывает или усиливает второй эффект оружия.");
         }
         string note = weapon.Current?.Note;
         if (WeaponGrade.EffectActive(grade) && !string.IsNullOrEmpty(note))
@@ -848,25 +854,35 @@ public partial class ShopView : Control
             {
                 var weapon = _eligibleWeapons[cardInfo.WeaponIndex];
                 int price = ShopMath.WeaponLevelPrice(weapon.Level + 1, _data.LevelPrices);
-                var card = new Button { CustomMinimumSize = new Vector2(212, 150) };
-                card.ClipText = true;
-                card.Text = $"{weapon.Config.Symbol}\n\n{weapon.Config.DisplayName} ({weapon.SlotLabel})\n" +
-                            $"уровень {weapon.Level + 1} · {price} золота";
-                card.AddThemeFontOverride("font", ComicTheme.Russo());
-                card.AddThemeFontSizeOverride("font_size", 15);
-                card.AddThemeStyleboxOverride("normal", CardStyle(new Color(ComicTheme.Paper, 0.95f)));
-                card.AddThemeStyleboxOverride("hover", CardStyle(ComicTheme.Paper));
-                card.AddThemeStyleboxOverride("pressed", CardStyle(new Color(ComicTheme.Paper, 0.8f)));
+                var card = new Button();
+                var nextLevel = weapon.Config.GetLevel(weapon.Level + 1, weapon.Grade);
+                // Покупка обычного уровня сама по себе не меняет купленный грейд.
+                FillWeaponCard(card, weapon.Config, nextLevel, weapon.Level + 1, price,
+                    GradeColor(weapon.Grade), weapon.Grade);
                 card.AddThemeColorOverride("font_color", ComicTheme.Ink);
                 card.AddThemeColorOverride("font_hover_color", ComicTheme.Ink);
                 card.AddThemeColorOverride("font_pressed_color", ComicTheme.Ink);
                 card.AddThemeColorOverride("font_disabled_color", new Color(ComicTheme.Ink, 0.4f));
-                card.TooltipText = TooltipFor(weapon.Config, weapon.Level + 1);
+                card.TooltipText = TooltipFor(weapon.Config, weapon.Level + 1, weapon.Grade);
                 card.Disabled = price <= 0 || RunState.Gold < price;
                 var captured = weapon;
                 int slot = slotIndex;
                 card.Pressed += () => BuyWeaponLevel(captured, slot);
-                _offersRow.AddChild(card);
+
+                // 🔒 Блокировка — как у предметов (решение владельца 19.12):
+                // карточка не рероллится и переживает переход на уровень.
+                var wrap = new VBoxContainer();
+                wrap.AddChild(card);
+                string wpnLockId = "wpn:" + weapon.Config.WeaponId;
+                bool wpnLocked = RunState.LockedShowcase.TryGetValue(slotIndex, out var wl)
+                                 && wl == wpnLockId;
+                var wpnLockButton = ComicTheme.ComicButton(
+                    wpnLocked ? "🔒 ЗАБЛОКИРОВАН" : "🔓 БЛОКИРОВАТЬ",
+                    wpnLocked ? ComicTheme.Yellow : ComicTheme.Blue, 13, minWidth: 240);
+                int wpnLockSlot = slotIndex;
+                wpnLockButton.Pressed += () => ToggleLock(wpnLockSlot, wpnLockId);
+                wrap.AddChild(wpnLockButton);
+                _offersRow.AddChild(wrap);
                 continue;
             }
 
@@ -875,22 +891,8 @@ public partial class ShopView : Control
                 var config = _data.ItemCatalog[cardInfo.ItemIndex];
                 if (config == null) { AddPlaceholder(); continue; }
                 var wrap = new VBoxContainer();
-                var card = new Button { CustomMinimumSize = new Vector2(212, 150) };
-                card.ClipText = true;
-                card.Text = $"{config.Symbol}\n\n{config.DisplayName}\n" +
-                            $"{RankName(config.Rank)} · {config.Price} золота";
-                card.AddThemeFontOverride("font", ComicTheme.Russo());
-                card.AddThemeFontSizeOverride("font_size", 15);
-                card.AddThemeColorOverride("font_color", ComicTheme.Ink);
-                card.AddThemeColorOverride("font_hover_color", ComicTheme.Ink);
-                card.AddThemeColorOverride("font_pressed_color", ComicTheme.Ink);
-                card.AddThemeColorOverride("font_disabled_color", new Color(ComicTheme.Ink, 0.4f));
-                var style = CardStyle(new Color(RarityColor(config.Rank), 0.22f));
-                style.BorderColor = new Color(RarityColor(config.Rank), 0.9f);
-                var styleHover = (StyleBoxFlat)style.Duplicate();
-                styleHover.BgColor = new Color(RarityColor(config.Rank), 0.34f);
-                card.AddThemeStyleboxOverride("normal", style);
-                card.AddThemeStyleboxOverride("hover", styleHover);
+                var card = new Button();
+                FillItemCard(card, config);
                 card.TooltipText = string.IsNullOrEmpty(config.Description)
                     ? config.DisplayName
                     : config.Description;
@@ -905,7 +907,7 @@ public partial class ShopView : Control
                               && lockedId == config.ItemId;
                 var lockButton = ComicTheme.ComicButton(
                     locked ? "🔒 ЗАБЛОКИРОВАН" : "🔓 БЛОКИРОВАТЬ",
-                    locked ? ComicTheme.Yellow : ComicTheme.Blue, 13, minWidth: 212);
+                    locked ? ComicTheme.Yellow : ComicTheme.Blue, 13, minWidth: 240);
                 int lockSlot = slotIndex;
                 string lockItemId = config.ItemId;
                 lockButton.Pressed += () => ToggleLock(lockSlot, lockItemId);
@@ -937,7 +939,7 @@ public partial class ShopView : Control
     {
         var placeholder = new Button
         {
-            CustomMinimumSize = new Vector2(212, 150),
+            CustomMinimumSize = new Vector2(240, 310),
             Disabled = true,
             Text = "—",
         };
@@ -993,13 +995,350 @@ public partial class ShopView : Control
         _ => new Color(0.55f, 0.57f, 0.62f),
     };
 
-    /// Подсказка с характеристиками уровня оружия (уровень 1 — для витрины,
-    /// текущий — для экипировки). internal: переиспользует StartWeaponView.
-    internal static string TooltipFor(WeaponConfig config, int levelNumber)
+    // ── Арты и иконки карточек (мокап владельца 19.12) ───────────────────
+
+    private static readonly Dictionary<string, Texture2D> _artCache = new();
+
+    /// Арт оружия: рендер 3D-модели (UI/WeaponArt/<WeaponId>.png), фолбэк —
+    /// символ оружия. Рендеры готовит _tools/blender_render_art.py.
+    /// internal — переиспользует StartWeaponView (карточки стартового
+    /// оружия, запрос владельца 19.12).
+    internal static Texture2D WeaponArt(string weaponId)
     {
-        int count = config.Levels.Count;
-        if (count == 0) return config.DisplayName;
-        var level = config.Levels[Mathf.Clamp(levelNumber, 1, count) - 1];
+        if (_artCache.TryGetValue(weaponId, out var cached)) return cached;
+        Texture2D tex = null;
+        string path = $"res://UI/WeaponArt/{weaponId}.png";
+        if (ResourceLoader.Exists(path)) tex = GD.Load<Texture2D>(path);
+        _artCache[weaponId] = tex;
+        return tex;
+    }
+
+    /// Иконка предмета магазина (UI/Icons/<ItemId>.png).
+    private static Texture2D ItemIcon(string itemId)
+    {
+        if (_artCache.TryGetValue("item:" + itemId, out var cached)) return cached;
+        Texture2D tex = null;
+        string path = $"res://UI/Icons/{itemId}.png";
+        if (ResourceLoader.Exists(path)) tex = GD.Load<Texture2D>(path);
+        _artCache["item:" + itemId] = tex;
+        return tex;
+    }
+
+    /// Тег типа урона для пилюли карточки (дизайн: дальний/ближний/
+    /// стихийный/командование — шкала урона оружия).
+    private static string DamageScaleName(DamageScale scale) => scale switch
+    {
+        DamageScale.Melee => "БЛИЖНИЙ БОЙ",
+        DamageScale.Ranged => "ДАЛЬНИЙ БОЙ",
+        DamageScale.Elemental => "СТИХИЙНЫЙ",
+        DamageScale.Command => "КОМАНДОВАНИЕ",
+        _ => scale.ToString(),
+    };
+
+    /// Строки характеристик уровня БЕЗ нулевых значений (карточки).
+    internal static List<string> WeaponStatLines(WeaponLevelData level)
+    {
+        var lines = new List<string>();
+        if (level.Damage > 0f) lines.Add($"Урон: {level.Damage:0.#}");
+        if (level.CooldownSec > 0f) lines.Add($"Кулдаун: {level.CooldownSec:0.#} с");
+        float projectileRange = level.ProjectileSpeed > 0f ? level.ProjectileSpeed * level.Lifetime : float.MaxValue;
+        if (level.AttackRange > 0f)
+            lines.Add($"Дальность: {Mathf.Min(level.AttackRange, projectileRange):0.#} м");
+        if (level.ProjectileSpeed > 0f) lines.Add($"Скорость снаряда: {level.ProjectileSpeed:0.#} м/с");
+        if (level.Amount > 1) lines.Add($"Снарядов: {level.Amount}");
+        if (level.AreaRadius > 0f) lines.Add($"Радиус: {level.AreaRadius:0.#} м");
+        if (level.Pierce > 0) lines.Add($"Пробивание: {level.Pierce}");
+        if (level.Bounces > 0) lines.Add($"Отскоки: {level.Bounces}");
+        if (level.Knockback > 0f) lines.Add($"Отталкивание: {level.Knockback:0.#}");
+        if (level.LifestealPercent > 0f) lines.Add($"Вампиризм: {level.LifestealPercent * 100f:0}%");
+        return lines;
+    }
+
+    /// ART-окно с текстурой (или символом-фолбэком по центру). Оружие —
+    /// на светлом фоне (рендеры с прозрачностью читаются лучше, мокап
+    /// 19.12), иконки предметов — на тёмном (сами тёмные).
+    private static Control ArtWindow(Texture2D tex, Vector2 size, string fallback, bool light)
+    {
+        var box = new PanelContainer { CustomMinimumSize = size, ClipContents = true };
+        var style = new StyleBoxFlat
+        {
+            BgColor = light
+                ? new Color(0.90f, 0.92f, 0.96f)
+                : new Color(0.10f, 0.12f, 0.17f, 0.95f),
+            BorderColor = light
+                ? new Color(0.55f, 0.58f, 0.66f)
+                : new Color(ComicTheme.Ink),
+        };
+        style.SetBorderWidthAll(2);
+        style.SetCornerRadiusAll(4);
+        box.AddThemeStyleboxOverride("panel", style);
+
+        if (tex != null)
+        {
+            var tr = new TextureRect
+            {
+                Texture = tex,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = light
+                    ? TextureRect.StretchModeEnum.KeepAspect
+                    : TextureRect.StretchModeEnum.KeepAspectCovered,
+                // PanelContainer игнорирует якоря детей — растяжение только
+                // через size flags (иначе картинка схлопывалась в угол).
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                SizeFlagsVertical = SizeFlags.ExpandFill,
+            };
+            box.AddChild(tr);
+        }
+        else
+        {
+            var l = new Label
+            {
+                Text = fallback,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                SizeFlagsVertical = SizeFlags.ExpandFill,
+            };
+            l.AddThemeFontSizeOverride("font_size", 42);
+            if (!light) l.AddThemeColorOverride("font_color", ComicTheme.Paper);
+            box.AddChild(l);
+        }
+        return box;
+    }
+
+    /// Нейтральная тёмная пилюля-тег.
+    private static Control TagPill(string text)
+    {
+        var pill = new PanelContainer();
+        var style = new StyleBoxFlat { BgColor = new Color(ComicTheme.Ink, 0.88f) };
+        style.SetCornerRadiusAll(9);
+        style.ContentMarginLeft = 10; style.ContentMarginRight = 10;
+        style.ContentMarginTop = 2; style.ContentMarginBottom = 2;
+        pill.AddThemeStyleboxOverride("panel", style);
+        var l = new Label { Text = text };
+        l.AddThemeFontOverride("font", ComicTheme.Russo());
+        l.AddThemeFontSizeOverride("font_size", 11);
+        l.AddThemeColorOverride("font_color", ComicTheme.Paper);
+        pill.AddChild(l);
+        return pill;
+    }
+
+    /// Цена-параллелограмм (жёлтый скошенный ярлык с чёрной обводкой).
+    private static Control PriceTag(int price)
+    {
+        var tag = new PanelContainer { CustomMinimumSize = new Vector2(64, 28) };
+        var style = new StyleBoxFlat
+        {
+            BgColor = ComicTheme.Yellow,
+            BorderColor = ComicTheme.Ink,
+            // Skew — МНОЖИТЕЛЬ сдвига от высоты (не пиксели): 10 давал сдвиг
+            // 10×высота и превращал ярлык в диагональную полосу (баг 19.12).
+            Skew = new Vector2(0.35f, 0f),
+        };
+        style.SetBorderWidthAll(2);
+        style.SetCornerRadiusAll(3);
+        style.ContentMarginLeft = 10; style.ContentMarginRight = 10;
+        tag.AddThemeStyleboxOverride("panel", style);
+        var l = new Label
+        {
+            Text = $"{price} з",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        l.AddThemeFontOverride("font", ComicTheme.Russo());
+        l.AddThemeFontSizeOverride("font_size", 13);
+        l.AddThemeColorOverride("font_color", ComicTheme.Ink);
+        tag.AddChild(l);
+        return tag;
+    }
+
+    /// «УР. N/10» + два ромба тиров: закрашен — пройденный грейд-ап
+    /// (5-й и 10-й уровни), контур — впереди.
+    private static Control LevelBadge(int level, int grade = 1)
+    {
+        var box = new HBoxContainer();
+        int done = Mathf.Clamp(grade - 1, 0, 2); // фактически купленные грейды
+        string diamonds = new string('◆', done) + new string('◇', 2 - done);
+        var l = new Label { Text = $"УР. {level}/10  {diamonds}" };
+        l.AddThemeFontOverride("font", ComicTheme.Russo());
+        l.AddThemeFontSizeOverride("font_size", 12);
+        l.AddThemeColorOverride("font_color", GradeColor(Mathf.Clamp(grade, 1, 3)));
+        box.AddChild(l);
+        return box;
+    }
+
+    /// Наполнение карточки оружия по утверждённому мокапу: ART-окно,
+    /// пилюля типа урона, название, до 6 строк характеристик, «УР. N/10»
+    /// с ромбами тиров, цена-параллелограмм в правом нижнем углу.
+    /// Рамка — жирная, цвета грейда. Ширина 264 (решение владельца
+    /// 19.12 — ряд магазина плотнее, меньше пустоты).
+    private static void FillWeaponCard(Button card, WeaponConfig config, WeaponLevelData level,
+        int levelNumber, int price, Color edge, int grade = 1)
+    {
+        card.Text = "";
+        card.ClipContents = true;
+        card.CustomMinimumSize = new Vector2(240, 310);
+        var normal = CardStyle(new Color(ComicTheme.Paper, 0.95f));
+        normal.BorderColor = edge;
+        normal.SetBorderWidthAll(5);
+        var hover = (StyleBoxFlat)normal.Duplicate();
+        hover.BgColor = ComicTheme.Paper;
+        var pressed = (StyleBoxFlat)normal.Duplicate();
+        pressed.BgColor = new Color(ComicTheme.Paper, 0.8f);
+        card.AddThemeStyleboxOverride("normal", normal);
+        card.AddThemeStyleboxOverride("hover", hover);
+        card.AddThemeStyleboxOverride("pressed", pressed);
+        card.AddThemeStyleboxOverride("focus", normal);
+        // Недоступная (нет золота/ячеек) карточка НЕ теряет фон (баг
+        // владельца 19.12): disabled = normal + полноценный цвет текста.
+        card.AddThemeStyleboxOverride("disabled", normal);
+        card.AddThemeColorOverride("font_disabled_color", ComicTheme.Ink);
+
+        var vbox = new VBoxContainer();
+        vbox.SetAnchorsPreset(LayoutPreset.FullRect);
+        vbox.AddThemeConstantOverride("separation", 5);
+        vbox.OffsetLeft = 10; vbox.OffsetRight = -10;
+        vbox.OffsetTop = 8; vbox.OffsetBottom = -8;
+        card.AddChild(vbox);
+
+        var art = ArtWindow(WeaponArt(config.WeaponId), new Vector2(220, 116), config.Symbol, light: true);
+        vbox.AddChild(art);
+
+        var tag = TagPill($"{DamageScaleName(config.DamageScale)} · {SlotNames[(int)config.Slot]}");
+        tag.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        vbox.AddChild(tag);
+
+        var name = new Label
+        {
+            Text = config.DisplayName,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        name.AddThemeFontOverride("font", ComicTheme.Russo());
+        name.AddThemeFontSizeOverride("font_size", 15);
+        name.AddThemeColorOverride("font_color", ComicTheme.Ink);
+        vbox.AddChild(name);
+
+        var stats = WeaponStatLines(level);
+        if (stats.Count > 6) stats = stats.GetRange(0, 6);
+        var statLabel = new Label { Text = string.Join("\n", stats) };
+        statLabel.AddThemeFontOverride("font", ComicTheme.Russo());
+        statLabel.AddThemeFontSizeOverride("font_size", 12);
+        statLabel.AddThemeColorOverride("font_color", new Color(ComicTheme.Ink, 0.85f));
+        vbox.AddChild(statLabel);
+
+        var bottom = new HBoxContainer();
+        vbox.AddChild(bottom);
+        var lvl = LevelBadge(levelNumber, grade);
+        lvl.SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkCenter;
+        bottom.AddChild(lvl);
+        var priceTag = PriceTag(price);
+        priceTag.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        bottom.AddChild(priceTag);
+    }
+
+    /// Строка эффекта предмета: бонус зелёным со «+», минус красным
+    /// со «−» (без слова «дебафф», решение владельца 19.12).
+    private static Label ItemEffectLine(ItemEffect effect)
+    {
+        float v = effect.Value;
+        bool negative = v < 0f;
+        float abs = Math.Abs(v);
+        // Дробные статы хранятся долями (0.06 = 6 %) — аддитивные тоже.
+        // Баг 20.12: аддитивные печатались сырым числом («+0,06 Урон, %»).
+        bool percent = IsFractionStat(effect.Stat) || effect.Multiplicative;
+        string valueText = percent ? $"{abs * 100f:0.##}" : $"{abs:0.##}";
+        string name = StatName(effect.Stat);
+        if (percent) name = name.Replace(", %", ""); // знак % ушёл в значение
+        var l = new Label { Text = $"{(negative ? "−" : "+")}{valueText}{(percent ? " %" : "")} {name}" };
+        l.AddThemeFontOverride("font", ComicTheme.Russo());
+        l.AddThemeFontSizeOverride("font_size", 12);
+        l.AddThemeColorOverride("font_color", negative ? ComicTheme.Debuff : ComicTheme.Buff);
+        return l;
+    }
+
+    /// Дробные (процентные) статы: модификатор — доля единицы
+    /// (0.06 = +6 %), а не плоское число как у здоровья/брони.
+    private static bool IsFractionStat(StatType s) => s is
+        StatType.Damage or StatType.Dodge or StatType.Lifesteal or
+        StatType.ExperiencePercent or StatType.DurationPercent or
+        StatType.RangePercent or StatType.ExplosionDamage or
+        StatType.ExplosionRadius or StatType.CritChance or
+        StatType.SpeedPercent;
+
+    /// Наполнение карточки предмета: иконка, название, эффекты
+    /// (зелёные/красные), рамка — ранг предмета.
+    private static void FillItemCard(Button card, ItemConfig config, int priceOverride = -1)
+    {
+        card.Text = "";
+        card.ClipContents = true;
+        card.CustomMinimumSize = new Vector2(240, 310);
+        var rarity = RarityColor(config.Rank);
+        var normal = CardStyle(new Color(rarity, 0.18f));
+        normal.BorderColor = rarity;
+        normal.SetBorderWidthAll(5);
+        var hover = (StyleBoxFlat)normal.Duplicate();
+        hover.BgColor = new Color(rarity, 0.30f);
+        var pressed = (StyleBoxFlat)normal.Duplicate();
+        pressed.BgColor = new Color(rarity, 0.10f);
+        card.AddThemeStyleboxOverride("normal", normal);
+        card.AddThemeStyleboxOverride("hover", hover);
+        card.AddThemeStyleboxOverride("pressed", pressed);
+        card.AddThemeStyleboxOverride("focus", normal);
+        // Как у оружия: без золота карточка сохраняет фон (баг 19.12).
+        card.AddThemeStyleboxOverride("disabled", normal);
+        card.AddThemeColorOverride("font_color", ComicTheme.Paper);
+        card.AddThemeColorOverride("font_hover_color", ComicTheme.Paper);
+        card.AddThemeColorOverride("font_pressed_color", ComicTheme.Paper);
+        card.AddThemeColorOverride("font_disabled_color", new Color(ComicTheme.Paper, 0.55f));
+
+        var vbox = new VBoxContainer();
+        vbox.SetAnchorsPreset(LayoutPreset.FullRect);
+        vbox.AddThemeConstantOverride("separation", 5);
+        vbox.OffsetLeft = 10; vbox.OffsetRight = -10;
+        vbox.OffsetTop = 8; vbox.OffsetBottom = -8;
+        card.AddChild(vbox);
+
+        // Иконка на всю ширину карточки (решение владельца 19.12).
+        var icon = ArtWindow(ItemIcon(config.ItemId), new Vector2(220, 128), config.Symbol, light: false);
+        vbox.AddChild(icon);
+
+        var name = new Label
+        {
+            Text = config.DisplayName,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.Word,
+        };
+        name.AddThemeFontOverride("font", ComicTheme.Russo());
+        name.AddThemeFontSizeOverride("font_size", 15);
+        name.AddThemeColorOverride("font_color", rarity.Lightened(0.30f));
+        vbox.AddChild(name);
+
+        foreach (var effect in config.Effects)
+            vbox.AddChild(ItemEffectLine(effect));
+
+        var spacer = new Control { SizeFlagsVertical = SizeFlags.Expand };
+        vbox.AddChild(spacer);
+
+        var bottom = new HBoxContainer();
+        vbox.AddChild(bottom);
+        var rank = new Label { Text = RankName(config.Rank) };
+        rank.AddThemeFontOverride("font", ComicTheme.Russo());
+        rank.AddThemeFontSizeOverride("font_size", 12);
+        rank.AddThemeColorOverride("font_color", rarity);
+        rank.SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkCenter;
+        bottom.AddChild(rank);
+        var priceTag = PriceTag(priceOverride >= 0 ? priceOverride : config.Price);
+        priceTag.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        bottom.AddChild(priceTag);
+    }
+
+    /// Подсказка с характеристиками общего уровня 0…10.
+    /// internal: переиспользует StartWeaponView.
+    internal static string TooltipFor(WeaponConfig config, int levelNumber, int grade = 1)
+    {
+        if (config.BaseLevel == null && config.Levels.Count == 0)
+            return config.DisplayName;
+        var level = config.GetLevel(levelNumber, grade);
 
         var lines = new List<string> { $"{config.DisplayName} (ур. {levelNumber})", "" };
         lines.Add($"Урон: {level.Damage}");
@@ -1046,9 +1385,9 @@ public partial class ShopView : Control
     /// потом любые. Детерминировано при seeded Random.
     private List<WeaponConfig> DrawOfferPool()
     {
-        var buyable = _data.Catalog
+        var buyable = _data.CatalogFor(RunState.HeroIndex)
             .Where(c => c != null && FreeCellsOf(c.Slot) > 0).ToList();
-        var rest = _data.Catalog
+        var rest = _data.CatalogFor(RunState.HeroIndex)
             .Where(c => c != null && FreeCellsOf(c.Slot) <= 0).ToList();
         var result = new List<WeaponConfig>(WeaponOfferCount);
         var rng = _rng;
@@ -1076,7 +1415,7 @@ public partial class ShopView : Control
         foreach (var weapon in _gm.Player.GetChildren().OfType<AutoWeapon>())
         {
             if (weapon.Config == null) continue;
-            if (weapon.Level >= weapon.MaxLevel || weapon.NeedsTierUp) continue;
+            if (weapon.Level >= weapon.MaxLevel) continue;
             _eligibleWeapons.Add(weapon);
         }
 
@@ -1086,11 +1425,22 @@ public partial class ShopView : Control
         var excludeLocked = new HashSet<int>();
         foreach (var (slotIndex, itemId) in RunState.LockedShowcase)
         {
+            if (slotIndex < 0 || slotIndex >= lockedPreset.Count) continue;
+            if (itemId.StartsWith("wpn:", StringComparison.Ordinal))
+            {
+                // Заблокированная карточка УРОВНЯ оружия: оружие ищется
+                // среди экипированного (индекс в _eligibleWeapons).
+                string weaponId = itemId["wpn:".Length..];
+                int weaponIndex = _eligibleWeapons.FindIndex(w => w.Config.WeaponId == weaponId);
+                if (weaponIndex < 0) continue; // оружие пропало (продано/гейт) — слот пустой
+                lockedPreset[slotIndex] = ShowcaseCard.Weapon(weaponIndex);
+                continue;
+            }
             int catalogIndex = -1;
             for (int i = 0; i < _data.ItemCatalog.Count; i++)
                 if (_data.ItemCatalog[i] != null && _data.ItemCatalog[i].ItemId == itemId)
                 { catalogIndex = i; break; }
-            if (catalogIndex < 0 || slotIndex < 0 || slotIndex >= lockedPreset.Count) continue;
+            if (catalogIndex < 0) continue;
             lockedPreset[slotIndex] = ShowcaseCard.Item(catalogIndex);
             excludeLocked.Add(catalogIndex);
         }
@@ -1154,11 +1504,13 @@ public partial class ShopView : Control
         {
             bought = scene.Instantiate<AutoWeapon>();
             bought.Config = config;
+            bought.SetLevel(0); // Price покупает боеспособную базу, не улучшение 1
             bought.InvestedGold = config.Price; // 2-8: продажа — 50 % вложений
             // force_readable_name: дубликат «Grom» получит «Grom2», а не
             // служебное «@Node3D@N» — иначе дубль терялся при переходе
             // на следующий уровень (захват не находил ноду по служебному имени).
             _gm.Player.AddChild(bought, forceReadableName: true);
+            _gm.RefreshComboLoadout();
         }
 
         // Купленная карточка — слот грейд-апа (с описанием следующего).
@@ -1167,14 +1519,13 @@ public partial class ShopView : Control
         Rebuild();
     }
 
-    /// Покупка обычного уровня экипированного оружия (шаг 2-2): цена по
-    /// сегменту следующего уровня (ShopMath.WeaponLevelPrice). Границы
-    /// 5/10/15/20 отсекает NeedsTierUp — там сначала ★ грейд-ап. Карточка
+    /// Покупка обычного уровня экипированного оружия: цена по сегменту
+    /// следующего уровня. Грейды не блокируют уровни 1–10. Карточка
     /// становится пустой до реролла (2-9), витрина НЕ переролливается.
     private void BuyWeaponLevel(AutoWeapon weapon, int slotIndex)
     {
         if (weapon == null || !GodotObject.IsInstanceValid(weapon)) return;
-        if (weapon.Level >= weapon.MaxLevel || weapon.NeedsTierUp) return;
+        if (weapon.Level >= weapon.MaxLevel) return;
         int price = ShopMath.WeaponLevelPrice(weapon.Level + 1, _data.LevelPrices);
         if (price <= 0 || RunState.Gold < price) return;
 
@@ -1183,6 +1534,7 @@ public partial class ShopView : Control
         weapon.Upgrade();
         weapon.InvestedGold += price; // 2-8: вложения для продажи 50 %
 
+        RunState.LockedShowcase.Remove(slotIndex); // купленная карточка не locked
         MarkCardBought(slotIndex);
         Rebuild();
     }
@@ -1259,7 +1611,8 @@ public partial class ShopView : Control
         // пересборка ниже читает GetChildren() в том же кадре.
         weapon.GetParent()?.RemoveChild(weapon);
         weapon.QueueFree();
-        RunState.SyncComboOrder(player.GetChildren().OfType<AutoWeapon>().Select(w => w.WeaponId));
+        RunState.SyncComboOrder(player.GetChildren().OfType<AutoWeapon>().Select(w => w.InstanceId));
+        _gm.RefreshComboLoadout();
 
         // Карточки уровня проданного оружия больше нечего покупать —
         // очищаем их (пустые до реролла, 2-9). Без бесплатного реролла:
@@ -1270,28 +1623,35 @@ public partial class ShopView : Control
                 && ReferenceEquals(_eligibleWeapons[_showcase[i].WeaponIndex], weapon))
                 _showcase[i] = ShowcaseCard.Empty();
         }
+        // Блокировки карточек проданного оружия больше ни на что не
+        // указывают — снимаем (иначе слот молча пустует после реролла).
+        string soldId = "wpn:" + weapon.Config.WeaponId;
+        var staleLocks = RunState.LockedShowcase
+            .Where(p => p.Value == soldId).Select(p => p.Key).ToList();
+        foreach (var key in staleLocks) RunState.LockedShowcase.Remove(key);
 
         Rebuild();
     }
 
-    /// Покупка грейд-апа (кнопка ★ в ряду оружия / на ячейке экипировки):
-    /// гейт качения 5/10/15 и «мастерство» 20-го (M9.1в, 100/200/350/550).
-    /// Рероллов нет (2-8, решение владельца 18.10).
+    /// Покупка грейд-апа: первый после уровня 5, второй после уровня 10
+    /// и первого грейда. Цена всегда берётся из конфига конкретного оружия.
     private void BuyTierUp(AutoWeapon weapon)
     {
         if (weapon == null || !GodotObject.IsInstanceValid(weapon)) return;
-        bool gate = weapon.NeedsTierUp;
-        bool master = WeaponGrade.CanMasterUp(weapon.Level, weapon.Grade);
-        if (!gate && !master) return;
-        int price = WeaponGrade.TierUpCost(weapon.Level);
+        if (!weapon.GradeUpAvailable) return;
+        int price = weapon.GradeUpPrice;
         if (RunState.Gold < price) return;
 
         RunState.Gold -= price;
         GameEvents.RaiseGoldChanged(RunState.Gold);
 
-        weapon.BuyGradeUp();
-        weapon.Upgrade(); // гейт 5/10/15: покупка открыла следующий уровень
-        weapon.InvestedGold += price; // 2-8: вложения для продажи 50 %
+        if (!weapon.BuyGradeUp())
+        {
+            RunState.Gold += price; // состояние могло измениться между кликами
+            GameEvents.RaiseGoldChanged(RunState.Gold);
+            return;
+        }
+        weapon.InvestedGold += price;
 
         Rebuild();
     }

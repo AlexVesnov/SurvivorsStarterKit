@@ -151,6 +151,16 @@ public partial class WeaponVisuals : Node3D
             new Vector3(0.160932f, 0.264492f, -0.117395f),
             new Vector3(6.654753f, 82.65175f, -106.4291f),
             new Vector3(0.4f, 0.3f, 0.5f)),
+        // ── Тарантул: хитиновые клинки на запястьях (калибровка владельца
+        // 20.12, Tools/calib_loadout_tarantul.tscn, база pistol_idle) ─────
+        ["tar_chitin_blades:L"] = new Calib(
+            new Vector3(0.039928f, 0.274609f, 0.259096f),
+            new Vector3(-34.08515f, 136.776f, -103.9892f),
+            new Vector3(0.6f, 0.6f, 0.6f)),
+        ["tar_chitin_blades:R"] = new Calib(
+            new Vector3(-0.013993f, 0.21508f, 0.254262f),
+            new Vector3(22.99103f, 67.73206f, -85.10929f),
+            new Vector3(0.6f, 0.6f, 0.6f)),
         // ── Диски цепных клинков (дети модели оружия, локальный трансформ
         // относительно chain_blades) ──────────────────────────────────────
         ["chain_blades_disc:L"] = new Calib(
@@ -218,6 +228,7 @@ public partial class WeaponVisuals : Node3D
     private const string BoneSpine = "mixamorig_Spine2";
 
     private Node3D _owner; // родитель с детьми-AutoWeapon (в игре — Player)
+    private Node3D _visualNode; // нода «Visual», чей скелет носит оружие
     private Skeleton3D _skeleton;
     private readonly Dictionary<AutoWeapon, Node3D> _attached = new();
     private readonly Dictionary<string, Node3D> _sockets = new();
@@ -233,10 +244,26 @@ public partial class WeaponVisuals : Node3D
     public override void _Ready()
     {
         _owner = GetParent() as Node3D;
-        var visual = _owner?.GetNodeOrNull<Node3D>("Visual");
-        _skeleton = visual != null ? FindSkeleton(visual) : null;
+        _visualNode = _owner?.GetNodeOrNull<Node3D>("Visual");
+        _skeleton = _visualNode != null ? FindSkeleton(_visualNode) : null;
         if (_skeleton == null)
             GD.PushWarning("WeaponVisuals: Skeleton3D не найден — визуал оружия отключён");
+    }
+
+    /// Player меняет ноду «Visual» в своём _Ready (замена героя на
+    /// Рикошета) — дети успевают отработать _Ready раньше, поэтому
+    /// свежий скелет ловим здесь, по факту смены ноды. Сокеты и крепление
+    /// пересоздаются на новом скелете; компенсаторы масштаба со старым
+    //  сокетом отваливаются сами (IsInstanceValid в HealScaleComps).
+    private void RefreshVisual()
+    {
+        if (_owner == null || !GodotObject.IsInstanceValid(_owner)) return;
+        var v = _owner.GetNodeOrNull<Node3D>("Visual");
+        if (v == _visualNode && _skeleton != null) return;
+        _visualNode = v;
+        _skeleton = v != null ? FindSkeleton(v) : null;
+        _sockets.Clear();
+        _mountModel = null;
     }
 
     private static Skeleton3D FindSkeleton(Node n)
@@ -330,6 +357,7 @@ public partial class WeaponVisuals : Node3D
     /// Привести визуалы в соответствие детям-AutoWeapon Player.
     private void Sync()
     {
+        RefreshVisual();
         if (_skeleton == null || _owner == null) return;
 
         // Убрать визуалы оружия, которых больше нет (продажа/эволюция).

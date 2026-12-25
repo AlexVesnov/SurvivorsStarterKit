@@ -1,236 +1,256 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=22 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
 [ext_resource type="PackedScene" uid="uid://be0fj2ysqm1a4" path="res://Prefabs/Powerups/bullet.tscn" id="1_blt"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 6
+CooldownSec = 0.6
+AttackRange = 14
+ProjectileSpeed = 30
+Lifetime = 0.7
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Note = "База (уровень 0)"
 
 [sub_resource type="Resource" id="lvl1"]
 script = ExtResource("1_lvl")
-Damage = 6.0
-CooldownSec = 0.38
+Damage = 7
+CooldownSec = 0.6
 AttackRange = 14
-Amount = 1
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = "Импульсные заряды из ладоней: высокий темп и отброс."
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Note = "+ 1 урон"
 
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
-Damage = 7.0
-CooldownSec = 0.36
+Damage = 7
+CooldownSec = 0.582524
 AttackRange = 14
-Amount = 1
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Note = "+ 3% к скорости атаки"
 
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
-Damage = 8.0
-CooldownSec = 0.35
-AttackRange = 14
-Amount = 1
+Damage = 7
+CooldownSec = 0.582524
+AttackRange = 15
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Note = "+ 1 м дальность"
 
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
-Damage = 9.0
-CooldownSec = 0.34
-AttackRange = 14
-Amount = 1
+Damage = 7
+CooldownSec = 0.582524
+AttackRange = 15
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 1
+Note = "+ 1 пробивание"
 
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
-Damage = 10.0
-CooldownSec = 0.32
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.582524
+AttackRange = 15
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = "Заряды мощнее, темп выше."
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 1
+Note = "+ 1 урон"
 
 [sub_resource type="Resource" id="lvl6"]
 script = ExtResource("1_lvl")
-Damage = 11.6
-CooldownSec = 0.3
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.554785
+AttackRange = 15
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 1
+Note = "+ 5% скорости атаки"
 
 [sub_resource type="Resource" id="lvl7"]
 script = ExtResource("1_lvl")
-Damage = 13.2
-CooldownSec = 0.29
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.554785
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 1
+Note = "+ 2 м дальность"
 
 [sub_resource type="Resource" id="lvl8"]
 script = ExtResource("1_lvl")
-Damage = 14.8
-CooldownSec = 0.27
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.554785
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 3
+Note = "+ 2 пробивание"
 
 [sub_resource type="Resource" id="lvl9"]
 script = ExtResource("1_lvl")
-Damage = 16.4
-CooldownSec = 0.26
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.528367
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 3
+Note = "+ 5% скорости атаки"
 
 [sub_resource type="Resource" id="lvl10"]
 script = ExtResource("1_lvl")
-Damage = 18.0
-CooldownSec = 0.24
-AttackRange = 14
-Amount = 1
+Damage = 10
+CooldownSec = 0.528367
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = "Очереди зарядов — по разным целям."
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 3
+Note = "+ 2 урона"
 
-[sub_resource type="Resource" id="lvl11"]
+[sub_resource type="Resource" id="grade1_lvl5"]
 script = ExtResource("1_lvl")
-Damage = 19.6
-CooldownSec = 0.23
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.582524
+AttackRange = 15
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 1
+BeamWidth = 1.5
+Note = "+ 1 урон | + 1,5 м к ширине луча"
 
-[sub_resource type="Resource" id="lvl12"]
+[sub_resource type="Resource" id="grade1_lvl6"]
 script = ExtResource("1_lvl")
-Damage = 21.2
-CooldownSec = 0.21
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.554785
+AttackRange = 15
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 1
+BeamWidth = 1.5
+Note = "+ 5% скорости атаки | + 1,5 м к ширине луча"
 
-[sub_resource type="Resource" id="lvl13"]
+[sub_resource type="Resource" id="grade1_lvl7"]
 script = ExtResource("1_lvl")
-Damage = 22.8
-CooldownSec = 0.2
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.554785
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 1
+BeamWidth = 1.5
+Note = "+ 2 м дальность | + 1,5 м к ширине луча"
 
-[sub_resource type="Resource" id="lvl14"]
+[sub_resource type="Resource" id="grade1_lvl8"]
 script = ExtResource("1_lvl")
-Damage = 24.4
-CooldownSec = 0.18
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.554785
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 3
+BeamWidth = 1.5
+Note = "+ 2 пробивание | + 1,5 м к ширине луча"
 
-[sub_resource type="Resource" id="lvl15"]
+[sub_resource type="Resource" id="grade1_lvl9"]
 script = ExtResource("1_lvl")
-Damage = 26.0
-CooldownSec = 0.17
-AttackRange = 14
-Amount = 1
+Damage = 8
+CooldownSec = 0.528367
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = "Ещё плотнее темп."
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 3
+BeamWidth = 1.5
+Note = "+ 5% скорости атаки | + 1,5 м к ширине луча"
 
-[sub_resource type="Resource" id="lvl16"]
+[sub_resource type="Resource" id="grade1_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 27.2
-CooldownSec = 0.16
-AttackRange = 14
-Amount = 1
+Damage = 10
+CooldownSec = 0.528367
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 3
+BeamWidth = 1.5
+Note = "+ 2 урона | + 1,5 м к ширине луча"
 
-[sub_resource type="Resource" id="lvl17"]
+[sub_resource type="Resource" id="grade2_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 28.4
-CooldownSec = 0.15
-AttackRange = 14
-Amount = 1
+Damage = 10
+CooldownSec = 0.528367
+AttackRange = 17
 ProjectileSpeed = 30
 Lifetime = 0.7
-Knockback = 3
-Note = ""
-
-[sub_resource type="Resource" id="lvl18"]
-script = ExtResource("1_lvl")
-Damage = 29.6
-CooldownSec = 0.14
-AttackRange = 14
-Amount = 1
-ProjectileSpeed = 30
-Lifetime = 0.7
-Knockback = 3
-Note = ""
-
-[sub_resource type="Resource" id="lvl19"]
-script = ExtResource("1_lvl")
-Damage = 30.8
-CooldownSec = 0.13
-AttackRange = 14
-Amount = 1
-ProjectileSpeed = 30
-Lifetime = 0.7
-Knockback = 3
-Note = ""
-
-[sub_resource type="Resource" id="lvl20"]
-script = ExtResource("1_lvl")
-Damage = 32.0
-CooldownSec = 0.12
-AttackRange = 14
-Amount = 1
-ProjectileSpeed = 30
-Lifetime = 0.7
-Knockback = 3
-Note = "Мастерство репульсоров."
+CritChanceBonus = 0.02
+CritMultiplier = 1.5
+Knockback = 2
+Pierce = 3
+BeamWidth = 4
+Note = "+ 2 урона | + 1,5 м к ширине луча | + 2,5 м к ширине луча"
 
 [resource]
 script = ExtResource("1_cfg")
+SchemaVersion = 3
 WeaponId = "repulsory"
 DisplayName = "Репульсоры"
 Symbol = "⌾"
 Slot = 0
-Price = 25
+Price = 30
 Description = "Быстрые энергозаряды из ладоней по ближним целям, сильный отброс."
 DamageType = 2
 Style = 1
@@ -239,11 +259,18 @@ Tint = Color(0.4, 0.8, 1.0, 1)
 TracerLength = 0.4
 TracerRadius = 0.075
 TracerTrail = true
-GradeEffect = 2
-GradeEffectParam1 = 1
-GradeEffectParam2 = 1
+ModDamage = 0.75
+ModAttackSpeed = 1.0
+ModRange = 1.0
 WeaponScenePath = "res://Prefabs/Powerups/repulsory.tscn"
 ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_repulsory.glb"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Grade1Price = 100
+Grade2Price = 350
+Grade1Description = "+ 1,5 м к ширине луча"
+Grade2Description = "+ 2,5 м к ширине луча"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
 Branch = 2
 AbilityConfigPath = "res://Resources/Abilities/repulsory.tres"

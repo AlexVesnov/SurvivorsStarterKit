@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using SuperheroSurvivors.Diagnostics;
 
 namespace SuperheroSurvivors.Combat;
 
@@ -20,8 +21,29 @@ namespace SuperheroSurvivors.Combat;
 public static class ProjectilePool
 {
     public const string PoolKeyMeta = "pool_key";
+    private const string ActiveMeta = "pool_active";
 
     private static readonly Dictionary<long, Stack<Node3D>> Pools = new();
+
+    /// PERF-01: gauges вычисляются только по запросу харнесса. ActiveMeta
+    /// закрывает и обычный Release, и удаление старой сцены без Release.
+    public static int DebugActiveCount { get; private set; }
+    public static int DebugCachedCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (var stack in Pools.Values) count += stack.Count;
+            return count;
+        }
+    }
+
+    public static IReadOnlyDictionary<string, int> DebugPoolSnapshot()
+    {
+        var result = new Dictionary<string, int>();
+        foreach (var pair in Pools) result[pair.Key.ToString()] = pair.Value.Count;
+        return result;
+    }
 
     /// Взять узел из пула (или инстанцировать префаб) и добавить в parent.
     public static T Get<T>(SceneTree tree, PackedScene prefab, Node parent) where T : Node3D
@@ -55,7 +77,15 @@ public static class ProjectilePool
         {
             node = factory();
             node.SetMeta(PoolKeyMeta, id);
+            node.TreeExiting += () => OnNodeExiting(node);
             parent.AddChild(node);
+            if (PerfCounters.Enabled) PerfCounters.PoolCreated++;
+        }
+        if (PerfCounters.Enabled) PerfCounters.PoolAcquires++;
+        if (!node.HasMeta(ActiveMeta))
+        {
+            node.SetMeta(ActiveMeta, true);
+            DebugActiveCount++;
         }
         node.Visible = true;
         // Возврат в пул завершается отложенно — метку запроса снимаем
@@ -93,6 +123,8 @@ public static class ProjectilePool
         if (!node.HasMeta(PoolKeyMeta)) { node.QueueFree(); return; }
         if (node.HasMeta(ReleasingMeta)) return;
         node.SetMeta(ReleasingMeta, true);
+        MarkInactive(node);
+        if (PerfCounters.Enabled) PerfCounters.PoolReleaseRequests++;
         node.Visible = false;
         if (node is RigidBody3D rb) rb.Freeze = true;
         // Страховка: FX-вспышки, посаженные на снаряд старым кодом,
@@ -113,5 +145,15 @@ public static class ProjectilePool
         if (!Pools.TryGetValue(id, out var stack))
             { stack = new Stack<Node3D>(); Pools[id] = stack; }
         stack.Push(node);
+        if (PerfCounters.Enabled) PerfCounters.PoolStored++;
+    }
+
+    private static void OnNodeExiting(Node3D node) => MarkInactive(node);
+
+    private static void MarkInactive(Node3D node)
+    {
+        if (!node.HasMeta(ActiveMeta)) return;
+        node.RemoveMeta(ActiveMeta);
+        DebugActiveCount = Mathf.Max(0, DebugActiveCount - 1);
     }
 }

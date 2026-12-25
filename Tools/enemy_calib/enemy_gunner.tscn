@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cdcntasejrbmw"]
+
+[ext_resource type="Script" uid="uid://bbhmovcuqna34" path="res://Tools/enemy_calib_preview.gd" id="1_prev"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="2_follower"]
+[ext_resource type="PackedScene" uid="uid://hp5e1t3ne5wf" path="res://Objects/Models/Enemies/Bandits/bandit_gunner.glb" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://chwmgk7p5rhqv" path="res://Objects/Models/Enemies/Props/wpn_bandit_pistol.glb" id="4_weapon"]
+
+[node name="EnemyCalib" type="Node3D" unique_id=173528714]
+script = ExtResource("1_prev")
+freeze = true
+
+[node name="Visual" parent="." unique_id=1776626059 instance=ExtResource("3_visual")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=827582427]
+transform = Transform3D(0.0039211395, 0.00222543, 0.008925924, 0.008587533, 0.0025934395, -0.004419086, -0.0032983192, 0.009397954, -0.00089417165, -0.06869665, 0.6612241, 0.24449797)
+script = ExtResource("2_follower")
+
+[node name="Pistol" parent="Visual/BoneFollower3D" unique_id=40012660 instance=ExtResource("4_weapon")]
+transform = Transform3D(-28.416693, 67.35794, 32.48691, 0.14866352, 34.804073, -72.03231, -74.78281, -25.526129, -12.4878845, -0.67152405, 6.9453697, 1.0728073)

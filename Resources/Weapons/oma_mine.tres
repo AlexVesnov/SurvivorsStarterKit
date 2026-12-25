@@ -1,0 +1,285 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=21 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 16
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 3
+MaxCount = 2
+PlacementCooldownSec = 10
+ActivationDelaySec = 1.5
+Note = "База (уровень 0)"
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 16
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 3
+MaxCount = 2
+PlacementCooldownSec = 9.52381
+ActivationDelaySec = 1.5
+Note = "+ 5% к скорости установки мин"
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 16
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 3
+MaxCount = 2
+PlacementCooldownSec = 9.52381
+ActivationDelaySec = 1.5
+Note = "+ 10% радиус взрыва"
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 17
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 3
+MaxCount = 2
+PlacementCooldownSec = 9.52381
+ActivationDelaySec = 1.5
+Note = "+1 урона"
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 17
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 2
+PlacementCooldownSec = 9.52381
+ActivationDelaySec = 1.5
+Note = "+ 1 отталкивание"
+
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 17
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 2
+PlacementCooldownSec = 9.070295
+ActivationDelaySec = 1.5
+Note = "+ 5% к скорости установки мин"
+
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 19
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 2
+PlacementCooldownSec = 9.070295
+ActivationDelaySec = 1.5
+Note = "+ 2 урона"
+
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 19
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 2
+PlacementCooldownSec = 8.638376
+ActivationDelaySec = 1.5
+Note = "+ 5% к скорости установки мин"
+
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 19
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 7.59
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 2
+PlacementCooldownSec = 8.638376
+ActivationDelaySec = 1.5
+Note = "+ 15% радиус взрыва"
+
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 19
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 7.59
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 2
+PlacementCooldownSec = 8.227025
+ActivationDelaySec = 1.5
+Note = "+ 5% к скорости установки мин"
+
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 21
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 7.59
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 2
+PlacementCooldownSec = 8.227025
+ActivationDelaySec = 1.5
+Note = "+ 2 урона"
+
+[sub_resource type="Resource" id="grade1_lvl5"]
+script = ExtResource("1_lvl")
+Damage = 17
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 3
+PlacementCooldownSec = 9.070295
+ActivationDelaySec = 1.5
+Note = "+ 5% к скорости установки мин | + 1 мина"
+
+[sub_resource type="Resource" id="grade1_lvl6"]
+script = ExtResource("1_lvl")
+Damage = 19
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 3
+PlacementCooldownSec = 9.070295
+ActivationDelaySec = 1.5
+Note = "+ 2 урона | + 1 мина"
+
+[sub_resource type="Resource" id="grade1_lvl7"]
+script = ExtResource("1_lvl")
+Damage = 19
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 6.6
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 3
+PlacementCooldownSec = 8.638376
+ActivationDelaySec = 1.5
+Note = "+ 5% к скорости установки мин | + 1 мина"
+
+[sub_resource type="Resource" id="grade1_lvl8"]
+script = ExtResource("1_lvl")
+Damage = 19
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 7.59
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 3
+PlacementCooldownSec = 8.638376
+ActivationDelaySec = 1.5
+Note = "+ 15% радиус взрыва | + 1 мина"
+
+[sub_resource type="Resource" id="grade1_lvl9"]
+script = ExtResource("1_lvl")
+Damage = 19
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 7.59
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 3
+PlacementCooldownSec = 8.227025
+ActivationDelaySec = 1.5
+Note = "+ 5% к скорости установки мин | + 1 мина"
+
+[sub_resource type="Resource" id="grade1_lvl10"]
+script = ExtResource("1_lvl")
+Damage = 21
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 7.59
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 3
+PlacementCooldownSec = 8.227025
+ActivationDelaySec = 1.5
+Note = "+ 2 урона | + 1 мина"
+
+[sub_resource type="Resource" id="grade2_lvl10"]
+script = ExtResource("1_lvl")
+Damage = 21
+CooldownSec = 0
+AttackRange = 0
+AreaRadius = 7.59
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 5
+PlacementCooldownSec = 8.227025
+ActivationDelaySec = 1.5
+Note = "+ 2 урона | + 1 мина | + 2 мины"
+
+[resource]
+script = ExtResource("1_cfg")
+SchemaVersion = 3
+WeaponId = "oma_mine"
+DisplayName = "Установка мин"
+Symbol = "✸"
+Slot = 0
+Price = 45
+Description = "Мины под героем: отдельные установка, активация и лимит активных мин."
+DamageType = 2
+Style = 1
+DamageScale = 3
+Tint = Color(1, 0.6, 0.25, 1)
+ModDamage = 0.0
+ModAttackSpeed = 0.0
+ModRange = 0.0
+WeaponScenePath = "res://Prefabs/Powerups/oma_mine.tscn"
+ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/oma_mine.glb"
+Grade1Price = 100
+Grade2Price = 350
+Grade1Description = "+ 1 мина"
+Grade2Description = "+ 2 мины"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
+Branch = 3

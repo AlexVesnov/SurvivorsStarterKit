@@ -34,10 +34,17 @@ public partial class UpgradeView : Control
 
     private TaskCompletionSource<ChoiceResult> _pendingTcs;
 
+    /// Витрина сейчас ждёт выбора игрока (левел-ап/сундук) — Esc-меню
+    /// GameManager в этот момент не открываем.
+    public bool IsAwaitingChoice => _pendingTcs != null && !_pendingTcs.Task.IsCompleted;
+
     /// Показать опции и ждать выбора. rerollsLeft/rerollCost > 0 —
     /// показать кнопку реролла (состояние золота проверяет вызывающий).
+    /// chestMode — карточки награды сундука (мокап 19.12): оранжевая
+    /// рамка независимо от ранга опции + строка «применяется ко всему
+    /// оружию» (усиление глобальное по экипировке).
     public Task<ChoiceResult> WaitChoiceAsync(List<LevelUpOption> options,
-        int rerollsLeft = 0, int rerollCost = 0)
+        int rerollsLeft = 0, int rerollCost = 0, bool chestMode = false)
     {
         var tcs = new TaskCompletionSource<ChoiceResult>();
         _pendingTcs = tcs;
@@ -53,9 +60,12 @@ public partial class UpgradeView : Control
             panel.ProcessMode = ProcessModeEnum.Always;
 
             panel.GetNode<Label>("MarginContainer/VBoxContainer/VBoxPlayer/Name").Text = option.Title;
-            panel.GetNode<Label>("MarginContainer/VBoxContainer/VBoxPlayer/Description").Text = option.Description;
+            panel.GetNode<Label>("MarginContainer/VBoxContainer/VBoxPlayer/Description").Text =
+                chestMode
+                    ? $"{option.Description}\n\nПрименяется ко всему оружию в экипировке."
+                    : option.Description;
             panel.GetNode<Control>("MarginContainer/VBoxContainer/VBoxEnemy").Visible = false;
-            ApplyRarityStyle(panel, option.Rarity);
+            ApplyRarityStyle(panel, chestMode ? RarityRank.Orange : option.Rarity);
 
             var captured = option;
             panel.Pressed += () =>

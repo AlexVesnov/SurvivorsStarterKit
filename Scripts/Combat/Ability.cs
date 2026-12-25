@@ -26,17 +26,13 @@ public abstract partial class Ability : Node3D
     /// готовой спинной способности).
     public float CooldownLeft => _cooldownLeft;
 
-    /// Принудительно потратить кулдаун (M6.2): рывок и удар спинного
-    /// оружия делят ОДИН кулдаун — попавший удар спины кладёт тот же
-    /// кулдаун на Dash, и наоборот.
-    protected void ForceCooldown(float sec) => _cooldownLeft = Mathf.Max(sec, 1f / 60f);
-
     protected new Player Owner => GameManager.Instance.Player;
 
     private const int InputBufferTicks = 5; // 3–5 тиков по дизайн-документу
     private float _cooldownLeft;
     private int _bufferedTicks;
     private string _castId = "";
+    protected string CurrentCastId => _castId;
     private static int _castCounter;
 
     public override void _PhysicsProcess(double delta)
@@ -121,8 +117,7 @@ public abstract partial class Ability : Node3D
             if (applied.Count > 0) info = info.WithStatuses(applied);
         }
 
-        float hpBefore = enemy.Lifepoints;
-        enemy.TakeDamages(info);
-        Owner.ApplyLifesteal(Mathf.Min(info.Amount, Mathf.Max(0f, hpBefore)));
+        var result = enemy.TakeDamages(info);
+        Owner.ApplyLifesteal(result.ActualHpRemoved);
     }
 }

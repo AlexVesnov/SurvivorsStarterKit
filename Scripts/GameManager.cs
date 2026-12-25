@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using SuperheroSurvivors.Combat;
@@ -30,6 +31,7 @@ public partial class GameManager : Node
 
     /// Комбо-ряд текущего забега (M6.2). Сбрасывается между уровнями.
     public ComboRow Row { get; private set; }
+    public ComboLoadout Combos { get; private set; }
 
     /// «Уязвимость» короткой связки ложится на цели с ComboPriority
     /// >= этого порога (мини-боссы/боссы — орда не обязана).
@@ -81,6 +83,7 @@ public partial class GameManager : Node
     private TextureRect _playerPortrait; // HUD v2 (26.11): портрет героя
     private int _kills;
     private bool _runEndedByDeath; // телеметрия: reason предыдущего забега
+    private bool _transitionInProgress;
 
     public LevelUpSystem LevelUp => _levelUp;
 
@@ -123,8 +126,16 @@ public partial class GameManager : Node
 
         RunTelemetry.Initialize();
         ItemProcs.Initialize(); // 2-7: проки предметов на шине GameEvents
+        RunState.Resetting += ResetTransientRunState;
 
         ResolveHud();
+    }
+
+    private static void ResetTransientRunState()
+    {
+        ComboSystem.ResetTransient();
+        TarSwarm.ResetForNewRun();
+        ItemProcs.ResetForNewRun();
     }
 
     /// Автолоад переживает ReloadCurrentScene: узлы HUD из прошлого забега
@@ -132,6 +143,8 @@ public partial class GameManager : Node
     /// Перепривязываемся к свежим узлам и сбрасываем состояние забега.
     private bool ResolveHud()
     {
+        // Никаких принудительных GC.Collect: переход оформлен явным
+        // lifecycle в ReloadScene, старые ссылки очищены до deferred reload.
         var hud = GetNodeOrNull(HudRootPath);
         if (hud == null) return false;
 
@@ -181,11 +194,11 @@ public partial class GameManager : Node
         EnsureArenaWalls();
 
         _levelFlow?.Dispose();
-        _levelFlow = new LevelFlow(this);
+        _levelFlow = _diagnosticsSuspendDirector ? null : new LevelFlow(this);
 
         // M6.5/арена: видимый блок (город/порт) по данным уровня цепочки.
         // Сцена перезагружается между уровнями — своп выполняется на загрузке.
-        ApplyArenaBlock(_levelFlow.CurrentLevel?.ArenaBlock ?? 1);
+        ApplyArenaBlock(_levelFlow?.CurrentLevel?.ArenaBlock ?? 1);
 
         // M4: переносим забег между уровнями — билд/HP/опыт/золото из RunState.
         ApplyRunState();
@@ -195,7 +208,7 @@ public partial class GameManager : Node
         // захвачен в RunState.Stats (портал) и восстановлен ApplyRunState —
         // повторное применение задублировало бы модификаторы.
         if (RunState.HeroPicked && !RunState.HasState)
-            HeroSpec.Apply(Player, RunState.SpecializationIndex);
+            HeroSpec.Apply(Player, RunState.HeroIndex, RunState.SpecializationIndex);
 
         // Золото (M4) и таймлайн enrage (M4) — из кода (урок дня 5).
         hud.AddChild(new GoldCounter
@@ -232,7 +245,22 @@ public partial class GameManager : Node
         if (!RunState.HasState && RunState.LevelIndex == 0
             && !Player.GetChildren().OfType<AutoWeapon>().Any())
             EquipStartWeapon();
+        RefreshComboLoadout();
+        _transitionInProgress = false;
         return true;
+    }
+
+    /// Пересоздать N−1 соседних способностей после покупки/продажи/перестановки.
+    public void RefreshComboLoadout()
+    {
+        if (Player == null || !GodotObject.IsInstanceValid(Player)) return;
+        Combos = Player.GetNodeOrNull<ComboLoadout>("ComboLoadout");
+        if (Combos == null)
+        {
+            Combos = new ComboLoadout { Name = "ComboLoadout" };
+            Player.AddChild(Combos);
+        }
+        Combos.Rebuild();
     }
 
     /// Экипировка стартового оружия первой руке (26.11): выбор сделан на
@@ -241,7 +269,7 @@ public partial class GameManager : Node
     /// (поиск по имени идёт первым).
     private void EquipStartWeapon()
     {
-        var catalog = _shopData?.Catalog;
+        var catalog = _shopData?.CatalogFor(RunState.HeroIndex);
         if (catalog == null) return;
         var config = catalog.FirstOrDefault(c => c != null
             && c.Slot == WeaponSlot.Hand && c.WeaponId == RunState.StartWeaponId)
@@ -251,6 +279,8 @@ public partial class GameManager : Node
         if (scene == null) return;
         var weapon = scene.Instantiate<AutoWeapon>();
         weapon.Config = config;
+        // Схема 2: бесплатное стартовое оружие сразу боеспособно на базе 0.
+        weapon.SetLevel(0);
         weapon.Name = string.Concat(config.WeaponId.Split('_')
             .Select(s => s.Length > 0 ? char.ToUpperInvariant(s[0]) + s[1..] : s));
         Player.AddChild(weapon);
@@ -298,6 +328,10 @@ public partial class GameManager : Node
 
         _enemyManager.TickSeparation();
 
+        // PERF-00: TickFill/GameTime/separation уже выполнены, но естественный
+        // директор, задачи и автоспавн не добавляют неконтролируемую нагрузку.
+        if (_diagnosticsSuspendDirector) return;
+
         // Элиты и мини-боссы по расписанию модели (M3).
         // M4: на финальном уровне мини-босс уровня не спавнится — там супербосс.
         if (_enemyManager.Enemies.Count < EnemyManager.MaxEnemies)
@@ -321,19 +355,29 @@ public partial class GameManager : Node
             ComboFinisher.Execute(comboResolution);
 
         _spawnTimer -= delta;
-        if (Player == null || _spawnTimer > 0 || _enemyManager.Enemies.Count >= EnemyManager.MaxEnemies) return;
+        // IsInstanceValid: в зазоре ReloadCurrentScene Player — уже мёртвый
+        // объект (не null!), без проверки спавн падает на GlobalPosition /
+        // /root/MainScene и тянет вылет (лог 20.12, переход на 3-й уровень).
+        if (Player == null || !GodotObject.IsInstanceValid(Player)
+            || _spawnTimer > 0 || _enemyManager.Enemies.Count >= EnemyManager.MaxEnemies) return;
 
         _spawnTimer = _enemyManager.SpawnInterval(GameTime, EnrageStage);
+        // Ранняя волна (решение владельца 20.12): первые 30 с уровня HP от
+        // времени не растёт (мёртвая зона в HordeHpMultiplier) — компенсируем
+        // чуть более частым спавном: ×0.85 к интервалу ≈ +2–3 врага на
+        // каждые 10 с раннего уровня (~+6–9 за 30 с против старого темпа).
+        if (GameTime < ScalingMath.EarlyGrowthDelaySec)
+            _spawnTimer *= 0.85f;
         int batch = _enemyManager.SpawnBatch(GameTime);
         for (int i = 0; i < batch; i++)
             _enemyManager.SpawnEnemy(GameTime, PlayerLevel, EnrageStage);
     }
 
     /// Призыв фазы босса: миньоны вокруг босса, текущие кривые уровня.
-    private void OnEnemyPhaseChanged(string phaseName, Vector3 position, int summonCount)
+    private void OnEnemyPhaseChanged(Enemy source, string phaseName, Vector3 position, int summonCount)
     {
         if (summonCount > 0)
-            _enemyManager.SummonMinions(position, summonCount, GameTime, PlayerLevel, EnrageStage);
+            _enemyManager.SummonMinions(source, position, summonCount, GameTime, PlayerLevel, EnrageStage);
     }
 
     private void OnPlayerDied() => _runEndedByDeath = true;
@@ -346,7 +390,10 @@ public partial class GameManager : Node
         // Баланс 18.10 (ужатие пейсинга ×0,5): ×1,5 — компенсация убийств,
         // иначе темп прокачки героя вдвое просел бы.
         float xpMult = Player != null ? 1f + Player.Stats.Final(StatType.ExperiencePercent) : 1f;
-        _levelUp?.AddXp(enemy.Experience * 1.5f * xpMult);
+        // PERF-00: уровень/оружие уже заданы билдом; всплывающая витрина
+        // ставила бы дерево на паузу и превращала бы benchmark в ожидание UI.
+        if (!_diagnosticsSuspendDirector)
+            _levelUp?.AddXp(enemy.Experience * 1.5f * xpMult);
 
         var main = GetNodeOrNull("/root/MainScene");
         if (main == null) return;
@@ -448,6 +495,7 @@ public partial class GameManager : Node
             RunState.Weapons.Add(new RunState.WeaponBuild
             {
                 NodeName = nodeName,
+                InstanceId = weapon.InstanceId,
                 ConfigPath = weapon.Config?.ResourcePath ?? "",
                 Level = weapon.Level,
                 Grade = weapon.Grade,
@@ -458,9 +506,13 @@ public partial class GameManager : Node
         RunState.Stats.Clear();
         foreach (var (stat, mod) in Player.Stats.AllModifiers())
         {
+            // Сериализуем только permanent choices. Производные эффекты
+            // предметов/оружия и временные баффы пересчитает новая сцена.
+            if (!RunState.IsPersistentStatSource(mod.SourceId)) continue;
             RunState.Stats.Add(new RunState.StatBuild
             {
                 Stat = stat,
+                SourceId = mod.SourceId,
                 Additive = mod.Additive,
                 Multiplicative = mod.Multiplicative,
             });
@@ -470,7 +522,7 @@ public partial class GameManager : Node
         RunState.PlayerLevel = _levelUp?.Level ?? 1;
         RunState.Xp = _levelUp?.XpCurrent ?? 0f;
         // Комбо-план: убрали/получили оружие — план приводим к экипировке.
-        RunState.SyncComboOrder(RunState.Weapons.Select(w => NodeNameToWeaponId(w)));
+        RunState.SyncComboOrder(RunState.Weapons.Select(w => w.InstanceId));
         RunState.MarkCaptured();
     }
 
@@ -512,8 +564,10 @@ public partial class GameManager : Node
         // занятые ноды — иначе при двух одинаковых оружиях фолбэк по
         // ConfigPath мог бы применить уровень одного экземпляра другому.
         var restored = new HashSet<AutoWeapon>();
+        int restoreIndex = 0;
         foreach (var build in RunState.Weapons)
         {
+            restoreIndex++;
             // Сначала ищем по имени ноды (переживает эволюцию: эволюция
             // переиспользует сцену базового оружия), потом по конфигу,
             // потом создаём ноду — M5: оружие куплено в магазине, в свежей
@@ -534,6 +588,8 @@ public partial class GameManager : Node
                 if (scene == null) continue;
                 weapon = scene.Instantiate<AutoWeapon>();
                 weapon.Config = config;
+                weapon.SetInstanceId(!string.IsNullOrEmpty(build.InstanceId)
+                    ? build.InstanceId : $"restored_{restoreIndex}_{NodeNameToWeaponId(build)}");
                 // force_readable_name: конфликт «Grom»/«Grom» получит «Grom2»,
                 // а не служебное «@Node3D@N» — дубликат переживёт уровень.
                 if (!serviceName) weapon.Name = build.NodeName;
@@ -544,28 +600,42 @@ public partial class GameManager : Node
             // (баг: покупка двух одинаковых оружий, второе пропадало на
             // следующем уровне).
             restored.Add(weapon);
+            weapon.SetInstanceId(!string.IsNullOrEmpty(build.InstanceId)
+                ? build.InstanceId : $"restored_{restoreIndex}_{NodeNameToWeaponId(build)}");
 
-            // Дизайн v2.1: грейд ДО цикла — иначе гейты 5/10/15 остановят
+            // Дизайн v2.1: грейд ДО цикла — иначе гейты 5/10 остановят
             // восстановление оружия за границами.
             weapon.SetGrade(build.Grade);
             weapon.InvestedGold = build.InvestedGold; // 2-8: вложения переживают уровень
+            // Стартовое оружие 0 уровня: свежая сцена создаёт его с ур. 1
+            // (дефолт конструктора) — возвращаем «спящее» состояние явно,
+            // цикл Upgrade() ниже с нулевым билдом не крутится сам.
+            if (build.Level == 0) weapon.SetLevel(0);
 
             int guard = 0; // защита от рассинхрона данных: не крутим вечно
             while (weapon.Level < build.Level && guard++ < 25)
                 weapon.Upgrade();
         }
 
+        RunState.Stats.RemoveAll(build => !RunState.IsPersistentStatSource(build.SourceId));
+        // Свежий герой и восстановленное оружие могут уже создать свои
+        // модификаторы. Удаляем только источники из снимка, затем восстанавливаем
+        // весь мультисет: ни случайных GUID, ни накопления копий между уровнями.
+        foreach (string sourceId in RunState.Stats.Select(build => build.SourceId).Distinct())
+            Player.Stats.RemoveModifiersFrom(sourceId);
         foreach (var build in RunState.Stats)
             Player.Stats.AddModifier(build.Stat,
-                new StatModifier(System.Guid.NewGuid().ToString("N")[..8], build.Additive, build.Multiplicative));
+                new StatModifier(build.SourceId, build.Additive, build.Multiplicative));
 
+        // Динамические предметы восстанавливаются из ItemCopies, а не из Stats.
+        ItemDynamics.Refresh(Player);
         _levelUp?.Restore(RunState.PlayerLevel, RunState.Xp);
 
         float health = RunState.Health > 0f ? RunState.Health : Player.Stats.Final(StatType.MaxHealth);
         Player.SetHealth(health);
         GameEvents.RaiseGoldChanged(RunState.Gold);
         // План комбо: свежий уровень — свежая экипировка, приводим порядок.
-        RunState.SyncComboOrder(Player.GetChildren().OfType<AutoWeapon>().Select(w => w.WeaponId));
+        RunState.SyncComboOrder(Player.GetChildren().OfType<AutoWeapon>().Select(w => w.InstanceId));
         UpdateLifeBar();
     }
 
@@ -580,7 +650,29 @@ public partial class GameManager : Node
 
     public void ReloadScene()
     {
-        GetTree().ReloadCurrentScene();
+        if (_transitionInProgress) return;
+        _transitionInProgress = true;
+
+        // Автолоад переживает сцену: сначала разрываем подписки и ссылки на
+        // старые ноды, затем просим reload deferred, вне текущего callback.
+        GameEvents.EnemyDied -= OnEnemyDiedHud;
+        _levelFlow?.Dispose();
+        _levelFlow = null;
+        _levelUp = null;
+        _upgradeView = null;
+        Combos = null;
+        Player = null;
+        _gameTimeLabel = null;
+        _playerXpBar = null;
+        _playerLifeBar = null;
+        _playerLevelLabel = null;
+        _playerKillsLabel = null;
+        _playerPortrait = null;
+        ComboSystem.ResetTransient();
+        TarSwarm.ResetForNewRun();
+        VfxRouter.ResetForSceneChange();
+        GetTree().Paused = false;
+        GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
     }
 
     // ── M5: магазин между уровнями ──────────────────────────────────────
@@ -594,6 +686,89 @@ public partial class GameManager : Node
     }
 
     // ── M6.5: отладка блоков (мосты для headless-чеков, как F9/F10) ──────
+
+    /// Диагностический снимок для GDScript: чистые C# RunState/StatBlock и
+    /// неэкспортированные свойства AutoWeapon иначе недоступны из Variant.
+    /// Только чтение; боевые формулы и восстановление состояния не меняет.
+    public Godot.Collections.Dictionary GetRunStateSnapshot()
+    {
+        var weapons = new Godot.Collections.Array<Godot.Collections.Dictionary>();
+        var stats = new Godot.Collections.Array<Godot.Collections.Dictionary>();
+        var finals = new Godot.Collections.Dictionary();
+        if (Player != null && GodotObject.IsInstanceValid(Player))
+        {
+            foreach (var weapon in Player.GetChildren().OfType<AutoWeapon>().OrderBy(w => w.Name.ToString()))
+            {
+                var current = weapon.Current;
+                weapons.Add(new Godot.Collections.Dictionary
+                {
+                    ["node_name"] = weapon.Name.ToString(),
+                    ["weapon_id"] = weapon.WeaponId,
+                    ["config_path"] = weapon.Config?.ResourcePath ?? "",
+                    ["level"] = weapon.Level,
+                    ["grade"] = weapon.Grade,
+                    ["invested_gold"] = weapon.InvestedGold,
+                    ["current"] = new Godot.Collections.Dictionary
+                    {
+                        ["damage"] = current.Damage,
+                        ["cooldown"] = current.CooldownSec,
+                        ["range"] = current.AttackRange,
+                        ["area"] = current.AreaRadius,
+                        ["amount"] = current.Amount,
+                        ["projectile_speed"] = current.ProjectileSpeed,
+                        ["lifetime"] = current.Lifetime,
+                        ["crit_chance"] = current.CritChanceBonus,
+                        ["crit_multiplier"] = current.CritMultiplier,
+                        ["knockback"] = current.Knockback,
+                        ["pierce"] = current.Pierce,
+                        ["bounces"] = current.Bounces,
+                        ["seek_radius"] = current.SeekRadius,
+                        ["arc"] = current.ArcAngle,
+                    },
+                });
+            }
+            foreach (var (stat, mod) in Player.Stats.AllModifiers()
+                .OrderBy(x => x.Stat.ToString()).ThenBy(x => x.Mod.SourceId))
+            {
+                stats.Add(new Godot.Collections.Dictionary
+                {
+                    ["stat"] = stat.ToString(), ["source_id"] = mod.SourceId,
+                    ["additive"] = mod.Additive, ["multiplicative"] = mod.Multiplicative,
+                });
+            }
+            foreach (StatType stat in Enum.GetValues<StatType>())
+                finals[stat.ToString()] = Player.Stats.Final(stat);
+        }
+        return new Godot.Collections.Dictionary
+        {
+            ["level_index"] = RunState.LevelIndex,
+            ["player_level"] = PlayerLevel,
+            ["health"] = Player?.CurrentHealth ?? 0f,
+            ["gold"] = RunState.Gold,
+            ["weapons"] = weapons,
+            ["stats"] = stats,
+            ["final_stats"] = finals,
+            ["scene_instance_id"] = (long)(GetTree().CurrentScene?.GetInstanceId() ?? 0),
+        };
+    }
+
+    /// Детерминированная исходная точка integration-харнесса переходов.
+    /// Не используется игрой: создаёт оружие, один модификатор и RunState.
+    public void DebugPrepareTransitionBaseline(string configPath, int level, int grade, int investedGold)
+    {
+        if (Player == null || !GodotObject.IsInstanceValid(Player)) return;
+        var config = GD.Load<WeaponConfig>(configPath);
+        var scene = config != null ? GD.Load<PackedScene>(config.WeaponScenePath) : null;
+        if (scene == null) return;
+        var weapon = scene.Instantiate<AutoWeapon>();
+        weapon.Config = config;
+        Player.AddChild(weapon, forceReadableName: true);
+        weapon.SetGrade(grade);
+        weapon.SetLevel(level);
+        weapon.InvestedGold = investedGold;
+        Player.Stats.AddModifier(StatType.MaxHealth, new StatModifier("debug_transition", 25f, 1f));
+        CaptureRunState();
+    }
 
     /// Прыжок по цепочке уровней (0-based): захват состояния и перезагрузка
     /// сцены. Без прохождения — проверяем концы блоков и финал.
@@ -648,6 +823,83 @@ public partial class GameManager : Node
         CaptureRunState();
         RunTelemetry.Flush("level_complete");
         ReloadScene();
+    }
+
+    // ── Esc-меню паузы (запрос владельца 19.12): дублирует главное меню ────
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
+        if (key.Keycode != Key.Escape) return;
+        // Меню открыто — Esc закрывает его.
+        if (_pauseMenu != null && GodotObject.IsInstanceValid(_pauseMenu))
+        {
+            ClosePauseMenu();
+            return;
+        }
+        // Витрина левел-апа и выбор награды сундука — там висит ожидание
+        // выбора, Esc туда лезть не должен. Магазин — можно (запрос 19.12).
+        if (IsLevelUpActive) return;
+        if (_upgradeView != null && _upgradeView.IsAwaitingChoice) return;
+        if (Player == null || !GodotObject.IsInstanceValid(Player)) return;
+        OpenPauseMenu();
+    }
+
+    private Control _pauseMenu;
+    private bool _pausedBeforeMenu; // магазин держит паузу — вернуть как было
+
+    private void OpenPauseMenu()
+    {
+        _pausedBeforeMenu = GetTree().Paused;
+        GetTree().Paused = true;
+        _pauseMenu = new Control { ProcessMode = ProcessModeEnum.Always, ZIndex = 400 };
+        // Родитель — корневое окно, а не GameManager (Node): Control под
+        // не-Control не получает размер и меню рисовалось в углу 0×0.
+        _pauseMenu.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        var dim = ComicTheme.Dim(0.72f);
+        _pauseMenu.AddChild(dim);
+        dim.GuiInput += (@event) =>
+        {
+            if (@event is InputEventMouseButton { Pressed: true }) ClosePauseMenu();
+        };
+
+        var panel = ComicTheme.Card(ComicTheme.Blue, new Vector2(420, 380));
+        panel.SetAnchorsPreset(Control.LayoutPreset.Center);
+        panel.OffsetLeft = -210; panel.OffsetRight = 210;
+        panel.OffsetTop = -190; panel.OffsetBottom = 190;
+        _pauseMenu.AddChild(panel);
+
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 14);
+        panel.AddChild(box);
+        box.AddChild(ComicTheme.Banner("ПАУЗА", 34));
+
+        var resume = ComicTheme.ComicButton("ПРОДОЛЖИТЬ", ComicTheme.Green, 22, minWidth: 300);
+        resume.Pressed += ClosePauseMenu;
+        box.AddChild(resume);
+
+        var mainMenu = ComicTheme.ComicButton("ГЛАВНОЕ МЕНЮ", ComicTheme.Blue, 22, minWidth: 300);
+        mainMenu.Pressed += () =>
+        {
+            GetTree().Paused = false;
+            _pauseMenu = null; // сцена уходит вместе с меню
+            GetTree().ChangeSceneToFile("res://Scenes/main_menu.tscn");
+        };
+        box.AddChild(mainMenu);
+
+        var quit = ComicTheme.ComicButton("ВЫЙТИ ИЗ ИГРЫ", ComicTheme.Red, 22, minWidth: 300);
+        quit.Pressed += () => GetTree().Quit();
+        box.AddChild(quit);
+
+        GetTree().Root.AddChild(_pauseMenu);
+    }
+
+    private void ClosePauseMenu()
+    {
+        if (_pauseMenu != null && GodotObject.IsInstanceValid(_pauseMenu))
+            _pauseMenu.QueueFree();
+        _pauseMenu = null;
+        GetTree().Paused = _pausedBeforeMenu; // магазин — с паузой, бой — без
     }
 
     public Enemy NearestEnemy(Vector3 from) => _enemyManager.Nearest(from);
@@ -806,7 +1058,7 @@ public partial class GameManager : Node
     }
 
     /// HUD v2 (26.11): счётчик убийств в правом верхнем углу.
-    private void OnEnemyDiedHud(Enemy _, DamageInfo _info)
+    private void OnEnemyDiedHud(Enemy _, DamageResult _result)
     {
         _kills++;
         if (_playerKillsLabel != null && GodotObject.IsInstanceValid(_playerKillsLabel))

@@ -174,22 +174,23 @@ public static class RunTelemetry
         SpawnedAt[enemy] = now;
     }
 
-    private static void OnEnemyDamaged(Enemy enemy, DamageInfo info)
+    private static void OnEnemyDamaged(Enemy enemy, DamageResult result)
     {
+        var info = result.Info;
         if (!GodotObject.IsInstanceValid(enemy)) return;
         if (info.SourceId == ComboSystem.ExecuteSourceId)
         {
-            _comboDamage += info.Amount;
+            _comboDamage += result.ActualHpRemoved;
             return; // казнь — не игровой DPS, считаем отдельно
         }
         if (info.SourceId == "enemy") return; // урон ВРАГА по... не бывает, страховка
-        _damageDealt += info.Amount;
-        if (info.Amount > _maxHit) _maxHit = info.Amount; // рекордный удар (экран итогов)
+        _damageDealt += result.ActualHpRemoved;
+        if (result.ActualHpRemoved > _maxHit) _maxHit = result.ActualHpRemoved; // рекордный удар (экран итогов)
         string cls = enemy.Class.ToString();
-        DamageByClass[cls] = DamageByClass.TryGetValue(cls, out float v) ? v + info.Amount : info.Amount;
+        DamageByClass[cls] = DamageByClass.TryGetValue(cls, out float v) ? v + result.ActualHpRemoved : result.ActualHpRemoved;
     }
 
-    private static void OnEnemyDied(Enemy enemy, DamageInfo info)
+    private static void OnEnemyDied(Enemy enemy, DamageResult result)
     {
         if (!GodotObject.IsInstanceValid(enemy)) return;
         string cls = enemy.Class.ToString();

@@ -21,10 +21,13 @@ public static class ComboEffects
         if (gm == null || player == null || resolution == null) return false;
 
         var weapon = player.GetChildren().OfType<AutoWeapon>()
-            .FirstOrDefault(w => w.WeaponId == resolution.LastWeaponId);
-        var ability = weapon?.ActiveAbility;
-        var cfg = ability?.Config;
-        if (weapon == null || cfg == null) return false;
+            .FirstOrDefault(w => w.InstanceId == resolution.LastWeaponInstanceId);
+        if (weapon == null) return false;
+        var cfg = gm.Combos?.Abilities
+            .LastOrDefault(a => a.Second.InstanceId == resolution.LastWeaponInstanceId)?.Config;
+        if (cfg == null && !string.IsNullOrEmpty(weapon.Config.AbilityConfigPath))
+            cfg = GD.Load<AbilityConfig>(weapon.Config.AbilityConfigPath);
+        if (cfg == null) return false;
 
         // Цель эффекта — сильнейший враг в радиусе финишера (приоритет,
         // внутри приоритета — ближний). Эффекты реестра про босса: пусть
@@ -320,9 +323,8 @@ public static class ComboEffects
         if (enemy == null || !GodotObject.IsInstanceValid(enemy) || player == null) return;
         // M8.2: % урона героя — аддитивный (×(1 + v)), не множитель.
         float amount = baseAmount * (1f + player.Stats.Final(StatType.Damage));
-        float hpBefore = enemy.Lifepoints;
-        enemy.TakeDamages(DamageInfo.Ability("combo_effect", amount, type));
-        player.ApplyLifesteal(Mathf.Min(amount, Mathf.Max(0f, hpBefore)));
+        var result = enemy.TakeDamages(DamageInfo.Ability("combo_effect", amount, type));
+        player.ApplyLifesteal(result.ActualHpRemoved);
     }
 
     private static void Announce(AbilityConfig cfg, Player player, Color tint)

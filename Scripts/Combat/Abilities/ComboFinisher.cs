@@ -20,25 +20,18 @@ public static class ComboFinisher
     {
         var gm = GameManager.Instance;
         var player = gm?.Player;
-        if (gm == null || player == null || resolution == null) return;
+        if (gm == null || player == null || resolution == null || resolution.Length < 2) return;
         var tuning = gm.ComboTuning;
         if (tuning == null) return;
 
         var weapon = player.GetChildren().OfType<AutoWeapon>()
-            .FirstOrDefault(w => w.WeaponId == resolution.LastWeaponId);
+            .FirstOrDefault(w => w.InstanceId == resolution.LastWeaponInstanceId);
         float baseDamage = weapon?.Current.Damage ?? 0f;
         if (baseDamage <= 0f) return;
         var damageType = weapon?.Config.DamageType ?? DamageType.Kinetic;
 
         switch (resolution.Length)
         {
-            case 1:
-            {
-                // Одиночный каст: добиваем до полной базы по целям в радиусе способности.
-                foreach (var enemy in EnemiesInRadius(player, tuning.FinisherRadius))
-                    Hit(enemy, baseDamage * (float)tuning.SingleComp, damageType, player);
-                break;
-            }
             case 2:
             case 3:
             {
@@ -82,8 +75,7 @@ public static class ComboFinisher
     {
         if (enemy == null || !GodotObject.IsInstanceValid(enemy)) return;
         float amount = baseAmount * (1f + player.Stats.Final(StatType.Damage));
-        float hpBefore = enemy.Lifepoints;
-        enemy.TakeDamages(DamageInfo.Ability("combo_finisher", amount, type));
-        player.ApplyLifesteal(Mathf.Min(amount, Mathf.Max(0f, hpBefore)));
+        var result = enemy.TakeDamages(DamageInfo.Ability("combo_finisher", amount, type));
+        player.ApplyLifesteal(result.ActualHpRemoved);
     }
 }

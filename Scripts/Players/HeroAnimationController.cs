@@ -15,7 +15,7 @@ namespace SuperheroSurvivors.Players;
 /// — полнотелые клипы (смерть) глушат слой: _dead замирает.
 /// Сидит на ноде Visual. Ротацией визуала владеет только он (Player.cs
 /// больше не делает LookAt по скорости, когда HasAnimations).
-public partial class HeroAnimationController : Node3D
+public partial class HeroAnimationController : Node3D, IHeroAnimController
 {
     [Export] public float LocomotionFadeSec { get; set; } = 0.25f;
     [Export] public float MoveThresholdMps { get; set; } = 0.5f;

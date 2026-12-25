@@ -42,11 +42,7 @@ public class LevelUpSystem
     /// Новая — квадратичная: 18 на 2-м, 110 на 5-м, 405 на 10-м, 740 на 15-м.
     /// Прокачка замедляется внутри уровня, плотность орды (ScalingModel)
     /// компенсирует темп — ровно как в VS/Brotato (исследование-скейлинга 3.2).
-    public static float XpForLevel(int level)
-    {
-        float l = Mathf.Max(level, 1);
-        return 5f + 10f * l + 3f * l * l;
-    }
+    public static float XpForLevel(int level) => XpMath.Threshold(level);
 
     public void AddXp(float value)
     {
@@ -98,8 +94,10 @@ public class LevelUpSystem
 
         picked.Apply(_gameManager.Player);
 
+        // Порог снимаем один раз, остаток не обнуляем. При большом пакете XP
+        // следующий выбор использует уже новый уровень и новый порог.
+        _xp = XpMath.ConsumeThreshold(_xp, Level);
         Level++;
-        _xp = 0;
         _needed = XpForLevel(Level);
         GameEvents.RaiseLevelChanged(Level);
         GameEvents.RaiseXpChanged(_xp, _needed);

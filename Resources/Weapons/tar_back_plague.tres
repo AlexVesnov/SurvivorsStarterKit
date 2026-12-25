@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 6
+CooldownSec = 4
+AttackRange = 14
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "До двух чумных зон у врагов: тикающий урон и стаки яда."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 6.48
+CooldownSec = 3.88
+AttackRange = 14.28
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 6.9984
+CooldownSec = 3.7636
+AttackRange = 14.56
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 7.5583
+CooldownSec = 3.6507
+AttackRange = 14.84
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 8.1629
+CooldownSec = 3.5412
+AttackRange = 15.12
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 8.816
+CooldownSec = 3.4349
+AttackRange = 15.4
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 9.5212
+CooldownSec = 3.3319
+AttackRange = 15.68
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 10.2829
+CooldownSec = 3.2319
+AttackRange = 15.96
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 11.1056
+CooldownSec = 3.135
+AttackRange = 16.24
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 11.994
+CooldownSec = 3.0409
+AttackRange = 16.52
+AreaRadius = 3
+Amount = 2
+Lifetime = 3
+TickInterval = 0.5
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "tar_back_plague"
+DisplayName = "Чумная зона"
+Symbol = "☣"
+Slot = 2
+Price = 150
+Description = "До двух чумных зон у врагов: тикающий урон и стаки яда."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.62, 0.42, 0.85, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/tar_back_plague.tscn"
+ModelPath = ""
+Branch = 2
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

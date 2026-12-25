@@ -2,21 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://66myqsydqfhx"
-path.s3tc="res://.godot/imported/fx_smoke.png-34c65993c8de364d440b466dd4fc5c2e.s3tc.ctex"
+uid="uid://dpfhqg5xlmtgg"
+path="res://.godot/imported/fx_smoke.png-34c65993c8de364d440b466dd4fc5c2e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://Objects/Textures/Fx/fx_smoke.png"
-dest_files=["res://.godot/imported/fx_smoke.png-34c65993c8de364d440b466dd4fc5c2e.s3tc.ctex"]
+dest_files=["res://.godot/imported/fx_smoke.png-34c65993c8de364d440b466dd4fc5c2e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

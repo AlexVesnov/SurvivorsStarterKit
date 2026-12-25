@@ -1,211 +1,264 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=21 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 8
+CooldownSec = 0.6
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 6
+DamageFalloff = 0.75
+Note = "База (уровень 0)"
 
 [sub_resource type="Resource" id="lvl1"]
 script = ExtResource("1_lvl")
-Damage = 12.0
-CooldownSec = 0.55
-AttackRange = 2.6
+Damage = 9
+CooldownSec = 0.6
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
 Bounces = 2
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = "Быстрые удары, разряд перескакивает на 2 соседей."
+SeekRadius = 6
+DamageFalloff = 0.75
+Note = "+1 урон"
+
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
-Damage = 12.0
-CooldownSec = 0.55
-AttackRange = 2.6
-Bounces = 3
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = "Цепь длиннее: 3 соседа."
+Damage = 9
+CooldownSec = 0.571429
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 6
+DamageFalloff = 0.75
+Note = "+ 5% к скорости атаки"
+
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
-Damage = 16.0
-CooldownSec = 0.55
-AttackRange = 2.6
-Bounces = 3
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = "Больше урон."
+Damage = 9
+CooldownSec = 0.571429
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 7
+DamageFalloff = 0.75
+Note = "+1 м к отскоку"
+
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
-Damage = 16.0
-CooldownSec = 0.42
-AttackRange = 2.6
-Bounces = 3
-SeekRadius = 4.0
+Damage = 9
+CooldownSec = 0.571429
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 7
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = "Серии чаще."
+Note = "+5% к падению урона по цепи"
+
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
-Damage = 20.0
-CooldownSec = 0.42
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
+Damage = 10
+CooldownSec = 0.571429
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 7
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = "Цепь перескакивает на 5 соседей."
+Note = "+1 урон"
+
 [sub_resource type="Resource" id="lvl6"]
 script = ExtResource("1_lvl")
-Damage = 22.0
-CooldownSec = 0.39
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
+Damage = 10
+CooldownSec = 0.534045
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 7
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
+Note = "+7% скорости атаки"
+
 [sub_resource type="Resource" id="lvl7"]
 script = ExtResource("1_lvl")
-Damage = 24.0
-CooldownSec = 0.37
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
+Damage = 10
+CooldownSec = 0.534045
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 9
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
+Note = "+2 м к отскоку"
+
 [sub_resource type="Resource" id="lvl8"]
 script = ExtResource("1_lvl")
-Damage = 26.0
-CooldownSec = 0.34
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
+Damage = 12
+CooldownSec = 0.534045
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 9
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
+Note = "+ 2 урона"
+
 [sub_resource type="Resource" id="lvl9"]
 script = ExtResource("1_lvl")
-Damage = 28.0
-CooldownSec = 0.32
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
+Damage = 12
+CooldownSec = 0.534045
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 9
+DamageFalloff = 0.87
+Note = "+7% к падению урона по цепи"
+
 [sub_resource type="Resource" id="lvl10"]
 script = ExtResource("1_lvl")
-Damage = 30.0
-CooldownSec = 0.3
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl11"]
+Damage = 12
+CooldownSec = 0.534045
+AttackRange = 7
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 2
+SeekRadius = 9
+DamageFalloff = 0.87
+Note = "+ 1 м дальность"
+
+[sub_resource type="Resource" id="grade1_lvl5"]
 script = ExtResource("1_lvl")
-Damage = 32.0
-CooldownSec = 0.28
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
+Damage = 10
+CooldownSec = 0.571429
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 3
+SeekRadius = 7
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl12"]
+Note = "+1 урон | + 1 отскок"
+
+[sub_resource type="Resource" id="grade1_lvl6"]
 script = ExtResource("1_lvl")
-Damage = 34.0
-CooldownSec = 0.26
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
+Damage = 10
+CooldownSec = 0.534045
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 3
+SeekRadius = 7
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl13"]
+Note = "+7% скорости атаки | + 1 отскок"
+
+[sub_resource type="Resource" id="grade1_lvl7"]
 script = ExtResource("1_lvl")
-Damage = 36.0
-CooldownSec = 0.24
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
+Damage = 10
+CooldownSec = 0.534045
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 3
+SeekRadius = 9
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl14"]
+Note = "+2 м к отскоку | + 1 отскок"
+
+[sub_resource type="Resource" id="grade1_lvl8"]
 script = ExtResource("1_lvl")
-Damage = 38.0
-CooldownSec = 0.23
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
+Damage = 12
+CooldownSec = 0.534045
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 3
+SeekRadius = 9
 DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl15"]
+Note = "+ 2 урона | + 1 отскок"
+
+[sub_resource type="Resource" id="grade1_lvl9"]
 script = ExtResource("1_lvl")
-Damage = 40.0
-CooldownSec = 0.21
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl16"]
+Damage = 12
+CooldownSec = 0.534045
+AttackRange = 6
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 3
+SeekRadius = 9
+DamageFalloff = 0.87
+Note = "+7% к падению урона по цепи | + 1 отскок"
+
+[sub_resource type="Resource" id="grade1_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 42.0
-CooldownSec = 0.2
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl17"]
+Damage = 12
+CooldownSec = 0.534045
+AttackRange = 7
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Bounces = 3
+SeekRadius = 9
+DamageFalloff = 0.87
+Note = "+ 1 м дальность | + 1 отскок"
+
+[sub_resource type="Resource" id="grade2_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 44.0
-CooldownSec = 0.19
-AttackRange = 2.6
+Damage = 12
+CooldownSec = 0.534045
+AttackRange = 7
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
 Bounces = 5
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl18"]
-script = ExtResource("1_lvl")
-Damage = 46.0
-CooldownSec = 0.17
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl19"]
-script = ExtResource("1_lvl")
-Damage = 48.0
-CooldownSec = 0.16
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl20"]
-script = ExtResource("1_lvl")
-Damage = 50.0
-CooldownSec = 0.15
-AttackRange = 2.6
-Bounces = 5
-SeekRadius = 4.0
-DamageFalloff = 0.8
-Knockback = 4.0
-Note = ""
+SeekRadius = 9
+DamageFalloff = 0.87
+Note = "+ 1 м дальность | + 1 отскок | + 2 отскока"
 
 [resource]
 script = ExtResource("1_cfg")
+SchemaVersion = 3
 WeaponId = "electro_sabres"
 DisplayName = "Электросабли"
 Symbol = "ϟ"
@@ -214,13 +267,20 @@ Price = 25
 Description = "Быстрые серии ударов, разряд перескакивает на соседей."
 DamageType = 2
 Style = 0
-DamageScale = 2
+DamageScale = 0
 Tint = Color(0.4, 0.8, 1, 1)
-GradeEffect = 9
-GradeEffectParam1 = 1.0
-GradeEffectParam2 = 0.5
+ModDamage = 1.0
+ModAttackSpeed = 0.75
+ModRange = 0.5
 WeaponScenePath = "res://Prefabs/Powerups/electro_sabres.tscn"
 ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_electro_sabres.glb"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Grade1Price = 100
+Grade2Price = 350
+Grade1Description = "+ 1 отскок"
+Grade2Description = "+ 2 отскока"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
 Branch = 1
 AbilityConfigPath = "res://Resources/Abilities/electro_sabres.tres"

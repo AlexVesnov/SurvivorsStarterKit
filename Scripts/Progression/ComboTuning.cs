@@ -9,7 +9,7 @@ namespace SuperheroSurvivors.Progression;
 public partial class ComboTuning : Resource
 {
     [Export] public double WindowSec { get; set; } = 1.5;
-    [Export] public int MaxHits { get; set; } = 5;
+    [Export] public int MaxHits { get; set; } = 4;
     [Export] public double GreenBonus { get; set; } = 0.075;
     [Export] public double YellowBonus { get; set; } = 0.0;
     [Export] public double RedBonus { get; set; } = -0.075;

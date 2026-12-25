@@ -21,7 +21,7 @@ public static class ItemProcs
         if (_subscribed) return; // шина статическая: двойная подписка после перезагрузки сцены смертельна
         _subscribed = true;
 
-        GameEvents.PlayerDodged += () => Fire(ItemProcTrigger.OnDodge);
+        GameEvents.PlayerDodged += _ => Fire(ItemProcTrigger.OnDodge);
         GameEvents.EnemyDied += (enemy, info) =>
         {
             if (info.IsCrit) Fire(ItemProcTrigger.OnCritKill);
@@ -37,6 +37,12 @@ public static class ItemProcs
         {
             if (amount > 0f) Fire(ItemProcTrigger.OnPlayerDamaged);
         };
+    }
+
+    public static void ResetForNewRun()
+    {
+        _onceUsed.Clear();
+        _executing = false;
     }
 
     /// Все проки с триггером T из купленных предметов: по броску на каждый

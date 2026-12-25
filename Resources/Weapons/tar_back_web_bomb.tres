@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[sub_resource type="Resource" id="sta"]
+script = ExtResource("1_sta")
+Type = 3
+Chance = 1
+DurationSec = 2
+Stacks = 1
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 15
+CooldownSec = 3.5
+AttackRange = 16
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Навесной бросок бомбы: взрыв по площади и замедление."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 16.2
+CooldownSec = 3.395
+AttackRange = 16.32
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 17.496
+CooldownSec = 3.2931
+AttackRange = 16.64
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 18.8957
+CooldownSec = 3.1944
+AttackRange = 16.96
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 20.4073
+CooldownSec = 3.0985
+AttackRange = 17.28
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 22.0399
+CooldownSec = 3.0056
+AttackRange = 17.6
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 23.8031
+CooldownSec = 2.9154
+AttackRange = 17.92
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 25.7074
+CooldownSec = 2.8279
+AttackRange = 18.24
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 27.764
+CooldownSec = 2.7431
+AttackRange = 18.56
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 29.9851
+CooldownSec = 2.6608
+AttackRange = 18.88
+AreaRadius = 2.5
+ProjectileSpeed = 14
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "tar_back_web_bomb"
+DisplayName = "Паутинная бомба"
+Symbol = "●"
+Slot = 2
+Price = 150
+Description = "Навесной бросок бомбы: взрыв по площади и замедление."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.62, 0.42, 0.85, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/tar_back_web_bomb.tscn"
+ModelPath = ""
+Branch = 0
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

@@ -1,0 +1,247 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\crime_king\\Dwarf Walk.fbx",
+  "carrier_clip_name": null,
+  "max_tex_size": 1024,
+  "metallic_zero": true,
+  "apply_transform": true,
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\crime_king\\crime_king.glb",
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\crime_king",
+  "clips": [
+    {
+      "name": "walk",
+      "file": "Dwarf Walk.fbx",
+      "loop": true
+    },
+    {
+      "name": "idle",
+      "file": "Idle.fbx",
+      "loop": true
+    },
+    {
+      "name": "walk_back",
+      "file": "Unarmed Walk Back.fbx",
+      "loop": true
+    },
+    {
+      "name": "strafe_left",
+      "file": "Left Strafe Walking.fbx",
+      "loop": true
+    },
+    {
+      "name": "strafe_right",
+      "file": "Right Strafe Walking.fbx",
+      "loop": true
+    },
+    {
+      "name": "death",
+      "file": "Dying.fbx",
+      "loop": false
+    }
+  ],
+  "pin_bones": {
+    "mixamorig:RightArm": [
+      0.58507,
+      0.80068,
+      0.0,
+      0.12888
+    ],
+    "mixamorig:RightForeArm": [
+      0.99165,
+      0.12892,
+      -0.0,
+      0.00294
+    ],
+    "mixamorig:RightHand": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mixamorig:LeftArm": [
+      0.52952,
+      0.56486,
+      -0.0,
+      0.63289
+    ],
+    "mixamorig:LeftForeArm": [
+      0.99537,
+      0.09513,
+      -0.0,
+      0.01353
+    ],
+    "mixamorig:LeftHand": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mixamorig:RightHandIndex1": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandIndex2": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandIndex3": [
+      0.76604,
+      0.64279,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandMiddle1": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandMiddle2": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandMiddle3": [
+      0.76604,
+      0.64279,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandRing1": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandRing2": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandRing3": [
+      0.76604,
+      0.64279,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandPinky1": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandPinky2": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandPinky3": [
+      0.76604,
+      0.64279,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandThumb1": [
+      0.86603,
+      0.5,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:RightHandThumb2": [
+      0.86603,
+      0.5,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandIndex1": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandIndex2": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandIndex3": [
+      0.76604,
+      0.64279,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandMiddle1": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandMiddle2": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandMiddle3": [
+      0.76604,
+      0.64279,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandRing1": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandRing2": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandRing3": [
+      0.76604,
+      0.64279,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandPinky1": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandPinky2": [
+      0.70711,
+      0.70711,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandPinky3": [
+      0.76604,
+      0.64279,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandThumb1": [
+      0.86603,
+      0.5,
+      -0.0,
+      -0.0
+    ],
+    "mixamorig:LeftHandThumb2": [
+      0.86603,
+      0.5,
+      -0.0,
+      -0.0
+    ]
+  }
+}

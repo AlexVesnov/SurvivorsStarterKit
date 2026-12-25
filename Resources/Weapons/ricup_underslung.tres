@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 15
+CooldownSec = 4
+AttackRange = 10
+AreaRadius = 2.5
+Note = "Подствольный гранатомёт: периодически выстрел гранатой (только с автоматом)."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 16.2
+CooldownSec = 3.88
+AttackRange = 10.2
+AreaRadius = 2.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 17.496
+CooldownSec = 3.7636
+AttackRange = 10.4
+AreaRadius = 2.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 18.8957
+CooldownSec = 3.6507
+AttackRange = 10.6
+AreaRadius = 2.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 20.4073
+CooldownSec = 3.5412
+AttackRange = 10.8
+AreaRadius = 2.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 22.0399
+CooldownSec = 3.4349
+AttackRange = 11
+AreaRadius = 2.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 23.8031
+CooldownSec = 3.3319
+AttackRange = 11.2
+AreaRadius = 2.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 25.7074
+CooldownSec = 3.2319
+AttackRange = 11.4
+AreaRadius = 2.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 27.764
+CooldownSec = 3.135
+AttackRange = 11.6
+AreaRadius = 2.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 29.9851
+CooldownSec = 3.0409
+AttackRange = 11.8
+AreaRadius = 2.5
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "ricup_underslung"
+DisplayName = "Подствольник"
+Symbol = "●"
+Slot = 1
+Price = 150
+Description = "Подствольный гранатомёт: периодически выстрел гранатой (только с автоматом)."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.9, 0.85, 0.7, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0.0
+GradeEffectParam2 = 0.0
+WeaponScenePath = "res://Prefabs/Powerups/ricup_underslung.tscn"
+ModelPath = ""
+Branch = 0
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

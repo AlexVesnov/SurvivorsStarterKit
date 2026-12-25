@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dx00qify6repk"]
+
+[ext_resource type="Script" uid="uid://bbhmovcuqna34" path="res://Tools/enemy_calib_preview.gd" id="1_prev"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="2_follower"]
+[ext_resource type="PackedScene" uid="uid://7nmamuk656fb" path="res://Objects/Models/Enemies/Bandits/elite_executioner.glb" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://dq5sl0lv2a814" path="res://Objects/Models/Enemies/Props/wpn_exec_hammer.glb" id="4_weapon"]
+
+[node name="EnemyCalib" type="Node3D" unique_id=1494121153]
+script = ExtResource("1_prev")
+freeze = true
+
+[node name="Visual" parent="." unique_id=1950252700 instance=ExtResource("3_visual")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=571497074]
+transform = Transform3D(0.004151581, 0.0048973644, 0.00766682, 0.0090182, -0.0011052034, -0.0041773766, -0.001198475, 0.008648365, -0.004875379, -0.11438602, 0.675905, 0.2049073)
+script = ExtResource("2_follower")
+prop_path = NodePath("ExecHammer")
+
+[node name="ExecHammer" parent="Visual/BoneFollower3D" unique_id=1824258496 instance=ExtResource("4_weapon")]
+transform = Transform3D(-42.537895, 25.75516, 5.2158313, -18.699955, -36.641018, 28.420929, 18.461956, 22.228573, 40.805016, 8.191883, 15.599578, -1.5236053)

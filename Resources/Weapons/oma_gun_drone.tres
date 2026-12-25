@@ -1,0 +1,257 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=21 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 10
+CooldownSec = 0.7
+AttackRange = 12
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 1
+Note = "База (уровень 0)"
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 11
+CooldownSec = 0.7
+AttackRange = 12
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 1
+Note = "+ 1 урона"
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 11
+CooldownSec = 0.7
+AttackRange = 13
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 1
+Note = "+ 1 м дальность"
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 11
+CooldownSec = 0.666667
+AttackRange = 13
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 1
+Note = "+ 5% к скорости атаки"
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 11
+CooldownSec = 0.666667
+AttackRange = 13
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Note = "+ 1 отталкивание"
+
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.666667
+AttackRange = 13
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Note = "+ 1 урона"
+
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.666667
+AttackRange = 13
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Note = "+ 2 урона"
+
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.666667
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Note = "+ 2 м дальность"
+
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.623053
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+Note = "+ 7% к скорости атаки"
+
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.623053
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 4
+Note = "+ 2 м отталкивание"
+
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 16
+CooldownSec = 0.623053
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 4
+Note = "+ 2 урона"
+
+[sub_resource type="Resource" id="grade1_lvl5"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.666667
+AttackRange = 13
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+CommandBonus = 2
+Note = "+ 1 урона | + 2 коммандование"
+
+[sub_resource type="Resource" id="grade1_lvl6"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.666667
+AttackRange = 13
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+CommandBonus = 2
+Note = "+ 2 урона | + 2 коммандование"
+
+[sub_resource type="Resource" id="grade1_lvl7"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.666667
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+CommandBonus = 2
+Note = "+ 2 м дальность | + 2 коммандование"
+
+[sub_resource type="Resource" id="grade1_lvl8"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.623053
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 2
+CommandBonus = 2
+Note = "+ 7% к скорости атаки | + 2 коммандование"
+
+[sub_resource type="Resource" id="grade1_lvl9"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.623053
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 4
+CommandBonus = 2
+Note = "+ 2 м отталкивание | + 2 коммандование"
+
+[sub_resource type="Resource" id="grade1_lvl10"]
+script = ExtResource("1_lvl")
+Damage = 16
+CooldownSec = 0.623053
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 4
+CommandBonus = 2
+Note = "+ 2 урона | + 2 коммандование"
+
+[sub_resource type="Resource" id="grade2_lvl10"]
+script = ExtResource("1_lvl")
+Damage = 16
+CooldownSec = 0.623053
+AttackRange = 15
+ProjectileSpeed = 26
+Lifetime = 1.2
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Knockback = 4
+MaxCount = 1
+CommandBonus = 2
+Note = "+ 2 урона | + 2 коммандование | + 1 дрон-стрелок"
+
+[resource]
+script = ExtResource("1_cfg")
+SchemaVersion = 3
+WeaponId = "oma_gun_drone"
+DisplayName = "Дрон-стрелок"
+Symbol = "✈"
+Slot = 0
+Price = 55
+Description = "Боевой дрон с пулемётами: очереди по ближайшим целям."
+DamageType = 2
+Style = 1
+DamageScale = 3
+Tint = Color(0.9, 0.95, 1, 1)
+ModDamage = 0.0
+ModAttackSpeed = 0.0
+ModRange = 0.5
+WeaponScenePath = "res://Prefabs/Powerups/oma_gun_drone.tscn"
+ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/oma_gun_drone.glb"
+Grade1Price = 100
+Grade2Price = 350
+Grade1Description = "+ 2 коммандование"
+Grade2Description = "+ 1 дрон-стрелок"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
+Branch = 3

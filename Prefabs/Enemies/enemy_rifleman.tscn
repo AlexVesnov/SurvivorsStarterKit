@@ -15,13 +15,26 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1_ranged")
-ProjectileSpeedMps = 10.0
+Lifepoints = 12
+HpPerPlayerLevel = 0.5
+Damages = 5
+DamagePerPlayerLevel = 0.3
+Armor = 1
+MovementSpeed = 6.0
+Experience = 2
+GoldCoins = 2
+ChestChance = 0.0
+KeepMinMeters = 14.0
+KeepMaxMeters = 18.0
+TargetDistanceMeters = 16.0
+ProjectileSpeedMps = 14.0
+BurstCount = 5
+SpreadDegrees = 8.0
+SpawnRadiusMinMeters = 16.0
+SpawnRadiusMaxMeters = 18.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 2, 3])
 ProjectilePrefab = ExtResource("5_proj")
 ProjectileColor = Color(0.95, 0.2, 0.1, 1)
-BurstCount = 3
-Lifepoints = 8
-Damages = 6
-MovementSpeed = 6.0
 
 [node name="Visual" parent="." unique_id=1510132507 instance=ExtResource("2_visual")]
 transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
@@ -39,7 +52,7 @@ transform = Transform3D(0.0005858993, -0.009970492, -0.00049592357, -0.009948057
 script = ExtResource("6_follower")
 
 [node name="Rifle" parent="Visual/BoneFollower3D" unique_id=1147659066 instance=ExtResource("7_rifle")]
-transform = Transform3D(-7.003298, 114.422874, 9.13015, 0.0062437057, 9.147505, -114.635574, -114.786575, -6.980611, -0.5632944, -4.1159863, 5.2604485, 2.0925217)
+transform = Transform3D(11.23222, 93.245895, 34.337036, -12.419425, 35.602116, -92.61881, -98.58801, 6.138689, 15.579512, -2.6083145, 3.6910648, 0.7430396)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2110386365]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)

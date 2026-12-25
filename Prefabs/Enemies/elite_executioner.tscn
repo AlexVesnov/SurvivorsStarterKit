@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dmt57c5b17dip"]
 
-[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1"]
+[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/ExecutionerEnemy.cs" id="1"]
 [ext_resource type="PackedScene" uid="uid://7nmamuk656fb" path="res://Objects/Models/Enemies/Bandits/elite_executioner.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
@@ -14,14 +14,22 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Class = 20
-Lifepoints = 14
+Lifepoints = 40
 HpPerPlayerLevel = 7.0
-GoldCoins = 3
-ChestChance = 0.05
-Damages = 8
+Damages = 15
+DamagePerPlayerLevel = 0.0
+Armor = 2
 MovementSpeed = 5.5
 Experience = 6
+GoldCoins = 3
+ChestChance = 0.05
+AttackRangeOverrideMeters = 3.0
+ArcCount = 3
+ArcRadiusMeters = 4.0
+ArcIntervalSec = 0.75
+SpawnRadiusMinMeters = 12.0
+SpawnRadiusMaxMeters = 16.0
+Class = 20
 
 [node name="Visual" parent="." unique_id=1388859421 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
@@ -34,7 +42,7 @@ script = ExtResource("6")
 prop_path = NodePath("ExecHammer")
 
 [node name="ExecHammer" parent="Visual/BoneFollower3D" unique_id=439047548 instance=ExtResource("7")]
-transform = Transform3D(2.126678, 25.860218, 42.740223, 0.008900166, -42.77913, 25.883318, 49.95475, -1.0933008, -1.8241506, 1.3422818, 11.581831, -16.017776)
+transform = Transform3D(-42.537895, 25.75516, 5.2158313, -18.699955, -36.641018, 28.420929, 18.461956, 22.228573, 40.805016, 8.191883, 15.599578, -1.5236053)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=244108314]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)

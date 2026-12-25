@@ -1,0 +1,60 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/EnemyProjectile.cs" id="1_proj"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Props/wpn_grenade_demolition.glb" id="2_grenade"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hit"]
+radius = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_base"]
+albedo_color = Color(1, 0.55, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.55, 0.1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_core"]
+radius = 0.32
+height = 0.64
+material = SubResource("StandardMaterial3D_base")
+
+[sub_resource type="Curve" id="Curve_trail"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.10048, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_trail"]
+curve = SubResource("Curve_trail")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_trail"]
+direction = Vector3(0, 0, 0)
+spread = 180.0
+flatness = 0.69
+initial_velocity_min = 0.5
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_trail")
+
+[sub_resource type="SphereMesh" id="SphereMesh_trail"]
+radius = 0.18
+height = 0.36
+material = SubResource("StandardMaterial3D_base")
+
+[node name="EnemyGrenade" type="Area3D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_proj")
+FuseSec = 1.5
+ExplosionRadiusMeters = 3.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_hit")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_core")
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="."]
+amount = 32
+process_material = SubResource("ParticleProcessMaterial_trail")
+draw_pass_1 = SubResource("SphereMesh_trail")
+
+[node name="Model" parent="." instance=ExtResource("2_grenade")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)

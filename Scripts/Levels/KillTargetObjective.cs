@@ -29,7 +29,7 @@ public class KillTargetObjective : LevelObjective
         _gameManager.EnemyManagerRef.SpawnObjectiveTarget(_data, _gameManager.LevelUp.Level);
     }
 
-    private void OnEnemyDied(Enemy enemy, DamageInfo info)
+    private void OnEnemyDied(Enemy enemy, DamageResult result)
     {
         if (!GodotObject.IsInstanceValid(enemy)) return;
         if (enemy.Name == EnemyManager.ObjectiveTargetName && !IsDone)

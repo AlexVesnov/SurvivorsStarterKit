@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://dqs4ws6eitbyr"]
+
+[ext_resource type="Script" uid="uid://bbhmovcuqna34" path="res://Tools/enemy_calib_preview.gd" id="1_prev"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="2_follower"]
+[ext_resource type="PackedScene" uid="uid://diypxyybtbj3t" path="res://Objects/Models/Enemies/Bandits/mini_bastion.glb" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://xrkg8mjrw7qj" path="res://Objects/Models/Enemies/Props/wpn_bastion_shield.glb" id="4_weapon"]
+
+[node name="EnemyCalib" type="Node3D" unique_id=776015129]
+script = ExtResource("1_prev")
+clip = "shield_idle"
+
+[node name="Visual" parent="." unique_id=71716768 instance=ExtResource("3_visual")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=648290760]
+transform = Transform3D(0.0022812702, -0.009602443, -0.0016089849, -0.009735068, -0.0022231985, -0.00053461356, 0.0001556482, 0.0016883165, -0.009855218, -0.04518176, 0.57005435, 0.22153117)
+script = ExtResource("2_follower")
+bone_name = &"mixamorig_LeftHand"
+prop_path = NodePath("BastionShield")
+
+[node name="BastionShield" parent="Visual/BoneFollower3D" unique_id=2071244259 instance=ExtResource("4_weapon")]
+transform = Transform3D(13.83513, -78.658554, -4.6290927, -75.903854, -14.565907, 20.650589, -21.14716, 0.8207767, -77.15006, 41.48608, 6.4191437, -2.42935)

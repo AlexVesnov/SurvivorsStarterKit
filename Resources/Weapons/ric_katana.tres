@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 13
+CooldownSec = 0.75
+AttackRange = 2.8
+ArcAngle = 130
+Knockback = 3.5
+Note = "Базовый образец."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 14.3
+CooldownSec = 0.75
+AttackRange = 2.8
+ArcAngle = 130
+Knockback = 3.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 15.6
+CooldownSec = 0.75
+AttackRange = 2.8
+ArcAngle = 145
+Knockback = 3.5
+Note = "Дуга шире."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 16.9
+CooldownSec = 0.71
+AttackRange = 2.8
+ArcAngle = 130
+Knockback = 3.5
+Note = "Взмахи чаще."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 18.2
+CooldownSec = 0.71
+AttackRange = 2.8
+ArcAngle = 145
+Knockback = 3.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 19.5
+CooldownSec = 0.71
+AttackRange = 3.08
+ArcAngle = 130
+Knockback = 3.5
+Note = "Радиус больше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 20.8
+CooldownSec = 0.68
+AttackRange = 3.08
+ArcAngle = 130
+Knockback = 3.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 22.1
+CooldownSec = 0.68
+AttackRange = 3.08
+ArcAngle = 130
+Knockback = 3.5
+Note = "Взмахи чаще."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 23.4
+CooldownSec = 0.68
+AttackRange = 3.08
+ArcAngle = 130
+Knockback = 3.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 24.7
+CooldownSec = 0.64
+AttackRange = 3.08
+ArcAngle = 130
+Knockback = 3.5
+Note = "Максимум прокачки."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "ric_katana"
+DisplayName = "Катана"
+Symbol = "╱"
+Slot = 0
+Price = 30
+Description = "Широкие дуги, высокий урон за удар."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.9, 0.9, 0.98, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0.0
+GradeEffectParam2 = 0.0
+WeaponScenePath = "res://Prefabs/Powerups/ric_katana.tscn"
+ModelPath = "res://Objects/Models/Heroes/Ricochet/weapon/wpn_rikoshet_katana.glb"
+Branch = 2
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

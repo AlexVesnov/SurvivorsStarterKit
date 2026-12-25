@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://df7ytkb5dvthw"]
 
-[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/RangedEnemy.cs" id="1"]
+[ext_resource type="Script" path="res://Scripts/Enemies/TwinBlazeEnemy.cs" id="1"]
 [ext_resource type="PackedScene" uid="uid://cerddc2yvqqq8" path="res://Objects/Models/Enemies/Bandits/mini_twin_blaze.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
-[ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5"]
 [ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6"]
 [ext_resource type="PackedScene" uid="uid://ctm16sqhcu0op" path="res://Objects/Models/Enemies/Props/wpn_blaze_lance.glb" id="7"]
 
@@ -15,18 +14,27 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-KeepMinMeters = 6.0
-KeepMaxMeters = 12.0
-TargetDistanceMeters = 9.0
-ProjectileSpeedMps = 10.0
-ProjectilePrefab = ExtResource("5")
-Class = 50
-Lifepoints = 30
-HpPerPlayerLevel = 30.0
+Lifepoints = 45
+HpPerPlayerLevel = 20.0
+Damages = 20
+DamagePerPlayerLevel = 4.0
+Armor = 3
+MovementSpeed = 5.0
+Experience = 16
 GoldCoins = 8
 ChestChance = 0.5
-Damages = 8
-Experience = 16
+HoldMinMeters = 8.0
+HoldMaxMeters = 10.0
+AttackRangeOverrideMeters = 10.0
+FlameRadiusMeters = 10.0
+FlameAngleDegrees = 100.0
+FlameWindupSec = 0.7
+VoidRadiusMeters = 3.0
+VoidLifetimeSec = 10.0
+BurnDurationSec = 3.0
+SpawnRadiusMinMeters = 16.0
+SpawnRadiusMaxMeters = 20.0
+Class = 50
 
 [node name="Visual" parent="." unique_id=628158659 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
@@ -53,6 +61,6 @@ shape = SubResource("SphereShape3D_minitwinblaze")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=1014430045]
-wait_time = 2.0
+wait_time = 5.0
 one_shot = true
 autostart = true

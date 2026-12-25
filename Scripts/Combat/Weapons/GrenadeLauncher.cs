@@ -30,10 +30,10 @@ public partial class GrenadeLauncher : AutoWeapon
         public float TickLeft;
     }
 
-    /// Тик зоны: раз в 0,5 с, урон тика — доля урона уровня (калибровка
-    /// первичная — владелец балансит плейтестом).
-    private const float FireZoneTickSec = 0.5f;
-    private const float FireZoneTickDamage = 0.3f;
+    /// Тик зоны: раз в 2 с, урон тика — 50 % урона уровня (калибровка
+    /// оружие-v2: «50 % урона каждые 2 с»; было 0,5 с / 30 % — занижено).
+    private const float FireZoneTickSec = 2.0f;
+    private const float FireZoneTickDamage = 0.5f;
 
     private readonly List<Grenade> _grenades = new();
     private readonly List<FireZone> _zones = new();
@@ -101,7 +101,8 @@ public partial class GrenadeLauncher : AutoWeapon
                 Vector3 to = enemy.GlobalPosition - zone.Pos;
                 to.Y = 0;
                 if (to.LengthSquared() > radiusSq) continue;
-                DealDamage(enemy, level.Damage * FireZoneTickDamage);
+                // Отброс тикает только взрыв; зона — урон + статус без толчка.
+                DealDamage(enemy, level.Damage * FireZoneTickDamage, suppressKnockback: true);
                 enemy.ApplyStatus(zoneStatus);
             }
         }
@@ -151,12 +152,13 @@ public partial class GrenadeLauncher : AutoWeapon
             to.Y = 0;
             if (to.LengthSquared() > radiusSq) continue;
 
-            DealDamage(enemy, level.Damage);
+            DealDamage(enemy, level.Damage, suppressKnockback: true);
 
-            // Отброс от эпицентра (DealDamage толкает от героя — для гранаты
-            // правильнее от взрыва, поэтому здесь вручную и Knockback=0 в данных).
+            // Отброс от эпицентра взрыва (оружие-v2): DealDamage толкает
+            // от героя — для гранаты отброс должен идти от точки взрыва,
+            // поэтому здесь вручную; метры смещения → импульс через ScalingMath.
             if (level.Knockback > 0f && to.LengthSquared() > 0.0001f)
-                enemy.ApplyKnockback(to.Normalized() * level.Knockback);
+                enemy.ApplyKnockback(to.Normalized() * ScalingMath.KnockbackImpulseForMeters(level.Knockback));
         }
 
         Fx.Explosion(this, blastPos, radius, Config.Tint, withLight: true);

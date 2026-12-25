@@ -1,37 +1,95 @@
 using Godot;
 using System.Collections.Generic;
+using SuperheroSurvivors.Diagnostics;
 
 namespace SuperheroSurvivors.Combat;
 
-/// Серые прототипные эффекты серой прототипной игры: треугольная лента
-/// по мировой полилинии (тот же приём, что у молнии) — кольцо AoE, след
-/// рывка. Вершины в мировых координатах, нода TopLevel — иначе лента
-/// уедет со смещением родителя (баг молнии, день 4). Эффект сам
-/// удаляется из дерева через lifeSec. Визуальный пасс заменит это всё.
+/// Ленты используют тот же generation-safe router, что и burst. Mesh и material
+/// создаются один раз на pooled-узел; SceneTreeTimer больше не создаётся.
 public static class FxRibbon
 {
-    /// Лента шириной width по точкам polyline (мировые координаты).
-    public static void Stroke(Node parent, IReadOnlyList<Vector3> points, float width, Color color, float lifeSec)
+    public const string DiagnosticMeta = "perf_fx_ribbon";
+    private const string PoolKey = "ribbon:world";
+
+    public static void Stroke(Node parent, IReadOnlyList<Vector3> points, float width,
+        Color color, float lifeSec)
     {
-        if (parent == null || points.Count < 2 || width <= 0f || lifeSec <= 0f) return;
+        if (parent == null || points.Count < 2 || width <= 0f || lifeSec <= 0f
+            || PerfCounters.SuppressDecorativeFx) return;
+        var instance = VfxRouter.Acquire(parent, PoolKey, isRibbon: true,
+            () => FxRibbonInstance.Create());
+        instance.Activate(points, width, color, lifeSec);
+        if (PerfCounters.Enabled) PerfCounters.FxRibbonsCreated++;
+    }
 
-        var mesh = new ImmediateMesh();
-        var instance = new MeshInstance3D
+    public static void Ring(Node parent, Vector3 center, float radius, float width,
+        Color color, float lifeSec, int segments = 48)
+    {
+        if (PerfCounters.SuppressDecorativeFx) return;
+        var points = new List<Vector3>(segments + 1);
+        for (int i = 0; i <= segments; i++)
         {
-            Mesh = mesh,
-            TopLevel = true, // вершины мировые — не наследуем трансформ
-            MaterialOverride = new StandardMaterial3D
-            {
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                AlbedoColor = color,
-                EmissionEnabled = true,
-                Emission = color,
-                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-            },
-        };
-        parent.AddChild(instance);
+            float angle = Mathf.Tau * i / segments;
+            points.Add(center + new Vector3(Mathf.Cos(angle) * radius, 0, Mathf.Sin(angle) * radius));
+        }
+        Stroke(parent, points, width, color, lifeSec);
+    }
 
-        mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+    internal static void EmitQuad(ImmediateMesh mesh, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
+        mesh.SurfaceAddVertex(a);
+        mesh.SurfaceAddVertex(b);
+        mesh.SurfaceAddVertex(c);
+        mesh.SurfaceAddVertex(a);
+        mesh.SurfaceAddVertex(c);
+        mesh.SurfaceAddVertex(d);
+    }
+}
+
+public partial class FxRibbonInstance : Node3D, IVfxPooledNode
+{
+    private ImmediateMesh _mesh;
+    private StandardMaterial3D _material;
+    private float _life;
+    private float _age;
+
+    public static FxRibbonInstance Create()
+    {
+        var node = new FxRibbonInstance { Name = "FxRibbon", TopLevel = true };
+        node._mesh = new ImmediateMesh();
+        node._material = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            EmissionEnabled = true,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        };
+        var meshInstance = new MeshInstance3D
+        {
+            Mesh = node._mesh,
+            MaterialOverride = node._material,
+        };
+        node.AddChild(meshInstance);
+        node.SetMeta(FxRibbon.DiagnosticMeta, true);
+        node.SetProcess(false);
+        return node;
+    }
+
+    public override void _ExitTree() => VfxRouter.HandleTreeExit(this);
+
+    public void Activate(IReadOnlyList<Vector3> points, float width, Color color, float lifeSec)
+    {
+        _life = lifeSec;
+        _age = 0f;
+        Position = Vector3.Zero;
+        Rotation = Vector3.Zero;
+        Scale = Vector3.One;
+        TopLevel = true;
+        Visible = true;
+        SetProcess(true);
+        _material.AlbedoColor = color;
+        _material.Emission = color;
+        _mesh.ClearSurfaces();
+        _mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
         float half = width * 0.5f;
         for (int i = 0; i < points.Count - 1; i++)
         {
@@ -43,39 +101,25 @@ public static class FxRibbon
             dir = dir.Normalized();
             Vector3 side = new(-dir.Z, 0, dir.X);
             side *= half;
-            EmitQuad(mesh, a - side, a + side, b - side, b + side);
+            FxRibbon.EmitQuad(_mesh, a - side, a + side, b - side, b + side);
         }
-        mesh.SurfaceEnd();
-
-        SelfFree(instance, lifeSec);
+        _mesh.SurfaceEnd();
     }
 
-    /// Кольцо радиусом radius вокруг center (на высоте центра).
-    public static void Ring(Node parent, Vector3 center, float radius, float width, Color color, float lifeSec, int segments = 48)
+    public void PrepareForPool()
     {
-        var points = new List<Vector3>(segments + 1);
-        for (int i = 0; i <= segments; i++)
-        {
-            float angle = Mathf.Tau * i / segments;
-            points.Add(center + new Vector3(Mathf.Cos(angle) * radius, 0, Mathf.Sin(angle) * radius));
-        }
-        Stroke(parent, points, width, color, lifeSec);
+        SetProcess(false);
+        Visible = false;
+        Position = Vector3.Zero;
+        Rotation = Vector3.Zero;
+        Scale = Vector3.One;
+        _age = 0f;
+        _mesh.ClearSurfaces();
     }
 
-    private static void EmitQuad(ImmediateMesh mesh, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    public override void _Process(double delta)
     {
-        mesh.SurfaceAddVertex(a);
-        mesh.SurfaceAddVertex(b);
-        mesh.SurfaceAddVertex(c);
-        mesh.SurfaceAddVertex(a);
-        mesh.SurfaceAddVertex(c);
-        mesh.SurfaceAddVertex(d);
-    }
-
-    private static async void SelfFree(MeshInstance3D instance, float lifeSec)
-    {
-        await instance.ToSignal(instance.GetTree().CreateTimer(lifeSec), SceneTreeTimer.SignalName.Timeout);
-        if (GodotObject.IsInstanceValid(instance))
-            instance.QueueFree();
+        _age += (float)delta;
+        if (_age >= _life) VfxRouter.Release(this);
     }
 }

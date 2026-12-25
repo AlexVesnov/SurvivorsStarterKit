@@ -1,199 +1,245 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=23 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
 [ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
 
-[sub_resource type="Resource" id="slow"]
+[sub_resource type="Resource" id="status_burn_5"]
 script = ExtResource("1_sta")
-Type = 3
-Chance = 0.4
-DurationSec = 4.0
-Stacks = 2
+Type = 0
+Chance = 1
+DurationSec = 4
+Stacks = 5
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 16
+CooldownSec = 1.5
+AttackRange = 8
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "База (уровень 0)"
 
 [sub_resource type="Resource" id="lvl1"]
 script = ExtResource("1_lvl")
-Damage = 30.0
-CooldownSec = 1.7
-AttackRange = 4.2
-ArcAngle = 170.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Длинная дуга большого радиуса, замедляет."
+Damage = 17
+CooldownSec = 1.5
+AttackRange = 8
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 1 урона"
+
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
-Damage = 40.0
-CooldownSec = 1.7
-AttackRange = 4.2
-ArcAngle = 170.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Больше урон."
+Damage = 17
+CooldownSec = 1.5
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 1 м дальность"
+
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
-Damage = 40.0
-CooldownSec = 1.4
-AttackRange = 4.2
-ArcAngle = 170.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Взмахи чаще."
+Damage = 17
+CooldownSec = 1.428571
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 5% скорость атаки"
+
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
-Damage = 40.0
-CooldownSec = 1.4
-AttackRange = 4.8
-ArcAngle = 200.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Дуга шире и длиннее."
+Damage = 18
+CooldownSec = 1.428571
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 1 урона"
+
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
-Damage = 50.0
-CooldownSec = 1.4
-AttackRange = 5.6
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Огромная дуга, больше урон."
+Damage = 18
+CooldownSec = 1.360544
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 5% скорость атаки"
+
 [sub_resource type="Resource" id="lvl6"]
 script = ExtResource("1_lvl")
-Damage = 55.0
-CooldownSec = 1.33
-AttackRange = 5.95
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 18
+CooldownSec = 1.271537
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 7% скорости атаки"
+
 [sub_resource type="Resource" id="lvl7"]
 script = ExtResource("1_lvl")
-Damage = 60.0
-CooldownSec = 1.27
-AttackRange = 6.3
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 20
+CooldownSec = 1.271537
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 2 урона"
+
 [sub_resource type="Resource" id="lvl8"]
 script = ExtResource("1_lvl")
-Damage = 65.0
-CooldownSec = 1.21
-AttackRange = 6.65
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 20
+CooldownSec = 1.271537
+AttackRange = 11
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 2 м дальность"
+
 [sub_resource type="Resource" id="lvl9"]
 script = ExtResource("1_lvl")
-Damage = 70.0
-CooldownSec = 1.15
-AttackRange = 7.0
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 22
+CooldownSec = 1.271537
+AttackRange = 11
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 2 урона"
+
 [sub_resource type="Resource" id="lvl10"]
 script = ExtResource("1_lvl")
-Damage = 75.0
-CooldownSec = 1.1
-AttackRange = 7.35
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl11"]
+Damage = 22
+CooldownSec = 1.188352
+AttackRange = 11
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 7% скорости атаки"
+
+[sub_resource type="Resource" id="grade1_lvl5"]
 script = ExtResource("1_lvl")
-Damage = 80.0
-CooldownSec = 1.05
-AttackRange = 7.7
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl12"]
+Damage = 18
+CooldownSec = 1.360544
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 1
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 5% скорость атаки | + 1 пробивание"
+
+[sub_resource type="Resource" id="grade1_lvl6"]
 script = ExtResource("1_lvl")
-Damage = 85.0
-CooldownSec = 1.0
-AttackRange = 8.05
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl13"]
+Damage = 18
+CooldownSec = 1.271537
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 1
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 7% скорости атаки | + 1 пробивание"
+
+[sub_resource type="Resource" id="grade1_lvl7"]
 script = ExtResource("1_lvl")
-Damage = 90.0
-CooldownSec = 0.95
-AttackRange = 8.4
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl14"]
+Damage = 20
+CooldownSec = 1.271537
+AttackRange = 9
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 1
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 2 урона | + 1 пробивание"
+
+[sub_resource type="Resource" id="grade1_lvl8"]
 script = ExtResource("1_lvl")
-Damage = 95.0
-CooldownSec = 0.9
-AttackRange = 8.75
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl15"]
+Damage = 20
+CooldownSec = 1.271537
+AttackRange = 11
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 1
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 2 м дальность | + 1 пробивание"
+
+[sub_resource type="Resource" id="grade1_lvl9"]
 script = ExtResource("1_lvl")
-Damage = 100.0
-CooldownSec = 0.86
-AttackRange = 9.1
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl16"]
+Damage = 22
+CooldownSec = 1.271537
+AttackRange = 11
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 1
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 2 урона | + 1 пробивание"
+
+[sub_resource type="Resource" id="grade1_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 105.0
-CooldownSec = 0.82
-AttackRange = 9.45
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl17"]
+Damage = 22
+CooldownSec = 1.188352
+AttackRange = 11
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 1
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+Note = "+ 7% скорости атаки | + 1 пробивание"
+
+[sub_resource type="Resource" id="grade2_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 110.0
-CooldownSec = 0.78
-AttackRange = 9.8
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl18"]
-script = ExtResource("1_lvl")
-Damage = 115.0
-CooldownSec = 0.74
-AttackRange = 10.15
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl19"]
-script = ExtResource("1_lvl")
-Damage = 120.0
-CooldownSec = 0.71
-AttackRange = 10.5
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl20"]
-script = ExtResource("1_lvl")
-Damage = 125.0
-CooldownSec = 0.68
-AttackRange = 10.85
-ArcAngle = 230.0
-Knockback = 6.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 22
+CooldownSec = 1.188352
+AttackRange = 11
+Amount = 0
+CritChanceBonus = 0.03
+CritMultiplier = 1.5
+Pierce = 1
+PierceDamageFalloff = 0.8
+ArcAngle = 170
+StatusApplications = Array[StatusApplicationSpec]([SubResource("status_burn_5")])
+Note = "+ 7% скорости атаки | + 1 пробивание | Горение по поражённым целям: 50% текущего урона оружия каждые 2 с, всего 2 тика за 4 с"
 
 [resource]
 script = ExtResource("1_cfg")
+SchemaVersion = 3
 WeaponId = "plasmatron"
 DisplayName = "Резак"
 Symbol = "☽"
@@ -205,11 +251,18 @@ Style = 0
 DamageScale = 0
 Tint = Color(1, 0.55, 0.2, 1)
 MeleeBeam = true
-GradeEffect = 5
-GradeEffectParam1 = 0.4
-GradeEffectParam2 = 0.15
+ModDamage = 0.75
+ModAttackSpeed = 1.0
+ModRange = 0.5
 WeaponScenePath = "res://Prefabs/Powerups/plasmatron.tscn"
 ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_plasmatron.glb"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Grade1Price = 150
+Grade2Price = 500
+Grade1Description = "+ 1 пробивание"
+Grade2Description = "Горение по поражённым целям: 50% текущего урона оружия каждые 2 с, всего 2 тика за 4 с"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
 Branch = 1
 AbilityConfigPath = "res://Resources/Abilities/plasmatron.tres"

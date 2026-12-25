@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using SuperheroSurvivors.Diagnostics;
 
 namespace SuperheroSurvivors.Combat;
 
@@ -83,6 +84,7 @@ public sealed class PooledShot
 
     private async void DespawnAfter(RigidBody3D bullet, float seconds, int gen)
     {
+        if (PerfCounters.Enabled) PerfCounters.PooledShotTimers++;
         await _owner.ToSignal(_owner.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
         // Пуля жива, токен совпал (не переиспользована) и не возвращена
         // раньше (попадание/гащение) — таймер жизни истёк, возвращаем в пул.

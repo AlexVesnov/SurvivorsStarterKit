@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[sub_resource type="Resource" id="sta"]
+script = ExtResource("1_sta")
+Type = 3
+Chance = 1
+DurationSec = 2
+Stacks = 1
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 16
+CooldownSec = 4
+AreaRadius = 3
+Knockback = 4
+Note = "Прыжок с разворотом: нова вокруг героя, отброс и замедление."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 17.28
+CooldownSec = 3.88
+AreaRadius = 3
+Knockback = 4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 18.6624
+CooldownSec = 3.7636
+AreaRadius = 3
+Knockback = 4
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 20.1554
+CooldownSec = 3.6507
+AreaRadius = 3
+Knockback = 4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 21.7678
+CooldownSec = 3.5412
+AreaRadius = 3
+Knockback = 4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 23.5092
+CooldownSec = 3.4349
+AreaRadius = 3
+Knockback = 4
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 25.39
+CooldownSec = 3.3319
+AreaRadius = 3
+Knockback = 4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 27.4212
+CooldownSec = 3.2319
+AreaRadius = 3
+Knockback = 4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 29.6149
+CooldownSec = 3.135
+AreaRadius = 3
+Knockback = 4
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 31.9841
+CooldownSec = 3.0409
+AreaRadius = 3
+Knockback = 4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "tar_back_jump"
+DisplayName = "Паучий прыжок"
+Symbol = "↟"
+Slot = 2
+Price = 150
+Description = "Прыжок с разворотом: нова вокруг героя, отброс и замедление."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.62, 0.42, 0.85, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/tar_back_jump.tscn"
+ModelPath = ""
+Branch = 1
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

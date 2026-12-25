@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 9
+CooldownSec = 0.65
+AttackRange = 3.2
+ArcAngle = 90
+Knockback = 2
+Note = "Базовый образец."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 9.9
+CooldownSec = 0.65
+AttackRange = 3.2
+ArcAngle = 90
+Knockback = 2
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 10.8
+CooldownSec = 0.65
+AttackRange = 3.2
+ArcAngle = 105
+Knockback = 2
+Note = "Дуга шире."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 11.7
+CooldownSec = 0.62
+AttackRange = 3.2
+ArcAngle = 90
+Knockback = 2
+Note = "Взмахи чаще."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 12.6
+CooldownSec = 0.62
+AttackRange = 3.2
+ArcAngle = 105
+Knockback = 2
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 13.5
+CooldownSec = 0.62
+AttackRange = 3.52
+ArcAngle = 90
+Knockback = 2
+Note = "Радиус больше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 14.4
+CooldownSec = 0.59
+AttackRange = 3.52
+ArcAngle = 90
+Knockback = 2
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 15.3
+CooldownSec = 0.59
+AttackRange = 3.52
+ArcAngle = 90
+Knockback = 2
+Note = "Взмахи чаще."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 16.2
+CooldownSec = 0.59
+AttackRange = 3.52
+ArcAngle = 90
+Knockback = 2
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 17.1
+CooldownSec = 0.55
+AttackRange = 3.52
+ArcAngle = 90
+Knockback = 2
+Note = "Максимум прокачки."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "ric_kusarigama"
+DisplayName = "Кусаригама"
+Symbol = "⌁"
+Slot = 0
+Price = 30
+Description = "Удар по дуге на дистанции через цепь."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.7, 0.8, 0.75, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0.0
+GradeEffectParam2 = 0.0
+WeaponScenePath = "res://Prefabs/Powerups/ric_kusarigama.tscn"
+ModelPath = "res://Objects/Models/Heroes/Ricochet/weapon/wpn_rikoshet_kusarigama.glb"
+Branch = 2
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

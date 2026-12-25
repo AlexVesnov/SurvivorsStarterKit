@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bu7q6kaucqeij"]
+
+[ext_resource type="Script" uid="uid://bbhmovcuqna34" path="res://Tools/enemy_calib_preview.gd" id="1_prev"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="2_follower"]
+[ext_resource type="PackedScene" uid="uid://bydngm40gnv80" path="res://Objects/Models/Enemies/Bandits/enemy_ram.glb" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://hknkcf56vu2b" path="res://Objects/Models/Enemies/Props/wpn_ram_shield.glb" id="4_weapon"]
+
+[node name="EnemyCalib" type="Node3D" unique_id=622076883]
+script = ExtResource("1_prev")
+freeze = true
+clip = "shield_idle"
+
+[node name="Visual" parent="." unique_id=283510383 instance=ExtResource("3_visual")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=1517346946]
+transform = Transform3D(0.0021091471, -0.009645799, -0.0015843029, -0.009767426, -0.0020156968, -0.0007308936, 0.0003856568, 0.0017016132, -0.009846608, -0.07208388, 0.61643136, 0.20764792)
+script = ExtResource("2_follower")
+bone_name = &"mixamorig_LeftHand"
+prop_path = NodePath("RamShield")
+
+[node name="RamShield" parent="Visual/BoneFollower3D" unique_id=71658189 instance=ExtResource("4_weapon")]
+transform = Transform3D(18.619928, -87.75346, -7.2544274, -87.38269, -19.328455, 9.522406, -10.842677, 5.073387, -89.20032, 49.387016, 11.676039, -6.243408)

@@ -237,7 +237,8 @@ public partial class VictoryScreen : Control
     private static string HeroRole()
     {
         int spec = RunState.SpecializationIndex;
-        string specName = spec >= 0 && spec < HeroSpec.All.Length ? HeroSpec.All[spec].Name : "";
+        var specs = HeroSpec.For(RunState.HeroIndex);
+        string specName = spec >= 0 && spec < specs.Length ? specs[spec].Name : "";
         return specName.Length > 0 ? $"Специализация: {specName}" : "Без специализации";
     }
 
@@ -245,8 +246,9 @@ public partial class VictoryScreen : Control
     {
         string name = HeroName();
         int spec = RunState.SpecializationIndex;
-        if (spec < 0 || spec >= HeroSpec.All.Length) return name;
-        return $"{name} · {HeroSpec.All[spec].Icon} {HeroSpec.All[spec].Name}";
+        var specs = HeroSpec.For(RunState.HeroIndex);
+        if (spec < 0 || spec >= specs.Length) return name;
+        return $"{name} · {specs[spec].Icon} {specs[spec].Name}";
     }
 
     private static string HeroArtPath() => RunState.HeroIndex switch
@@ -277,7 +279,7 @@ public partial class VictoryScreen : Control
     private void OnRestart()
     {
         GetTree().Paused = false;
-        GetTree().ReloadCurrentScene();
+        GameManager.Instance?.ReloadScene();
     }
 
     private void OnMenu()

@@ -78,13 +78,13 @@ public static class ChestPool
             .Where(w => w.Config != null).ToList();
         var candidates = new List<Candidate>();
 
-        // Прокачка экипированного оружия (как в витрине левел-апа,
-        // гейты грейдов уважаются — сундук не обходит апы).
+        // Прокачка экипированного оружия: обычные уровни не требуют грейдов;
+        // снапшот следующего уровня учитывает уже купленный грейд.
         foreach (var weapon in weapons)
         {
-            if (weapon.Level >= weapon.MaxLevel || weapon.NeedsTierUp) continue;
+            if (weapon.Level >= weapon.MaxLevel) continue;
             var w = weapon;
-            var nextLevel = w.Config.Levels[w.Level];
+            var nextLevel = w.Config.GetLevel(w.Level + 1, w.Grade);
             string title = $"{w.Config.DisplayName} ({w.SlotLabel}) — уровень {w.Level + 1}";
             string note = string.IsNullOrEmpty(nextLevel.Note) ? w.Config.Description : nextLevel.Note;
             candidates.Add(new Candidate

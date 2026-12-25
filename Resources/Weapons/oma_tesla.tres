@@ -1,0 +1,325 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=21 format=3]
+
+[ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 8
+CooldownSec = 1
+AttackRange = 0
+AreaRadius = 4
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 15
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "База (уровень 0)"
+
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 9
+CooldownSec = 1
+AttackRange = 0
+AreaRadius = 4
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 15
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 1 урона"
+
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 9
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 4
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 15
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 5% к скорости атаки"
+
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 9
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 4
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 14
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "- 1 с к кд установки"
+
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 9
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 5
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 14
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 1 м радиус поражения"
+
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 10
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 5
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 14
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 1 урона"
+
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 5
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 14
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 2 урона"
+
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 14
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 2 м радиус поражения"
+
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 12
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "- 2 с к кд установки"
+
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.890076
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 12
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 7% к скорости атаки"
+
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.890076
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 2
+PlacementCooldownSec = 12
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 2 урона"
+
+[sub_resource type="Resource" id="grade1_lvl5"]
+script = ExtResource("1_lvl")
+Damage = 10
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 5
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 3
+PlacementCooldownSec = 14
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 1 урона | + 1 тесла-пушка"
+
+[sub_resource type="Resource" id="grade1_lvl6"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 5
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 3
+PlacementCooldownSec = 14
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 2 урона | + 1 тесла-пушка"
+
+[sub_resource type="Resource" id="grade1_lvl7"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 3
+PlacementCooldownSec = 14
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 2 м радиус поражения | + 1 тесла-пушка"
+
+[sub_resource type="Resource" id="grade1_lvl8"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.952381
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 3
+PlacementCooldownSec = 12
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "- 2 с к кд установки | + 1 тесла-пушка"
+
+[sub_resource type="Resource" id="grade1_lvl9"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.890076
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 3
+PlacementCooldownSec = 12
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 7% к скорости атаки | + 1 тесла-пушка"
+
+[sub_resource type="Resource" id="grade1_lvl10"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.890076
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 3
+PlacementCooldownSec = 12
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+Note = "+ 2 урона | + 1 тесла-пушка"
+
+[sub_resource type="Resource" id="grade2_lvl10"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.890076
+AttackRange = 0
+AreaRadius = 7
+Amount = 0
+CritMultiplier = 1.5
+MaxCount = 4
+PlacementCooldownSec = 12
+FirstPlacementDelaySec = 2
+LeashRange = 16
+LeashRangeMod = 0.5
+DisappearanceTimeoutSec = 3
+TeslaNetworkEnabled = true
+LinkRange = 16
+LinkDamagePerOther = 0.05
+LinkLightningDamageFraction = 0.25
+Note = "+ 2 урона | + 1 тесла-пушка | + 1 тесла-пушка; каждая пушка связывается с ближайшей другой в пределах 16 м, цепь транзитивна; +5% урона за каждую другую пушку в цепи; молния наносит 25% текущего урона при входе врага в полосу"
+
+[resource]
+script = ExtResource("1_cfg")
+SchemaVersion = 3
+WeaponId = "oma_tesla"
+DisplayName = "Тесла-пушка"
+Symbol = "⚡"
+Slot = 1
+Price = 70
+Description = "Устанавливаемая пушка с leash-радиусом и транзитивными цепями от грейда."
+DamageType = 2
+Style = 1
+DamageScale = 3
+Tint = Color(0.55, 0.8, 1, 1)
+ModDamage = 0.0
+ModAttackSpeed = 0.0
+ModRange = 0.0
+WeaponScenePath = "res://Prefabs/Powerups/oma_tesla.tscn"
+ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/oma_tesla_turret.glb"
+Grade1Price = 180
+Grade2Price = 550
+Grade1Description = "+ 1 тесла-пушка"
+Grade2Description = "+ 1 тесла-пушка; каждая пушка связывается с ближайшей другой в пределах 16 м, цепь транзитивна; +5% урона за каждую другую пушку в цепи; молния наносит 25% текущего урона при входе врага в полосу"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
+Branch = 3

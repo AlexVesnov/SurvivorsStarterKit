@@ -16,9 +16,25 @@ public partial class QualityManager : Node
 
     public static QualityManager Instance { get; private set; }
 
+    private QualityPreset _current = QualityPreset.High;
+
     /// Активный пресет. Менять можно до загрузки сцены — применение
-    /// повторится автоматически (см. _PhysicsProcess).
-    public QualityPreset Current { get; set; } = QualityPreset.High;
+    /// повторится автоматически (см. _PhysicsProcess). VFX-профиль меняется
+    /// синхронно, чтобы новые эффекты не ждали следующий поиск Environment.
+    public QualityPreset Current
+    {
+        get => _current;
+        set
+        {
+            _current = value;
+            VfxBudget.Current = value switch
+            {
+                QualityPreset.Low => VfxQualityLevel.Low,
+                QualityPreset.Medium => VfxQualityLevel.Medium,
+                _ => VfxQualityLevel.High,
+            };
+        }
+    }
 
     private const string HighPath = "res://Resources/Quality/quality_high.tres";
     private const string MediumPath = "res://Resources/Quality/quality_medium.tres";

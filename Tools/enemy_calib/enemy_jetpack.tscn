@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://do26y1tgn7jtv"]
+
+[ext_resource type="Script" uid="uid://bbhmovcuqna34" path="res://Tools/enemy_calib_preview.gd" id="1_prev"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="2_follower"]
+[ext_resource type="PackedScene" uid="uid://b5xuoe8dh6ob1" path="res://Objects/Models/Enemies/Bandits/enemy_jetpack.glb" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://brqewqeu6u6vc" path="res://Objects/Models/Enemies/Props/wpn_jetpack_smg.glb" id="4_weapon"]
+
+[node name="EnemyCalib" type="Node3D" unique_id=10126202]
+script = ExtResource("1_prev")
+
+[node name="Visual" parent="." unique_id=1400753060 instance=ExtResource("3_visual")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=1187158980]
+transform = Transform3D(-0.0008051924, -0.009945753, 0.0006585406, -0.009967119, 0.0008093542, 3.6734935e-05, -8.983414e-05, -0.00065341697, -0.009978219, -0.37155476, -0.04470637, 0.78620625)
+script = ExtResource("2_follower")
+prop_path = NodePath("JetpackSmg")
+
+[node name="JetpackSmg" parent="Visual/BoneFollower3D" unique_id=1578951702 instance=ExtResource("4_weapon")]
+transform = Transform3D(1.1647544, 24.958391, -0.8503454, 24.95108, -1.1986251, -1.0040939, -1.0431947, -0.80189484, -24.965364, -9.886672, 14.3703, 1.3396301)

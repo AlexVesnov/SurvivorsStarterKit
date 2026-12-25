@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
@@ -16,17 +17,39 @@ public abstract partial class AutoWeapon : Node3D
     [Export]
     public WeaponConfig Config { get; set; }
 
-    public int Level { get; private set; } = 1;
-    public int MaxLevel => Config.Levels.Count;
-    public WeaponLevelData Current => Config.Levels[Mathf.Clamp(Level, 1, MaxLevel) - 1];
+    /// База 0 и десять улучшений — общие правила всех героев. Ограничение
+    /// по Levels.Count лишь защищает временно незаполненные старые данные.
+    public int Level { get; private set; } = 0;
+    public bool IsAwakened => Config != null;
+    public int MaxLevel => Config == null ? 0 : Math.Min(Config.Levels.Count, WeaponProgressionSchema.MaxLevel);
+    public WeaponLevelData Current => Config.GetLevel(Level, Grade);
     public string WeaponId => Config != null ? Config.WeaponId : GetType().Name;
 
-    /// Грейд оружия (дизайн v2.1, раздел 4в): 0 серый … 4 оранжевый.
-    /// Множит характеристики уровня; фиолетовый открывает доп. эффект,
-    /// оранжевый усиливает. Флаг переживает уровень через RunState.
-    public int Grade { get; private set; }
-    public float GradeMult => WeaponGrade.Mult(Grade);
+    private static int _instanceCounter;
+    /// Стабильный ID конкретного экземпляра, сохраняется между уровнями.
+    public string InstanceId { get; private set; } = "";
+    internal void SetInstanceId(string instanceId)
+    {
+        if (!string.IsNullOrEmpty(instanceId)) InstanceId = instanceId;
+    }
+
+    /// Грейд оружия: 1 зелёный (база, ур. 1–5) … 3 фиолетовый (тир-ап на
+    /// 10-м, «мастерство»). Множит характеристики уровня; фиолетовый
+    /// открывает доп. эффект. Флаг переживает уровень через RunState.
+    /// Значение 4 (оранжевый) встречается только в legacy-сейвах.
+    public int Grade { get; private set; } = 1;
+    /// Коэффициенты влияния модификаторов героя (оружие-v2): доля бонусов
+    /// героя, применяемых к этому оружию. Умножают ТОЛЬКО геройские статы
+    /// (урон/скорость/дальность из предметов и апгрейдов) — собственные
+    /// лвл-апы оружия и GradeEffect их не затрагивают.
+    protected float DamageMod => Config != null ? Config.ModDamage : 1f;
+    protected float AttackSpeedMod => Config != null ? Config.ModAttackSpeed : 1f;
+    protected float RangeMod => Config != null ? Config.ModRange : 1f;
+    /// Старый гейт оставлен только для чтения legacy-данных; покупки уровней
+    /// его больше не используют. Грейд — самостоятельная необязательная покупка.
     public bool NeedsTierUp => WeaponGrade.NeedsTierUp(Level, Grade);
+    public bool GradeUpAvailable => Config != null && WeaponGrade.CanGradeUp(Level, Grade);
+    public int GradeUpPrice => GradeUpAvailable ? Config.NextGradePrice(Grade) : 0;
 
     /// Всего вложено золота в экземпляр (шаг 2-8): покупка + лвл-апы +
     /// грейд-апы. Магазин инкрементирует при каждой покупке; продажа —
@@ -36,49 +59,21 @@ public abstract partial class AutoWeapon : Node3D
 
     protected new Player Owner => GameManager.Instance?.Player;
 
+    /// Упорядоченный pre-damage pipeline: применяются все фильтры по priority,
+    /// а не только результат последнего подписчика multicast delegate.
+    private static readonly DamageFilterPipeline<AutoWeapon, Enemy> DamagePipeline = new();
+    public static IDisposable RegisterDamageFilter(
+        Func<AutoWeapon, Enemy, DamageInfo, DamageInfo> filter, int priority = 0)
+        => DamagePipeline.Register(filter, priority);
+    public static void ResetDamageFilters() => DamagePipeline.Clear();
+
     private float _cooldownLeft;
-
-    /// Активный удар этого оружия (M6.2) — способность, спавнится в _Ready
-    /// ребёнком оружия: освобождение оружия (смерть/эволюция) забирает
-    /// способность с собой. Читают UI кулдаунов и правило Пробела.
-    public ComboStrike ActiveAbility { get; private set; }
-
-    private const string ComboStrikeScenePath = "res://Prefabs/Powerups/combo_strike.tscn";
 
     public override void _Ready()
     {
-        // M8.4 (дубли оружия): номер экземпляра внутри своего слота —
-        // считаем ДО спавна способности: та садится на кнопку по нему.
-        // Две мясорубки в руках — экземпляры 1 и 2 со своими кнопками,
-        // уровнями и тир-апами.
+        if (InstanceId.Length == 0) InstanceId = $"{WeaponId}#{++_instanceCounter}";
         ComputeSlotIndex();
-
-        // Спавн до первого тика: способность должна жить, пока оружие живо.
-        // Config ставится до AddChild (сцена героя/магазин/RunState), но
-        // на всякий случай пересоздадим и при смене конфига (эволюция
-        // создаёт новую ноду оружия — её _Ready уже с новым конфигом).
-        SpawnAbility();
-    }
-
-    private void SpawnAbility()
-    {
-        if (Config == null || string.IsNullOrEmpty(Config.AbilityConfigPath)) return;
-        var abilityConfig = GD.Load<AbilityConfig>(Config.AbilityConfigPath);
-        if (abilityConfig == null)
-        {
-            GD.PushWarning($"{WeaponId}: конфиг способности '{Config.AbilityConfigPath}' не найден");
-            return;
-        }
-        var scene = GD.Load<PackedScene>(ComboStrikeScenePath);
-        if (scene == null) return;
-
-        var ability = scene.Instantiate<ComboStrike>();
-        ability.Config = abilityConfig;
-        ability.Weapon = this;
-        ability.ActionName = SlotActionName();
-        ability.Name = $"Strike_{Config.WeaponId}";
-        AddChild(ability);
-        ActiveAbility = ability;
+        // Парные способности создаёт ComboLoadout после формирования порядка.
     }
 
     /// Порядковый номер экземпляра внутри своего слота (1-based).
@@ -113,23 +108,9 @@ public abstract partial class AutoWeapon : Node3D
         SlotInstance = index + 1;
     }
 
-    /// Кнопка слота по индексу экземпляра: рука1/рука2/плечо1/плечо2/спина.
-    /// Спина без своей кнопки: удар исполняет Dash (CastAsBackDash).
-    /// Пустое ActionName — базовый класс не поллит ввод (Ability).
-    private string SlotActionName()
-    {
-        return Config.Slot switch
-        {
-            WeaponSlot.Hand => SlotInstance == 1 ? "ability_hand1" : "ability_hand2",
-            WeaponSlot.Shoulder => SlotInstance == 1 ? "ability_shoulder1" : "ability_shoulder2",
-            _ => "",
-        };
-    }
-
-
     public override void _PhysicsProcess(double delta)
     {
-        if (Owner == null || Config == null) return;
+        if (Owner == null || Config == null || !IsAwakened) return;
 
         OnTick(delta);
 
@@ -170,24 +151,45 @@ public abstract partial class AutoWeapon : Node3D
     /// полёта снаряда (скорость × время жизни). Снарядные оружия стреляют
     /// только по целям внутри неё — иначе пуля умирает в пути (плейтест
     /// 12.10). Мгновенное оружие (скорость 0) — полный радиус атаки.
+    /// GradeMult из формулы убран (22.12, оружие-v2): численный рост —
+    /// только из таблицы уровней, грейд даёт цвет и GradeEffect.
     protected float EffectiveRange()
     {
         var level = Current;
-        float projectileRange = level.ProjectileSpeed > 0f
-            ? level.ProjectileSpeed * level.Lifetime
-            : float.MaxValue;
+        if (level.ProjectileSpeed <= 0f) return UncappedAttackRange();
+        // Кап полёта — по ВЫЧИСЛЯЕМОМУ времени жизни (FlightLifetime):
+        // фиксированный Lifetime из данных съедал апнутую дальность
+        // (Рельсотрон: 45 м/с × 0,5 с = 22,5 м при заявленных 100 м).
+        return Mathf.Min(UncappedAttackRange(), level.ProjectileSpeed * FlightLifetime(level));
+    }
+
+    /// Дальность атаки БЕЗ капа полёта снаряда — то, какую дистанцию
+    /// оружие «заявляет» данными. Из неё же считается вычисляемое время
+    /// жизни снаряда (FlightLifetime), чтобы ап дальности не съедался
+    /// капом скорость × Lifetime из данных (22.12).
+    protected float UncappedAttackRange()
+    {
+        var level = Current;
         // Флэт-бонус дальности: мили получает ×0,5, призванные ×0,75
-        // (HeroMath.RangeCoeff) — решение владельца 16.10. Грейд оружия
-        // множит итог (дизайн v2.1, раздел 4в).
-        float attackRange = (level.AttackRange
-            + Owner.Stats.Final(StatType.RangeBonus) * HeroMath.RangeCoeff(Config.DamageScale))
-            * GradeMult;
+        // (HeroMath.RangeCoeff); доля бонуса — коэффициент влияния оружия.
+        float attackRange = level.AttackRange
+            + Owner.Stats.Final(StatType.RangeBonus) * HeroMath.RangeCoeff(Config.DamageScale) * RangeMod;
         // % дальности (предметы/апгрейды): множит и радиус атаки, и кап
         // полёта снаряда. Кламп 20 % в HeroMath.RangePercentMult — стопка
         // штрафов не выключает оружие (баг плейтеста 18.10: флэт-метры
         // уводили дальность в ноль, и оружие «молчало»).
-        float rangeMult = HeroMath.RangePercentMult(Owner.Stats.Final(StatType.RangePercent));
-        return Mathf.Min(Mathf.Max(attackRange, 0.001f), projectileRange) * rangeMult;
+        float rangeMult = HeroMath.RangePercentMult(Owner.Stats.Final(StatType.RangePercent) * RangeMod);
+        return Mathf.Max(attackRange, 0.001f) * rangeMult;
+    }
+
+    /// Вычисляемое время жизни снаряда (оружие-v2): пуля живёт ровно
+    /// столько, чтобы пролететь заявленную дальность + 2 м запаса —
+    /// фиксированный Lifetime из данных больше не ограничивает апнутую
+    /// дальность. Мгновенное оружие (скорость 0) — Lifetime из данных.
+    protected float FlightLifetime(WeaponLevelData level)
+    {
+        if (level.ProjectileSpeed <= 0f) return Mathf.Max(level.Lifetime, 0.1f);
+        return (UncappedAttackRange() + 2f) / Mathf.Max(level.ProjectileSpeed, 0.1f);
     }
 
     /// Ближайший враг в пределах эффективной дальности поражения.
@@ -218,45 +220,68 @@ public abstract partial class AutoWeapon : Node3D
     protected float ExplosionRadiusMult()
         => IsExplosiveWeapon ? 1f + Owner.Stats.Final(StatType.ExplosionRadius) : 1f;
 
+    /// Хук боевой анимации визуала героя (взмах/бросок/каст). Контроллер —
+    /// нода Visual или её ребёнок (паттерн MeleeSweep/TarBack); у OMA ноды
+    /// с интерфейсом нет — вызов просто пропускается. Добавлено 15.12 для
+    /// кастов Элементалиста (Magic_Attack/Summon/2H), чтобы не копипастить
+    /// поиск контроллера в каждом новом оружии.
+    protected void PlayHeroFx(Action<IHeroCombatFx> invoke)
+    {
+        if (Owner?.GetNodeOrNull("Visual") is not Node3D visualNode) return;
+        if (visualNode is IHeroCombatFx fx) { invoke(fx); return; }
+        foreach (var child in visualNode.GetChildren())
+            if (child is IHeroCombatFx fxc) { invoke(fxc); return; }
+    }
+
     /// Полный путь урона: статы героя × модификаторы оружия, крит,
     /// заявки на статусы, вампиризм, отталкивание. Вызывать только
     /// из _PhysicsProcess (тайминги и RNG — игровые, не рендерные).
     /// M8.2: флэт-шкала → % урона → % взрывного → крит (конвейер HeroMath).
-    protected void DealDamage(Enemy enemy, float baseAmount)
+    /// 22.12 (оружие-v2): GradeMult убран, флэт-коэффициент по скорости
+    /// заменён коэффициентами влияния ModDamage; отталкивание в данных —
+    /// метры смещения (перевод в импульс — ScalingMath). suppressKnockback —
+    /// для взрывов с собственным отбросом от эпицентра (Кувалда): урон
+    /// обычный, толчок от героя не добавляем.
+    protected void DealDamage(Enemy enemy, float baseAmount, bool suppressKnockback = false)
     {
-        if (enemy == null || !GodotObject.IsInstanceValid(enemy) || Owner == null) return;
+        var info = PrepareDamage(enemy, baseAmount, asAbility: false, castId: "");
+        if (info != null) ApplyPreparedDamage(enemy, info, suppressKnockback);
+    }
+
+    /// Общий offensive pipeline автоатаки и парной способности. Каждое оружие
+    /// получает собственные статы, крит, статусы, фильтры и execute intent.
+    internal DamageInfo PrepareDamage(Enemy enemy, float baseAmount, bool asAbility, string castId)
+    {
+        if (enemy == null || !GodotObject.IsInstanceValid(enemy) || enemy.IsDead
+            || Owner == null || Config == null) return null;
 
         var stats = Owner.Stats;
         var level = Current;
-
         float flat = HeroMath.FlatBonusFor(Config.DamageScale,
             stats.Final(StatType.MeleeDamage), stats.Final(StatType.RangedDamage),
             stats.Final(StatType.ElementalDamage), stats.Final(StatType.CommandDamage));
-        // 1г: флэт уважает скорость оружия — sqrt(кулдаун), кламп 0,4–1,0.
-        flat *= HeroMath.FlatDamageSpeedCoeff(level.CooldownSec);
-        float amount = HeroMath.AttackDamage(baseAmount * GradeMult, flat,
-            stats.Final(StatType.Damage), stats.Final(StatType.ExplosionDamage),
-            IsExplosiveWeapon);
-        var info = DamageInfo.Auto(WeaponId, amount, Config.DamageType);
+        flat *= DamageMod;
+        float amount = HeroMath.AttackDamage(baseAmount, flat,
+            stats.Final(StatType.Damage) * DamageMod,
+            stats.Final(StatType.ExplosionDamage) * DamageMod, IsExplosiveWeapon);
+
+        string sourceId = WeaponId;
+        if (asAbility && !string.IsNullOrEmpty(Config.AbilityConfigPath))
+        {
+            var ability = GD.Load<AbilityConfig>(Config.AbilityConfigPath);
+            if (ability != null && !string.IsNullOrEmpty(ability.AbilityId)) sourceId = ability.AbilityId;
+        }
+        var info = (asAbility
+                ? DamageInfo.Ability(sourceId, amount, Config.DamageType, castId)
+                : DamageInfo.Auto(sourceId, amount, Config.DamageType))
+            .WithInstance(InstanceId);
 
         if (GD.Randf() < stats.Final(StatType.CritChance) + level.CritChanceBonus)
         {
-            float critMult = stats.Final(StatType.CritMultiplier) * Mathf.Max(level.CritMultiplier, 0.01f);
+            // Итоговый крит = множитель оружия × итоговый множитель героя.
+            float critMult = HeroMath.CritMultiplier(level.CritMultiplier,
+                stats.Final(StatType.CritMultiplier));
             info = info.WithAmount(amount * critMult).AsCrit();
-        }
-
-        // 1д: добивание «Самосовершенствованием» (дизайн 4б) — враг с ОЗ
-        // ниже порога (% от базовых ОЗ = стату, кап 20 %) погибает от любого
-        // попадания. Детерминированно; действует на орду, элиту и
-        // мини-боссов, супербоссы иммунны (решение владельца). Срабатывает
-        // после крита: добивание доводит урон ровно до остатка ОЗ —
-        // kill-once и лут не ломаются.
-        float selfImp = stats.Final(StatType.SelfImprovement);
-        if (selfImp > 0f && enemy.Class != EnemyClass.Boss && enemy.MaxLifepoints > 0)
-        {
-            float thresholdHp = enemy.MaxLifepoints * HeroMath.ExecuteThresholdPercent(selfImp);
-            if (enemy.Lifepoints <= thresholdHp)
-                info = info.WithAmount(Mathf.Max(info.Amount, enemy.Lifepoints));
         }
 
         if (level.StatusApplications.Count > 0)
@@ -272,72 +297,97 @@ public abstract partial class AutoWeapon : Node3D
             if (applied.Count > 0) info = info.WithStatuses(applied);
         }
 
-        float hpBefore = enemy.Lifepoints;
-        enemy.TakeDamages(info);
+        info = DamagePipeline.Apply(this, enemy, info);
+        float selfImp = stats.Final(StatType.SelfImprovement);
+        if (selfImp > 0f && enemy.Class != EnemyClass.Boss && enemy.MaxLifepoints > 0
+            && enemy.Lifepoints <= enemy.MaxLifepoints * HeroMath.ExecuteThresholdPercent(selfImp))
+            info = info.AsExecute();
+        return info;
+    }
 
-        // M8.2: кража жизни — оружейный % (данные уровня) + общая стата
-        // героя, считается по ФАКТИЧЕСКИ снятому HP (перебор не лечит).
-        float dealt = Mathf.Min(info.Amount, Mathf.Max(0f, hpBefore));
+    internal DamageResult ApplyPreparedDamage(Enemy enemy, DamageInfo info, bool suppressKnockback)
+    {
+        if (enemy == null || !GodotObject.IsInstanceValid(enemy) || Owner == null || info == null)
+            return null;
+        var result = enemy.TakeDamages(info);
+        if (result.Ignored) return result;
+
+        var level = Current;
         if (level.LifestealPercent > 0f)
-            Owner.Heal(dealt * level.LifestealPercent);
-        Owner.ApplyLifesteal(dealt);
+            Owner.Heal(result.ActualHpRemoved * level.LifestealPercent);
+        Owner.ApplyLifesteal(result.ActualHpRemoved);
 
-        // Грейд оружия множит и отброс (дизайн v2.1, раздел 4в).
-        float knockback = (level.Knockback + stats.Final(StatType.KnockbackBonus)) * GradeMult;
-        if (knockback > 0f)
+        float knockbackMeters = level.Knockback
+            + Owner.Stats.Final(StatType.KnockbackBonus) * DamageMod;
+        if (!suppressKnockback && knockbackMeters > 0f)
         {
             var dir = enemy.GlobalPosition - GlobalPosition;
             dir.Y = 0f;
             if (dir.LengthSquared() > 0.0001f)
-                enemy.ApplyKnockback(dir.Normalized() * knockback);
+                enemy.ApplyKnockback(dir.Normalized() * ScalingMath.KnockbackImpulseForMeters(knockbackMeters));
         }
+        return result;
     }
 
-    /// Поднять уровень (выбор в витрине левел-апа). На границах 5/10/15
-    /// без купленного апгрейда грейда не апает (дизайн v2.1: апы в магазине
-    /// за 100/200/350; на 20-м — «мастерство» до оранжевого за 550).
+    /// Поднять обычный уровень. Уровни 1–10 не требуют покупки грейдов,
+    /// а купленный грейд сохраняется при дальнейших улучшениях.
     public void Upgrade()
     {
-        if (Level >= MaxLevel || NeedsTierUp) return;
+        if (Level >= MaxLevel) return;
         Level++;
-        Grade = Mathf.Max(Grade, WeaponGrade.GradeForLevel(Level));
         OnLeveledUp();
     }
 
-    /// Покупка апгрейда грейда (магазин): на 5/10/15 открывает дальнейшую
-    /// прокачку, на 20-м — оранжевый грейд. Уровень сам НЕ поднимает —
-    /// за гейтами магазин зовёт Upgrade() следом. RunState ставит грейд
-    /// до цикла восстановления, чтобы повтор Upgrade() дошёл дальше.
+    /// Покупка грейда не поднимает уровень. Current сразу переключается на
+    /// соответствующий снапшот; зависимые объекты перестраиваются тем же хуком.
     public bool BuyGradeUp()
     {
-        if (NeedsTierUp) { Grade++; return true; }
-        if (WeaponGrade.CanMasterUp(Level, Grade)) { Grade++; return true; }
-        return false;
+        if (!GradeUpAvailable) return false;
+        Grade++;
+        if (IsInsideTree()) OnLeveledUp();
+        return true;
     }
 
-    /// Доп. эффект грейда (дизайн v2.1, раздел 4в): активен с фиолетового,
-    /// оранжевый усиливает. Конфиг оружия задаёт тип и параметры.
-    protected bool GradeEffectActive => WeaponGrade.EffectActive(Grade);
-    protected bool GradeEffectEnhanced => WeaponGrade.EffectEnhanced(Grade);
+    /// Для старых конфигов сохраняются прежние GradeEffect. В схеме 3 старые
+    /// поведенческие ID отключены: числа приходят из снапшотов, а новые
+    /// механики подключаются по этапам без двойного применения бонусов.
+    protected bool GradeEffectActive => Config != null && Config.SchemaVersion < 3
+        && Grade >= 3;
+    protected bool GradeEffectEnhanced => Config != null && Config.SchemaVersion < 3
+        && Grade >= 4;
     protected bool HasGradeEffect(WeaponGradeEffect effect)
         => Config != null && Config.GradeEffect == effect && GradeEffectActive;
 
     internal void SetLevel(int level)
     {
-        Level = Mathf.Clamp(level, 1, MaxLevel);
-        Grade = Mathf.Max(Grade, WeaponGrade.GradeForLevel(Level));
+        int oldLevel = Level;
+        Level = Mathf.Clamp(level, WeaponProgressionSchema.BaseLevel, MaxLevel);
+        // Программная смена уровня после _Ready должна перестраивать орбиты,
+        // зоны и прочие зависимые объекты так же, как обычное улучшение.
+        if (oldLevel != Level && IsInsideTree()) OnLeveledUp();
     }
 
-    internal void SetGrade(int grade) => Grade = Mathf.Clamp(grade, 0, WeaponGrade.MaxGrade);
+    internal void SetGrade(int grade)
+    {
+        int oldGrade = Grade;
+        Grade = Mathf.Clamp(grade, 0, WeaponGrade.MaxGrade);
+        if (oldGrade != Grade && IsInsideTree()) OnLeveledUp();
+    }
 
     /// Хук наследника: перестроить сферы, пересчитать радиус зоны и т.п.
     protected virtual void OnLeveledUp() { }
 
     /// Итоговый кулдаун в секундах: база конфига, ускоряется AttackSpeed
-    /// героя и грейдом оружия (дизайн v2.1: кулдаун ÷ множитель грейда).
+    /// героя с учётом коэффициента влияния оружия (оружие-v2): эффективная
+    /// скорость = 1 + (стата − 1) × ModAttackSpeed — «+10 % скорости» у
+    /// оружия с коэффициентом 0.5 даёт +5 % к темпу. GradeMult из формулы
+    /// убран (22.12): кулдаун растёт только данными уровней.
     /// Нижний предел — один физический тик: без деления на ноль
     /// и без нескольких атак внутри одного тика. virtual: «Циклон»
     /// перекрывает множителем спин-апа.
     protected virtual float CurrentCooldown()
-        => Mathf.Max(1f / 60f, Current.CooldownSec / GradeMult / Mathf.Max(0.05f, Owner.Stats.Final(StatType.AttackSpeed)));
+    {
+        float attackSpeed = 1f + (Owner.Stats.Final(StatType.AttackSpeed) - 1f) * AttackSpeedMod;
+        return Mathf.Max(1f / 60f, Current.CooldownSec / Mathf.Max(0.05f, attackSpeed));
+    }
 }

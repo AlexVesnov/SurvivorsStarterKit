@@ -2,21 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://daosm3d4oxm0a"
-path.s3tc="res://.godot/imported/fx_star.png-3ca51dcae1677a22fdab4ba943c4909d.s3tc.ctex"
+uid="uid://x5a5wbk1ydqs"
+path="res://.godot/imported/fx_star.png-3ca51dcae1677a22fdab4ba943c4909d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://Objects/Textures/Fx/fx_star.png"
-dest_files=["res://.godot/imported/fx_star.png-3ca51dcae1677a22fdab4ba943c4909d.s3tc.ctex"]
+dest_files=["res://.godot/imported/fx_star.png-3ca51dcae1677a22fdab4ba943c4909d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

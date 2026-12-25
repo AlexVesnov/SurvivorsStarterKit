@@ -1,194 +1,267 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=21 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
-[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
-[ext_resource type="Script" uid="uid://m7rv93xvm50fn" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
 
-[sub_resource type="Resource" id="slow"]
-script = ExtResource("1_sta")
-Type = 3
-Chance = 1.0
-DurationSec = 4.0
-Stacks = 4
+[ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 22
+CooldownSec = 2.5
+AttackRange = 0
+AreaRadius = 8
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 8
+Note = "База (уровень 0)"
 
 [sub_resource type="Resource" id="lvl1"]
 script = ExtResource("1_lvl")
-Damage = 22.0
-CooldownSec = 3.2
-AreaRadius = 4.5
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Ударная волна вокруг героя: урон и сильное замедление."
+Damage = 22
+CooldownSec = 2.5
+AttackRange = 0
+AreaRadius = 8
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 10
+Note = "+ 2 м отталкивание"
+
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
-Damage = 22.0
-CooldownSec = 3.2
-AreaRadius = 5.5
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Радиус больше."
+Damage = 22
+CooldownSec = 2.380952
+AttackRange = 0
+AreaRadius = 8
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 10
+Note = "+ 5% к скорости атаки"
+
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
-Damage = 30.0
-CooldownSec = 3.2
-AreaRadius = 5.5
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Больше урон."
+Damage = 22
+CooldownSec = 2.380952
+AttackRange = 0
+AreaRadius = 9
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 10
+Note = "+ 1 м радиус"
+
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
-Damage = 30.0
-CooldownSec = 2.6
-AreaRadius = 5.5
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Толчки чаще."
+Damage = 22
+CooldownSec = 2.380952
+AttackRange = 0
+AreaRadius = 9
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 10
+GlobalRangeBonus = 2
+Note = "+ 2 м дальность атаки всего оружия"
+
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
-Damage = 40.0
-CooldownSec = 2.6
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = "Огромная ударная волна вокруг героя."
+Damage = 22
+CooldownSec = 2.380952
+AttackRange = 0
+AreaRadius = 9
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 12
+GlobalRangeBonus = 2
+Note = "+ 2 м отталкивание"
+
 [sub_resource type="Resource" id="lvl6"]
 script = ExtResource("1_lvl")
-Damage = 44.5
-CooldownSec = 2.47
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 22
+CooldownSec = 2.225189
+AttackRange = 0
+AreaRadius = 9
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 12
+GlobalRangeBonus = 2
+Note = "+ 7% к скорости атаки"
+
 [sub_resource type="Resource" id="lvl7"]
 script = ExtResource("1_lvl")
-Damage = 49.0
-CooldownSec = 2.34
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 22
+CooldownSec = 2.225189
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 12
+GlobalRangeBonus = 2
+Note = "+ 2 м радиус"
+
 [sub_resource type="Resource" id="lvl8"]
 script = ExtResource("1_lvl")
-Damage = 53.5
-CooldownSec = 2.23
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 22
+CooldownSec = 2.225189
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 15
+GlobalRangeBonus = 2
+Note = "+ 3 м отталкивание"
+
 [sub_resource type="Resource" id="lvl9"]
 script = ExtResource("1_lvl")
-Damage = 58.0
-CooldownSec = 2.11
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 22
+CooldownSec = 2.225189
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 15
+GlobalRangeBonus = 6
+Note = "+ 4 м дальность атаки всего оружия"
+
 [sub_resource type="Resource" id="lvl10"]
 script = ExtResource("1_lvl")
-Damage = 62.5
-CooldownSec = 2.01
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl11"]
+Damage = 22
+CooldownSec = 2.079616
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 15
+GlobalRangeBonus = 6
+Note = "+ 7% к скорости атаки"
+
+[sub_resource type="Resource" id="grade1_lvl5"]
 script = ExtResource("1_lvl")
-Damage = 67.0
-CooldownSec = 1.9
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl12"]
+Damage = 22
+CooldownSec = 2.380952
+AttackRange = 0
+AreaRadius = 9
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 12
+GlobalRangeBonus = 2
+StunEnabled = true
+StunIntervalSec = 8
+StunDurationSec = 0.33
+Note = "+ 2 м отталкивание | каждые 8 секунд оглушает врагов в радиусе действия оружия на 0,33 сек"
+
+[sub_resource type="Resource" id="grade1_lvl6"]
 script = ExtResource("1_lvl")
-Damage = 71.5
-CooldownSec = 1.81
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl13"]
+Damage = 22
+CooldownSec = 2.225189
+AttackRange = 0
+AreaRadius = 9
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 12
+GlobalRangeBonus = 2
+StunEnabled = true
+StunIntervalSec = 8
+StunDurationSec = 0.33
+Note = "+ 7% к скорости атаки | каждые 8 секунд оглушает врагов в радиусе действия оружия на 0,33 сек"
+
+[sub_resource type="Resource" id="grade1_lvl7"]
 script = ExtResource("1_lvl")
-Damage = 76.0
-CooldownSec = 1.72
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl14"]
+Damage = 22
+CooldownSec = 2.225189
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 12
+GlobalRangeBonus = 2
+StunEnabled = true
+StunIntervalSec = 8
+StunDurationSec = 0.33
+Note = "+ 2 м радиус | каждые 8 секунд оглушает врагов в радиусе действия оружия на 0,33 сек"
+
+[sub_resource type="Resource" id="grade1_lvl8"]
 script = ExtResource("1_lvl")
-Damage = 80.5
-CooldownSec = 1.63
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl15"]
+Damage = 22
+CooldownSec = 2.225189
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 15
+GlobalRangeBonus = 2
+StunEnabled = true
+StunIntervalSec = 8
+StunDurationSec = 0.33
+Note = "+ 3 м отталкивание | каждые 8 секунд оглушает врагов в радиусе действия оружия на 0,33 сек"
+
+[sub_resource type="Resource" id="grade1_lvl9"]
 script = ExtResource("1_lvl")
-Damage = 85.0
-CooldownSec = 1.55
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl16"]
+Damage = 22
+CooldownSec = 2.225189
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 15
+GlobalRangeBonus = 6
+StunEnabled = true
+StunIntervalSec = 8
+StunDurationSec = 0.33
+Note = "+ 4 м дальность атаки всего оружия | каждые 8 секунд оглушает врагов в радиусе действия оружия на 0,33 сек"
+
+[sub_resource type="Resource" id="grade1_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 89.5
-CooldownSec = 1.47
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl17"]
+Damage = 22
+CooldownSec = 2.079616
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 15
+GlobalRangeBonus = 6
+StunEnabled = true
+StunIntervalSec = 8
+StunDurationSec = 0.33
+Note = "+ 7% к скорости атаки | каждые 8 секунд оглушает врагов в радиусе действия оружия на 0,33 сек"
+
+[sub_resource type="Resource" id="grade2_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 94.0
-CooldownSec = 1.39
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl18"]
-script = ExtResource("1_lvl")
-Damage = 98.5
-CooldownSec = 1.32
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl19"]
-script = ExtResource("1_lvl")
-Damage = 103.0
-CooldownSec = 1.26
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
-[sub_resource type="Resource" id="lvl20"]
-script = ExtResource("1_lvl")
-Damage = 107.5
-CooldownSec = 1.19
-AreaRadius = 7.0
-Knockback = 9.0
-StatusApplications = Array[StatusApplicationSpec]([SubResource("slow")])
-Note = ""
+Damage = 22
+CooldownSec = 2.079616
+AttackRange = 0
+AreaRadius = 11
+Amount = 0
+CritMultiplier = 1.5
+Knockback = 15
+GlobalRangeBonus = 6
+StunEnabled = true
+StunIntervalSec = 6
+StunDurationSec = 0.5
+Note = "+ 7% к скорости атаки | каждые 8 секунд оглушает врагов в радиусе действия оружия на 0,33 сек | каждые 6 секунд оглушает врагов в радиусе действия оружия на 0,5 сек"
 
 [resource]
 script = ExtResource("1_cfg")
+SchemaVersion = 3
 WeaponId = "tolchok"
 DisplayName = "Толчок"
 Symbol = "◉"
 Slot = 2
 Price = 90
-Description = "Импульсные штыки: урон по радиусу + сильное замедление всех."
+Description = "Импульсные штыки: радиальный урон, отброс и оглушение от грейда."
 DamageType = 0
 Style = 0
 DamageScale = 0
 Tint = Color(0.9, 0.7, 0.5, 1)
-GradeEffect = 12
-GradeEffectParam1 = 0.5
-GradeEffectParam2 = 3.0
+ModDamage = 1.0
+ModAttackSpeed = 1.0
+ModRange = 0.5
 WeaponScenePath = "res://Prefabs/Powerups/tolchok.tscn"
 ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_tolchok.glb"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Grade1Price = 180
+Grade2Price = 600
+Grade1Description = "каждые 8 секунд оглушает врагов в радиусе действия оружия на 0,33 сек"
+Grade2Description = "каждые 6 секунд оглушает врагов в радиусе действия оружия на 0,5 сек"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
 Branch = 1
 AbilityConfigPath = "res://Resources/Abilities/tolchok.tres"

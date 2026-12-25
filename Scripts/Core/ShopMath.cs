@@ -78,21 +78,22 @@ public static class ShopMath
 
     // ── Шаг 2-2 (магазин v2, решения владельца 18.10) ─────────────────────
 
-    /// Цены покупки обычных уровней оружия по сегментам (золото):
-    /// уровни 2–5 / 6–10 / 11–15 / 16–20. Витрина магазина.
-    public static readonly int[] DefaultLevelPrices = { 25, 50, 100, 175 };
+    /// Схема 2: покупка улучшений 1–5 / 6–10. База 0 уже экипирована
+    /// (стартовая — бесплатно, купленная — за Price самого оружия).
+    public static readonly int[] DefaultLevelPrices = { 25, 50 };
 
-    /// Цена покупки уровня `nextLevel` оружия (сегментная шкала; см.
-    /// DefaultLevelPrices / LevelPrices в ShopData). Вне 2..20 — 0
-    /// (покупка недоступна: 1-й уровень — это покупка оружия, выше 20 нет).
+    /// Цена перехода на `nextLevel` (1…10). Вне диапазона — 0: покупка
+    /// недоступна. Старые ресурсы с четырьмя ценами совместимы: используются
+    /// только первые два сегмента; новый контракт задаётся Schema.
     public static int WeaponLevelPrice(int nextLevel, IReadOnlyList<int> segmentPrices = null)
     {
-        if (nextLevel < 2 || nextLevel > 20) return 0;
+        if (nextLevel < 1 || nextLevel > WeaponProgressionSchema.MaxLevel) return 0;
         segmentPrices ??= DefaultLevelPrices;
-        if (nextLevel <= 5) return segmentPrices[0];
-        if (nextLevel <= 10) return segmentPrices[1];
-        if (nextLevel <= 15) return segmentPrices[2];
-        return segmentPrices[3];
+        if (segmentPrices.Count < 2)
+            throw new ArgumentException("Нужны цены двух сегментов: улучшения 1–5 и 6–10", nameof(segmentPrices));
+        // Калибровка ресурса может менять числа, но не границы сегментов.
+        // Грейд-ап оплачивается отдельно и не добавляет скрытой цены уровню.
+        return nextLevel <= WeaponProgressionSchema.FirstGradeGate ? segmentPrices[0] : segmentPrices[1];
     }
 
     /// Витрина уровней оружия: какие карточки попадают в слоты витрины.

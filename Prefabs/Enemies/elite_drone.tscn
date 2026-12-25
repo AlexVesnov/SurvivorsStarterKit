@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://ct1gbjwefmypu" path="res://Scripts/Enemies/Enemy.cs" id="1"]
+[ext_resource type="Script" uid="uid://bsbvbsx183vga" path="res://Scripts/Enemies/DroneEnemy.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Objects/Models/Enemies/Tech/elite_drone.glb" id="2"]
 [ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5_proj"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_elitedrone"]
 radius = 1.0
@@ -12,14 +13,36 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Class = 20
-Lifepoints = 12
+Lifepoints = 34
 HpPerPlayerLevel = 6.0
-Damages = 8
+Damages = 14
+DamagePerPlayerLevel = 0.0
+Armor = 4
 MovementSpeed = 7.0
 Experience = 6
 GoldCoins = 3
 ChestChance = 0.05
+KeepMinMeters = 10.0
+KeepMaxMeters = 14.0
+TargetDistanceMeters = 12.0
+ProjectileSpeedMps = 15.0
+BurstCount = 1
+FanCount = 5
+FanSpreadDegrees = 10.0
+SpecialsHpFraction = 0.6
+FlameRadiusMeters = 6.0
+FlameAngleDegrees = 120.0
+FlameDurationSec = 2.0
+FlameCooldownSec = 6.0
+FlameTickIntervalSec = 0.25
+ShockRadiusMeters = 3.0
+ShockIntervalSec = 2.0
+ImmuneToSlow = true
+SpawnRadiusMinMeters = 12.0
+SpawnRadiusMaxMeters = 14.0
+ProjectilePrefab = ExtResource("5_proj")
+ProjectileColor = Color(0.5, 0.85, 1, 1)
+Class = 20
 [node name="Visual" parent="." instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 script = ExtResource("3")
@@ -33,6 +56,6 @@ shape = SubResource("SphereShape3D_elitedrone")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="."]
-wait_time = 1.0
+wait_time = 5.0
 one_shot = true
 autostart = true

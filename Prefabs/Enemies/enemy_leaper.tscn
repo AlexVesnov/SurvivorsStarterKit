@@ -12,13 +12,28 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Lifepoints = 8
+Lifepoints = 12
 HpPerPlayerLevel = 0.5
-Damages = 3
+Damages = 5
+DamagePerPlayerLevel = 0.3
 MovementSpeed = 7.5
 Experience = 1
 GoldCoins = 1
 ChestChance = 0.005
+AttackRangeOverrideMeters = 2.0
+HoldMinMeters = 12.0
+HoldMaxMeters = 26.0
+RushCooldownSec = 6.0
+RushWindupSec = 2.0
+RushSpeedMultiplier = 3.0
+RushOvershootMeters = 6.0
+RushTriggerMeters = 26.0
+RushDamageMultiplier = 1.0
+ContactSlowPercent = 0.2
+ContactSlowDurationSec = 2.0
+SpawnRadiusMinMeters = 16.0
+SpawnRadiusMaxMeters = 20.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 2, 3])
 
 [node name="Visual" parent="." instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
@@ -34,6 +49,6 @@ shape = SubResource("SphereShape3D_leaper")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="."]
-wait_time = 0.8
+wait_time = 5.0
 one_shot = true
 autostart = true

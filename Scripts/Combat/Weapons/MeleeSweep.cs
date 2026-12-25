@@ -75,6 +75,22 @@ public partial class MeleeSweep : AutoWeapon
             DrawBeam(origin, facing, Mathf.Min(range, 4.5f));
         else
             DrawArc(origin, facing, Mathf.Min(range, 3.5f), halfArc);
+
+        // Рикошет/Тарантул: взмах верхней части тела в такт удару.
+        // Контроллер — ребёнок ноды Visual (FBX-инстанс), поэтому ищем
+        // и среди детей; у OMA ноды с интерфейсом нет — вызов пропускается.
+        if (Owner?.GetNodeOrNull("Visual") is Node3D visualNode)
+        {
+            if (visualNode is SuperheroSurvivors.Players.IHeroCombatFx fx)
+                fx.PlayMeleeSwing(WeaponId, SlotInstance);
+            else
+                foreach (var child in visualNode.GetChildren())
+                    if (child is SuperheroSurvivors.Players.IHeroCombatFx fxc)
+                    {
+                        fxc.PlayMeleeSwing(WeaponId, SlotInstance);
+                        break;
+                    }
+        }
         if (heavy)
             Fx.Explosion(this, origin + facing * Mathf.Min(range, 3.5f),
                 Mathf.Min(range, 3.5f) * 0.7f, Config.Tint, life: 0.3f, withLight: false);

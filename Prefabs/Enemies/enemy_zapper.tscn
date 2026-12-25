@@ -16,10 +16,19 @@ collision_mask = 15
 script = ExtResource("1")
 Lifepoints = 12
 HpPerPlayerLevel = 1.0
+Damages = 10
+DamagePerPlayerLevel = 0.4
+Armor = 1
+MovementSpeed = 6.0
+Experience = 1
 GoldCoins = 0
 ChestChance = 0.005
-Damages = 8
-MovementSpeed = 6.0
+AttackRangeOverrideMeters = 3.0
+ContactSlowPercent = 0.2
+ContactSlowDurationSec = 3.0
+SpawnRadiusMinMeters = 10.0
+SpawnRadiusMaxMeters = 14.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 2, 3])
 
 [node name="Visual" parent="." unique_id=1709262737 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
@@ -32,7 +41,7 @@ script = ExtResource("5")
 prop_path = NodePath("ZapperBaton")
 
 [node name="ZapperBaton" parent="Visual/BoneFollower3D" unique_id=1056082699 instance=ExtResource("6")]
-transform = Transform3D(24.474073, 16.770624, -4.4458756, -14.300208, 23.8517, 11.251681, 9.82465, -7.059921, 27.452389, 5.539806, -1.0709591, 4.6201935)
+transform = Transform3D(24.23747, 17.042984, -4.6990867, -14.704719, 23.861298, 10.696242, 9.814079, -6.338373, 27.631664, 5.5398064, -1.0709591, 4.6201935)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=510418332]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)

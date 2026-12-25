@@ -15,6 +15,7 @@ public partial class FloatingSphereAttack : AutoWeapon
 
     public override void _Ready()
     {
+        base._Ready();
         for (int i = 0; i < Current.Amount; i++)
             AddSphere();
     }

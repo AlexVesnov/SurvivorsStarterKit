@@ -45,14 +45,13 @@ public partial class Ricochet : AutoWeapon
         // null-инициализация: Handler (ниже) захватывает bullet — компилятор
         // требует определённого присваивания на момент передачи делегата.
         RigidBody3D bullet = null;
-        bullet = _shots.Spawn(startPos,
-            speed * (Targeting.LeadPosition(startPos, target, speed) - startPos).Normalized(),
-            Handler, level.Lifetime);
+        Vector3 shotDir = (Targeting.LeadPosition(startPos, target, speed) - startPos).Normalized();
+        bullet = _shots.Spawn(startPos, speed * shotDir, Handler, FlightLifetime(level));
         float trLen = Config.TracerLength > 0f ? Config.TracerLength : 0.55f;
         float trRad = Config.TracerRadius > 0f ? Config.TracerRadius : 0.032f;
         TracerFx.AttachOrConfigure(bullet, Config.Tint, trLen, trRad, Config.TracerTrail);
         // Дульный огонь (FX-2): звезда выстрела.
-        Fx.MuzzleFlash(this, startPos, Config.Tint, 0.95f);
+        Fx.MuzzleFlash(this, startPos, Config.Tint, 0.95f, shotDir);
 
         // Попадания ловит HitBox (Area3D): у пули collision_mask = 0,
         // физического столкновения нет — отскок/пробивание без отталкивания.

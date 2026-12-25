@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[sub_resource type="Resource" id="sta"]
+script = ExtResource("1_sta")
+Type = 0
+Chance = 1
+DurationSec = 2
+Stacks = 1
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 2.2
+AttackRange = 14
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Навесной огненный шар: взрывается при падении и поджигает всех в радиусе."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 15.12
+CooldownSec = 2.134
+AttackRange = 14.28
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 16.3296
+CooldownSec = 2.07
+AttackRange = 14.56
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 17.636
+CooldownSec = 2.0079
+AttackRange = 14.84
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 19.0468
+CooldownSec = 1.9476
+AttackRange = 15.12
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 20.5706
+CooldownSec = 1.8892
+AttackRange = 15.4
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 22.2162
+CooldownSec = 1.8325
+AttackRange = 15.68
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 23.9935
+CooldownSec = 1.7776
+AttackRange = 15.96
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 25.913
+CooldownSec = 1.7242
+AttackRange = 16.24
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 27.9861
+CooldownSec = 1.6725
+AttackRange = 16.52
+ProjectileSpeed = 16
+AreaRadius = 2.4
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "elem_fireball"
+DisplayName = "Огненный шар"
+Symbol = "☄"
+Slot = 1
+Price = 120
+Description = "Навесной огненный шар: взрывается при падении и поджигает всех в радиусе."
+DamageType = 1
+Style = 1
+DamageScale = 2
+Tint = Color(1.0, 0.55, 0.25, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/elem_fireball.tscn"
+ModelPath = ""
+ProjectileModelPath = "res://Objects/Models/Heroes/The Elementalist/weapon/wpn_elementalist_fireball.glb"
+Branch = 0
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

@@ -21,6 +21,7 @@ public partial class ChainLightning : AutoWeapon
 
     public override void _Ready()
     {
+        base._Ready();
         _mesh = new ImmediateMesh();
         // Вершины меша строятся в МИРОВЫХ координатах (Muzzle() и позиции
         // врагов), а нода оружия — ребёнок игрока с его трансформом. Без

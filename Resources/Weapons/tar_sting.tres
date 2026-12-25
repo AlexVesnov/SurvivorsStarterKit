@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[sub_resource type="Resource" id="sta"]
+script = ExtResource("1_sta")
+Type = 6
+Chance = 1
+DurationSec = 3
+Stacks = 1
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 8
+CooldownSec = 0.5
+AttackRange = 2.2
+ArcAngle = 90
+Knockback = 1.5
+Note = "Базовый образец."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 8.8
+CooldownSec = 0.5
+AttackRange = 2.2
+ArcAngle = 90
+Knockback = 1.5
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 9.6
+CooldownSec = 0.5
+AttackRange = 2.2
+ArcAngle = 105
+Knockback = 1.5
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 10.4
+CooldownSec = 0.47
+AttackRange = 2.2
+ArcAngle = 90
+Knockback = 1.5
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 11.2
+CooldownSec = 0.47
+AttackRange = 2.2
+ArcAngle = 105
+Knockback = 1.5
+Note = "Ещё больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.47
+AttackRange = 2.42
+ArcAngle = 90
+Knockback = 1.5
+Note = "Эффективность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 12.8
+CooldownSec = 0.45
+AttackRange = 2.42
+ArcAngle = 90
+Knockback = 1.5
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 13.6
+CooldownSec = 0.45
+AttackRange = 2.42
+ArcAngle = 90
+Knockback = 1.5
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 14.4
+CooldownSec = 0.45
+AttackRange = 2.42
+ArcAngle = 90
+Knockback = 1.5
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 15.2
+CooldownSec = 0.42
+AttackRange = 2.42
+ArcAngle = 90
+Knockback = 1.5
+Note = "Максимум прокачки."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "tar_sting"
+DisplayName = "Жало"
+Symbol = "†"
+Slot = 0
+Price = 25
+Description = "Колющий удар жалом: средний темп, отравляет цель."
+DamageType = 0
+Style = 0
+DamageScale = 2
+Tint = Color(0.45, 0.75, 0.4, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/tar_sting.tscn"
+ModelPath = ""
+Branch = 2
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

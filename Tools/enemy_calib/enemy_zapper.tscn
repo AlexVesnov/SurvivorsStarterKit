@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://b5628pjdedh02"]
+
+[ext_resource type="Script" uid="uid://bbhmovcuqna34" path="res://Tools/enemy_calib_preview.gd" id="1_prev"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="2_follower"]
+[ext_resource type="PackedScene" uid="uid://bdiyjpm8lifag" path="res://Objects/Models/Enemies/Bandits/enemy_zapper.glb" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://gvrinjym10m8" path="res://Objects/Models/Enemies/Props/wpn_zapper_baton.glb" id="4_weapon"]
+
+[node name="EnemyCalib" type="Node3D" unique_id=269861983]
+script = ExtResource("1_prev")
+freeze = true
+
+[node name="Visual" parent="." unique_id=465771465 instance=ExtResource("3_visual")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=1855105765]
+transform = Transform3D(0.0039584152, 0.002022343, 0.008957737, 0.009052828, -0.0024971026, -0.0034366788, 0.0015418262, 0.009469666, -0.0028192513, -0.09996715, 0.6190131, 0.13011734)
+script = ExtResource("2_follower")
+prop_path = NodePath("ZapperBaton")
+
+[node name="ZapperBaton" parent="Visual/BoneFollower3D" unique_id=289662457 instance=ExtResource("4_weapon")]
+transform = Transform3D(24.23747, 17.042984, -4.6990867, -14.704719, 23.861298, 10.696242, 9.814079, -6.338373, 27.631664, 5.5398064, -1.0709591, 4.6201935)

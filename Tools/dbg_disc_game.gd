@@ -17,7 +17,7 @@ func _run() -> void:
 	change_scene_to_file("res://Scenes/main_scene.tscn")
 	for k in 90:
 		await process_frame
-	var player := get_node_or_null("/root/MainScene/Player")
+	var player := root.get_node_or_null("/root/MainScene/Player")
 	if player == null:
 		print("FATAL: Player не найден")
 		quit(1)

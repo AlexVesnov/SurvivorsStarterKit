@@ -32,3 +32,10 @@ __pycache__/
 
 # Калибровка оружия (WeaponVisuals пишет при запуске сцены)
 weapon_calib_dump.json
+
+# Локальные резервные копии не входят в актуальный снимок проекта
+**/_backup/
+**/_backup_*/
+
+# Локальные launch/watch-файлы и TLS-настройки генерации FX
+Tools/fx_jobs/

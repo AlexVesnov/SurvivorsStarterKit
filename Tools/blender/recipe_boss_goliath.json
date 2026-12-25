@@ -1,0 +1,15 @@
+{
+  "carrier_fbx": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\goliath\\Walking_Goliath.fbx",
+  "carrier_clip_name": null,
+  "max_tex_size": 1024,
+  "metallic_zero": true,
+  "apply_transform": true,
+  "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\goliath\\goliath.glb",
+  "anim_dir": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Bosses\\goliath",
+  "clips": [
+    {"name": "walk",    "file": "Walking_Goliath.fbx",   "loop": true},
+    {"name": "attack",  "file": "Swiping_Goliath.fbx",   "loop": false},
+    {"name": "attack2", "file": "Jump Attack_Goliath.fbx", "loop": false},
+    {"name": "death",   "file": "Dying_goliath.fbx",     "loop": false}
+  ]
+}

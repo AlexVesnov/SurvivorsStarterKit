@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -12,7 +12,6 @@ AreaRadius = 4.0
 Amount = 1
 OrbitSpeed = 5.0
 Note = "Сфера вращается вокруг героя и бьёт по касанию."
-
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
 Damage = 2.0
@@ -22,7 +21,6 @@ AreaRadius = 4.0
 Amount = 2
 OrbitSpeed = 5.0
 Note = "Вторая сфера."
-
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
 Damage = 2.0
@@ -32,7 +30,6 @@ AreaRadius = 4.0
 Amount = 3
 OrbitSpeed = 5.0
 Note = "Третья сфера."
-
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
 Damage = 2.0
@@ -43,7 +40,6 @@ Amount = 4
 OrbitSpeed = 5.0
 CritChanceBonus = 0.1
 Note = "Четвёртая сфера и +10% к шансу крита сфер."
-
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "floating_sphere"

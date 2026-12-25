@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[sub_resource type="Resource" id="sta"]
+script = ExtResource("1_sta")
+Type = 3
+Chance = 1
+DurationSec = 2
+Stacks = 1
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 0.8
+AttackRange = 2.6
+ArcAngle = 110
+Knockback = 3
+Note = "Базовый образец."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 13.2
+CooldownSec = 0.8
+AttackRange = 2.6
+ArcAngle = 110
+Knockback = 3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 14.4
+CooldownSec = 0.8
+AttackRange = 2.6
+ArcAngle = 125
+Knockback = 3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 15.6
+CooldownSec = 0.76
+AttackRange = 2.6
+ArcAngle = 110
+Knockback = 3
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 16.8
+CooldownSec = 0.76
+AttackRange = 2.6
+ArcAngle = 125
+Knockback = 3
+Note = "Ещё больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 18
+CooldownSec = 0.76
+AttackRange = 2.86
+ArcAngle = 110
+Knockback = 3
+Note = "Эффективность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 19.2
+CooldownSec = 0.72
+AttackRange = 2.86
+ArcAngle = 110
+Knockback = 3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 20.4
+CooldownSec = 0.72
+AttackRange = 2.86
+ArcAngle = 110
+Knockback = 3
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 21.6
+CooldownSec = 0.72
+AttackRange = 2.86
+ArcAngle = 110
+Knockback = 3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 22.8
+CooldownSec = 0.68
+AttackRange = 2.86
+ArcAngle = 110
+Knockback = 3
+Note = "Максимум прокачки."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "tar_chitin_blades"
+DisplayName = "Хитиновые клинки"
+Symbol = "‡"
+Slot = 0
+Price = 30
+Description = "Клинки из хитина «вылезают» над кистями: тяжёлые дуги, замедление."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.55, 0.35, 0.8, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/tar_chitin_blades.tscn"
+ModelPath = "res://Objects/Models/Heroes/Tarantul/weapon/wpn_tarantul_chitin_blades.glb"
+Branch = 1
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

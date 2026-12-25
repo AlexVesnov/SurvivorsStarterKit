@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 10
+CooldownSec = 1.5
+AttackRange = 14
+Note = "Тяжёлый мехопаук: дальние выстрелы; все паучки роя бьют сильнее, пока он жив."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 10.8
+CooldownSec = 1.455
+AttackRange = 14.28
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 11.664
+CooldownSec = 1.4113
+AttackRange = 14.56
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 12.5971
+CooldownSec = 1.369
+AttackRange = 14.84
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 13.6049
+CooldownSec = 1.3279
+AttackRange = 15.12
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 14.6933
+CooldownSec = 1.2881
+AttackRange = 15.4
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 15.8687
+CooldownSec = 1.2495
+AttackRange = 15.68
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 17.1382
+CooldownSec = 1.212
+AttackRange = 15.96
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 18.5093
+CooldownSec = 1.1756
+AttackRange = 16.24
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 19.99
+CooldownSec = 1.1403
+AttackRange = 16.52
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "tar_back_spider_heavy"
+DisplayName = "Мехопаук"
+Symbol = "✜"
+Slot = 2
+Price = 150
+Description = "Тяжёлый мехопаук: дальние выстрелы; все паучки роя бьют сильнее, пока он жив."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.62, 0.42, 0.85, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/tar_back_spider_heavy.tscn"
+ModelPath = ""
+Branch = 3
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

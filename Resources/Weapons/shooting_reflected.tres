@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=5 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -17,7 +17,6 @@ SeekRadius = 6.0
 DamageFalloff = 0.9
 FalloffFloor = 0.5
 Note = "Пули пробивают 2 врагов и отскакивают к 2 новым целям."
-
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
 Damage = 8.0
@@ -32,7 +31,6 @@ SeekRadius = 6.0
 DamageFalloff = 0.9
 FalloffFloor = 0.5
 Note = "Отскоки +1."
-
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "shooting_reflected"

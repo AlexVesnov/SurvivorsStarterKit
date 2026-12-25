@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using SuperheroSurvivors.Combat;
 using SuperheroSurvivors.Core;
 
@@ -6,7 +7,8 @@ using SuperheroSurvivors.Core;
 /// дробин летит веером (ArcAngle уровня) вокруг направления на цель,
 /// по умолчанию каждая бьёт одного врага и умирает. Силён вплотную:
 /// дальность мала, полёт короткий — EffectiveRange держит выстрел по
-/// целям внутри конуса. M6.4: Pierce уровня даёт пробитие (тир-ап ур. 5).
+/// целям внутри конуса. Pierce задаёт глубину полного урона, дальние цели
+/// получают долю урона через PierceDamageFalloff.
 public partial class Shotgun : AutoWeapon
 {
     [Export]
@@ -36,12 +38,11 @@ public partial class Shotgun : AutoWeapon
         baseDir = baseDir.Normalized();
 
         // Дробовик (FX-2): звезда-залп крупнее одиночного выстрела.
-        Fx.MuzzleFlash(this, startPos, Config.Tint, 1.7f);
+        Fx.MuzzleFlash(this, startPos, Config.Tint, 1.7f, baseDir);
 
-        // Конусный урон (решение владельца 08.12): бьём ВСЕХ врагов
-        // внутри веера сразу, без физики дробин — уходящим кайтерам
-        // дробина врага больше не «промахивается» по старой позиции.
-        // Pierce уровня формально не нужен: конус поражает всех сразу.
+        // Конусный урон остаётся hitscan: декоративные дробины не наносят
+        // урон. Pierce задаёт глубину ПОЛНОГО урона по ближайшим целям;
+        // более дальние враги в конусе получают урон с PierceDamageFalloff.
         bool slowOnHit = HasGradeEffect(WeaponGradeEffect.PierceSlow);
         float range = EffectiveRange();
         float rangeSq = range * range;
@@ -54,6 +55,7 @@ public partial class Shotgun : AutoWeapon
         // ось baseDir: никакого параллакса на мили-дистанциях.
         Vector3 coneOrigin = heroPos;
         coneOrigin.Y = 0f;
+        var hits = new List<(Enemy Enemy, float DistanceSq)>();
         foreach (var enemy in GameManager.Instance.Enemies)
         {
             if (!GodotObject.IsInstanceValid(enemy) || enemy.IsDead) continue;
@@ -62,10 +64,17 @@ public partial class Shotgun : AutoWeapon
             float distSq = to.LengthSquared();
             if (distSq > rangeSq) continue;
             if (distSq > closeSq && to.Normalized().Dot(baseDir) < cosHalf) continue;
-            DealDamage(enemy, level.Damage);
+            hits.Add((enemy, distSq));
+        }
+        hits.Sort((a, b) => a.DistanceSq.CompareTo(b.DistanceSq));
+        for (int i = 0; i < hits.Count; i++)
+        {
+            var enemy = hits[i].Enemy;
+            float damage = EnemyAbilityMath.ShotgunDamageAtDepth(
+                level.Damage, i, TotalPierce, level.PierceDamageFalloff);
+            DealDamage(enemy, damage);
             // Hit-вспышка (06.12, заход по FX): как у Грома, мелкая и короткая.
             Fx.Flash(this, enemy.GlobalPosition + new Vector3(0, 0.6f, 0), Config.Tint, 0.5f, 0.1f);
-            // Грейд-эффект (4в): попадания замедляют врагов на 20% (2 × 10%) на 2 с.
             if (slowOnHit)
                 enemy.ApplyStatus(new StatusApplication(StatusType.Slowed, 2f, 2));
         }
@@ -82,7 +91,7 @@ public partial class Shotgun : AutoWeapon
             // Разброс в горизонтальной плоскости вокруг направления на цель.
             float deviation = (float)GD.RandRange(-halfArc, halfArc);
             Vector3 dir = baseDir.Rotated(Vector3.Up, deviation);
-            var bullet = _shots.Spawn(fxPos, speed * dir, _ => { }, level.Lifetime);
+            var bullet = _shots.Spawn(fxPos, speed * dir, _ => { }, FlightLifetime(level));
             TracerFx.AttachOrConfigure(bullet, Config.Tint,
                 length: 0.22f, radius: 0.022f, trail: false);
         }

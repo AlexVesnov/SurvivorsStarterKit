@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://bosscrimeking000001"]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/CommanderEnemy.cs" id="1_ranged"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Bosses/crime_king/crime_king.glb" id="2_visual"]
+[ext_resource type="Script" uid="uid://d4ip4ocagi6ld" path="res://Scripts/Enemies/EnemyAnimationController.cs" id="3_anim"]
+[ext_resource type="PackedScene" uid="uid://dbch8185xjxrs" path="res://Prefabs/damage_particles.tscn" id="4_particles"]
+[ext_resource type="PackedScene" uid="uid://c4w8v2pqxk7m0" path="res://Prefabs/Enemies/enemy_projectile.tscn" id="5_proj"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="6_follower"]
+[ext_resource type="PackedScene" path="res://Objects/Models/Bosses/crime_king/gatling_gun_Crime_King.glb" id="7_gatling"]
+[ext_resource type="PackedScene" path="res://Prefabs/Enemies/enemy_health_bar.tscn" id="8_hpbar"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_boss"]
+radius = 1.0
+
+[node name="BossCrimeKing" type="CharacterBody3D"]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1_ranged")
+Lifepoints = 120
+HpPerPlayerLevel = 60.0
+Damages = 20
+DamagePerPlayerLevel = 5.0
+Armor = 4
+MovementSpeed = 4.5
+Experience = 20
+GoldCoins = 10
+ChestChance = 1.0
+KeepMinMeters = 16.0
+KeepMaxMeters = 20.0
+TargetDistanceMeters = 18.0
+ProjectileSpeedMps = 14.0
+BurstCount = 1
+FanCount = 10
+FanSpreadDegrees = 70.0
+FirstPhaseHpFraction = 0.7
+SummonIntervalSec = 10.0
+SummonedRiflemen = 2
+SummonedZappers = 1
+SummonedWardens = 1
+SummonedRams = 1
+AuraRadiusMeters = 8.0
+AuraDamageBonus = 3.0
+AuraArmorBonus = 3
+SecondPhaseHpFraction = 0.33
+SecondPhaseAttackIntervalSec = 4.0
+SecondPhaseDamageMultiplier = 1.2
+SpawnRadiusMinMeters = 18.0
+SpawnRadiusMaxMeters = 20.0
+ProjectilePrefab = ExtResource("5_proj")
+ProjectileColor = Color(1, 0.85, 0.2, 1)
+BurstIntervalSec = 0.12
+
+[node name="Visual" parent="." instance=ExtResource("2_visual")]
+script = ExtResource("3_anim")
+RunForwardClip = "walk"
+RunBackwardClip = "walk_back"
+StrafeLeftClip = "strafe_left"
+StrafeRightClip = "strafe_right"
+IdleClip = "idle"
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual"]
+script = ExtResource("6_follower")
+bone_name = &"mixamorig_RightHand"
+prop_path = NodePath("Gatling")
+
+[node name="Gatling" parent="Visual/BoneFollower3D" instance=ExtResource("7_gatling")]
+transform = Transform3D(-5.2453668e-08, 0, 1.2, 0, 1.2, 0, -1.2, 0, -5.2453668e-08, 0.152998, -0.610388, 0.632305)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
+shape = SubResource("SphereShape3D_boss")
+
+[node name="DamageParticles" parent="." instance=ExtResource("4_particles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
+
+[node name="AttackCooldown" type="Timer" parent="."]
+wait_time = 6.0
+one_shot = true
+autostart = true
+
+[node name="HealthBar" parent="." instance=ExtResource("8_hpbar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)

@@ -23,8 +23,10 @@ public class LevelFlow
     private const float PortalChannelSec = 7f;    // решение владельца: канал 7 с
     private const float PortalRadius = 12f;       // как маяки задач — кайт в зоне
     private const float PortalDecayPerSec = 0.1f; // медленное таяние вне зоны
-    private const float PortalSpawnMin = 12f;     // рядом с героем, но не на нём
-    private const float PortalSpawnMax = 20f;
+    // 20.12 (решение владельца): эвакуатор спавнится ВДАЛЕКЕ от героя —
+    // идти к нему через орду = финальная драма уровня. Было 12–20 (рядом).
+    private const float PortalSpawnMin = 30f;
+    private const float PortalSpawnMax = 45f;
 
     private readonly GameManager _gameManager;
     private readonly LevelChainData _chain;
@@ -76,11 +78,12 @@ public class LevelFlow
             return;
         }
 
-        // ТЕСТОВЫЙ РЕЖИМ (28.10): портал — на 1-й секунде, без целей.
+        // ТЕСТОВЫЙ РЕЖИМ (28.10): портал без целей, по таймеру.
         // ВОССТАНОВИТЬ канон (цель → портал):
         // _objective?.Tick(levelTimeSec);
         // if (_objective != null && _objective.IsDone && !_portalOpened) OpenPortal();
-        if (!_portalOpened && levelTimeSec >= 1.0) OpenPortal();
+        // 20.12 (решение владельца): появление с 30-й секунды на всех уровнях.
+        if (!_portalOpened && levelTimeSec >= 30.0) OpenPortal();
     }
 
     // ── Обычный уровень ────────────────────────────────────────────────────
@@ -96,9 +99,30 @@ public class LevelFlow
         // Позиция — только после входа в дерево (GlobalPosition до AddChild
         // падает с "!is_inside_tree()").
         _gameManager.GetNode("/root/MainScene").AddChild(_portal);
-        // ТЕСТОВЫЙ РЕЖИМ (28.10): у центра арены вместо кольца вокруг героя.
-        // ВОССТАНОВИТЬ: _portal.GlobalPosition = _gameManager.GetRandomPosAroundPlayer(PortalSpawnMin, PortalSpawnMax);
-        _portal.GlobalPosition = new Vector3(3f, 0f, 0f);
+        // 20.12 (решение владельца): самолёт-эвакуатор появляется в одной из
+        // 4 точек ВДАЛЕКЕ от героя (сектор случайный ±джиттер, дистанция из
+        // кольца PortalSpawn*), носом к герою. Вместо тестового центра (28.10).
+        _portal.GlobalPosition = PickPortalSpawnPoint();
+        var playerPos = _gameManager.Player.GlobalPosition;
+        _portal.LookAt(new Vector3(playerPos.X, _portal.GlobalPosition.Y, playerPos.Z),
+            Vector3.Up, useModelFront: false);
+    }
+
+    /// 1 из 4 секторов вокруг героя (решение владельца 20.12: «3–4 точки
+    /// вдалеке»): углы 0/90/180/270° + небольшой джиттер, дистанция —
+    // случайная из кольца. Точки зажаты границами арены (как спавны врагов).
+    private Vector3 PickPortalSpawnPoint()
+    {
+        const int sectors = 4;
+        float angle = Mathf.Tau * GD.RandRange(0, sectors - 1) / sectors
+                      + (float)GD.RandRange(-0.35, 0.35);
+        float dist = (float)GD.RandRange(PortalSpawnMin, PortalSpawnMax);
+        var p = _gameManager.Player.GlobalPosition;
+        var pos = p + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * dist;
+        return new Vector3(
+            Mathf.Clamp(pos.X, -GameManager.ArenaHalfExtent, GameManager.ArenaHalfExtent),
+            0f,
+            Mathf.Clamp(pos.Z, -GameManager.ArenaHalfExtent, GameManager.ArenaHalfExtent));
     }
 
     /// Канал портала завершён — магазин между уровнями (M5), дальше
@@ -123,7 +147,7 @@ public class LevelFlow
         }
     }
 
-    private void OnEnemyDied(Enemy enemy, DamageInfo info)
+    private void OnEnemyDied(Enemy enemy, DamageResult result)
     {
         if (_done || !GodotObject.IsInstanceValid(enemy)) return;
         if (enemy.Class != EnemyClass.Boss) return; // только супербосс (имя ноды = класс)

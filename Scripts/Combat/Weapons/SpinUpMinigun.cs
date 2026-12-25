@@ -29,6 +29,7 @@ public partial class SpinUpMinigun : AutoWeapon
 
     public override void _Ready()
     {
+        base._Ready();
         _barrel = new MeshInstance3D
         {
             Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 0.6f },
@@ -77,13 +78,12 @@ public partial class SpinUpMinigun : AutoWeapon
         // null-инициализация: Handler (ниже) захватывает bullet — компилятор
         // требует определённого присваивания на момент передачи делегата.
         RigidBody3D bullet = null;
-        bullet = _shots.Spawn(startPos,
-            speed * (Targeting.LeadPosition(startPos, target, speed) - startPos).Normalized(),
-            Handler, level.Lifetime);
+        Vector3 shotDir = (Targeting.LeadPosition(startPos, target, speed) - startPos).Normalized();
+        bullet = _shots.Spawn(startPos, speed * shotDir, Handler, FlightLifetime(level));
         // Циклон (24.11): короткие быстрые трассеры минигана.
-        TracerFx.AttachOrConfigure(bullet, Config.Tint, length: 0.35f, radius: 0.028f);
+        TracerFx.AttachOrConfigure(bullet, Config.Tint, length: 0.35f, radius: 0.028f, trail: false);
         // Дульный огонь (FX-2): звезда выстрела.
-        Fx.MuzzleFlash(this, startPos, Config.Tint, 0.85f);
+        Fx.MuzzleFlash(this, startPos, Config.Tint, 0.85f, shotDir);
 
         void Handler(Node3D body)
         {

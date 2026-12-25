@@ -178,6 +178,79 @@ def apply_steady_arm(recipe, arm):
         print("STEADY %s factor=%.2f bones=%d/%d" % (clip, factor, done, len(ref_quats)))
 
 
+def apply_pin_bones(recipe, arm):
+    """Полная фиксация позы костей: все quat-ключи кости заменяем
+    константой [w,x,y,z] во ВСЕХ клипах (для Crime King: руки сжаты
+    в кулаки в заданной позе во всех анимациях)."""
+    from mathutils import Quaternion
+    spec = recipe.get("pin_bones")
+    if not spec:
+        return
+    for b, q in spec.items():
+        bn = b if b in arm.data.bones else b.replace(":", "_")
+        if bn not in arm.data.bones:
+            print("  PIN bone missing: %s" % b)
+            continue
+        qpin = Quaternion((q[0], q[1], q[2], q[3]))
+        qpin.normalize()
+        n = 0
+        for act in bpy.data.actions:
+            curves = gather_quat_curves(act, bn)
+            if len(curves) != 4:
+                continue
+            for idx in (0, 1, 2, 3):
+                fc = curves[idx]
+                for kp in fc.keyframe_points:
+                    kp.co.y = qpin[idx]
+                fc.update()
+            n += 1
+        print("PIN %s quat=(%.4f, %.4f, %.4f, %.4f) clips=%d" %
+              (bn, qpin.w, qpin.x, qpin.y, qpin.z, n))
+
+
+def apply_pin_from_clip(recipe, arm):
+    """Полная фиксация позы костей ПО КЛИПУ-ЭТАЛОНУ (18.12, щитоносцы):
+    кватернионы заданных костей сэмплируются из указанного action
+    (по умолчанию — средний кадр диапазона) и заменяют все quat-ключи
+    этих костей во ВСЕХ клипах. Левая рука держит щит одинаково во всех
+    анимациях (ходьба/бег/idle/смерть) — калибровка щита не «плывёт»."""
+    from mathutils import Quaternion
+    spec = recipe.get("pin_from_clip")
+    if not spec:
+        return
+    ref_act = bpy.data.actions.get(spec["ref"])
+    if ref_act is None:
+        print("  PIN_FROM_CLIP ref '%s' не найден" % spec["ref"])
+        return
+    f0, f1 = float(ref_act.frame_range[0]), float(ref_act.frame_range[1])
+    f_sample = float(spec.get("frame") or (f0 + f1) / 2.0)
+    for b in spec["bones"]:
+        bn = b if b in arm.data.bones else b.replace(":", "_")
+        if bn not in arm.data.bones:
+            print("  PIN_FROM_CLIP bone missing: %s" % b)
+            continue
+        curves = gather_quat_curves(ref_act, bn)
+        if len(curves) != 4:
+            print("  PIN_FROM_CLIP ref skip %s (curves=%d)" % (bn, len(curves)))
+            continue
+        q = Quaternion((curves[0].evaluate(f_sample), curves[1].evaluate(f_sample),
+                        curves[2].evaluate(f_sample), curves[3].evaluate(f_sample)))
+        q.normalize()
+        n = 0
+        for act in bpy.data.actions:
+            cs = gather_quat_curves(act, bn)
+            if len(cs) != 4:
+                continue
+            for idx in (0, 1, 2, 3):
+                fc = cs[idx]
+                for kp in fc.keyframe_points:
+                    kp.co.y = q[idx]
+                fc.update()
+            n += 1
+        print("PIN_FROM_CLIP %s frame=%.0f quat=(%.5f, %.5f, %.5f, %.5f) clips=%d"
+              % (bn, f_sample, q.w, q.x, q.y, q.z, n))
+
+
 def fix_drift(arm, act):
     """Снять линейный дрейф Hips по XZ у зацикленного клипа (мировой, см)."""
     pb_name = hips_name(arm)
@@ -319,6 +392,8 @@ for spec in recipe["clips"]:
         print("  drift fixed: %.1f cm" % drift)
 
 apply_steady_arm(recipe, arm)
+apply_pin_bones(recipe, arm)
+apply_pin_from_clip(recipe, arm)
 
 # Экспорт утаскивает даже осиротевшие action (источники клипов, дубли
 # bake) — оставляем только свои.

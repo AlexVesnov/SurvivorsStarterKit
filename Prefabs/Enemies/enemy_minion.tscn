@@ -12,8 +12,18 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1_dkaj2")
-Lifepoints = 10
+Lifepoints = 8
+HpPerPlayerLevel = 0.5
+Damages = 6
+DamagePerPlayerLevel = 0.3
 MovementSpeed = 6.0
+Experience = 1
+GoldCoins = 1
+ChestChance = 0.005
+AttackRangeOverrideMeters = 2.0
+SpawnRadiusMinMeters = 12.0
+SpawnRadiusMaxMeters = 16.0
+GroupSizesByDifficulty = Array[int]([1, 1, 2, 3, 4])
 
 [node name="Visual" parent="." instance=ExtResource("2_thug")]
 transform = Transform3D(2.45, 0, 0, 0, 2.45, 0, 0, 0, 2.45, 0, 0, 0)
@@ -27,5 +37,6 @@ shape = SubResource("SphereShape3D_k4uh5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=1438772229]
+wait_time = 1.0
 one_shot = true
 autostart = true

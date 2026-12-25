@@ -12,6 +12,7 @@ public partial class LifestealAttack : AutoWeapon
 
     public override void _Ready()
     {
+        base._Ready();
         _area = GetNode<Area3D>("Area3D");
         _shape = GetNode<CollisionShape3D>("Area3D/CollisionShape3D");
         // GlobalScale корректен только внутри дерева — откладываем.

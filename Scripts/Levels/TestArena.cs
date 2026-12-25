@@ -170,14 +170,15 @@ public partial class TestArena : Node3D
         return count;
     }
 
-    private void OnEnemyDamaged(Enemy enemy, DamageInfo info)
+    private void OnEnemyDamaged(Enemy enemy, DamageResult result)
     {
+        var info = result.Info;
         if (!GodotObject.IsInstanceValid(enemy) || !enemy.Mannequin) return;
         if (info.SourceId == ComboSystem.ExecuteSourceId)
         {
-            _comboDamage += info.Amount;
+            _comboDamage += result.ActualHpRemoved;
             return;
         }
-        _damageWindow.Add((GameManager.Instance.GameTime, info.Amount));
+        _damageWindow.Add((GameManager.Instance.GameTime, result.ActualHpRemoved));
     }
 }

@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://c1apn5q51qpm1"]
+
+[ext_resource type="Script" uid="uid://kujq02jqwnyf" path="res://Tools/ck_calib_preview.gd" id="1_kpgbs"]
+[ext_resource type="PackedScene" uid="uid://b7xuqju7kh6dr" path="res://Objects/Models/Bosses/crime_king/gatling_gun_Crime_King.glb" id="2_xj8kk"]
+[ext_resource type="PackedScene" uid="uid://dm1mvmi2iy16p" path="res://Objects/Models/Bosses/crime_king/crime_king.glb" id="4_ckboss"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vodtv"]
+albedo_color = Color(1, 0.15, 0.1, 1)
+emission_enabled = true
+emission = Color(0.6, 0.09, 0.060000002, 0.6)
+
+[sub_resource type="SphereMesh" id="SphereMesh_bm4yf"]
+material = SubResource("StandardMaterial3D_vodtv")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ub8fk"]
+albedo_color = Color(0.1, 0.3, 1, 1)
+emission_enabled = true
+emission = Color(0.060000002, 0.18, 0.6, 0.6)
+
+[sub_resource type="SphereMesh" id="SphereMesh_rpqaj"]
+material = SubResource("StandardMaterial3D_ub8fk")
+radius = 0.09
+height = 0.18
+
+[node name="CkCalib" type="Node3D" unique_id=384533657]
+script = ExtResource("1_kpgbs")
+freeze = true
+
+[node name="Boss" parent="." unique_id=2002234300 instance=ExtResource("4_ckboss")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="HandR" type="MeshInstance3D" parent="." unique_id=1203008436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027685255, 1.7160424, 0.3978482)
+mesh = SubResource("SphereMesh_bm4yf")
+
+[node name="HandL" type="MeshInstance3D" parent="." unique_id=882699777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05739847, 1.7951894, 0.85884297)
+mesh = SubResource("SphereMesh_rpqaj")
+
+[node name="Gatling" parent="." unique_id=27822564 instance=ExtResource("2_xj8kk")]
+transform = Transform3D(-5.2453668e-08, 0, 1.2, 0, 1.2, 0, -1.2, 0, -5.2453668e-08, 0.100926936, 1.2290258, 0.94576645)

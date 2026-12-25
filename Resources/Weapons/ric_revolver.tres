@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 14
+CooldownSec = 0.7
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Базовый образец."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 15.4
+CooldownSec = 0.7
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 16.8
+CooldownSec = 0.7
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 18.2
+CooldownSec = 0.66
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 19.6
+CooldownSec = 0.66
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Ещё больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 21
+CooldownSec = 0.66
+AttackRange = 16
+Amount = 2
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Снарядов больше на единицу."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 22.4
+CooldownSec = 0.63
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 23.8
+CooldownSec = 0.63
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 25.2
+CooldownSec = 0.63
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 26.6
+CooldownSec = 0.59
+AttackRange = 16
+Amount = 1
+ProjectileSpeed = 35
+Lifetime = 0.8
+Knockback = 1
+Note = "Максимум прокачки."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "ric_revolver"
+DisplayName = "Револьвер"
+Symbol = "◉"
+Slot = 0
+Price = 25
+Description = "Тяжёлые пули: медленнее пистолета, но каждая бьёт больно."
+DamageType = 0
+Style = 1
+DamageScale = 1
+Tint = Color(0.95, 0.6, 0.25, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0.0
+GradeEffectParam2 = 0.0
+WeaponScenePath = "res://Prefabs/Powerups/ric_revolver.tscn"
+ModelPath = "res://Objects/Models/Heroes/Ricochet/weapon/wpn_rikoshet_revolver.glb"
+Branch = 0
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

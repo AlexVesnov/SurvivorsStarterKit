@@ -53,14 +53,15 @@ public partial class ChannelZone : Node3D
                 Rings = 48,
                 RingSegments = 8,
             },
-            Position = new Vector3(0, 0.08f, 0),
+            Position = new Vector3(0, 0.15f, 0),
         };
         var ringMat = new StandardMaterial3D
         {
             AlbedoColor = color,
             EmissionEnabled = true,
             Emission = color,
-            EmissionEnergyMultiplier = 0.6f,
+            EmissionEnergyMultiplier = 0.9f,
+            NoDepthTest = true, // кольцо читается сквозь модели на полу (самолёт и пр.)
         };
         ring.SetSurfaceOverrideMaterial(0, ringMat);
         AddChild(ring);
@@ -100,8 +101,9 @@ public partial class ChannelZone : Node3D
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             EmissionEnabled = true,
             Emission = color,
-            EmissionEnergyMultiplier = 0.9f,
+            EmissionEnergyMultiplier = 1.4f,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            NoDepthTest = true, // диск прогресса читается поверх пола и моделей
         };
         _fillDisc = new MeshInstance3D
         {
@@ -112,7 +114,7 @@ public partial class ChannelZone : Node3D
                 Height = 0.06f,
                 RadialSegments = 32,
             },
-            Position = new Vector3(0, 0.05f, 0),
+            Position = new Vector3(0, 0.12f, 0),
         };
         _fillDisc.SetSurfaceOverrideMaterial(0, _fillMaterial);
         AddChild(_fillDisc);

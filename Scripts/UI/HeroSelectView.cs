@@ -46,7 +46,7 @@ public partial class HeroSelectView : Control
                    "клинки и паутинные раскаты.",
             Art = "res://Resources/UI/Art/hero_tarantul.png",
             Bars = new[] { 4, 3, 4, 6, 9 },
-            Playable = false,
+            Playable = true,
         },
         new()
         {
@@ -55,7 +55,7 @@ public partial class HeroSelectView : Control
                    "сосульки, молнии и каменные кулаки — но тонкий, как стекло.",
             Art = "res://Resources/UI/Art/hero_elementalist.png",
             Bars = new[] { 3, 1, 2, 4, 3 },
-            Playable = false,
+            Playable = true,
         },
         new()
         {
@@ -64,7 +64,7 @@ public partial class HeroSelectView : Control
                    "а она и правда проходит.",
             Art = "res://Resources/UI/Art/hero_deadpool.jpg",
             Bars = new[] { 6, 2, 8, 5, 4 },
-            Playable = false,
+            Playable = true,
         },
     };
 
@@ -81,6 +81,11 @@ public partial class HeroSelectView : Control
     private readonly System.Collections.Generic.List<Button> _cards = new();
     private readonly System.Collections.Generic.List<CardRef> _cardRefs = new();
     private readonly System.Collections.Generic.List<Button> _specIcons = new();
+    private HBoxContainer _specRow;
+    /// Текущий набор специализаций выбранного героя (пер-геройские
+    /// наборы 16.12: свои спеки у всех четырёх героев, числа из
+    /// документов/супергерои.xlsx).
+    private HeroSpec.Spec[] _specs = HeroSpec.OneManArmy;
 
     public override void _Ready()
     {
@@ -393,27 +398,10 @@ public partial class HeroSelectView : Control
 
         box.AddChild(ComicTheme.Section("СПЕЦИАЛИЗАЦИЯ", 22));
 
-        var specRow = new HBoxContainer();
-        specRow.AddThemeConstantOverride("separation", 18);
-        specRow.Alignment = BoxContainer.AlignmentMode.Center;
-        box.AddChild(specRow);
-        for (int i = 0; i < HeroSpec.All.Length; i++)
-        {
-            int captured = i;
-            var sp = HeroSpec.All[i];
-            var b = new Button { Text = sp.Icon, ClipText = true };
-            b.CustomMinimumSize = new Vector2(64, 64);
-            b.AddThemeFontOverride("font", ComicTheme.Russo());
-            b.AddThemeFontSizeOverride("font_size", 30);
-            b.AddThemeStyleboxOverride("normal", CircleStyle(new Color(0.45f, 0.46f, 0.52f)));
-            b.AddThemeStyleboxOverride("hover", CircleStyle(new Color(0.6f, 0.61f, 0.66f)));
-            b.AddThemeStyleboxOverride("pressed", CircleStyle(new Color(0.35f, 0.36f, 0.4f)));
-            b.AddThemeColorOverride("font_color", ComicTheme.Paper);
-            b.TooltipText = sp.Name;
-            b.Pressed += () => SelectSpec(captured);
-            specRow.AddChild(b);
-            _specIcons.Add(b);
-        }
+        _specRow = new HBoxContainer();
+        _specRow.AddThemeConstantOverride("separation", 18);
+        _specRow.Alignment = BoxContainer.AlignmentMode.Center;
+        box.AddChild(_specRow);
 
         _specNameLabel = new Label
         {
@@ -457,6 +445,37 @@ public partial class HeroSelectView : Control
         return s;
     }
 
+    /// Пересобрать круглые иконки специализаций под выбранного героя
+    /// (пер-геройские наборы, 15.12). Зовётся из Select.
+    private void RebuildSpecs()
+    {
+        _specs = HeroSpec.For(_selected);
+        foreach (var child in _specRow.GetChildren())
+        {
+            _specRow.RemoveChild(child);
+            child.QueueFree();
+        }
+        _specIcons.Clear();
+        for (int i = 0; i < _specs.Length; i++)
+        {
+            int captured = i;
+            var sp = _specs[i];
+            var b = new Button { Text = sp.Icon, ClipText = true };
+            b.CustomMinimumSize = new Vector2(64, 64);
+            b.AddThemeFontOverride("font", ComicTheme.Russo());
+            b.AddThemeFontSizeOverride("font_size", 30);
+            b.AddThemeStyleboxOverride("normal", CircleStyle(new Color(0.45f, 0.46f, 0.52f)));
+            b.AddThemeStyleboxOverride("hover", CircleStyle(new Color(0.6f, 0.61f, 0.66f)));
+            b.AddThemeStyleboxOverride("pressed", CircleStyle(new Color(0.35f, 0.36f, 0.4f)));
+            b.AddThemeColorOverride("font_color", ComicTheme.Paper);
+            b.TooltipText = sp.Name;
+            b.Pressed += () => SelectSpec(captured);
+            _specRow.AddChild(b);
+            _specIcons.Add(b);
+        }
+        SelectSpec(Mathf.Clamp(_spec, 0, _specs.Length - 1));
+    }
+
     private void Select(int index)
     {
         if (index < 0 || index >= Heroes.Length) return;
@@ -470,6 +489,7 @@ public partial class HeroSelectView : Control
             _cardRefs[i].Num.AddThemeColorOverride("font_color", textColor);
         }
         Refresh();
+        RebuildSpecs();
     }
 
     private void SelectSpec(int index)
@@ -480,7 +500,7 @@ public partial class HeroSelectView : Control
             var fill = i == _spec ? ComicTheme.Yellow : new Color(0.45f, 0.46f, 0.52f);
             _specIcons[i].AddThemeStyleboxOverride("normal", CircleStyle(fill));
         }
-        var sp = HeroSpec.All[index];
+        var sp = _specs[Mathf.Clamp(index, 0, _specs.Length - 1)];
         _specNameLabel.Text = sp.Name.ToUpper();
 
         foreach (var child in _effectsBox.GetChildren())
@@ -501,10 +521,16 @@ public partial class HeroSelectView : Control
     {
         foreach (var (stat, add, mul) in sp.Mods)
         {
+            // Процентные статы хранятся дробью (0.10 = +10 %).
+            bool percent = IsPercentStat(stat);
             if (add != 0)
             {
-                yield return ((add > 0 ? "+" : "−") +
-                    $"{Mathf.Abs(Mathf.RoundToInt(add))} {StatName(stat)}", add > 0);
+                if (percent)
+                    yield return ((add > 0 ? "+" : "−") +
+                        $"{Mathf.Abs(Mathf.RoundToInt(add * 100f))} % {StatName(stat)}", add > 0);
+                else
+                    yield return ((add > 0 ? "+" : "−") +
+                        $"{Mathf.Abs(Mathf.RoundToInt(add))} {StatName(stat)}", add > 0);
             }
             if (mul != 1f)
             {
@@ -516,9 +542,19 @@ public partial class HeroSelectView : Control
         }
     }
 
+    private static bool IsPercentStat(StatType s) => s is
+        StatType.Damage or StatType.Dodge or StatType.Lifesteal or
+        StatType.ExperiencePercent or StatType.DurationPercent or
+        StatType.RangePercent or StatType.ExplosionDamage or
+        StatType.ExplosionRadius or StatType.CritChance;
+
     private static string StatName(StatType s) => s switch
     {
         StatType.Armor => "броня",
+        StatType.MaxHealth => "здоровье",
+        StatType.Dodge => "уклонение",
+        StatType.ExplosionDamage => "взрывной урон",
+        StatType.ExplosionRadius => "радиус взрыва",
         StatType.MoveSpeed or StatType.SpeedPercent => "скорость передвижения",
         StatType.Damage => "весь урон",
         StatType.MeleeDamage => "ближний урон",
@@ -528,6 +564,12 @@ public partial class HeroSelectView : Control
         StatType.AttackSpeed => "скорость атаки",
         StatType.HealthRegen => "регенерация",
         StatType.RangePercent => "дальность атаки",
+        StatType.CritChance => "шанс крита",
+        StatType.CritMultiplier => "крит. урон",
+        StatType.ExperiencePercent => "опыт",
+        StatType.PickupRadius => "дальность сбора",
+        StatType.DurationPercent => "длительность эффектов",
+        StatType.PierceBonus => "пробивание",
         _ => s.ToString(),
     };
 

@@ -4,79 +4,67 @@ using SuperheroSurvivors.Core;
 
 namespace SuperheroSurvivors.Combat;
 
-/// Активный удар авто-оружия (M6.2) — способность, которую оружие само
-/// спавнит в _Ready и садит на кнопку своего слота (ЛКМ/ПКМ/Q/E; спина —
-/// без своей кнопки, её удар исполняет рывок). Одна общая сцена
-/// Prefabs/Powerups/combo_strike.tscn на все 12 оружий; конфиг
-/// подставляется из WeaponConfig.AbilityConfigPath.
-///
-/// Каждый каст — удар комбо-ряда: малый урон 0.5×база цели + сплеш по
-/// Radius вокруг неё, затем регистрация в ComboRow. Ударом, закрывшим
-/// связку (окно 1.5 с от первого удара или 5 ударов), исполняется
-/// финишер (ComboFinisher). Нет цели в досягаемости — кулдаун не тратится.
+/// Одно нажатие наносит удар соседней пары и регистрирует только одно звено.
+/// Урон = (итоговый урон First + итоговый урон Second) / 2. Каждое оружие
+/// наносит половину со своим типом, критом и статусами; CastId общий.
 public partial class ComboStrike : Ability
 {
-    /// Оружие-владелец. Ставит AutoWeapon._Ready до AddChild способности.
-    public AutoWeapon Weapon { get; set; }
+    public AutoWeapon First { get; set; }
+    public AutoWeapon Second { get; set; }
+    public int PairIndex { get; set; }
 
     protected override bool OnCast() => StrikeNow();
-
-    /// Каст рывком спины (M6.2, правило владельца): Dash двигает героя,
-    /// удар спинного оружия бьёт в конечной точке рывка. Кулдаун общий —
-    /// при попадании способность тратит свой кулдаун, Dash подхватывает
-    /// его же (ForceCooldown у рывка). Без цели — рывок всё равно состоялся,
-    /// но кулдаун не тратится (промах ничего не срывает).
-    public bool CastAsBackDash()
-    {
-        bool hit = StrikeNow();
-        if (hit) ForceCooldown(Config.CooldownSec);
-        return hit;
-    }
 
     private bool StrikeNow()
     {
         var gm = GameManager.Instance;
-        var tuning = gm?.ComboTuning;
-        if (gm == null || Weapon == null || tuning == null) return false;
+        if (gm == null || gm.ComboTuning == null || First == null || Second == null
+            || !GodotObject.IsInstanceValid(First) || !GodotObject.IsInstanceValid(Second)
+            || !First.IsAwakened || !Second.IsAwakened) return false;
 
-        // Цель — по приоритету класса (17.10): супербосс > мини-босс >
-        // элита > орда — комбо бьёт в старшую цель в рендже, а не в
-        // ближайшего миньона («босс тонет в орде»).
-        var target = gm.NearestEnemyForCombo(Weapon.GlobalPosition);
-        float range = Weapon.AbilityRange;
+        float range = Mathf.Min(First.AbilityRange, Second.AbilityRange);
+        var target = gm.NearestEnemyForCombo(Owner.GlobalPosition);
         if (target == null
-            || target.GlobalPosition.DistanceSquaredTo(Weapon.GlobalPosition) > range * range)
+            || target.GlobalPosition.DistanceSquaredTo(Owner.GlobalPosition) > range * range)
             return false;
 
-        float smallBase = Weapon.Current.Damage * (float)tuning.SmallFactor;
-        DealDamage(target, smallBase);
-
-        // Визуал удара (плейтест 14.10: без него кастов не видно вообще):
-        // трейсер от героя к цели + кольцо радиуса сплеша, цвет оружия.
-        var tint = Weapon.Config.Tint;
-        Vector3 from = Weapon.GlobalPosition + Vector3.Up * 0.7f;
+        HitPair(target);
+        var tint = First.Config.Tint.Lerp(Second.Config.Tint, 0.5f);
+        Vector3 from = Owner.GlobalPosition + Vector3.Up * 0.7f;
         Vector3 to = target.GlobalPosition + Vector3.Up * 0.7f;
         FxRibbon.Stroke(GetParent(), new List<Vector3> { from, to }, 0.14f, tint, 0.18f);
         FxRibbon.Ring(GetParent(), target.GlobalPosition, Config.Radius, 0.12f, tint, 0.22f);
 
-        // Сплеш малого удара вокруг цели — связка должна ощущаться даже
-        // против плотной орды, а не только один на один.
         float splashSq = Config.Radius * Config.Radius;
-        foreach (var enemy in gm.Enemies)
+        if (splashSq > 0f)
         {
-            if (!GodotObject.IsInstanceValid(enemy) || enemy == target) continue;
-            if (enemy.GlobalPosition.DistanceSquaredTo(target.GlobalPosition) <= splashSq)
-                DealDamage(enemy, smallBase);
+            // Снимок: события смерти могут изменять список менеджера.
+            var enemies = new List<Enemy>(gm.Enemies);
+            foreach (var enemy in enemies)
+            {
+                if (!GodotObject.IsInstanceValid(enemy) || enemy == target || enemy.IsDead) continue;
+                if (enemy.GlobalPosition.DistanceSquaredTo(target.GlobalPosition) <= splashSq)
+                    HitPair(enemy);
+            }
         }
 
-        if (gm.Row.TryRegisterHit(
-                Weapon.Config.Branch, Weapon.WeaponId, FirstSymbol(Weapon.Config.Symbol),
-                gm.GameTime, out var resolution)
+        if (gm.Row.TryRegisterHit(PairIndex, Second.Config.Branch, Second.InstanceId,
+                FirstSymbol(Second.Config.Symbol), gm.GameTime, out var resolution)
             && resolution != null)
-        {
             ComboFinisher.Execute(resolution);
-        }
         return true;
+    }
+
+    private void HitPair(Enemy enemy)
+    {
+        var a = First.PrepareDamage(enemy, First.Current.Damage, asAbility: true, CurrentCastId);
+        var b = Second.PrepareDamage(enemy, Second.Current.Damage, asAbility: true, CurrentCastId);
+        if (a == null || b == null) return;
+
+        float halfAverage = (a.Amount + b.Amount) * 0.25f;
+        First.ApplyPreparedDamage(enemy, a.WithAmount(halfAverage), suppressKnockback: true);
+        // Единственный отброс пары — от второго оружия, если цель ещё жива.
+        Second.ApplyPreparedDamage(enemy, b.WithAmount(halfAverage), suppressKnockback: false);
     }
 
     private static char FirstSymbol(string symbol)

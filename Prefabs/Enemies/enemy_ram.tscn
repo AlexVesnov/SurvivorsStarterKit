@@ -14,9 +14,28 @@ radius = 1.0
 collision_layer = 2
 collision_mask = 15
 script = ExtResource("1")
-Lifepoints = 14
-Damages = 6
+Lifepoints = 30
+HpPerPlayerLevel = 1.0
+Damages = 9
+DamagePerPlayerLevel = 0.4
+Armor = 4
+MovementSpeed = 4.0
 Experience = 2
+GoldCoins = 1
+ChestChance = 0.005
+AttackRangeOverrideMeters = 2.0
+HoldMinMeters = 8.0
+HoldMaxMeters = 20.0
+RushCooldownSec = 8.0
+RushWindupSec = 2.0
+RushSpeedMultiplier = 3.0
+RushOvershootMeters = 6.0
+RushTriggerMeters = 20.0
+RushDamageMultiplier = 2.0
+ContactPushMeters = 2.0
+SpawnRadiusMinMeters = 10.0
+SpawnRadiusMaxMeters = 14.0
+GroupSizesByDifficulty = Array[int]([1, 1, 1, 2, 3])
 
 [node name="Visual" parent="." unique_id=1316480104 instance=ExtResource("2")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
@@ -25,16 +44,16 @@ RunForwardClip = "ram_walk_fwd"
 RunBackwardClip = "ram_walk_back"
 StrafeLeftClip = "ram_walk_left"
 StrafeRightClip = "ram_walk_right"
-IdleClip = "ram_idle"
+IdleClip = "shield_idle"
 
 [node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=1311843042]
 transform = Transform3D(0.01, 0, 0, 0, 0.001036457, -0.009946141, 0, 0.009946141, 0.001036457, 0, 0.00569451, 0.7517098)
 script = ExtResource("5")
-bone_name = &"mixamorig_Spine2"
+bone_name = &"mixamorig_LeftHand"
 prop_path = NodePath("RamShield")
 
 [node name="RamShield" parent="Visual/BoneFollower3D" unique_id=1866410730 instance=ExtResource("6")]
-transform = Transform3D(79.38079, 3.8403304, -9.161907, -2.8403494, 79.47433, 8.703304, 9.519516, -8.310658, 78.9956, -19.532495, -52.80603, 35.821255)
+transform = Transform3D(18.619928, -87.75346, -7.2544274, -87.38269, -19.328455, 9.522406, -10.842677, 5.073387, -89.20032, 49.387016, 11.676039, -6.243408)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=609964793]
 transform = Transform3D(0.765, 0, 0, 0, 0.765, 0, 0, 0, 0.765, 0, 0.754766, 0)
@@ -44,5 +63,6 @@ shape = SubResource("SphereShape3D_ram")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57005, 0)
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=1804171488]
+wait_time = 1.0
 one_shot = true
 autostart = true

@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 3
+CooldownSec = 1
+Note = "Ледяной панцирь: +броня, ближние враги замедляются."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 3.24
+CooldownSec = 0.97
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 3.4992
+CooldownSec = 0.9409
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 3.7791
+CooldownSec = 0.9127
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 4.0815
+CooldownSec = 0.8853
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 4.408
+CooldownSec = 0.8587
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 4.7606
+CooldownSec = 0.833
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 5.1415
+CooldownSec = 0.808
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 5.5528
+CooldownSec = 0.7837
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 5.997
+CooldownSec = 0.7602
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "elem_ice_armor"
+DisplayName = "Ледяная броня"
+Symbol = "❆"
+Slot = 1
+Price = 120
+Description = "Ледяной панцирь: +броня, ближние враги замедляются."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.6, 0.85, 1.0, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/elem_ice_armor.tscn"
+ModelPath = ""
+ProjectileModelPath = ""
+Branch = 1
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

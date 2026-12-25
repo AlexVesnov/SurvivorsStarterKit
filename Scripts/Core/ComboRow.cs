@@ -3,55 +3,49 @@ using System.Collections.Generic;
 
 namespace SuperheroSurvivors.Core;
 
-/// Итог закрытой связки — входные данные для финишера (ComboFinisher).
-/// Наполняется ComboRow при закрытии ряда.
+/// Итог корректной возрастающей последовательности парных способностей.
 public sealed class ComboChainResolution
 {
-    public int Length;                 // число ударов в связке (1..5)
+    public int Length;
     public IReadOnlyList<ComboBranch> Branches = Array.Empty<ComboBranch>();
-    public string LastWeaponId = "";   // оружие последнего удара
-    public char LastSymbol = '?';      // символ последнего удара (UI)
-    public int Green, Yellow, Red;     // счётчики мостиков
-    public double Multiplier = 1.0;    // итоговый множитель мостиков
+    public string LastWeaponInstanceId = "";
+    public char LastSymbol = '?';
+    public int Green, Yellow, Red;
+    public double Multiplier = 1.0;
 }
 
-/// Тюнинг комбо-ряда. Единый источник чисел для рантайма и тестов;
-/// в Godot зеркалируется ресурсом ComboTuning (Resources/Combos).
 public struct ComboTuningParams
 {
-    public double WindowSec;   // окно связки, сек — от ПЕРВОГО удара
-    public int MaxHits;        // закрытие связки после N ударов
-    public double GreenBonus;  // +7.5% за зелёный мостик
-    public double YellowBonus; // 0 за жёлтый
-    public double RedBonus;    // −7.5% за красный
-    public double SmallFactor; // малый удар каждого каста (0.5×база)
-    public double FinisherMult;// длинная связка: 1 удар 3×база×множитель
-    public double SingleComp;  // компенсация одиночного каста (0.5×база)
+    public double WindowSec;
+    public int MaxHits; // максимум способностей: 4 при пяти оружиях
+    public double GreenBonus;
+    public double YellowBonus;
+    public double RedBonus;
+    public double SmallFactor; // legacy-поле ресурса; урон пары его не использует
+    public double FinisherMult;
+    public double SingleComp;  // legacy-поле; одиночный каст не финиширует
 
     public static ComboTuningParams Default => new()
     {
-        WindowSec = 1.5, MaxHits = 5,
+        WindowSec = 1.5, MaxHits = 4,
         GreenBonus = 0.075, YellowBonus = 0.0, RedBonus = -0.075,
         SmallFactor = 0.5, FinisherMult = 3.0, SingleComp = 0.5,
     };
 }
 
-/// Стейт-машина комбо-ряда (M6.2). Чистая логика вне Godot.
-///
-/// Правила (согласованы с владельцем 14.10):
-///  • Каждый каст способности — удар, регистрируется здесь.
-///  • Связка открывается первым ударом и закрывается по истечении окна
-///    от ПЕРВОГО удара либо при MaxHits ударах — что раньше.
-///  • В момент закрытия возвращается resolution через out-параметр
-///    TryRegisterHit / Tick; рантайм исполняет финишер.
+/// Ряд принимает только следующую по индексу соседнюю способность:
+/// 0 (A+B) → 1 (B+C) → 2 (C+D) → 3 (D+E). Первым можно начать с любой пары;
+/// повтор/нарушение порядка молча сбрасывает старый ряд и открывает новый.
+/// Финишер возможен только для корректной последовательности длины 2+.
 public sealed class ComboRow
 {
     private readonly ComboTuningParams _t;
     private readonly List<ComboBranch> _branches = new();
-    private readonly List<string> _weaponIds = new();
+    private readonly List<string> _weaponInstanceIds = new();
     private readonly List<char> _symbols = new();
-    private double _openedAt = -1; // < 0 — связки нет
+    private double _openedAt = -1;
     private int _green, _yellow, _red;
+    private int _expectedPairIndex;
 
     public ComboRow(ComboTuningParams tuning) { _t = tuning; }
 
@@ -59,13 +53,12 @@ public sealed class ComboRow
     public int OpenLength => _branches.Count;
     public double OpenedAt => _openedAt;
     public double WindowSec => _t.WindowSec;
+    public int ExpectedPairIndex => IsOpen ? _expectedPairIndex : 0;
     public IReadOnlyList<ComboBranch> OpenBranches => _branches;
     public IReadOnlyList<char> OpenSymbols => _symbols;
-    public IReadOnlyList<string> OpenWeaponIds => _weaponIds;
+    public IReadOnlyList<string> OpenWeaponInstanceIds => _weaponInstanceIds;
     public (int g, int y, int r) OpenBridges => (_green, _yellow, _red);
 
-    /// Доля остатка окна (1 = только открылась, 0 = закроется сейчас).
-    /// 1, когда связки нет.
     public double WindowFraction(double now)
     {
         if (!IsOpen || _t.WindowSec <= 0) return 1.0;
@@ -73,23 +66,26 @@ public sealed class ComboRow
         return left <= 0 ? 0.0 : left / _t.WindowSec;
     }
 
-    /// Регистрация удара. Возвращает true, если этим ударом закрылась
-    /// предыдущая связка — тогда resolution надо исполнить финишером.
-    public bool TryRegisterHit(ComboBranch branch, string weaponId, char symbol, double now,
-        out ComboChainResolution resolution)
+    public bool TryRegisterHit(int pairIndex, ComboBranch branch, string weaponInstanceId,
+        char symbol, double now, out ComboChainResolution resolution)
     {
         resolution = null;
-        if (IsOpen && IsExpired(now))
+        if (pairIndex < 0 || pairIndex >= _t.MaxHits)
         {
-            resolution = Close();
-            // после закрытия старая связка ушла в resolution — открываем новую ниже
-        }
-        else if (IsOpen && _branches.Count >= _t.MaxHits)
-        {
-            resolution = Close();
+            CloseSilent();
+            return false;
         }
 
-        // мостик между соседними ударами текущей (возможно, новой) связки
+        if (IsOpen && IsExpired(now))
+            resolution = Close(); // одиночный ряд вернёт null
+
+        if (IsOpen && pairIndex != _expectedPairIndex)
+        {
+            // Ошибка порядка не превращает предыдущий префикс в финишер.
+            CloseSilent();
+            resolution = null;
+        }
+
         if (IsOpen && _branches.Count > 0)
         {
             switch (ComboMath.ClassifyBridge(_branches[^1], branch))
@@ -99,23 +95,22 @@ public sealed class ComboRow
                 default: _yellow++; break;
             }
         }
+        else _openedAt = now;
 
-        if (!IsOpen) _openedAt = now;
         _branches.Add(branch);
-        _weaponIds.Add(weaponId ?? "");
+        _weaponInstanceIds.Add(weaponInstanceId ?? "");
         _symbols.Add(symbol);
+        _expectedPairIndex = pairIndex + 1;
 
-        // закрытие по числу ударов прямо на этом ударе
-        if (_branches.Count >= _t.MaxHits)
+        // Последняя доступная способность закрывает корректный ряд сразу.
+        if (pairIndex == _t.MaxHits - 1 && _branches.Count >= 2)
         {
-            var r = Close();
-            if (resolution == null) resolution = r;
-            else throw new InvalidOperationException("два resolution за один удар — не бывает");
+            var completed = Close();
+            if (resolution == null) resolution = completed;
         }
         return resolution != null;
     }
 
-    /// Тик от времени: закрытие по истечении окна без новых ударов.
     public bool Tick(double now, out ComboChainResolution resolution)
     {
         resolution = null;
@@ -124,31 +119,36 @@ public sealed class ComboRow
     }
 
     public void Reset() => CloseSilent();
-
     private bool IsExpired(double now) => (now - _openedAt) > _t.WindowSec;
 
     private ComboChainResolution Close()
     {
-        var r = new ComboChainResolution
+        if (_branches.Count < 2)
+        {
+            CloseSilent();
+            return null;
+        }
+        var result = new ComboChainResolution
         {
             Length = _branches.Count,
             Branches = _branches.ToArray(),
-            LastWeaponId = _weaponIds.Count > 0 ? _weaponIds[^1] : "",
+            LastWeaponInstanceId = _weaponInstanceIds.Count > 0 ? _weaponInstanceIds[^1] : "",
             LastSymbol = _symbols.Count > 0 ? _symbols[^1] : '?',
             Green = _green, Yellow = _yellow, Red = _red,
             Multiplier = ComboMath.BridgeMultiplier(_green, _yellow, _red,
                 _t.GreenBonus, _t.YellowBonus, _t.RedBonus),
         };
         CloseSilent();
-        return r;
+        return result;
     }
 
     private void CloseSilent()
     {
         _branches.Clear();
-        _weaponIds.Clear();
+        _weaponInstanceIds.Clear();
         _symbols.Clear();
         _green = _yellow = _red = 0;
         _openedAt = -1;
+        _expectedPairIndex = 0;
     }
 }

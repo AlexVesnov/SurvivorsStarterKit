@@ -42,6 +42,15 @@ public partial class RangedEnemy : Enemy
     /// Скорость снаряда, м/с. Ниже скорости героя — снаряд доджится бегом.
     [Export] public float ProjectileSpeedMps { get; set; } = 11f;
 
+    /// Разброс очереди, градусы (матрица 20.12: автоматчик/дрон/Летяга
+    /// стреляют веером «в небольшом спрэде»). 0 = все снаряды в точку.
+    [Export] public float SpreadDegrees { get; set; } = 0f;
+
+    /// Одновременный равномерный залп. В отличие от BurstCount все снаряды
+    /// создаются в один тик; нечётный FanCount имеет центральный снаряд в цель.
+    [Export] public int FanCount { get; set; } = 1;
+    [Export] public float FanSpreadDegrees { get; set; } = 0f;
+
     [Export] public PackedScene ProjectilePrefab { get; set; }
 
     /// Цвет снаряда: лучник — оранжевый, маг — фиолетовый (префабы).
@@ -111,6 +120,7 @@ public partial class RangedEnemy : Enemy
     public override void _PhysicsProcess(double delta)
     {
         base._PhysicsProcess(delta);
+        if (IsDead) return;
         if (_burstLeft > 0 && _gameManager != null
             && _gameManager.GameTime >= _nextBurstAt)
         {
@@ -122,7 +132,9 @@ public partial class RangedEnemy : Enemy
 
     protected override void PerformAttack()
     {
-        FireOne();
+        int fanCount = Mathf.Max(1, FanCount);
+        for (int i = 0; i < fanCount; i++)
+            FireOne(EnemyAbilityMath.FanOffsetDegrees(i, fanCount, FanSpreadDegrees));
         if (BurstCount > 1 && _gameManager != null)
         {
             _burstLeft = BurstCount - 1;
@@ -130,18 +142,36 @@ public partial class RangedEnemy : Enemy
         }
     }
 
-    private void FireOne()
+    protected override void CancelPendingActions()
     {
+        base.CancelPendingActions();
+        _burstLeft = 0;
+    }
+
+    private void FireOne(float fanOffsetDegrees = 0f)
+    {
+        if (IsDead) return;
         var player = _gameManager?.Player;
         if (player == null || !GodotObject.IsInstanceValid(player) || ProjectilePrefab == null) return;
 
         // Пулинг (этап C): снаряд переиспользуется, смерть — возврат
         // в пул (ProjectilePool.Release внутри EnemyProjectile).
-        var projectile = ProjectilePool.Get<EnemyProjectile>(GetTree(), ProjectilePrefab, GetTree().CurrentScene);
+        // Фолбэк родителя: в tool-скриптах (-s стенды) CurrentScene == null
+        // — без фолбэка весь выстрел ронялся NRE (стенд FX-превью, 09.12).
+        var parent = GetTree().CurrentScene ?? (Node)GetTree().Root;
+        var projectile = ProjectilePool.Get<EnemyProjectile>(GetTree(), ProjectilePrefab, parent);
         projectile.GlobalPosition = GlobalPosition + new Vector3(0, 0.9f, 0);
         Vector3 aimAt = player.GlobalPosition + new Vector3(0, 0.9f, 0);
         Vector3 dir = (aimAt - projectile.GlobalPosition).Normalized();
+        if (Mathf.Abs(fanOffsetDegrees) > 0.0001f)
+            dir = dir.Rotated(Vector3.Up, Mathf.DegToRad(fanOffsetDegrees)).Normalized();
+        else if (FanCount <= 1 && SpreadDegrees > 0f)
+        {
+            // Случайный Spread сохранён только для одиночных/очередных выстрелов.
+            float angle = Mathf.DegToRad((float)GD.RandRange(-SpreadDegrees, SpreadDegrees) * 0.5f);
+            dir = dir.Rotated(Vector3.Up, angle).Normalized();
+        }
         // Ослабление (M6.3) действует и на стрелков: снаряд летит слабее.
-        projectile.Launch(dir * ProjectileSpeedMps, Damages * OutgoingDamageMultiplier * WeakenFactor, ProjectileColor);
+        projectile.Launch(dir * ProjectileSpeedMps, ResolveOutgoingDamage(Damages), ProjectileColor);
     }
 }

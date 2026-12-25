@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 30
+CooldownSec = 12
+AttackRange = 16
+AreaRadius = 4.5
+Note = "Огромный паук: первые секунды рождает взрывных паучков, затем самодетонация."
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 32.4
+CooldownSec = 11.64
+AttackRange = 16.32
+AreaRadius = 4.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 34.992
+CooldownSec = 11.2908
+AttackRange = 16.64
+AreaRadius = 4.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 37.7914
+CooldownSec = 10.9521
+AttackRange = 16.96
+AreaRadius = 4.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 40.8147
+CooldownSec = 10.6235
+AttackRange = 17.28
+AreaRadius = 4.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 44.0798
+CooldownSec = 10.3048
+AttackRange = 17.6
+AreaRadius = 4.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 47.6062
+CooldownSec = 9.9957
+AttackRange = 17.92
+AreaRadius = 4.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 51.4147
+CooldownSec = 9.6958
+AttackRange = 18.24
+AreaRadius = 4.5
+Note = "Больше урон."
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 55.5279
+CooldownSec = 9.4049
+AttackRange = 18.56
+AreaRadius = 4.5
+Note = "Скорострельность выше."
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 59.9701
+CooldownSec = 9.1228
+AttackRange = 18.88
+AreaRadius = 4.5
+Note = "Больше урон."
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "tar_back_spider_atomic"
+DisplayName = "Атомный паук"
+Symbol = "☢"
+Slot = 2
+Price = 150
+Description = "Огромный паук: первые секунды рождает взрывных паучков, затем самодетонация."
+DamageType = 0
+Style = 0
+DamageScale = 0
+Tint = Color(0.62, 0.42, 0.85, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/tar_back_spider_atomic.tscn"
+ModelPath = ""
+Branch = 3
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

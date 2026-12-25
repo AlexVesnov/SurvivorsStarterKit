@@ -56,7 +56,7 @@ DisplayName = "Возмездие"
 
 [resource]
 script = ExtResource("1_model")
-HordeHpPerMinute = 0.45
+HordeHpPerMinute = 0.2
 HordeDamagePerMinute = 0.25
 SpawnIntervalStart = 0.7
 SpawnIntervalMin = 0.3
@@ -94,7 +94,7 @@ EnrageStageSec = 20.0
 EnrageHpBonusPerStage = 0.75
 EnrageDamageBonusPerStage = 0.2
 EnrageIntervalFactor = 0.85
-EnrageStartSecByDifficulty = Array[float]([0.0, 0.0, 100.0, 70.0, 70.0])
+EnrageStartSecByDifficulty = Array[float]([0.0, 0.0, 90.0, 90.0, 90.0])
 EnrageMiniBossEverySec = 25.0
 EnrageMiniBossSpawnMin = 14.0
 EnrageMiniBossSpawnMax = 24.0

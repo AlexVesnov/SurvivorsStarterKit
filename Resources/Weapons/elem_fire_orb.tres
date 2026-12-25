@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+[ext_resource type="Script" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+[ext_resource type="Script" path="res://Scripts/Combat/StatusApplicationSpec.cs" id="1_sta"]
+[sub_resource type="Resource" id="sta"]
+script = ExtResource("1_sta")
+Type = 0
+Chance = 0.5
+DurationSec = 2
+Stacks = 1
+[sub_resource type="Resource" id="lvl1"]
+script = ExtResource("1_lvl")
+Damage = 10
+CooldownSec = 1.8
+AttackRange = 12
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Сфера пламени летит по прямой сквозь врагов, раня каждого."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl2"]
+script = ExtResource("1_lvl")
+Damage = 10.8
+CooldownSec = 1.746
+AttackRange = 12.24
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl3"]
+script = ExtResource("1_lvl")
+Damage = 11.664
+CooldownSec = 1.6936
+AttackRange = 12.48
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl4"]
+script = ExtResource("1_lvl")
+Damage = 12.5971
+CooldownSec = 1.6428
+AttackRange = 12.72
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl5"]
+script = ExtResource("1_lvl")
+Damage = 13.6049
+CooldownSec = 1.5935
+AttackRange = 12.96
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl6"]
+script = ExtResource("1_lvl")
+Damage = 14.6933
+CooldownSec = 1.5457
+AttackRange = 13.2
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl7"]
+script = ExtResource("1_lvl")
+Damage = 15.8687
+CooldownSec = 1.4993
+AttackRange = 13.44
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl8"]
+script = ExtResource("1_lvl")
+Damage = 17.1382
+CooldownSec = 1.4544
+AttackRange = 13.68
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl9"]
+script = ExtResource("1_lvl")
+Damage = 18.5093
+CooldownSec = 1.4107
+AttackRange = 13.92
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Скорострельность выше."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[sub_resource type="Resource" id="lvl10"]
+script = ExtResource("1_lvl")
+Damage = 19.99
+CooldownSec = 1.3684
+AttackRange = 14.16
+ProjectileSpeed = 14
+Lifetime = 1.3
+Note = "Больше урон."
+StatusApplications = Array[StatusApplicationSpec]([SubResource("sta")])
+[resource]
+script = ExtResource("1_cfg")
+WeaponId = "elem_fire_orb"
+DisplayName = "Огненная сфера"
+Symbol = "◉"
+Slot = 1
+Price = 120
+Description = "Сфера пламени летит по прямой сквозь врагов, раня каждого."
+DamageType = 1
+Style = 1
+DamageScale = 2
+Tint = Color(1.0, 0.65, 0.3, 1)
+GradeEffect = 0
+GradeEffectParam1 = 0
+GradeEffectParam2 = 0
+WeaponScenePath = "res://Prefabs/Powerups/elem_fire_orb.tscn"
+ModelPath = ""
+ProjectileModelPath = "res://Objects/Models/Heroes/The Elementalist/weapon/wpn_elementalist_fire_orb.glb"
+Branch = 0
+AbilityConfigPath = ""
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])

@@ -8,8 +8,8 @@ using SuperheroSurvivors.Players;
 /// диски выпускаются в сторону врага, пролетают сквозь всех на
 /// эффективную дальность и возвращаются к герою, нанося урон в обе
 /// стороны (каждый враг может получить два попадания: туда и обратно).
-/// Грейд-эффект DiscReturn (4в): фиолетовый — +Param1 диск назад,
-/// оранжевый — диски постоянно летают вокруг героя (контактный урон).
+/// Грейд-эффект DiscReturn: +Param1 диск назад. Постоянная орбита —
+/// самостоятельный эффект десятого улучшения, не отдельный грейд.
 /// Диски строятся из кода (меш + хитбокс-Area3D), префаб не нужен.
 public partial class ChainDiscs : AutoWeapon
 {
@@ -27,8 +27,9 @@ public partial class ChainDiscs : AutoWeapon
         public readonly HashSet<Enemy> HitBack = new();
     }
 
-    /// Радиус поражения диска (хитбокс-цилиндр).
-    private const float DiscRadius = 0.6f;
+    /// Радиус поражения диска (хитбокс-цилиндр) — из AreaRadius уровня
+    /// (оружие-v2): ширина поражения диска в полёте, растёт апами.
+    private float DiscHitRadius => Mathf.Max(Current.AreaRadius * AreaScale(), 0.1f);
     /// Высота полёта диска.
     private const float DiscHeight = 0.6f;
     /// На этом расстоянии до героя вернувшийся диск поглощается.
@@ -45,7 +46,9 @@ public partial class ChainDiscs : AutoWeapon
         // Переключение режима орбит — при покупке мастер-апа оружие
         // пересоздаётся на следующем уровне, но проверка дешёвая и
         // закрывает и случай смены грейда без пересоздания.
-        bool wantOrbit = HasGradeEffect(WeaponGradeEffect.DiscReturn) && GradeEffectEnhanced;
+        // Орбита — эффект 10-го улучшения из оружие-v2, а не удалённого
+        // оранжевого грейда. Грейд DiscReturn отдельно добавляет диск назад.
+        bool wantOrbit = Level >= WeaponProgressionSchema.MaxLevel;
         if (wantOrbit && !_orbitMode) EnterOrbitMode();
         else if (!wantOrbit && _orbitMode) ExitOrbitMode();
 
@@ -88,7 +91,14 @@ public partial class ChainDiscs : AutoWeapon
         dir.Y = 0;
         dir = dir.LengthSquared() > 0.0001f ? dir.Normalized() : Vector3.Forward;
 
-        LaunchDisc(dir);
+        // Amount — боевое число дисков веером; у орбиты оно задаёт число
+        // постоянных дисков. Небольшой симметричный разворот не даёт всем
+        // снарядам занять одну линию и независимо повторить одни попадания.
+        for (int i = 0; i < Current.Amount; i++)
+        {
+            float offset = (i - (Current.Amount - 1) * 0.5f) * 10f;
+            LaunchDisc(dir.Rotated(Vector3.Up, Mathf.DegToRad(offset)));
+        }
 
         // Фиолетовый грейд: доп. диск — назад, сквозь тех, кто за спиной.
         if (HasGradeEffect(WeaponGradeEffect.DiscReturn))
@@ -104,7 +114,10 @@ public partial class ChainDiscs : AutoWeapon
         var level = Current;
         float speed = Mathf.Max(level.ProjectileSpeed, 0.1f);
         float range = EffectiveRange();
-        float lifeCap = Mathf.Max(level.Lifetime, 0.1f);
+        // Кап жизни: диск летит туда-обратно (2 × дальность) + запас —
+        // вычисляемый FlightLifetime ×2, фиксированный Lifetime из данных
+        // раньше обрезал возврат (оружие-v2).
+        float lifeCap = Mathf.Max(FlightLifetime(level) * 2f, 0.1f);
 
         for (int i = _thrown.Count - 1; i >= 0; i--)
         {
@@ -170,7 +183,7 @@ public partial class ChainDiscs : AutoWeapon
         {
             Shape = new CylinderShape3D
             {
-                Radius = DiscRadius,
+                Radius = DiscHitRadius,
                 Height = 1.0f,
             },
         });
@@ -185,7 +198,7 @@ public partial class ChainDiscs : AutoWeapon
         // на время полёта снаряда (UpdateHangingDisc), но сам не летит.
         PackedScene modelScene = null;
         if (Config != null && !string.IsNullOrEmpty(Config.ProjectileModelPath))
-            modelScene = GD.Load<PackedScene>(Config.ProjectileModelPath);
+            modelScene = VfxResourceCache.PackedScene(Config.ProjectileModelPath);
         if (modelScene != null)
         {
             var inst = modelScene.Instantiate<Node3D>();
@@ -201,8 +214,8 @@ public partial class ChainDiscs : AutoWeapon
             {
                 Mesh = new CylinderMesh
                 {
-                    TopRadius = DiscRadius,
-                    BottomRadius = DiscRadius,
+                    TopRadius = DiscHitRadius,
+                    BottomRadius = DiscHitRadius,
                     Height = 0.08f,
                 },
                 MaterialOverride = new StandardMaterial3D
@@ -230,7 +243,10 @@ public partial class ChainDiscs : AutoWeapon
         // Урон в каждую сторону — разовый на врага: туда (HitOut),
         // обратно (HitBack).
         var phaseSet = disc.Returning ? disc.HitBack : disc.HitOut;
-        if (!phaseSet.Add(enemy)) return;
+        // Pierce — максимум дополнительных целей на каждом направлении.
+        // Диск по-прежнему визуально пролетает сквозь всех, но урон получают
+        // только первые Pierce + 1 уникальных врагов на фазу полёта.
+        if (phaseSet.Count >= TotalPierce + 1 || !phaseSet.Add(enemy)) return;
         DealDamage(enemy, Current.Damage);
     }
 
@@ -241,7 +257,7 @@ public partial class ChainDiscs : AutoWeapon
         return null;
     }
 
-    // --- Режим орбит (оранжевый грейд) ---
+    // --- Режим орбит (десятое улучшение) ---
 
     private void EnterOrbitMode()
     {
@@ -286,7 +302,10 @@ public partial class ChainDiscs : AutoWeapon
     private void RepositionOrbit()
     {
         if (_orbit.Count == 0) return;
-        float distance = Mathf.Max(Current.AreaRadius * AreaScale(), 0.1f);
+        // Орбита: диски крутятся на дальности атаки
+        // оружия (оружие-v2) — раньше радиус брался из AreaRadius, который
+        // теперь ширина поражения диска.
+        float distance = Mathf.Max(EffectiveRange(), 0.1f);
         Vector3 basePosition = new(distance, DiscHeight, 0);
         for (int i = 0; i < _orbit.Count; i++)
         {

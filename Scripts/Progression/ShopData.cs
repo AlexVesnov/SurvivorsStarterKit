@@ -11,6 +11,26 @@ using SuperheroSurvivors.Combat;
 public partial class ShopData : Resource
 {
     [Export] public Godot.Collections.Array<WeaponConfig> Catalog { get; set; } = new();
+    /// Каталог Тарантула (15.12): его руки/чутьё/спина продаются вместо
+    /// арсенала OMA, когда выбран HeroIndex 1. Пусто — фолбэк на Catalog.
+    [Export] public Godot.Collections.Array<WeaponConfig> TarantulCatalog { get; set; } = new();
+    /// Каталог Рикошета (14.12): его руки/плечи/спина продаются вместо
+    /// арсенала OMA, когда выбран HeroIndex 3. Пусто — фолбэк на Catalog.
+    [Export] public Godot.Collections.Array<WeaponConfig> RicochetCatalog { get; set; } = new();
+    /// Каталог Элементалиста (15.12): руки/единение/аура продаются вместо
+    /// арсенала OMA, когда выбран HeroIndex 2. Пусто — фолбэк на Catalog.
+    [Export] public Godot.Collections.Array<WeaponConfig> ElementalistCatalog { get; set; } = new();
+
+    /// Каталог по выбранному герою: у Тарантула, Элементалиста и Рикошета
+    /// — свой арсенал.
+    public Godot.Collections.Array<WeaponConfig> CatalogFor(int heroIndex)
+        => heroIndex switch
+        {
+            1 when TarantulCatalog != null && TarantulCatalog.Count > 0 => TarantulCatalog,
+            2 when ElementalistCatalog != null && ElementalistCatalog.Count > 0 => ElementalistCatalog,
+            3 when RicochetCatalog != null && RicochetCatalog.Count > 0 => RicochetCatalog,
+            _ => Catalog,
+        };
     [Export] public int MaxHand { get; set; } = 2;
     [Export] public int MaxShoulder { get; set; } = 2;
     [Export] public int MaxBack { get; set; } = 1;
@@ -25,9 +45,8 @@ public partial class ShopData : Resource
     /// экипированного оружия, которому можно купить уровень).
     [Export] public float FirstSlotWeaponChance { get; set; } = 0.75f;
 
-    /// Цены обычных уровней оружия по сегментам (ShopMath.WeaponLevelPrice):
-    /// уровни 2–5 / 6–10 / 11–15 / 16–20. Первичная калибровка 18.10.
-    [Export] public Godot.Collections.Array<int> LevelPrices { get; set; } = new() { 25, 50, 100, 175 };
+    /// Цены улучшений оружия по сегментам схемы 2: уровни 1–5 / 6–10.
+    [Export] public Godot.Collections.Array<int> LevelPrices { get; set; } = new() { 25, 50 };
 
     /// Пул предметов магазина (шаг 2-5): 60 конфигов по дизайн-предметы
     /// 7.3. Витрина миксует их с карточками уровней оружия через

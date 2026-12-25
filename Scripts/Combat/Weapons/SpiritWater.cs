@@ -20,6 +20,7 @@ public partial class SpiritWater : AutoWeapon
 
     public override void _Ready()
     {
+        base._Ready();
         _damageCooldown = GetNode<Timer>("DamageCooldown");
         _damageCooldown.Timeout += OnDamageTick;
         _damageCooldown.Start();

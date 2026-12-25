@@ -1,8 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://ccwt5vlfksxqv"]
+[gd_scene load_steps=9 format=3 uid="uid://ccwt5vlfksxqv"]
 
 [ext_resource type="PackedScene" uid="uid://bpb5p32e5r0ub" path="res://Prefabs/UI/lifebar.tscn" id="2_b3dd8"]
 [ext_resource type="PackedScene" uid="uid://oqbxhb2symxp" path="res://Prefabs/UI/powerup_block.tscn" id="2_cdj2w"]
 [ext_resource type="Script" uid="uid://bttsdt8w0l4ni" path="res://Scripts/UI/UpgradeView.cs" id="2_esggw"]
+[ext_resource type="Texture2D" path="res://UI/Icons/debuff_slow.png" id="3_slow"]
+[ext_resource type="Script" path="res://Scripts/UI/PlayerStatusHud.cs" id="4_status"]
+[ext_resource type="Script" path="res://Scripts/UI/PortalIndicator.cs" id="5_portal"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xpbg"]
 bg_color = Color(0.078, 0.078, 0.094, 0.95)
@@ -51,6 +54,33 @@ offset_bottom = 56.0
 grow_horizontal = 1
 grow_vertical = 1
 
+[node name="StatusEffects" type="HBoxContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 84.0
+offset_top = 60.0
+offset_right = 464.0
+offset_bottom = 100.0
+theme_override_constants/separation = 6
+script = ExtResource("4_status")
+
+[node name="SlowIcon" type="TextureRect" parent="StatusEffects"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("3_slow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlowTimer" type="Label" parent="StatusEffects"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.078, 0.078, 0.094, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 22
+text = "3"
+vertical_alignment = 1
+
 [node name="PlayerLevel" type="Label" parent="."]
 layout_mode = 0
 offset_left = 470.0
@@ -98,6 +128,16 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/background = SubResource("StyleBoxFlat_xpbg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_xpfill")
+
+[node name="PortalIndicator" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_portal")
 
 [node name="PlayerKills" type="Label" parent="."]
 layout_mode = 1

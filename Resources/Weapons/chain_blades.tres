@@ -1,267 +1,277 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=21 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
+
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("1_lvl")
+Damage = 12
+CooldownSec = 1.6
+AttackRange = 8
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 4
+OrbitSpeed = 3
+Note = "База (уровень 0)"
 
 [sub_resource type="Resource" id="lvl1"]
 script = ExtResource("1_lvl")
-Damage = 14.0
+Damage = 13
 CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 3.2
-Amount = 2
-OrbitSpeed = 3.2
-Knockback = 4.0
-Note = "Два магнитных диска: вылетают сквозь врагов и возвращаются, урон в обе стороны."
+AttackRange = 8
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 4
+OrbitSpeed = 3
+Note = "+ 1 урона"
+
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
-Damage = 14.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 3.2
-Amount = 3
-OrbitSpeed = 3.2
-Knockback = 4.0
-Note = "Третий диск."
+Damage = 13
+CooldownSec = 1.52381
+AttackRange = 8
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 4
+OrbitSpeed = 3
+Note = "+ 5% к скорости атаки"
+
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
-Damage = 18.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 3.2
-Amount = 3
-OrbitSpeed = 3.2
-Knockback = 4.0
-Note = "Больше урон."
+Damage = 13
+CooldownSec = 1.52381
+AttackRange = 9
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 4
+OrbitSpeed = 3
+Note = "+ 1 м дальность"
+
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
-Damage = 18.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 4
-OrbitSpeed = 3.8
-Knockback = 4.0
-Note = "Четвёртый диск, выше урон."
+Damage = 13
+CooldownSec = 1.451247
+AttackRange = 9
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 4
+OrbitSpeed = 3
+Note = "+ 5% к скорости атаки"
+
 [sub_resource type="Resource" id="lvl5"]
 script = ExtResource("1_lvl")
-Damage = 18.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 5
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = "Пятый диск, выше урон."
+Damage = 13
+CooldownSec = 1.451247
+AttackRange = 9
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 5
+OrbitSpeed = 3
+Note = "+ 1 пробивание"
+
 [sub_resource type="Resource" id="lvl6"]
 script = ExtResource("1_lvl")
-Damage = 19.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 5
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
+Damage = 13
+CooldownSec = 1.451247
+AttackRange = 9
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 2 пробивание"
+
 [sub_resource type="Resource" id="lvl7"]
 script = ExtResource("1_lvl")
-Damage = 20.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 5
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
+Damage = 13
+CooldownSec = 1.356306
+AttackRange = 9
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 7% скорости атаки"
+
 [sub_resource type="Resource" id="lvl8"]
 script = ExtResource("1_lvl")
-Damage = 21.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 5
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
+Damage = 15
+CooldownSec = 1.356306
+AttackRange = 9
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 2 урона"
+
 [sub_resource type="Resource" id="lvl9"]
 script = ExtResource("1_lvl")
-Damage = 22.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 5
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
+Damage = 15
+CooldownSec = 1.356306
+AttackRange = 11
+AreaRadius = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 2 м дальность"
+
 [sub_resource type="Resource" id="lvl10"]
 script = ExtResource("1_lvl")
-Damage = 23.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 6
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl11"]
+Damage = 15
+CooldownSec = 1.356306
+AttackRange = 11
+AreaRadius = 3
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 1 радиус зоны поражения"
+
+[sub_resource type="Resource" id="grade1_lvl5"]
 script = ExtResource("1_lvl")
-Damage = 24.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 6
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl12"]
+Damage = 13
+CooldownSec = 1.451247
+AttackRange = 9
+AreaRadius = 2
+Amount = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 5
+OrbitSpeed = 3
+Note = "+ 1 пробивание | + 1 диск; второй диск летит по другой линии и не направляется в цель первого диска"
+
+[sub_resource type="Resource" id="grade1_lvl6"]
 script = ExtResource("1_lvl")
-Damage = 25.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 6
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl13"]
+Damage = 13
+CooldownSec = 1.451247
+AttackRange = 9
+AreaRadius = 2
+Amount = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 2 пробивание | + 1 диск; второй диск летит по другой линии и не направляется в цель первого диска"
+
+[sub_resource type="Resource" id="grade1_lvl7"]
 script = ExtResource("1_lvl")
-Damage = 26.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 6
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl14"]
+Damage = 13
+CooldownSec = 1.356306
+AttackRange = 9
+AreaRadius = 2
+Amount = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 7% скорости атаки | + 1 диск; второй диск летит по другой линии и не направляется в цель первого диска"
+
+[sub_resource type="Resource" id="grade1_lvl8"]
 script = ExtResource("1_lvl")
-Damage = 27.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 6
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl15"]
+Damage = 15
+CooldownSec = 1.356306
+AttackRange = 9
+AreaRadius = 2
+Amount = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 2 урона | + 1 диск; второй диск летит по другой линии и не направляется в цель первого диска"
+
+[sub_resource type="Resource" id="grade1_lvl9"]
 script = ExtResource("1_lvl")
-Damage = 28.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 7
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl16"]
+Damage = 15
+CooldownSec = 1.356306
+AttackRange = 11
+AreaRadius = 2
+Amount = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 2 м дальность | + 1 диск; второй диск летит по другой линии и не направляется в цель первого диска"
+
+[sub_resource type="Resource" id="grade1_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 29.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 7
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl17"]
+Damage = 15
+CooldownSec = 1.356306
+AttackRange = 11
+AreaRadius = 3
+Amount = 2
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+Note = "+ 1 радиус зоны поражения | + 1 диск; второй диск летит по другой линии и не направляется в цель первого диска"
+
+[sub_resource type="Resource" id="grade2_lvl10"]
 script = ExtResource("1_lvl")
-Damage = 30.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 7
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl18"]
-script = ExtResource("1_lvl")
-Damage = 31.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 7
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl19"]
-script = ExtResource("1_lvl")
-Damage = 32.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 7
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
-[sub_resource type="Resource" id="lvl20"]
-script = ExtResource("1_lvl")
-Damage = 33.0
-CooldownSec = 1.6
-AttackRange = 10.0
-ProjectileSpeed = 18.0
-Lifetime = 3.0
-AreaRadius = 4.0
-Amount = 8
-OrbitSpeed = 4.2
-Knockback = 4.0
-Note = ""
+Damage = 15
+CooldownSec = 1.356306
+AttackRange = 11
+AreaRadius = 3
+Amount = 3
+ProjectileSpeed = 18
+Lifetime = 3
+CritMultiplier = 1.5
+Pierce = 7
+OrbitSpeed = 3
+OrbitMode = true
+Note = "+ 1 радиус зоны поражения | + 1 диск; второй диск летит по другой линии и не направляется в цель первого диска | + 1 диск; только после покупки этого грейда все 3 диска переходят на орбиту с радиусом, равным дальности атаки"
 
 [resource]
 script = ExtResource("1_cfg")
+SchemaVersion = 3
 WeaponId = "chain_blades"
 DisplayName = "Цепные диски"
 Symbol = "❖"
 Slot = 1
 Price = 50
-GradeEffect = 11
-GradeEffectParam1 = 1.0
-GradeEffectParam2 = 0.0
 Description = "Магнитные диски пролетают сквозь врагов и возвращаются — урон в обе стороны."
 DamageType = 0
 Style = 0
 DamageScale = 0
 Tint = Color(0.8, 0.75, 0.6, 1)
+ModDamage = 0.5
+ModAttackSpeed = 1.0
+ModRange = 0.5
 WeaponScenePath = "res://Prefabs/Powerups/chain_blades.tscn"
 ModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_chain_blades.glb"
 ProjectileModelPath = "res://Objects/Models/Heroes/OneManArmy/weapon/wpn_chain_blades_disc.glb"
-Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10"), SubResource("lvl11"), SubResource("lvl12"), SubResource("lvl13"), SubResource("lvl14"), SubResource("lvl15"), SubResource("lvl16"), SubResource("lvl17"), SubResource("lvl18"), SubResource("lvl19"), SubResource("lvl20")])
+Grade1Price = 150
+Grade2Price = 500
+Grade1Description = "+ 1 диск; второй диск летит по другой линии и не направляется в цель первого диска"
+Grade2Description = "+ 1 диск; только после покупки этого грейда все 3 диска переходят на орбиту с радиусом, равным дальности атаки"
+BaseLevel = SubResource("base")
+Levels = Array[WeaponLevelData]([SubResource("lvl1"), SubResource("lvl2"), SubResource("lvl3"), SubResource("lvl4"), SubResource("lvl5"), SubResource("lvl6"), SubResource("lvl7"), SubResource("lvl8"), SubResource("lvl9"), SubResource("lvl10")])
+Grade1Levels = Array[WeaponLevelData]([SubResource("grade1_lvl5"), SubResource("grade1_lvl6"), SubResource("grade1_lvl7"), SubResource("grade1_lvl8"), SubResource("grade1_lvl9"), SubResource("grade1_lvl10")])
+Grade2Level = SubResource("grade2_lvl10")
 Branch = 1
 AbilityConfigPath = "res://Resources/Abilities/chain_blades.tres"

@@ -41,6 +41,7 @@ public partial class EnemyAnimationController : Node3D
     [Export] public string IdleClip { get; set; } = "";
     [Export] public string HitStayClip { get; set; } = "";
     [Export] public string HitMoveClip { get; set; } = "";
+    [Export] public string AttackClip { get; set; } = "";
 
     private string _fwd;   // разрешённые имена после Ready
     private string _back;
@@ -128,6 +129,7 @@ public partial class EnemyAnimationController : Node3D
         _idle = Resolve(IdleClip, _idleClip);
         _hitStay = Resolve(HitStayClip, _hitClip);
         _hitMove = Resolve(HitMoveClip, _hitStay);
+        _attackClip = Resolve(AttackClip, _attackClip);
 
         Loop(_fwd); Loop(_back); Loop(_left); Loop(_right); Loop(_idle);
     }

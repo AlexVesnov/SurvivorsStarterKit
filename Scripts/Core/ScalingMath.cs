@@ -16,11 +16,17 @@ public static class ScalingMath
         return (int)((levelTimeSec - enrageStartSec) / stageSec) + 1;
     }
 
+    /// Первые 30 с уровня HP от времени НЕ растёт (решение владельца
+    /// 20.12): на старте герой ещё слабый, а ранний прирост съедал порог
+    /// «одно попадание = один труп» уже на 7-й секунде. Компенсация —
+    /// чуть более частый ранний спавн (GameManager, ×0.85 до 30 с).
+    public const float EarlyGrowthDelaySec = 30.0f;
+
     /// HP орды: линейный рост по времени (позиция владельца: внутри уровня —
-    /// линейно и ощутимо, Brotato-стиль по волне) + ускорение от enrage.
-    /// hordeHpPerMinute = +доля базового HP за минуту.
+    /// обе кривые растут), плюс ступень энрейджа. До 30-й секунды множитель
+    /// времени = 1 (мёртвая зона), рост идёт только от уровня героя.
     public static float HordeHpMultiplier(double levelTimeSec, float hordeHpPerMinute, int enrageStage, float enrageHpBonusPerStage)
-        => 1f + hordeHpPerMinute * (float)levelTimeSec / 60f + enrageStage * enrageHpBonusPerStage;
+        => 1f + hordeHpPerMinute * (float)System.Math.Max(0.0, levelTimeSec - EarlyGrowthDelaySec) / 60f + enrageStage * enrageHpBonusPerStage;
 
     /// Урон орды: линейно, медленнее HP (датамайн Brotato: ~0.6 от прироста HP).
     public static float HordeDamageMultiplier(double levelTimeSec, float hordeDamagePerMinute, int enrageStage, float enrageDamageBonusPerStage)
@@ -56,22 +62,74 @@ public static class ScalingMath
         return fractions[i];
     }
 
-    /// Импульс отброса после резиста класса (доля 0..0.95, кап — даже
-    /// супербосс смещается от тяжёлого удара чуть-чуть: полная неподвижность
-    /// читалась бы как «иммунитет» и ломала бы контр-пики отбросом).
-    /// Плейтест 16.10: без резиста дробь Мясорубки копила импульс
-    /// по 3 м/с за пеллету и уносила босса за полэкрана.
-    public static float ResistedKnockback(float impulse, float resist)
-        => impulse * (1f - System.Math.Clamp(resist, 0f, 0.95f));
+    /// Затухание скорости отброса, м/с² (Enemy гасит _knockback этой
+    /// величиной каждый физтик). Вынесено в константу, чтобы перевод
+    /// «метры смещения → импульс» (KnockbackImpulseForMeters) опирался
+    /// на то же затухание, что и сам отброс (22.12, оружие-v2: отталкивание
+    /// в данных оружия — метры, не м/с).
+    public const float KnockbackDecayPerSec = 10f;
 
-    /// Множитель скорости конкретного врага: цель в м/с = fraction × база
-    /// героя, дальше пересчёт в множитель его СОБСТВЕННОЙ базы — медленные
-    /// типы (босс 2.0) остаются относительно медленными, догоняет орда.
+    /// Импульс (м/с) для желаемого смещения в метрах: при равнозамедленном
+    /// затухании KnockbackDecayPerSec путь s = v²/(2a) → v = √(2as).
+    /// Knockback=4 м → импульс ≈ 8,944 м/с, смещение (до резиста) ровно 4 м.
+    public static float KnockbackImpulseForMeters(float meters)
+        => System.MathF.Sqrt(2f * KnockbackDecayPerSec * System.MathF.Max(meters, 0f));
+
+    /// Импульс после резиста класса (доля 0..0.95). Резист задан в МЕТРАХ
+    /// смещения: путь ∝ v², поэтому скорость умножается на √(1 − резист),
+    /// а не на (1 − резист). Иначе 60 % резиста удар 4 м превращали в 0,64 м
+    /// вместо заявленных 1,6 м. Кап 95 % сохраняет минимальное смещение босса.
+    public static float ResistedKnockback(float impulse, float resist)
+        => impulse * System.MathF.Sqrt(1f - System.Math.Clamp(resist, 0f, 0.95f));
+
+    /// Кап суммарного импульса защищает от накопления дробью, но одиночный
+    /// тяжёлый удар не обрезается ниже своего заявленного смещения.
+    public static float KnockbackAccumulationCap(float resistedImpulse, float baseCap)
+        => System.MathF.Max(System.MathF.Max(0f, baseCap), System.MathF.Max(0f, resistedImpulse));
+
+    /// Множитель скорости конкретного врага: цель в м/с = fraction × текущая
+    /// stats-based скорость героя (без SlowFactor), дальше пересчёт в множитель
+    /// СОБСТВЕННОЙ базы врага — медленные типы остаются относительно медленными.
     /// fraction ≤ 0 — без изменений (множитель 1), см. EnrageSpeedFraction.
-    public static float EnrageSpeedMultiplier(float fraction, float heroBaseSpeed, float enemyBaseSpeed)
+    public static float EnrageSpeedMultiplier(float fraction, float heroCurrentSpeed, float enemyBaseSpeed)
     {
         if (fraction <= 0f) return 1f;
-        return enemyBaseSpeed <= 0.01f ? 1f : fraction * heroBaseSpeed / enemyBaseSpeed;
+        return enemyBaseSpeed <= 0.01f ? 1f : fraction * heroCurrentSpeed / enemyBaseSpeed;
+    }
+
+    /// Повторное наложение эффекта «сильнейший wins»: старая сила участвует,
+    /// только пока эффект активен. После истечения новая слабая версия начинается
+    /// с нового значения, а не наследует прежние 60 %; сроки берутся по максимуму.
+    public static float MergeStrongestTimedEffect(float currentStrength, double currentUntil,
+        float newStrength, double newDurationSec, double now, out double mergedUntil)
+    {
+        bool active = currentUntil > now;
+        mergedUntil = System.Math.Max(active ? currentUntil : 0.0,
+            now + System.Math.Max(0.0, newDurationSec));
+        return active ? System.MathF.Max(currentStrength, newStrength) : newStrength;
+    }
+
+    /// Детерминированная позиция призыва в кольце вокруг владельца.
+    /// Углы равномерно распределяют стаю; золотое сечение разносит радиусы,
+    /// чтобы миньоны не появлялись в одной точке. Godot здесь не нужен.
+    public static (float X, float Z) SummonOffset(int index, int total, float minRadius, float maxRadius)
+    {
+        int i = System.Math.Max(0, index);
+        float angle = 2f * System.MathF.PI * i / System.Math.Max(1, total);
+        float min = System.MathF.Max(0f, minRadius);
+        float max = System.MathF.Max(min, maxRadius);
+        float radialT = (i * 0.61803398875f) % 1f;
+        float radius = min + (max - min) * radialT;
+        return (System.MathF.Cos(angle) * radius, System.MathF.Sin(angle) * radius);
+    }
+
+    /// Призыв не может оказаться за невидимой стеной арены; высоту берём
+    /// у владельца, а не у игрока (общая плоскость пола фиксируется в Enemy).
+    public static (float X, float Y, float Z) ClampSummonPosition(
+        float x, float y, float z, float arenaHalfExtent)
+    {
+        float limit = System.MathF.Max(0f, arenaHalfExtent);
+        return (System.Math.Clamp(x, -limit, limit), y, System.Math.Clamp(z, -limit, limit));
     }
 
     /// Элита: HP × уровень игрока на момент спавна (VS-автобаланс,
@@ -87,27 +145,49 @@ public static class ScalingMath
     public static int BossHp(int playerLevel, float hpPerPlayerLevel, float bossHpMultiplier)
         => CeilingToInt(playerLevel * hpPerPlayerLevel * bossHpMultiplier);
 
-    /// Фаза босса: индекс последнего порога, который достигнут. Пороги —
-    /// (доля HP > 0, секунд боя > 0): срабатывает, если hpFraction <= HpFraction
-    /// ИЛИ прошло AfterSec с начала боя. hpFraction = текущий HP / макс. HP.
-    /// Возвращает 0..phases.Count (0 = исходная фаза, мутаций нет).
-    public static int CurrentPhase(float hpFraction, double fightSec, IReadOnlyList<(float HpFraction, float AfterSec)> phases)
+    /// Собирает новые фазы босса за тик. HP-пороги идут последовательно,
+    /// но timer-only записи их не блокируют. Таймеры проверяются отдельно
+    /// и независимо от HP. triggered хранит индексы уже показанных фаз:
+    /// повторного события не будет даже у записи с двумя условиями.
+    /// dueIndices — переиспользуемый вызывающим список, очищается здесь.
+    public static void CollectDueBossPhases(float hpFraction, double fightSec,
+        IReadOnlyList<(float HpFraction, float AfterSec)> phases,
+        ISet<int> triggered, List<int> dueIndices)
     {
-        int reached = 0;
+        dueIndices.Clear();
+        if (phases == null || phases.Count == 0) return;
+
+        // Большой урон может пройти несколько HP-порогов за один тик.
+        // Уже сработавшая смешанная фаза тоже считается пройденной ступенью.
         for (int i = 0; i < phases.Count; i++)
         {
-            var (hpAt, secAt) = phases[i];
-            bool byHp = hpAt > 0f && hpFraction <= hpAt;
-            bool byTime = secAt > 0f && fightSec >= secAt;
-            if (byHp || byTime) reached = i + 1;
-            else break; // пороги проверяются по порядку
+            var (hpAt, _) = phases[i];
+            if (triggered.Contains(i)) continue;
+            if (hpAt <= 0f) continue; // timer-only не участвует в HP-цепочке
+            if (hpFraction > hpAt) break;
+            triggered.Add(i);
+            dueIndices.Add(i);
         }
-        return reached;
+
+        // Независимые однократные события: порядок записи в ресурсе и HP
+        // босса не могут ни отменить, ни отложить наступивший таймер.
+        for (int i = 0; i < phases.Count; i++)
+        {
+            var (_, secAt) = phases[i];
+            if (secAt <= 0f || fightSec < secAt || !triggered.Add(i)) continue;
+            dueIndices.Add(i);
+        }
+        dueIndices.Sort(); // телеграфы и призывы сохраняют порядок ресурса
     }
+
+    /// HP-фазы задают текущий HP-множитель, независимые таймерные события
+    /// умножаются поверх него. Например, Охота 1,8 × Возмездие 1,6 = 2,88.
+    public static float BossOutgoingDamage(float hpPhaseMultiplier, float timerMultiplier)
+        => System.MathF.Max(0f, hpPhaseMultiplier) * System.MathF.Max(0f, timerMultiplier);
 
     /// Казнь (M3): против элиты/мини-босса/босса — доля макс. HP, не смерть.
     /// fraction — доля от MaxLifepoints (данные ComboDefinition).
-    public static float ExecuteDamage(int maxLifepoints, bool isExecuteResist, float fraction)
+    public static float ExecuteDamage(float maxLifepoints, bool isExecuteResist, float fraction)
         => isExecuteResist ? maxLifepoints * fraction : 1_000_000f;
 
     /// Баланс 15.10: потолок живых рендж-врагов = база + за блок забега

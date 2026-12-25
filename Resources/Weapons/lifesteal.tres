@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponConfig" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="WeaponConfig" load_steps=7 format=3]
 
 [ext_resource type="Script" uid="uid://48w18yg0hg0ay" path="res://Scripts/Combat/WeaponConfig.cs" id="1_cfg"]
 [ext_resource type="Script" uid="uid://vt8yy4c73zm21" path="res://Scripts/Combat/WeaponLevelData.cs" id="1_lvl"]
@@ -11,7 +11,6 @@ AttackRange = 2.0
 AreaRadius = 4.9
 LifestealPercent = 0.15
 Note = "Раз в секунду бьёт всех врагов вокруг и лечит на весь урон."
-
 [sub_resource type="Resource" id="lvl2"]
 script = ExtResource("1_lvl")
 Damage = 2.0
@@ -20,7 +19,6 @@ AttackRange = 2.0
 AreaRadius = 4.9
 LifestealPercent = 0.15
 Note = "Урон зоны удвоен — и лечение тоже."
-
 [sub_resource type="Resource" id="lvl3"]
 script = ExtResource("1_lvl")
 Damage = 2.0
@@ -29,7 +27,6 @@ AttackRange = 2.0
 AreaRadius = 6.0
 LifestealPercent = 0.15
 Note = "Радиус зоны увеличен."
-
 [sub_resource type="Resource" id="lvl4"]
 script = ExtResource("1_lvl")
 Damage = 2.0
@@ -38,7 +35,6 @@ AttackRange = 2.0
 AreaRadius = 6.0
 LifestealPercent = 0.3
 Note = "Лечит на 150% нанесённого урона."
-
 [resource]
 script = ExtResource("1_cfg")
 WeaponId = "lifesteal"

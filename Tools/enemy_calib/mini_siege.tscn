@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://cwxfwk3wbirpr"]
+
+[ext_resource type="Script" uid="uid://bbhmovcuqna34" path="res://Tools/enemy_calib_preview.gd" id="1_prev"]
+[ext_resource type="Script" uid="uid://fbgnjo52c520" path="res://Scripts/Enemies/BoneFollower3D.gd" id="2_follower"]
+[ext_resource type="PackedScene" uid="uid://b6c8g14sds660" path="res://Objects/Models/Enemies/Bandits/mini_siege.glb" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://cud5m7027e1we" path="res://Objects/Models/Enemies/Props/wpn_siege_shield.glb" id="4_weapon"]
+
+[node name="EnemyCalib" type="Node3D" unique_id=31048278]
+script = ExtResource("1_prev")
+freeze = true
+clip = "shield_idle"
+
+[node name="Visual" parent="." unique_id=493882896 instance=ExtResource("3_visual")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+
+[node name="BoneFollower3D" type="Node3D" parent="Visual" unique_id=1387507713]
+transform = Transform3D(0.0023908443, -0.009583139, -0.0015643728, -0.00970968, -0.0023467538, -0.00046348345, 7.704354e-05, 0.0016297677, -0.009865997, -0.06794185, 0.6156602, 0.21715987)
+script = ExtResource("2_follower")
+bone_name = &"mixamorig_LeftHand"
+prop_path = NodePath("SiegeShield")
+
+[node name="SiegeShield" parent="Visual/BoneFollower3D" unique_id=737310860 instance=ExtResource("4_weapon")]
+transform = Transform3D(21.631844, -82.18814, -1.474231, -82.10947, -21.676249, 3.62961, -3.8854904, 0.5003905, -84.90968, 48.64975, 11.223169, -5.202139)

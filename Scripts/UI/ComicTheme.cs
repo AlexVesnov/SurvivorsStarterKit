@@ -205,8 +205,8 @@ public static class ComicTheme
                 const float start = 0.55f;               // ближе к центру — пусто
                 float t = Mathf.Clamp((d - start) / 0.5f, 0f, 1f);
                 if (t <= 0f) continue;
-                float r = Mathf.Lerp(1.0f, 6.0f, t);
-                float a = Mathf.Lerp(0.06f, 0.22f, t);
+                float r = Mathf.Lerp(0.8f, 4.5f, t);
+                float a = Mathf.Lerp(0.04f, 0.13f, t);
                 DrawDot(img, x, y, r, new Color(0.42f, 0.45f, 0.56f, a));
             }
         }
@@ -224,7 +224,16 @@ public static class ComicTheme
                 if (dx * dx + dy * dy > r * r) continue;
                 int px = cx + dx, py = cy + dy;
                 if (px < 0 || py < 0 || px >= img.GetWidth() || py >= img.GetHeight()) continue;
-                img.SetPixel(px, py, c);
+                // Блендинг вручную: SetPixel ПИШЕТ rgba как есть (без смешивания),
+                // из-за этого полупрозрачные точки превращались в «дыры», сквозь
+                // которые просвечивала арена (баг владельца 19.12).
+                Color basec = img.GetPixel(px, py);
+                float a = c.A;
+                img.SetPixel(px, py, new Color(
+                    c.R * a + basec.R * (1f - a),
+                    c.G * a + basec.G * (1f - a),
+                    c.B * a + basec.B * (1f - a),
+                    1f));
             }
         }
     }

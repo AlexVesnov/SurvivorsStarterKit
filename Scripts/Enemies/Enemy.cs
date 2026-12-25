@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 using SuperheroSurvivors.Core;
+using SuperheroSurvivors.Diagnostics;
 using SuperheroSurvivors.Enemies;
 
 public partial class Enemy : CharacterBody3D
@@ -17,6 +18,41 @@ public partial class Enemy : CharacterBody3D
     /// в M3 элиты/мини-боссы займут промежуточные значения.
     public int ComboPriority => (int)Class;
 
+    /// InstanceId босса, призвавшего этого миньона; 0 — обычный спавн.
+    /// Нужен отдельному лимиту живых призывов на каждого владельца.
+    public ulong SummonedByInstanceId { get; set; }
+
+    /// Ауры Стукачей хранятся по InstanceId владельца. Несколько источников
+    /// не складываются: применяется наибольший бонус; уход/смерть владельца
+    /// удаляет только его запись.
+    private readonly Dictionary<ulong, (float SpeedFraction, int Armor)> _wardenAuras = new();
+    private int _armorBeforeWarden;
+    private float WardenSpeedMultiplier { get; set; } = 1f;
+
+    public void SetWardenAura(ulong ownerId, float speedFraction, int armorBonus)
+    {
+        _wardenAuras[ownerId] = (Mathf.Max(0f, speedFraction), Mathf.Max(0, armorBonus));
+        RecalculateWardenAura();
+    }
+
+    public void RemoveWardenAura(ulong ownerId)
+    {
+        if (_wardenAuras.Remove(ownerId)) RecalculateWardenAura();
+    }
+
+    private void RecalculateWardenAura()
+    {
+        float speed = 0f;
+        int armor = 0;
+        foreach (var aura in _wardenAuras.Values)
+        {
+            speed = Mathf.Max(speed, aura.SpeedFraction);
+            armor = Mathf.Max(armor, aura.Armor);
+        }
+        WardenSpeedMultiplier = 1f + speed;
+        Armor = _armorBeforeWarden + armor;
+    }
+
     /// Вне лимита целей комбо, начиная с этого приоритета: мини-боссы/боссы
     /// ВСЕГДА получают урон комбо, лимит MaxTargets считает только орду
     /// (решение владельца, день 5). Диапазоны классов: 0–9 орда, 10–49 элита
@@ -31,7 +67,7 @@ public partial class Enemy : CharacterBody3D
     public bool IsComboLimitExempt => ComboPriority >= ComboLimitExemptPriority;
 
     [Export]
-    public int Lifepoints { get; set; } = 10;
+    public float Lifepoints { get; set; } = 10f;
 
     /// Прирост HP за уровень игрока (матрица владельца 28.10):
     /// HP = (Lifepoints + HpPerPlayerLevel × уровень) × сложность × enrage.
@@ -39,6 +75,78 @@ public partial class Enemy : CharacterBody3D
     /// Задаёт орда; элита/мини-боссы/боссы считают HP своими формулами.
     [Export]
     public float HpPerPlayerLevel { get; set; } = -1f;
+
+    /// Прирост УРОНА за уровень игрока (калибровка врагов 20.12, орда):
+    /// урон = (Damages + DamagePerPlayerLevel × уровень) × сложность ×
+    /// enrage-бонус. Прогрессия предложена балансиром: лёгкое «касание»
+    /// +0,3, средний ближний +0,4–0,5, дальнобой +0,5–0,8 за уровень.
+    /// 0 = без роста (элиты матрицы — плоский урон); −1 = legacy-путь
+    /// (HordeDamagePerMinute по времени уровня).
+    [Export]
+    public float DamagePerPlayerLevel { get; set; } = -1f;
+
+    /// Дистанционное поведение (матрица 20.12, колонка «Поведение»):
+    /// враг держит интервал [HoldMin; HoldMax] — внутри него стоит и
+    /// атакует, дальше HoldMax подходит, ближе HoldMin отходит обычным
+    /// движением назад (лицом к герою). Оба 0 = преследование вплотную.
+    /// HoldMax 0 + HoldMin > 0 = «идёт к герою, но отступает ближе min»
+    /// (Осадник: отступает при < 8 м).
+    [Export] public float HoldMinMeters { get; set; } = 0f;
+    [Export] public float HoldMaxMeters { get; set; } = 0f;
+
+    /// Разгон (Неудержимый, матрица 20.12): +AccelerationPerSec м/с каждую
+    /// секунду жизни, потолок MaxSpeedMeters. Сброс при стане и сильном
+    /// отбросе. 0 = постоянная MovementSpeed.
+    [Export] public float AccelerationPerSec { get; set; } = 0f;
+    [Export] public float MaxSpeedMeters { get; set; } = 0f;
+
+    /// Летун (Боевой тяжёлый дрон, Летяга): иммунитет к замедлениям —
+    /// статус Slowed не накладывается.
+    [Export] public bool ImmuneToSlow { get; set; }
+
+    /// Контактный эффект атаки: замедление ГЕРОЯ на % на секунды (Скачок
+    /// −20%/2 с, Дубинка −20%/3 с). Не стакается — берётся максимум.
+    [Export] public float ContactSlowPercent { get; set; } = 0f;
+    [Export] public float ContactSlowDurationSec { get; set; } = 0f;
+
+    /// Контактный толчок ГЕРОЯ на N метров в направлении взгляда врага
+    /// (Таран, Неудержимый — отброс на 2 м).
+    [Export] public float ContactPushMeters { get; set; } = 0f;
+
+    /// Короткая блокировка обычного ввода героя (Крушитель — 0,25 с).
+    /// Повторные наложения не складывают длительность.
+    [Export] public float ContactMicroStunSec { get; set; } = 0f;
+
+    /// Рывок любого врага с RushCooldownSec > 0: после готовности враг
+    /// целенаправленно подходит до RushPursuitTimeoutSec, затем начинает замах
+    /// даже вне trigger. После RushWindupSec цель фиксируется по текущей позиции
+    /// героя и дальше не перенаводится. Траектория продолжается на
+    /// RushOvershootMeters за цель или до стены. Урон — Damages ×
+    /// RushDamageMultiplier. Общего cap дистанции нет.
+    [Export] public float RushCooldownSec { get; set; } = 0f;
+    [Export] public float RushWindupSec { get; set; } = 2f;
+    [Export] public float RushPursuitTimeoutSec { get; set; } = 2f;
+    [Export] public float RushSpeedMultiplier { get; set; } = 3f;
+    [Export] public float RushOvershootMeters { get; set; } = EnemyAbilityMath.DefaultRushOvershootMeters;
+    [Export] public float RushTriggerMeters { get; set; } = 12f;
+    [Export] public float RushDamageMultiplier { get; set; } = 1f;
+
+    /// Кольцо спавна своё (матрица 20.12, «Радиус появления от героя»):
+    /// дистанция — случайное ЦЕЛОЕ из интервала. Оба 0 = глобальное
+    /// кольцо 10–18 м (EnemyManager).
+    [Export] public float SpawnRadiusMinMeters { get; set; } = 0f;
+    [Export] public float SpawnRadiusMaxMeters { get; set; } = 0f;
+
+    /// «Появление ордой» (матрица 20.12): сколько врагов этого типа
+    /// спавнится за тик на каждой сложности (индекс 0..4). Пусто/1 —
+    /// по одному. Шанс орды — отдельная настройка позже (баланс).
+    [Export]
+    public Godot.Collections.Array<int> GroupSizesByDifficulty { get; set; } = new() { 1, 1, 1, 1, 1 };
+
+    /// Расстояние атаки, м (матрица 20.12): ближний 2 м, Дубинка/Палач 3 м.
+    /// −1 = дефолт 1,5 м (контакт), 0 = никогда не атакует (Стукач).
+    /// RangedEnemy игнорирует поле: досягаемость = KeepMaxMeters.
+    [Export] public float AttackRangeOverrideMeters { get; set; } = -1f;
 
     /// Монеты с врага (матрица владельца 28.10): >= 0 — столько монет
     /// падает всегда; −1 — старая схема ScalingModel (шанс CoinDropChanceHorde).
@@ -53,13 +161,64 @@ public partial class Enemy : CharacterBody3D
     /// Макс. HP на момент спавна: казнь по элите/боссу снимает долю от
     /// максимума (M3), фазы босса считают пороги от максимума.
     /// Задаёт спавнер после всех множителей модели.
-    public int MaxLifepoints { get; private set; } = 10;
+    public float MaxLifepoints { get; private set; } = 10f;
+    protected float HealthFraction => MaxLifepoints > 0f ? Lifepoints / MaxLifepoints : 1f;
+
+    /// «Появление ордой» (матрица 20.12): размер группы на сложности
+    /// (индекс 0..4). Пусто/некорректный индекс — по одному.
+    public int GroupSizeFor(int difficultyIndex)
+        => GroupSizesByDifficulty != null && difficultyIndex >= 0 && difficultyIndex < GroupSizesByDifficulty.Count
+            ? Mathf.Max(1, GroupSizesByDifficulty[difficultyIndex])
+            : 1;
 
     /// Резист к стану 0..1 (элиты, аффиксы): длительность Stunned × (1 − резист).
     public float StunResist { get; set; } = 0f;
 
-    /// Множитель исходящего урона — фазовые мутации боссов перезаписывают.
+    /// Множитель исходящего урона — общие HP/timer-фазы боссов.
     public float OutgoingDamageMultiplier { get; set; } = 1f;
+
+    /// Уникальные фазы и командирские ауры не перезаписывают общие фазы:
+    /// сначала база + сильнейший flat-бонус ауры, затем все множители.
+    protected float SpecialOutgoingDamageMultiplier { get; set; } = 1f;
+    private readonly Dictionary<ulong, float> _damageAuras = new();
+    public float OutgoingDamageBonus { get; private set; }
+
+    public void SetDamageAura(ulong ownerId, float damageBonus)
+    {
+        _damageAuras[ownerId] = Mathf.Max(0f, damageBonus);
+        RecalculateDamageAuras();
+    }
+
+    public void RemoveDamageAura(ulong ownerId)
+    {
+        if (_damageAuras.Remove(ownerId)) RecalculateDamageAuras();
+    }
+
+    private void RecalculateDamageAuras()
+    {
+        float bonus = 0f;
+        foreach (float value in _damageAuras.Values) bonus = Mathf.Max(bonus, value);
+        OutgoingDamageBonus = bonus;
+    }
+
+    /// Единая точка исходящего урона: контакт, рывки, снаряды и спецатаки.
+    public float ResolveOutgoingDamage(float baseDamage)
+        => EnemyAbilityMath.OutgoingDamage(baseDamage, OutgoingDamageBonus,
+            OutgoingDamageMultiplier, SpecialOutgoingDamageMultiplier, WeakenFactor);
+
+    /// Настройки уникальных фаз. Базовый кулдаун берётся из AttackCooldown,
+    /// затем применяются явный интервал специальной фазы и множитель темпа.
+    protected float SpecialMoveSpeedMultiplier { get; set; } = 1f;
+    protected float SpecialAttackRateMultiplier { get; set; } = 1f;
+    protected float SpecialAttackIntervalSec { get; set; } = -1f;
+
+    /// Специальная атака может заменить обычное движение и удар на этот тик.
+    /// Транспорт MoveAndSlide, отброс и фиксация высоты остаются общими.
+    protected virtual bool TryOverrideMovementAndAttack(out Vector3 planarVelocity)
+    {
+        planarVelocity = Vector3.Zero;
+        return false;
+    }
 
     /// Манекен стенда test_arena: стоит и не атакует, принимает урон.
     public bool Mannequin { get; set; }
@@ -69,21 +228,28 @@ public partial class Enemy : CharacterBody3D
     /// его кидает GameManager по данным ScalingModel.
     public bool DropsChest { get; set; }
 
-    /// Фазовые мутации (M3) — задаёт спавнер из ScalingModel, порядок = порядок
-    /// срабатывания. Пусто = без фаз.
+    /// Фазовые мутации (M3) — задаёт спавнер из ScalingModel. HP-пороги
+    /// последовательны, timer-only события независимы; каждая запись — однократно.
     public IReadOnlyList<BossPhaseData> Phases => _phases;
     private readonly List<BossPhaseData> _phases = new();
 
     private double _fightSec;        // сколько секунд враг живёт в бою (для фаз по таймеру)
-    private int _phaseIndex;         // сколько порогов уже достигнуто
+    private readonly HashSet<int> _triggeredPhases = new();
+    private readonly List<int> _duePhases = new();
+    private float _hpPhaseDamageMultiplier = 1f;
+    private float _timerDamageMultiplier = 1f;
     public void SetupMaxLifepoints() => MaxLifepoints = Lifepoints;
 
     public void SetPhases(IEnumerable<BossPhaseData> phases)
     {
         _phases.Clear();
         if (phases != null) _phases.AddRange(phases);
-        _phaseIndex = 0;
+        _triggeredPhases.Clear();
+        _duePhases.Clear();
         _fightSec = 0;
+        _hpPhaseDamageMultiplier = 1f;
+        _timerDamageMultiplier = 1f;
+        OutgoingDamageMultiplier = 1f;
         _phaseThresholds = null; // кэш порогов пересоберётся
     }
 
@@ -125,6 +291,17 @@ public partial class Enemy : CharacterBody3D
     private double _burnUntil;
     private double _burnAppliedAt;   // когда последний раз подожгли — окно тайминг-бонуса
     private float _burnTickLeft;
+
+    // Poisoned/Bleeding (14.12, апгрейды Рикошета): те же DoT-правила,
+    // что у горения — отдельные окна, чтобы статусы мирно сосуществовали.
+    private const float PoisonDpsPerStack = 1.5f;
+    private const float BleedDpsPerStack = 1f;
+    private float _poisonDps;
+    private double _poisonUntil;
+    private float _poisonTickLeft;
+    private float _bleedDps;
+    private double _bleedUntil;
+    private float _bleedTickLeft;
 
     private double _stunUntil;
 
@@ -215,21 +392,157 @@ public partial class Enemy : CharacterBody3D
 
     /// Дальность атаки. Базовая — контактный удар; плейтест 12.10: 2 м
     /// центр-к-центру читались как «урон без касания» (модели ещё не
-    /// соприкасались) — ужали до визуального контакта. RangedEnemy
-    /// переопределяет: стрельба по герою в зоне досягаемости снаряда.
-    protected virtual float AttackRangeMeters => 1.5f;
+    /// соприкасались) — ужали до визуального контакта. Матрица 20.12:
+    /// переопределение через AttackRangeOverrideMeters (2/3 м, 0 = мирный).
+    /// RangedEnemy переопределяет: стрельба по герою в зоне досягаемости снаряда.
+    protected virtual float AttackRangeMeters => AttackRangeOverrideMeters >= 0f
+        ? AttackRangeOverrideMeters
+        : 1.5f;
 
     protected bool IsPlayerInAttackRange
         => (_gameManager.Player.GlobalPosition - GlobalPosition).Length() <= AttackRangeMeters;
 
     /// Направление движения к герою (единичный вектор, длиной ≤ 1).
-    /// Базовая реализация — прямой преследование; RangedEnemy держит
-    /// кольцо 8–12 м (решение владельца: не вплотную, но дойти можно).
-    protected virtual Vector3 GetMoveDirection(Vector3 toPlayer) => toPlayer.LimitLength();
+    /// Базовая реализация — преследование вплотную ИЛИ поведение «держит
+    /// дистанцию в интервале» (матрица 20.12): внутри [HoldMin; HoldMax]
+    /// стоит, дальше HoldMax подходит, ближе HoldMin отходит лицом к герою.
+    /// RangedEnemy держит своё кольцо стоп-энд-гоу.
+    protected virtual Vector3 GetMoveDirection(Vector3 toPlayer)
+    {
+        float d = toPlayer.Length();
+        Vector3 dir = d > 0.01f ? toPlayer / d : Vector3.Right;
+        if (HoldMinMeters <= 0f && HoldMaxMeters <= 0f) return dir; // преследование
+        if (d < HoldMinMeters) return -dir;                         // отход до min + 2
+        if (HoldMaxMeters > 0f && d > HoldMaxMeters) return dir;    // подход
+        return Vector3.Zero;                                        // в интервале — стоим
+    }
+
+    // ── Единый рывок: Скачок/Таран/Бастион/Осадник и будущие префабы ─────
+    private enum RushState { None, Windup, Dashing }
+    private RushState _rushState;
+    private double _rushReadyAt; // _Ready: GameTime + 2 с после спавна
+    private double _rushStateStartedAt;
+    private Vector3 _rushDir;          // направление на точку старта рывка
+    private float _rushLen;            // дистанция до цели + настраиваемый запас
+    private float _rushTravelled;
+    private bool _rushHitDone;         // один удар за рывок
+    private EnemyTelegraph _rushTelegraph;
+    private uint _rushBaseCollisionMask;
+
+    /// Текущая скорость движения с учётом разгона (Неудержимый):
+    /// стартует с MovementSpeed, +AccelerationPerSec м/с², потолок
+    /// MaxSpeedMeters; сброс при стане и сильном отбросе.
+    private float _currentSpeed;
+
+    /// Один тик рывка: возвращает вектор скорости рывка или null —
+    /// рывок неактивен (обычное движение из базы).
+    private Vector3? RushTick(double delta, double now, float distanceToPlayer)
+    {
+        if (RushCooldownSec <= 0f) return null;
+
+        switch (_rushState)
+        {
+            case RushState.None:
+            {
+                var intent = EnemyAbilityMath.ResolveRushIntent(now, _rushReadyAt,
+                    distanceToPlayer, AttackRangeMeters, RushTriggerMeters,
+                    RushPursuitTimeoutSec);
+                if (intent == EnemyAbilityMath.RushMovementIntent.Normal)
+                    return null; // кулдаун/вплотную: обычное поведение
+
+                Vector3 target = _gameManager.Player.GlobalPosition;
+                if (intent == EnemyAbilityMath.RushMovementIntent.Pursue)
+                {
+                    // Пока рывок готов, кольцо Hold/Keep и stop-and-go не должны
+                    // уводить врага от цели или бесконечно откладывать способность.
+                    Vector3 to = target - GlobalPosition;
+                    to.Y = 0f;
+                    float len = to.Length();
+                    if (len <= 0.01f) return Vector3.Zero;
+                    float pursuitSpeed = _currentSpeed * SpecialMoveSpeedMultiplier
+                        * WardenSpeedMultiplier * EnrageSpeedMultiplier(delta) * SlowFactor();
+                    return to / len * pursuitSpeed;
+                }
+
+                // Timeout тоже приводит сюда: замах начинается с фактической
+                // дистанции, поэтому постоянный отход героя не блокирует рывок.
+                _rushState = RushState.Windup;
+                _rushStateStartedAt = now;
+                _rushTelegraph = EnemyTelegraph.Line(GetTree().CurrentScene ?? (Node)GetTree().Root,
+                    GlobalPosition, target, 0.65f, 0f, new Color(1f, 0.28f, 0.12f, 0.3f));
+                return Vector3.Zero; // зарядка началась — стоим
+            }
+
+            case RushState.Windup:
+            {
+                Vector3 target = _gameManager.Player.GlobalPosition;
+                if (GodotObject.IsInstanceValid(_rushTelegraph))
+                    _rushTelegraph.SetLine(GlobalPosition, target, 0.65f,
+                        new Color(1f, 0.28f, 0.12f, 0.3f));
+                if (now - _rushStateStartedAt >= RushWindupSec)
+                {
+                    // Цель — позиция игрока В МОМЕНТ ФАКТИЧЕСКОГО СТАРТА.
+                    // Во время броска ни цель, ни направление больше не меняются.
+                    var to = target - GlobalPosition;
+                    to.Y = 0f;
+                    float len = to.Length();
+                    _rushDir = len > 0.01f ? to / len : -GlobalTransform.Basis.Z;
+                    _rushLen = EnemyAbilityMath.RushDistance(len, RushOvershootMeters);
+                    _rushTravelled = 0f;
+                    _rushHitDone = false;
+                    _rushState = RushState.Dashing;
+                    _rushBaseCollisionMask = CollisionMask;
+                    CollisionMask = _rushBaseCollisionMask | 16; // высокий реквизит, слой 5
+                    if (GodotObject.IsInstanceValid(_rushTelegraph))
+                        _rushTelegraph.SetLine(GlobalPosition,
+                            GlobalPosition + _rushDir * _rushLen, 0.65f,
+                            new Color(1f, 0.16f, 0.08f, 0.22f));
+                }
+                return Vector3.Zero;
+            }
+
+            case RushState.Dashing:
+            {
+                float dashSpeed = _currentSpeed * SpecialMoveSpeedMultiplier * RushSpeedMultiplier
+                                  * WardenSpeedMultiplier * SlowFactor() * EnrageSpeedMultiplier(delta);
+                float remaining = Mathf.Max(0f, _rushLen - _rushTravelled);
+                dashSpeed = Mathf.Min(dashSpeed, remaining / Mathf.Max((float)delta, 0.0001f));
+
+                if (!_rushHitDone && distanceToPlayer <= 1.8f)
+                {
+                    _rushHitDone = true;
+                    float damage = ResolveOutgoingDamage(Damages * RushDamageMultiplier);
+                    _gameManager.Player.TakeDamages(
+                        DamageInfo.Auto("enemy_rush", damage, DamageType.Kinetic), this);
+                    ApplyContactEffects();
+                }
+
+                if (_rushTravelled >= _rushLen || remaining <= 0.0001f)
+                {
+                    FinishRush(now);
+                    return Vector3.Zero;
+                }
+                return _rushDir * dashSpeed;
+            }
+        }
+        return null;
+    }
+
+    private void FinishRush(double now)
+    {
+        _rushState = RushState.None;
+        _rushReadyAt = now + RushCooldownSec;
+        CollisionMask = _rushBaseCollisionMask;
+        if (GodotObject.IsInstanceValid(_rushTelegraph)) _rushTelegraph.QueueFree();
+        _rushTelegraph = null;
+    }
 
     public override void _Ready()
     {
         _gameManager = GetNode<GameManager>("/root/GameManager");
+        // Первый рывок — через две секунды ЖИЗНИ врага, а не через две
+        // секунды уровня: поздний спавн не должен мгновенно срабатывать.
+        _rushReadyAt = _gameManager.GameTime + 2.0;
         _damageParticles = GetNode<GpuParticles3D>("DamageParticles");
         _attackCooldown = GetNode<Timer>("AttackCooldown");
         _baseAttackWait = Mathf.Max(0.05f, (float)_attackCooldown.WaitTime);
@@ -240,6 +553,8 @@ public partial class Enemy : CharacterBody3D
         // после первой атаки он стартует уже с базовым кулдауном.
         _attackCooldown.Stop();
         _groundY = GlobalPosition.Y;
+        _currentSpeed = MovementSpeed;
+        _armorBeforeWarden = Armor;
         AddToGroup("enemies");
         // Визуал (18.10): либо контроллер клипов (модели Tripo с ригом),
         // либо процедурный аниматор (безриговые: Рой, дрон, Голиаф), либо
@@ -249,10 +564,10 @@ public partial class Enemy : CharacterBody3D
     }
 
     /// Текущий множитель скорости: до enrage — всегда 1. В enrage все враги
-    /// плавно (EnrageSpeedRampSec) разгоняются к доле БАЗОВОЙ скорости героя
-    /// (M4.1, решение владельца 10.10: кайт энрейджа должен заканчиваться).
-    /// Дробь от базы, не от текущей — апгрейды «Скорость +8%» остаются
-    /// контр-пиком. Скорость не отменяет стан и контроль.
+    /// плавно (EnrageSpeedRampSec) разгоняются к доле ТЕКУЩЕЙ скорости героя
+    /// из StatBlock: выбранный герой и его speed-бонусы учитываются. Контактный
+    /// SlowFactor исключён, иначе контроль героя замедлял бы и саму орду.
+    /// Скорость enrage не отменяет стан и контроль самого врага.
     private float _speedMultiplier = 1f;
 
     private float EnrageSpeedMultiplier(double delta)
@@ -260,8 +575,9 @@ public partial class Enemy : CharacterBody3D
         var gm = _gameManager;
         if (gm == null || gm.EnrageStage <= 0) return 1f;
 
-        float heroBase = gm.Player != null && GodotObject.IsInstanceValid(gm.Player) ? gm.Player.Speed : 5f;
-        float target = ScalingMath.EnrageSpeedMultiplier(gm.EnrageSpeedFraction, heroBase, MovementSpeed);
+        float heroSpeed = gm.Player != null && GodotObject.IsInstanceValid(gm.Player)
+            ? gm.Player.CurrentMoveSpeed : 5f;
+        float target = ScalingMath.EnrageSpeedMultiplier(gm.EnrageSpeedFraction, heroSpeed, MovementSpeed);
 
         float rampSec = Mathf.Max(gm.Scaling?.EnrageSpeedRampSec ?? 12f, 0.5f);
         float step = Mathf.Abs(target - 1f) / rampSec * (float)delta;
@@ -275,12 +591,31 @@ public partial class Enemy : CharacterBody3D
     protected virtual void PerformAttack()
     {
         // Ослабление (M6.3, «Перекрестие»): на −% меньше урона игроку.
-        float damage = Damages * OutgoingDamageMultiplier * WeakenFactor;
-        _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", damage, DamageType.Kinetic));
+        float damage = ResolveOutgoingDamage(Damages);
+        _gameManager.Player.TakeDamages(DamageInfo.Auto("enemy", damage, DamageType.Kinetic), this);
+        ApplyContactEffects();
         // Визуал атаки: клип у ригованных, кодовый выпад у безриговых;
         // RangedEnemy базу не зовёт и не выпадает.
         if (_animController != null) _animController.PlayAttack();
         else _visualAnimator?.OnParentAttack();
+    }
+
+    /// Контактные эффекты атаки/рывка (матрица 20.12): замедление героя
+    /// (Скачок/Дубинка — берётся максимум, не стакается) и отброс героя
+    /// (Таран/Неудержимый — толчок по направлению взгляда врага).
+    private void ApplyContactEffects()
+    {
+        var player = _gameManager.Player;
+        if (ContactSlowPercent > 0f)
+            player.ApplySlow(ContactSlowPercent, ContactSlowDurationSec);
+        if (ContactMicroStunSec > 0f)
+            player.ApplyMicroStun(ContactMicroStunSec);
+        if (ContactPushMeters > 0f)
+        {
+            var push = -GlobalTransform.Basis.Z; // взгляд врага (LookAt к герою)
+            // 0,3 с на долёт 2 м — короткий рывок, не прерывающий управление.
+            player.ApplyExternalPush(push * (ContactPushMeters / 0.3f), 0.3f);
+        }
     }
 
     public override void _PhysicsProcess(double delta)
@@ -308,14 +643,41 @@ public partial class Enemy : CharacterBody3D
         if (!stunned)
         {
             Vector3 toPlayer = _gameManager.Player.GlobalPosition - GlobalPosition;
-            planar = MovementSpeed * EnrageSpeedMultiplier(delta) * SlowFactor() * GetMoveDirection(toPlayer) + SeparationPush;
 
-            if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
+            // Разгон (Неудержимый): течёт, пока жив и не оглушен.
+            if (AccelerationPerSec > 0f)
             {
-                // Замедление атаки (M6.3, «Разрядник»): растягиваем период,
-                // пока дебафф висит. Динамически — Start(wait) на каждый цикл.
-                _attackCooldown.Start(_baseAttackWait * AttackSlowFactor);
-                PerformAttack();
+                float cap = MaxSpeedMeters > 0f ? MaxSpeedMeters : MovementSpeed;
+                _currentSpeed = Mathf.Min(cap, _currentSpeed + AccelerationPerSec * (float)delta);
+            }
+
+            if (TryOverrideMovementAndAttack(out Vector3 specialVelocity))
+            {
+                planar = specialVelocity + SeparationPush;
+            }
+            else
+            {
+                Vector3? rush = RushTick(delta, _gameManager.GameTime, toPlayer.Length());
+                if (rush.HasValue)
+                {
+                    // Рывок целиком заменяет обычное движение (включая стояние
+                    // на зарядке): планарная скорость = скорость броска.
+                    planar = rush.Value + SeparationPush;
+                }
+                else
+                {
+                    planar = _currentSpeed * SpecialMoveSpeedMultiplier * WardenSpeedMultiplier
+                        * EnrageSpeedMultiplier(delta) * SlowFactor() * GetMoveDirection(toPlayer) + SeparationPush;
+
+                    if (_attackCooldown.TimeLeft <= 0 && IsPlayerInAttackRange)
+                    {
+                        // Явный интервал спецфазы побеждает базу; общий множитель
+                        // темпа и вражеское замедление атаки применяются поверх.
+                        _attackCooldown.Start(EnemyAbilityMath.AttackInterval(_baseAttackWait,
+                            SpecialAttackIntervalSec, SpecialAttackRateMultiplier, AttackSlowFactor));
+                        PerformAttack();
+                    }
+                }
             }
         }
         SeparationPush = Vector3.Zero;
@@ -326,7 +688,7 @@ public partial class Enemy : CharacterBody3D
         if (_knockback.LengthSquared() > 0.0004f)
         {
             planar += _knockback;
-            _knockback = _knockback.MoveToward(Vector3.Zero, 10f * (float)delta);
+            _knockback = _knockback.MoveToward(Vector3.Zero, ScalingMath.KnockbackDecayPerSec * (float)delta);
         }
 
         // Транспорт движения — как у героя (19.10): CharacterBody3D +
@@ -334,7 +696,37 @@ public partial class Enemy : CharacterBody3D
         // у скиннинговых Tripo-моделей давал «полупрозрачный силуэт-дубль»:
         // корень прыгал в физтике, скелет/рендер жили по своим тикам.
         Velocity = new Vector3(planar.X, 0f, planar.Z);
+        Vector3 beforeMove = GlobalPosition;
         MoveAndSlide();
+        if (_rushState == RushState.Dashing)
+        {
+            Vector3 actualStep = GlobalPosition - beforeMove;
+            actualStep.Y = 0f;
+            _rushTravelled += actualStep.Length();
+
+            // Игрок и орда не являются стеной. Пол тоже нельзя считать стеной:
+            // GroundCollider пересекается со сферой врага на сотые метра, поэтому
+            // прежняя проверка «любой другой collider» обрывала рывок ещё в кадре
+            // Windup→Dashing, когда скорость ещё нулевая и движения не было.
+            // Завершаем только на встречной поверхности: нормаль стены направлена
+            // против _rushDir, а нормаль пола перпендикулярна планарному броску.
+            bool hardCollision = false;
+            for (int i = 0; i < GetSlideCollisionCount(); i++)
+            {
+                var collision = GetSlideCollision(i);
+                var collider = collision.GetCollider();
+                if (collider is Player || collider is Enemy) continue;
+                if (!EnemyAbilityMath.IsRushBlockingContact(collision.GetNormal().Dot(_rushDir)))
+                    continue; // пол, потолок или касательный контакт
+                hardCollision = true;
+                break;
+            }
+            if (hardCollision || _rushTravelled >= _rushLen - 0.001f)
+            {
+                FinishRush(_gameManager.GameTime);
+                Velocity = Vector3.Zero;
+            }
+        }
         // Коллизия «сфера-сфера» при толкании орды подбрасывает врага
         // на голову другого; гравитации нет — без фиксации повисал бы в
         // воздухе (дроп монет/сундуков спавнился бы тоже в воздухе).
@@ -349,7 +741,28 @@ public partial class Enemy : CharacterBody3D
             if (_burnTickLeft <= 0f)
             {
                 _burnTickLeft = BurnTickSec;
-                TakeDamages(DamageInfo.Auto("burning", _burnDps * BurnTickSec, DamageType.Fire));
+                TakeDamages(DamageInfo.Auto("burning", _burnDps * BurnTickSec, DamageType.Fire).AsPeriodic());
+            }
+        }
+
+        // Яд/кровотечение: те же правила, что у горения (тик 0,5 с,
+        // реапликей берётся максимум стаков и продлевается время).
+        if (_poisonUntil > _gameManager.GameTime)
+        {
+            _poisonTickLeft -= (float)delta;
+            if (_poisonTickLeft <= 0f)
+            {
+                _poisonTickLeft = BurnTickSec;
+                TakeDamages(DamageInfo.Auto("poisoned", _poisonDps * BurnTickSec, DamageType.Tech).AsPeriodic());
+            }
+        }
+        if (_bleedUntil > _gameManager.GameTime)
+        {
+            _bleedTickLeft -= (float)delta;
+            if (_bleedTickLeft <= 0f)
+            {
+                _bleedTickLeft = BurnTickSec;
+                TakeDamages(DamageInfo.Auto("bleeding", _bleedDps * BurnTickSec, DamageType.Kinetic).AsPeriodic());
             }
         }
 
@@ -359,22 +772,24 @@ public partial class Enemy : CharacterBody3D
         TickPhases(delta);
     }
 
-    /// Фазы босса/мини-босса (M3): пороги по доле HP и по таймеру боя,
-    /// математика — ScalingMath.CurrentPhase. На входе в фазу: множитель
-    /// урона, призыв (через событие, спавнит EnemyManager), телеграф.
+    /// Фазы босса/мини-босса (M3): HP-пороги и таймеры независимы.
+    /// На входе в фазу: множитель урона, призыв с явным владельцем, телеграф.
     private void TickPhases(double delta)
     {
         if (_phases.Count == 0) return;
         _fightSec += delta;
 
         float hpFraction = MaxLifepoints > 0 ? (float)Lifepoints / MaxLifepoints : 1f;
-        int reached = ScalingMath.CurrentPhase(hpFraction, _fightSec, PhaseThresholds());
-        while (_phaseIndex < reached)
+        ScalingMath.CollectDueBossPhases(hpFraction, _fightSec, PhaseThresholds(),
+            _triggeredPhases, _duePhases);
+        foreach (int index in _duePhases)
         {
-            var phase = _phases[_phaseIndex];
-            _phaseIndex++;
-            OutgoingDamageMultiplier = phase.DamageMultiplier;
-            GameEvents.RaiseEnemyPhaseChanged(phase.DisplayName, GlobalPosition, phase.SummonCount);
+            var phase = _phases[index];
+            if (phase.HpFraction > 0f) _hpPhaseDamageMultiplier = phase.DamageMultiplier;
+            else _timerDamageMultiplier *= phase.DamageMultiplier;
+            OutgoingDamageMultiplier = ScalingMath.BossOutgoingDamage(
+                _hpPhaseDamageMultiplier, _timerDamageMultiplier);
+            GameEvents.RaiseEnemyPhaseChanged(this, phase.DisplayName, GlobalPosition, phase.SummonCount);
         }
     }
 
@@ -396,18 +811,24 @@ public partial class Enemy : CharacterBody3D
     /// Потолок суммарной скорости отброса, м/с (плейтест 16.10: дробь
     /// Мясорубки копила импульс по ~3 м/с за пеллету — десять попаданий
     /// волей уносили врага на десятки метров). Потолок держит «пинок»
-    /// читаемым; тяжёлые классы дополнительно резистят (ScalingModel).
+    /// читаемым; тяжёлые классы дополнительно резистят (ScalingModel). Для
+    /// одиночного импульса выше 8 кап поднимается до него: заявленные метры
+    /// не обрезаются, а защита действует именно против суммирования ударов.
     public const float KnockbackSpeedMax = 8f;
 
     public void ApplyKnockback(Vector3 impulse)
     {
         if (impulse.LengthSquared() < 0.0001f) return;
+        // Сброс разгона (Неудержимый): сильный отброс роняет набранную скорость.
+        if (AccelerationPerSec > 0f) _currentSpeed = MovementSpeed;
         float resist = _gameManager?.Scaling != null
             ? _gameManager.Scaling.KnockbackResistFor(Class)
             : 0f;
-        _knockback += impulse.Normalized()
+        Vector3 resisted = impulse.Normalized()
             * ScalingMath.ResistedKnockback(impulse.Length(), resist);
-        _knockback = _knockback.LimitLength(KnockbackSpeedMax);
+        _knockback += resisted;
+        float cap = ScalingMath.KnockbackAccumulationCap(resisted.Length(), KnockbackSpeedMax);
+        _knockback = _knockback.LimitLength(cap);
     }
 
     /// Статусы из DamageInfo. Запросы HasStatus/ConsumeStatus — для
@@ -426,10 +847,22 @@ public partial class Enemy : CharacterBody3D
             case StatusType.Stunned:
                 // Элиты резистят стан (M3): длительность × (1 − резист).
                 _stunUntil = Mathf.Max(_stunUntil, now + status.DurationSec * (1f - StunResist));
+                // Сброс разгона (Неудержимый): стан обнуляет набранную скорость.
+                _currentSpeed = MovementSpeed;
                 break;
             case StatusType.Slowed:
-                _slowPercent = Mathf.Max(_slowPercent, Mathf.Min(SlowCap, SlowPerStack * status.Stacks));
-                _slowUntil = Mathf.Max(_slowUntil, now + status.DurationSec);
+                if (ImmuneToSlow) break; // летуны не замедляются
+                float strength = Mathf.Min(SlowCap, SlowPerStack * status.Stacks);
+                _slowPercent = ScalingMath.MergeStrongestTimedEffect(_slowPercent, _slowUntil,
+                    strength, status.DurationSec, now, out _slowUntil);
+                break;
+            case StatusType.Poisoned:
+                _poisonDps = Mathf.Max(_poisonDps, status.Stacks * PoisonDpsPerStack);
+                _poisonUntil = Mathf.Max(_poisonUntil, now + status.DurationSec);
+                break;
+            case StatusType.Bleeding:
+                _bleedDps = Mathf.Max(_bleedDps, status.Stacks * BleedDpsPerStack);
+                _bleedUntil = Mathf.Max(_bleedUntil, now + status.DurationSec);
                 break;
         }
     }
@@ -461,6 +894,8 @@ public partial class Enemy : CharacterBody3D
         StatusType.Slowed => _slowUntil > _gameManager.GameTime,
         StatusType.Vulnerable => _vulnUntil > _gameManager.GameTime,
         StatusType.Marked => _markedUntil > _gameManager.GameTime,
+        StatusType.Poisoned => _poisonUntil > _gameManager.GameTime,
+        StatusType.Bleeding => _bleedUntil > _gameManager.GameTime,
         _ => false,
     };
 
@@ -496,58 +931,66 @@ public partial class Enemy : CharacterBody3D
                 _markedUntil = 0;
                 _markedPercent = 0f;
                 break;
+            case StatusType.Poisoned:
+                _poisonUntil = 0;
+                _poisonDps = 0;
+                break;
+            case StatusType.Bleeding:
+                _bleedUntil = 0;
+                _bleedDps = 0;
+                break;
         }
     }
 
-    private bool IsStunned() => _stunUntil > _gameManager.GameTime;
+    protected bool IsStunned() => _stunUntil > _gameManager.GameTime;
 
     /// Множитель скорости движения от Slowed (1 = не замедлен).
     private float SlowFactor()
-        => _slowUntil > _gameManager.GameTime ? 1f - _slowPercent : 1f;
+        => !ImmuneToSlow && _slowUntil > _gameManager.GameTime ? 1f - _slowPercent : 1f;
 
-    public void TakeDamages(DamageInfo info)
+    public DamageResult TakeDamages(DamageInfo info)
     {
-        // Защита от повторной смерти в одном кадре (плейтест 15.10):
-        // QueueFree() освобождает ноду в конце кадра, а несколько снарядов
-        // Мясорубки/цепей попадают раньше — каждый «добивший» вызов
-        // спавнил опыт/монетки/сундук повторно.
-        if (_dead) return;
+        // Kill-once: повторное попадание по умирающей ноде возвращает явный
+        // ignored/zero result и не создаёт второй лут или событие смерти.
+        if (_dead) return DamageResult.IgnoredHit(info);
 
-        _damageParticles.Restart();
+        var result = EnemyDamageMath.Resolve(info, Lifepoints,
+            VulnerablePercent, MarkedPercent, Armor);
+        if (result.Ignored) return result;
+        if (PerfCounters.Enabled) PerfCounters.Hits++;
 
-        if (info.Statuses.Count > 0)
+        if (!PerfCounters.SuppressDecorativeFx)
+            _damageParticles.Restart();
+        foreach (var status in info.Statuses)
+            ApplyStatus(status);
+
+        // Классовый AutoResist больше не участвует: остаются явная броня,
+        // Vulnerable/Marked, контроль-резисты и специальные защиты.
+        Lifepoints = Mathf.Max(0f, Lifepoints - result.ActualHpRemoved);
+        GameEvents.RaiseEnemyDamaged(this, result);
+
+        if (!result.Killed)
         {
-            foreach (var status in info.Statuses)
-                ApplyStatus(status);
-        }
-
-        // Полный путь входящего урона (M8.3, конвейер EnemyMath):
-        // +% от Vulnerable/Marked → броня (единицы) → резист к автоатакам
-        // (элиты/боссы по ScalingModel; способности IsAbility его игнорируют).
-        // События несут уже срезанную сумму — аналитика видит фактический урон.
-        float autoResist = !info.IsAbility && _gameManager?.Scaling != null
-            ? _gameManager.Scaling.AutoResistFor(Class)
-            : 0f;
-        float amount = EnemyMath.IncomingDamage(info.Amount,
-            VulnerablePercent, MarkedPercent, Armor, autoResist, info.IsAbility);
-        var dealt = amount != info.Amount ? info.WithAmount(amount) : info;
-
-        Lifepoints -= (int)amount;
-        if (Lifepoints > 0)
-        {
-            GameEvents.RaiseEnemyDamaged(this, dealt);
-            // Реакция на урон: клип Hit у ригованных (не перебивает атаку —
-            // решает контроллер), безриговые дергаются процедурным твином
-            // отдельных эффектов. Спам дроби фильтруется _oneShotPlaying.
             _animController?.PlayHit();
-            return;
+            return result;
         }
 
-        GameEvents.RaiseEnemyDamaged(this, dealt);
-        GameEvents.RaiseEnemyDied(this, dealt);
-        _gameManager.OnEnemyKilled(this);
+        // Флаг ставим ДО событий: реентерабельный прок из подписчика не сможет
+        // повторно убить врага или выдать награду.
         _dead = true;
+        CancelPendingActions();
+        GameEvents.RaiseEnemyDied(this, result);
+        _gameManager.OnEnemyKilled(this);
         StartDeathAndFree();
+        return result;
+    }
+
+    /// Отмена отложенных действий наследника сразу при смерти. Уже созданные
+    /// снаряды не удаляются; новые выстрелы из мёртвой ноды запрещены.
+    protected virtual void CancelPendingActions()
+    {
+        if (GodotObject.IsInstanceValid(_rushTelegraph)) _rushTelegraph.QueueFree();
+        _rushTelegraph = null;
     }
 
     /// Смерть (18.10, правка владельца 28.10): ригованные играют клип падения

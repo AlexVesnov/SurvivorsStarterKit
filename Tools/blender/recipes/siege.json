@@ -5,6 +5,11 @@
   "out": "C:\\Users\\Alex Vesnov\\Documents\\kimi\\Workspaces\\Superhero survivors\\SurvivorsStarterKit\\Objects\\Models\\Enemies\\Bandits\\mini_siege.glb",
   "clips": [
     {
+      "name": "shield_idle",
+      "file": "Sword And Shield Idle.fbx",
+      "loop": true
+    },
+    {
       "name": "siege_idle",
       "file": "Shield Standing Idle.fbx",
       "loop": true
@@ -34,5 +39,28 @@
       "file": "Dying knee-forward slow.fbx",
       "loop": false
     }
-  ]
+  ],
+  "pin_from_clip": {
+    "ref": "shield_idle",
+    "bones": [
+      "mixamorig:LeftShoulder",
+      "mixamorig:LeftArm",
+      "mixamorig:LeftForeArm",
+      "mixamorig:LeftHand",
+      "mixamorig:LeftHandIndex1",
+      "mixamorig:LeftHandIndex2",
+      "mixamorig:LeftHandIndex3",
+      "mixamorig:LeftHandMiddle1",
+      "mixamorig:LeftHandMiddle2",
+      "mixamorig:LeftHandMiddle3",
+      "mixamorig:LeftHandRing1",
+      "mixamorig:LeftHandRing2",
+      "mixamorig:LeftHandRing3",
+      "mixamorig:LeftHandPinky1",
+      "mixamorig:LeftHandPinky2",
+      "mixamorig:LeftHandPinky3",
+      "mixamorig:LeftHandThumb1",
+      "mixamorig:LeftHandThumb2"
+    ]
+  }
 }
